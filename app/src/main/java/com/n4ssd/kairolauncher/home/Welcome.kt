@@ -400,6 +400,7 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
                     a.looks.int("cols"),
                     a.looks.int("rows"),
                     a.looks.int("dockCols"),
+                    subFactor = a.sub,
                 ),
                 LinearLayout.LayoutParams(-2, -2).apply { topMargin = px(20f) },
             )
@@ -1139,9 +1140,11 @@ class LayoutPreview(
     private val dockCols: Int,
     private val widthDp: Float = 196f,
     private val showDock: Boolean = true,
+    /** The subgrid factor the items are in, when it isn't the imported layout's own on/off (home's own: 1, 2 or 4). */
+    subFactor: Int = 0,
 ) : View(a) {
     private val dp = a.dp
-    private val f = if (layout.subgrid) 2 else 1
+    private val f = if (subFactor > 0) subFactor else if (layout.subgrid) 2 else 1
 
     private class Tile(val item: Item, val icon: android.graphics.drawable.Drawable?)
 
