@@ -1099,6 +1099,12 @@ internal fun SettingsActivity.settingsCategory(group: String, list: LinearLayout
                     applyChoice(c, it)
                     changed()
                 }
+            // Any colour, in the same sheet as the other part colours (also listed on the Custom colours page).
+            c.key == "bubbleColor" ->
+                pickColor(c) {
+                    applyChoice(c, it)
+                    changed(c.reload)
+                }
             else -> pickNamed(c)
         }
     fun row(c: Choice): View =
@@ -1314,10 +1320,24 @@ internal fun SettingsActivity.applyChoice(c: Choice, value: String) {
                 android.Manifest.permission.READ_CONTACTS
             value == "on" && c.key in listOf("nowCalendar", "calendarSearch") ->
                 android.Manifest.permission.READ_CALENDAR
+            // The daily summary reads the calendar for its events line, whether or not the Calendar card is on.
+            value == "on" && (c.key == "nowBriefEvents" || (c.key == "nowBrief" && looks.on("nowBriefEvents"))) ->
+                android.Manifest.permission.READ_CALENDAR
             c.key == "nightMode" && value == "sun" -> android.Manifest.permission.ACCESS_COARSE_LOCATION
             else -> null
         }
     when {
+        // The summary counts notifications through the same access as the badges: say so, and offer to grant it.
+        value == "on" && c.key == "nowBriefNotifs" && !notificationAccessGranted() ->
+            dialog()
+                .setTitle(R.string.setup_needed)
+                .setMessage(R.string.brief_notifs_need)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.perm_allow) { _, _ ->
+                    runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+                        .onFailure { toast(R.string.no_app_handles) }
+                }
+                .show()
         c.key == "hideClock" && value != "off" && !granted(android.Manifest.permission.WRITE_SECURE_SETTINGS) ->
             dialog()
                 .setTitle(R.string.setup_needed)
@@ -1665,19 +1685,22 @@ fun KairoActivity.applyImport(backup: ImportedBackup) {
 }
 
 /** What Kairo may reach outside itself, each with its state; a row opens the Android page that changes it. */
-private fun SettingsActivity.permissionsPage(list: LinearLayout) {
+/** Whether Kairo has notification access (badges, the daily summary's notifications line). */
+internal fun SettingsActivity.notificationAccessGranted(): Boolean {
     val badgeCn = ComponentName(this, BadgeService::class.java)
-    val badgeGranted =
-        if (android.os.Build.VERSION.SDK_INT >= 27)
-            runCatching {
-                    getSystemService(android.app.NotificationManager::class.java)
-                        .isNotificationListenerAccessGranted(badgeCn)
-                }
-                .getOrDefault(false)
-        else {
-            val listeners = Settings.Secure.getString(contentResolver, "enabled_notification_listeners").orEmpty()
-            badgeCn.flattenToString() in listeners || badgeCn.flattenToShortString() in listeners
-        }
+    return if (android.os.Build.VERSION.SDK_INT >= 27)
+        runCatching {
+                getSystemService(android.app.NotificationManager::class.java).isNotificationListenerAccessGranted(badgeCn)
+            }
+            .getOrDefault(false)
+    else {
+        val listeners = Settings.Secure.getString(contentResolver, "enabled_notification_listeners").orEmpty()
+        badgeCn.flattenToString() in listeners || badgeCn.flattenToShortString() in listeners
+    }
+}
+
+private fun SettingsActivity.permissionsPage(list: LinearLayout) {
+    val badgeGranted = notificationAccessGranted()
     val isHome = runCatching { home.launcherApps.hasShortcutHostPermission() }.getOrDefault(false)
     data class Perm(
         val icon: String,
@@ -1687,6 +1710,8 @@ private fun SettingsActivity.permissionsPage(list: LinearLayout) {
         val action: String,
         val onText: Int = R.string.perm_allowed,
         val offText: Int = R.string.perm_allow,
+        /** An Android runtime permission asked from here (contacts, calendar, location), else a settings screen. */
+        val runtime: String? = null,
     )
     val perms =
         listOf(
@@ -1713,6 +1738,30 @@ private fun SettingsActivity.permissionsPage(list: LinearLayout) {
                 R.string.perm_is_default,
                 R.string.perm_set_default,
             ),
+            Perm(
+                "person",
+                R.string.perm_contacts,
+                R.string.perm_contacts_info,
+                granted(android.Manifest.permission.READ_CONTACTS),
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                runtime = android.Manifest.permission.READ_CONTACTS,
+            ),
+            Perm(
+                "clock",
+                R.string.perm_calendar,
+                R.string.perm_calendar_info,
+                granted(android.Manifest.permission.READ_CALENDAR),
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                runtime = android.Manifest.permission.READ_CALENDAR,
+            ),
+            Perm(
+                "pin",
+                R.string.perm_location,
+                R.string.perm_location_info,
+                granted(android.Manifest.permission.ACCESS_COARSE_LOCATION),
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                runtime = android.Manifest.permission.ACCESS_COARSE_LOCATION,
+            ),
         )
     list.addView(
         text(getString(R.string.perm_intro), 14f, m3.onSurfaceVariant).apply {
@@ -1725,8 +1774,12 @@ private fun SettingsActivity.permissionsPage(list: LinearLayout) {
         perms.map { p ->
             val open: () -> Unit = {
                 if (p.action == Settings.ACTION_ACCESSIBILITY_SETTINGS && !p.on) requestActionAccess()
+                else if (p.runtime != null && !p.on) requestPermissionsSafely(arrayOf(p.runtime), MainActivity.REQ_PERMISSION)
                 else {
-                    runCatching { startActivity(Intent(p.action)) }.onFailure { toast(R.string.no_app_handles) }
+                    val intent = Intent(p.action)
+                    if (p.action == Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                        intent.data = android.net.Uri.fromParts("package", packageName, null)
+                    runCatching { startActivity(intent) }.onFailure { toast(R.string.no_app_handles) }
                 }
             }
             // Granted: a quiet check and a word. Not granted: the one button on the row.

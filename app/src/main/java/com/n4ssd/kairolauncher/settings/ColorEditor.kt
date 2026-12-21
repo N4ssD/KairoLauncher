@@ -94,6 +94,7 @@ private val PART_COLORS =
         "labelColor" to R.string.sec_labels,
         "indicatorColor" to R.string.set_indicator,
         "badgeColor" to R.string.group_badges,
+        "bubbleColor" to R.string.set_bubbleColor,
     )
 
 /**
@@ -603,6 +604,20 @@ private fun SettingsActivity.partSample(key: String): Pair<View, (Int) -> Unit> 
                                 setColor(c)
                             }
                     }
+                }
+            }
+            "bubbleColor" -> {
+                // A neon bubble: a dark face with a ring (and a soft halo) in the colour being picked.
+                val bubble = View(this).apply { layoutParams = LinearLayout.LayoutParams((64 * dp).toInt(), (64 * dp).toInt()) }
+                wall.addView(bubble);
+                { c ->
+                    bubble.background =
+                        GradientDrawable().apply {
+                            cornerRadius = 20 * dp
+                            setColor(0xFF0C0D12.toInt())
+                            setStroke((3 * dp).toInt(), c or 0xFF000000.toInt())
+                        }
+                    bubble.elevation = 0f
                 }
             }
             "folderLabelColor" -> {

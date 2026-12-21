@@ -1473,4 +1473,11 @@
     <string name="set_titleExpand">Titre dépliable</string>
     <string name="set_titleExpand_info">Un titre coupé se déplie d’un appui, le badge de l’écran se range à côté</string>
     <string name="set_titleExpandSpeed">Vitesse du dépliage</string>
+    <string name="brief_notifs_need">Le résumé compte les notifications grâce à l’accès aux notifications, le même que celui des pastilles. Autorise-le pour que cette ligne s’affiche.</string>
+    <string name="perm_contacts">Contacts</string>
+    <string name="perm_contacts_info">Recherche de contacts et carte Contacts de Radar</string>
+    <string name="perm_calendar">Agenda</string>
+    <string name="perm_calendar_info">Carte Agenda de Radar, ligne « événements » du résumé du jour, recherche d’agenda</string>
+    <string name="perm_location">Position approximative</string>
+    <string name="perm_location_info">Mode nuit au lever et au coucher du soleil</string>
 </resources>

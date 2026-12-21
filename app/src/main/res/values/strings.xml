@@ -1493,4 +1493,11 @@
     <string name="set_titleExpand">Unfoldable title</string>
     <string name="set_titleExpand_info">A cut-off title unfolds with a tap, the screen badge moves aside</string>
     <string name="set_titleExpandSpeed">Unfolding speed</string>
+    <string name="brief_notifs_need">The summary counts notifications through notification access, the same one the badges use. Allow it for this line to show.</string>
+    <string name="perm_contacts">Contacts</string>
+    <string name="perm_contacts_info">Contact search and the Radar Contacts card</string>
+    <string name="perm_calendar">Calendar</string>
+    <string name="perm_calendar_info">Radar Calendar card, the daily summary\u2019s events line, calendar search</string>
+    <string name="perm_location">Approximate location</string>
+    <string name="perm_location_info">Night mode at sunrise and sunset</string>
 </resources>
