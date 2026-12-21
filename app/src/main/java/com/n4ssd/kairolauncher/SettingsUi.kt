@@ -87,6 +87,7 @@ import com.n4ssd.kairolauncher.settings.drawerStyleOpacityRow
 import com.n4ssd.kairolauncher.settings.folderGridRow
 import com.n4ssd.kairolauncher.settings.folderIconRow
 import com.n4ssd.kairolauncher.settings.folderLabelsRow
+import com.n4ssd.kairolauncher.settings.pickColor
 import com.n4ssd.kairolauncher.settings.folderWindowRow
 import com.n4ssd.kairolauncher.settings.foldersLink
 import com.n4ssd.kairolauncher.settings.foldersPage
