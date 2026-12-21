@@ -5,6 +5,12 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.7.1
+- Menu d'appui long, panneau « Modifier » : quand « Plus d'options » est déplié, la carte coulisse pour tenir à l'écran
+  et « Réinitialiser » / « Enregistrer » restent visibles, sans défilement.
+- Fenêtre de dossier : le nom et le bouton ⋮ prennent la couleur du texte du panneau (plus de gris sur gris), l'invite
+  « Dossier » d'un dossier sans nom est plus lisible.
+
 ## 1.7.0
 - La section « Mouvement & flou » devient « Effets visuels » : animation et vitesse d'ouverture, dézoom pendant le
   glissement, icônes qui bougent pendant le glisser-déposer, flou de l'accueil derrière les panneaux. « Dézoomer

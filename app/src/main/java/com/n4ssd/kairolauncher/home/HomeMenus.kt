@@ -265,7 +265,7 @@ class HomeMenus(private val a: MainActivity) {
             }
         // An app's menu is always tiles, so it has the same shape for every app and the hand learns where each one is.
         // Others (folders, widgets) are rarer and vary: four or fewer read as rows (addActions).
-        val grow = showMenu(at, narrow = app == null && tiles.size <= 4, anchorView = (anchor as? IconView)?.image ?: anchor) {
+        val grow = showMenu(at, narrow = tiles.size <= 4, anchorView = (anchor as? IconView)?.image ?: anchor) {
             rows.forEachIndexed { i, r ->
                 // Separate (popupStyle): each shortcut and the notification are panels of their own.
                 if (i > 0 && a.looks.str("popupStyle") == "separate") addView(hairline())
@@ -727,20 +727,27 @@ class HomeMenus(private val a: MainActivity) {
             val wanted = if (settle) content.height else content.measuredHeight
             val lp = card.layoutParams as FrameLayout.LayoutParams
             val from = lp.height
-            val top = lp.topMargin
-            val bottomEdge = top + from
-            val room = if (up) a.root.height - a.insets.bottom - margin - top else bottomEdge - a.insets.top
-            val to = minOf(wanted, room)
+            val topLimit = a.insets.top
+            val bottomLimit = a.root.height - a.insets.bottom - margin
+            val to = minOf(wanted, maxOf(120, bottomLimit - topLimit))
+            // Anchored to the icon on one side; when that side runs out of screen the card slides along instead of
+            // scrolling, so the editor's Reset and Save stay in view (the arrow hides once it no longer meets the icon).
+            fun placed(v: Int): Int {
+                val wantedTop = if (up) y else y + h - v
+                return wantedTop.coerceIn(topLimit, maxOf(topLimit, bottomLimit - v))
+            }
             if (to != from) {
                 android.animation.ValueAnimator.ofInt(from, to).apply {
                     duration = if (!settle && android.animation.ValueAnimator.areAnimatorsEnabled()) 220 else 0
                     interpolator = EASE
                     addUpdateListener {
                         val v = it.animatedValue as Int
+                        val tm = placed(v)
                         card.layoutParams = (card.layoutParams as FrameLayout.LayoutParams).apply {
                             height = v
-                            if (!up) topMargin = bottomEdge - v
+                            topMargin = tm
                         }
+                        arrow.visibility = if (tm == (if (up) y else y + h - v)) View.VISIBLE else View.INVISIBLE
                     }
                     if (!settle)
                         addListener(

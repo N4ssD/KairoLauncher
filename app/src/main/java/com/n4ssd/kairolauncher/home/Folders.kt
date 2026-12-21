@@ -1341,7 +1341,7 @@ fun MainActivity.openFolderWindow(
             // A folder name: the keyboard starts capitalised, and unnamed folders show a subtle prompt (#186).
             if (this is EditText) {
                 hint = getString(R.string.folder)
-                setHintTextColor(ink and 0xFFFFFF or 0x73000000.toInt())
+                setHintTextColor(ink and 0xFFFFFF or 0xB3000000.toInt())
                 inputType =
                     android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             }
@@ -1360,7 +1360,7 @@ fun MainActivity.openFolderWindow(
             addView(name, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER_VERTICAL))
             if (more != null && showTitle)
                 addView(
-                    iconButton("more", getString(R.string.more_options), if (tinted) ink else m3.onSurfaceVariant) {
+                    iconButton("more", getString(R.string.more_options), ink) {
                         more(it)
                     },
                     FrameLayout.LayoutParams(
