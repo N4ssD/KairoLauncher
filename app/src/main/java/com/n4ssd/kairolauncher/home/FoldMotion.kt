@@ -35,6 +35,11 @@ object FoldMotion {
 
     /** Home is going: where each icon on show stands, as fractions of the window. */
     fun remember(a: MainActivity) {
+        // A glide that can't be prepared is no reason to fail while home is being torn down.
+        runCatching { rememberSpots(a) }
+    }
+
+    private fun rememberSpots(a: MainActivity) {
         if (!a.hasRoot) return
         val w = a.root.width.toFloat()
         val h = a.root.height.toFloat()
