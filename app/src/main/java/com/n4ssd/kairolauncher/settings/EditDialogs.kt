@@ -12,7 +12,9 @@ import android.widget.TextView
 import com.n4ssd.kairolauncher.IconGridActivity
 import com.n4ssd.kairolauncher.MainActivity
 import com.n4ssd.kairolauncher.home.BUBBLE_STYLES
+import com.n4ssd.kairolauncher.home.APP_EFFECTS
 import com.n4ssd.kairolauncher.home.bubbleSpec
+import com.n4ssd.kairolauncher.model.choiceOf
 import com.n4ssd.kairolauncher.R
 import com.n4ssd.kairolauncher.icons.iconPacks
 import com.n4ssd.kairolauncher.icons.imageIcon
@@ -49,6 +51,9 @@ data class ItemEdit(
     val swipeDown: String? = null,
     val nightIcon: String? = null,
     val badge: Boolean? = null,
+    /** An app's own icon animation ("" follows the setting) and opening animation; null: no row, not an app. */
+    val anim: String? = null,
+    val openAnim: String? = null,
 )
 
 /**
@@ -56,6 +61,16 @@ data class ItemEdit(
  * night icon the day one. [preview] draws an icon value ("" is the default icon). [pkg]: the app whose notification
  * settings the badge row links to.
  */
+/** The pieces of an edit panel: [header] (icon and name), [rows] (the other settings), and how to read or reset it. */
+class EditBody(
+    val header: View,
+    val rows: View,
+    val hasRows: () -> Boolean,
+    val collect: () -> ItemEdit,
+    val reset: () -> Unit,
+    val release: () -> Unit,
+)
+
 fun MainActivity.editDialog(
     title: String,
     edit: ItemEdit,
@@ -64,19 +79,56 @@ fun MainActivity.editDialog(
     folder: Boolean = false,
     defaultIcon: String = "",
     pkg: String? = null,
+    into: ((EditBody, () -> Unit) -> Unit)? = null,
     onSave: (ItemEdit) -> Unit,
 ) {
-    var iconV = edit.icon
-    var swipeV = edit.swipe ?: ""
-    var swipeDownV = edit.swipeDown ?: ""
-    var nightV = edit.nightIcon ?: ""
-    var badgeV = edit.badge ?: true
+    val body = editBody(edit, defaultLabel, preview, folder, defaultIcon, pkg)
+    // Inline (the long-press menu's editor): the caller puts the panel where it wants it, and saves with what it is given.
+    if (into != null) {
+        into(body) { onSave(body.collect()) }
+        return
+    }
     val pad = (24 * dp).toInt()
     val box =
         LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(pad, (8 * dp).toInt(), pad, 0)
+            addView(body.header)
+            // The rows' own 16 dp inset lines their icons up with the dialog's 24 dp edge.
+            addView(
+                body.rows,
+                LinearLayout.LayoutParams(-1, -2).apply { setMargins((-16 * dp).toInt(), (8 * dp).toInt(), -pad, 0) },
+            )
         }
+    sheet()
+        .setTitle(title)
+        .setView(ScrollView(this).apply { addView(box) })
+        .setPositiveButton(R.string.save) { _, _ -> onSave(body.collect()) }
+        .setNegativeButton(R.string.cancel, null)
+        .setOnDismissListener { body.release() }
+        .show()
+}
+
+/**
+ * What an edit sheet and the menu's inline editor both show: the icon beside the name, then the rows an item takes (its
+ * swipes, night icon, badge, animations). Read it with [EditBody.collect].
+ */
+fun MainActivity.editBody(
+    edit: ItemEdit,
+    defaultLabel: String,
+    preview: (String) -> Drawable?,
+    folder: Boolean = false,
+    defaultIcon: String = "",
+    pkg: String? = null,
+): EditBody {
+    var iconV = edit.icon
+    var swipeV = edit.swipe ?: ""
+    var swipeDownV = edit.swipeDown ?: ""
+    var nightV = edit.nightIcon ?: ""
+    var badgeV = edit.badge ?: true
+    var animV = edit.anim ?: ""
+    var openV = edit.openAnim ?: ""
+    val head = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     val name = field(edit.label, defaultLabel.ifEmpty { getString(R.string.label) })
     // As Nova: the icon sits beside the name; tap it to change it.
     val iconView =
@@ -109,7 +161,7 @@ fun MainActivity.editDialog(
         reshapeRow()
     }
     iconView.setOnClickListener { pickIcon(folder, preview = preview, current = iconV, onPicked = onIconPicked) }
-    box.addView(
+    head.addView(
         LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
             addView(
@@ -121,9 +173,12 @@ fun MainActivity.editDialog(
             addView(name, LinearLayout.LayoutParams(0, -2, 1f))
         },
     )
-    box.addView(reshapeBox)
+    head.addView(reshapeBox)
     val rows = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     lateinit var onNightPicked: (String) -> Unit
+    fun effectNames() =
+        listOf(getString(R.string.app_anim_follow), getString(R.string.app_anim_off)) +
+            APP_EFFECTS.map { v -> choiceOf("iconAnim")!!.let { c -> getString(c.names[c.values.indexOf(v)]) } }
     fun fillRows() {
         rows.removeAllViews()
         if (edit.swipe != null) {
@@ -197,38 +252,79 @@ fun MainActivity.editDialog(
                     },
                 )
         }
+        // An app's own effects: its icon's animation, and how it opens.
+        if (edit.anim != null) {
+            val values = listOf("", "off") + APP_EFFECTS
+            val names = effectNames()
+            rows.addView(
+                listItem(symbol("sparkle"), getString(R.string.app_icon_anim), names[if (animV == "on") 0 else values.indexOf(animV).coerceAtLeast(0)]) {
+                    sheet()
+                        .setTitle(R.string.app_icon_anim)
+                        .setSingleChoiceItems(names.toTypedArray(), if (animV == "on") 0 else values.indexOf(animV).coerceAtLeast(0)) { d, j ->
+                            d.dismiss()
+                            animV = values[j]
+                            fillRows()
+                        }
+                        .setNegativeButton(R.string.cancel, null)
+                        .show()
+                },
+            )
+        }
+        if (edit.openAnim != null) {
+            val c = choiceOf("launchAnim")!!
+            val values = listOf("") + c.values
+            val names = listOf(getString(R.string.app_anim_follow)) + c.values.indices.map { getString(c.names[it]) }
+            rows.addView(
+                listItem(symbol("play"), getString(R.string.app_open_anim), names[values.indexOf(openV).coerceAtLeast(0)]) {
+                    sheet()
+                        .setTitle(R.string.app_open_anim)
+                        .setSingleChoiceItems(names.toTypedArray(), values.indexOf(openV).coerceAtLeast(0)) { d, j ->
+                            d.dismiss()
+                            openV = values[j]
+                            fillRows()
+                        }
+                        .setNegativeButton(R.string.cancel, null)
+                        .show()
+                },
+            )
+        }
     }
     onNightPicked = {
         nightV = it
         fillRows()
     }
     fillRows()
-    // The rows' own 16 dp inset lines their icons up with the dialog's 24 dp edge.
-    box.addView(
-        rows,
-        LinearLayout.LayoutParams(-1, -2).apply { setMargins((-16 * dp).toInt(), (8 * dp).toInt(), -pad, 0) },
-    )
-    sheet()
-        .setTitle(title)
-        .setView(ScrollView(this).apply { addView(box) })
-        .setPositiveButton(R.string.save) { _, _ ->
-            onSave(
-                ItemEdit(
-                    name.text.toString().trim(),
-                    iconV,
-                    swipeV.takeIf { edit.swipe != null },
-                    swipeDownV.takeIf { edit.swipeDown != null },
-                    nightV.takeIf { edit.nightIcon != null },
-                    badgeV.takeIf { edit.badge != null },
-                ),
+    return EditBody(
+        header = head,
+        rows = rows,
+        hasRows = { rows.childCount > 0 },
+        collect = {
+            ItemEdit(
+                name.text.toString().trim(),
+                iconV,
+                swipeV.takeIf { edit.swipe != null },
+                swipeDownV.takeIf { edit.swipeDown != null },
+                nightV.takeIf { edit.nightIcon != null },
+                badgeV.takeIf { edit.badge != null },
+                animV.takeIf { edit.anim != null },
+                openV.takeIf { edit.openAnim != null },
             )
-        }
-        .setNegativeButton(R.string.cancel, null)
-        .setOnDismissListener {
+        },
+        reset = {
+            name.setText("")
+            iconV = defaultIcon
+            nightV = ""
+            animV = if (edit.anim != null) "" else animV
+            openV = if (edit.openAnim != null) "" else openV
+            show()
+            reshapeRow()
+            fillRows()
+        },
+        release = {
             if (IconGridActivity.onPicked === onIconPicked || IconGridActivity.onPicked === onNightPicked)
                 IconGridActivity.onPicked = null
-        }
-        .show()
+        },
+    )
 }
 
 /** Where an icon value comes from, for a row's summary. */
@@ -246,6 +342,27 @@ private fun MainActivity.iconSource(icon: String): String =
 /** Whether [key]'s app shows its notification badge: on unless its Edit sheet turned it off. */
 private fun MainActivity.badgeOn(key: String) =
     synchronized(repo.customs) { repo.customs.optJSONObject(key)?.optBoolean("badge", true) != false }
+
+private fun MainActivity.appAnimValue(key: String): String =
+    synchronized(repo.customs) { repo.customs.optJSONObject(key)?.optString("anim").orEmpty() }
+
+private fun MainActivity.appOpenValue(key: String): String =
+    synchronized(repo.customs) { repo.customs.optJSONObject(key)?.optString("open").orEmpty() }
+
+/** Sets [key]'s own icon animation and opening animation (an empty value follows the settings; "on" is kept as is). */
+private fun MainActivity.setAppEffects(key: String, pkg: String, anim: String?, open: String?) {
+    if (anim == null && open == null) return
+    synchronized(repo.customs) {
+        val c = repo.customs.optJSONObject(key) ?: JSONObject().also { repo.customs.put(key, it) }
+        fun put(name: String, v: String) = if (v.isEmpty()) c.remove(name) else c.put(name, v)
+        // A chosen app ("on", from the list in Settings) that keeps following the setting stays chosen.
+        if (anim != null) put("anim", if (anim.isEmpty() && c.optString("anim") == "on") "on" else anim)
+        if (open != null) put("open", open)
+        store.putObj("custom", repo.customs)
+    }
+    repo.loadApps(listOf(pkg))
+    drawerOrNull?.let { d -> if (d.visible) d.refresh() else d.invalidate() }
+}
 
 /** Turns [key]'s badge on or off everywhere the app shows (home, dock, drawer, folder totals). */
 private fun MainActivity.setBadge(key: String, pkg: String, on: Boolean) {
@@ -270,6 +387,7 @@ fun MainActivity.editItem(
     replace: (Item) -> Unit = { new ->
         items.indexOf(item).takeIf { it >= 0 }?.let { replace(it, new) }
     },
+    into: ((EditBody, () -> Unit) -> Unit)? = null,
 ) {
     val default =
         when {
@@ -289,6 +407,8 @@ fun MainActivity.editItem(
             item.swipeDown.takeIf { swipes },
             item.nightIcon,
             badgeOn(item.appKey).takeIf { item.isApp },
+            appAnimValue(item.appKey).takeIf { item.isApp },
+            appOpenValue(item.appKey).takeIf { item.isApp },
         ),
         default,
         // The day icon, even at night: the night one has its own row.
@@ -296,6 +416,7 @@ fun MainActivity.editItem(
         item.folder,
         own,
         item.pkg.takeIf { item.isApp },
+        into,
     ) { e ->
         if (own.isNotEmpty() && e.icon == own)
             synchronized(repo.customs) {
@@ -312,6 +433,7 @@ fun MainActivity.editItem(
                     drawerOrNull?.let { d -> if (d.visible) d.refresh() else d.invalidate() }
                 }
         e.badge?.let { setBadge(item.appKey, item.pkg, it) }
+        if (item.isApp) setAppEffects(item.appKey, item.pkg, e.anim, e.openAnim)
         replace(
             item.copy(
                 label = e.label,
@@ -333,7 +455,7 @@ fun MainActivity.appIconPreview(app: App): (String) -> Drawable? = { ic ->
 fun MainActivity.appIconValue(app: App): String = repo.customs.optJSONObject(app.key)?.optString("icon") ?: ""
 
 /** Drawer edits apply to the app everywhere it has no home-screen override. */
-fun MainActivity.editApp(app: App) {
+fun MainActivity.editApp(app: App, into: ((EditBody, () -> Unit) -> Unit)? = null) {
     val c = repo.customs.optJSONObject(app.key)
     editDialog(
         getString(R.string.edit_app),
@@ -342,11 +464,15 @@ fun MainActivity.editApp(app: App) {
             c?.optString("icon") ?: "",
             nightIcon = c?.optString("night") ?: "",
             badge = badgeOn(app.key),
+            anim = appAnimValue(app.key),
+            openAnim = appOpenValue(app.key),
         ),
         app.info.label.toString(),
         appIconPreview(app),
         pkg = app.pkg,
+        into = into,
     ) { e ->
+        setAppEffects(app.key, app.pkg, e.anim, e.openAnim)
         synchronized(repo.customs) {
             val entry = repo.customs.optJSONObject(app.key) ?: JSONObject().also { repo.customs.put(app.key, it) }
             entry.put("label", e.label).put("icon", e.icon)

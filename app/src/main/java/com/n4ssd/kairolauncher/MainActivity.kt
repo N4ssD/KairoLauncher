@@ -436,6 +436,9 @@ class MainActivity : KairoActivity() {
     /** Where the last touch went down, in window coordinates; menus opened by a long-press appear there. */
     val lastDown = PointF()
 
+    /** The ring that fills round an icon while it is held, before its menu opens. */
+    val holdRing = com.n4ssd.kairolauncher.ui.HoldRingTracker(this)
+
     /** A picker's result reached a launcher that was restarted meanwhile, so what it was for is gone. */
     private fun restarted() = toast(R.string.picker_restarted)
 
@@ -1258,6 +1261,7 @@ class MainActivity : KairoActivity() {
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
         // Before lastDown moves: a new DOWN must drop a pending drag measured from the old one.
         drag.onTouch(ev)
+        holdRing.onTouch(ev, homeMenus.menu != null)
         if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) lastDown.set(ev.x, ev.y)
         return super.dispatchTouchEvent(ev)
     }
@@ -2152,7 +2156,7 @@ class MainActivity : KairoActivity() {
                     }
                     else -> null
                 }
-            iconMotion.attach(this, item.folder)
+            iconMotion.attach(this, item.folder, if (item.isApp) item.appKey else "")
             iconViews += this
         }
     }

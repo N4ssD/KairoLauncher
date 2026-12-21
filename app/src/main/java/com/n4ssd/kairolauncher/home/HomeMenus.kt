@@ -293,6 +293,7 @@ class HomeMenus(private val a: MainActivity) {
                 }
         }
         if (rows.isEmpty() && tiles.isEmpty()) return
+        a.holdRing.end()
         // Lined up with the icon itself, not its cell; clear of its label.
         val at =
             screenRect(anchor).apply {

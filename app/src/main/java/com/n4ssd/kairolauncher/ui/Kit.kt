@@ -90,7 +90,9 @@ fun KairoActivity.listItem(
         val h = ((if (dense) 12 else 16) * dp).toInt()
         setPaddingRelative(h, (8 * dp).toInt(), if (dense) h else (24 * dp).toInt(), (8 * dp).toInt())
         if (onClick != null) {
-            background = pressable(null)
+            // The touched row shows a bar of the accent colour at its left and lights up (MarkerDrawable).
+            foreground = MarkerDrawable(m3.primary, dp)
+            isClickable = true
             setOnClickListener(onClick)
         }
         if (icon != null)

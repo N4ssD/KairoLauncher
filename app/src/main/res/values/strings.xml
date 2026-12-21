@@ -1515,4 +1515,17 @@
     <string name="bubble_tint_auto">Auto</string>
     <string name="pin_on">Preview pinned: tap to let it scroll</string>
     <string name="pin_off">Preview scrolls: tap to pin it</string>
+    <string name="iconAnimTarget_chosen">Only the chosen apps</string>
+    <string name="anim_apps_title">Animated apps</string>
+    <string name="anim_apps_summary_none">No app chosen</string>
+    <string name="anim_apps_summary">%1$d app(s) animated on their own</string>
+    <string name="anim_apps_hint">One switch per app. A chosen app moves even when the animation is limited to the chosen apps; its own effect is set in “Edit”.</string>
+    <string name="app_icon_anim">Icon animation</string>
+    <string name="app_open_anim">Opening animation</string>
+    <string name="app_anim_follow">Follow the setting</string>
+    <string name="app_anim_off">None</string>
+    <string name="menu_more">More</string>
+    <string name="menu_pin_favourite">Pin to the top of the drawer</string>
+    <string name="menu_unpin_favourite">Remove from drawer favourites</string>
+    <string name="menu_less_options">Fewer options</string>
 </resources>

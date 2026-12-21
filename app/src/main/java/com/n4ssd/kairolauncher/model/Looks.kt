@@ -957,8 +957,8 @@ val LOOKS =
             "iconAnimTarget",
             R.string.set_iconAnimTarget,
             "all",
-            listOf("all", "apps", "folders"),
-            listOf(R.string.iconAnimTarget_all, R.string.iconAnimTarget_apps, R.string.iconAnimTarget_folders),
+            listOf("all", "apps", "folders", "chosen"),
+            listOf(R.string.iconAnimTarget_all, R.string.iconAnimTarget_apps, R.string.iconAnimTarget_folders, R.string.iconAnimTarget_chosen),
         ),
         percent(LOOK, "iconAnimPower", R.string.set_iconAnimPower, "50"),
         // The settings' top bar: see-through, the page scrolls under it and fades out of view (SettingsUi.kt).
@@ -1040,7 +1040,7 @@ val LOOKS =
             if (android.os.Build.VERSION.SDK_INT < 31) R.string.set_blur_info else 0,
         ),
         onOff(LOOK, "popupShortcuts", R.string.set_popupShortcuts, true),
-        onOff(LOOK, "popupNotifications", R.string.set_popupNotifications, true),
+        onOff(LOOK, "popupNotifications", R.string.set_popupNotifications, false),
         // Nova's Card background off is "separate"; its 8 dp corners "square".
         Choice(
             LOOK,
@@ -1268,7 +1268,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                     listOf("iconPack+themedIcons+autogen", "shape+reshape+normalize+iconShadow+legacyIcons"),
                 R.string.sec_colors_night to listOf("accent", "@colors", "nightMode+nightStart+nightEnd"),
                 R.string.sec_motion_blur to listOf("launchAnim", "launchSpeed", "launchHomeBack", "wiggle", "blur"),
-                R.string.sec_icon_anim to listOf("iconAnim", "iconAnimTarget", "iconAnimPower", "touchAnim"),
+                R.string.sec_icon_anim to listOf("iconAnim", "iconAnimTarget", "@animApps", "iconAnimPower", "touchAnim"),
                 R.string.sec_bar to listOf("barFade", "barFadeAlpha", "homeGroups", "titleExpand", "titleExpandSpeed"),
                 R.string.sec_popups to
                     listOf("popupShortcuts", "popupNotifications", "popupNotifMax", "popupStyle", "popupItems", "dragZoom", "undoBar"),

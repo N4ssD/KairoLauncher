@@ -111,6 +111,7 @@ import com.n4ssd.kairolauncher.settings.homeTransitionRow
 import com.n4ssd.kairolauncher.settings.homeWallpaperScrollRow
 import com.n4ssd.kairolauncher.settings.homeWidgetFrameRow
 import com.n4ssd.kairolauncher.settings.iconPackPage
+import com.n4ssd.kairolauncher.settings.animAppsRow
 import com.n4ssd.kairolauncher.settings.lookAppAnimRow
 import com.n4ssd.kairolauncher.settings.lookIconPackRow
 import com.n4ssd.kairolauncher.settings.lookIconShapeRow
@@ -1197,6 +1198,7 @@ internal fun SettingsActivity.settingsCategory(group: String, list: LinearLayout
             "shape+reshape+normalize+iconShadow+legacyIcons" -> lookIconShapeRow()
             "nightMode+nightStart+nightEnd" -> lookNightModeRow()
             "launchAnim" -> lookAppAnimRow()
+            "@animApps" -> animAppsRow()
             "popupStyle" -> popupStyleRow()
             "popupItems" -> popupItemsRow()
             "wiggle" -> lookWiggleRow()
