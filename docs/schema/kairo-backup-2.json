@@ -307,6 +307,8 @@
         {
           "keys": [
             "nowPage",
+            "nowAlpha",
+            "nowStyle",
             "nowClock",
             "nowMedia",
             "nowCalendar",
