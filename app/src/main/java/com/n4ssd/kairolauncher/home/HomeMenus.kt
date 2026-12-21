@@ -114,7 +114,7 @@ class HomeMenus(private val a: MainActivity) {
         val owner =
             app ?: shortcut?.let { s -> a.repo.apps.values.firstOrNull { it.pkg == s.pkg && it.serial == s.user } }
         if (app != null && a.looks.on("popupShortcuts"))
-            a.repo.shortcutsFor(app).forEach { s ->
+            a.repo.shortcutsFor(app).take(3).forEach { s ->
                 row(
                     a.repo.shortcutIcon(s),
                     s.shortLabel?.toString() ?: "",
@@ -142,35 +142,14 @@ class HomeMenus(private val a: MainActivity) {
                     }
                 }
         }
+        // One menu for every app, wherever it is (home, dock, drawer, a folder): see [appMenu].
+        if (app != null) return appMenu(anchor, payload, app, rows, place, ::shown)
+        // A home folder: the same shape, its own actions under "More".
+        if (item != null && item.folder && !a.locked) return folderMenu(anchor, item, rows)
         when {
-            app != null && (payload is App || payload is GroupChild) -> {
-                if (!a.locked) tile("add", a.getString(R.string.menu_add)) { a.addToHome(app) }
-                // The editor unfolds inside this menu; "More options" opens the full dialog.
-                val toggleEdit: () -> Unit = { toggleEditor(app) }
-                stayOpen += toggleEdit
-                tile("edit", a.getString(R.string.edit), toggleEdit)
-                val hidden = app.key in a.repo.spaces.hidden
-                if (hidden || shown("hide"))
-                    tile(if (hidden) "show" else "hide", a.getString(if (hidden) R.string.unhide else R.string.hide)) {
-                        toggleHidden(app.key)
-                    }
-                tile("tabs", a.getString(R.string.menu_group)) { a.addToGroup(app.key) }
-                if (payload is GroupChild) tile("close", a.getString(R.string.remove)) { a.removeFromGroup(payload) }
-                // From the frequent row: keep it out of it. Anywhere else, while it's kept out: the way back.
-                val kept = app.key in a.store.unsuggested()
-                if (kept || a.drawerOrNull?.suggests(app.key) == true)
-                    tile(
-                        if (kept) "star" else "close",
-                        a.getString(if (kept) R.string.suggest_again else R.string.dont_suggest),
-                    ) {
-                        suggest(app, kept)
-                    }
-            }
             item != null -> {
                 val locked = a.locked
                 if (!locked && !item.isBlock) tile("edit", a.getString(R.string.edit)) { a.editItem(item) }
-                if (!locked && item.folder)
-                    a.folderActions(item).forEach { (sym, title, click) -> tile(sym, title, click) }
                 if (!locked && item.isBlock)
                     tile("resize", a.getString(R.string.resize)) { a.widgetFlow.resizeWidget(item) }
                 // A widget's own settings change what it shows, not where it is, so a locked layout keeps them.
@@ -250,30 +229,12 @@ class HomeMenus(private val a: MainActivity) {
             payload is FolderChild -> tile("unlock", a.getString(R.string.unlock)) { a.layoutLock.ask() }
         }
         if (owner != null) {
+            // A pinned shortcut: its app's info page.
             tile("info", a.getString(R.string.app_info)) {
                 runCatching {
                     a.launcherApps.startAppDetailsActivity(owner.info.componentName, owner.info.user, null, null)
                 }
             }
-            // The optional ones last, so every app's other tiles keep their places.
-            if (app != null && place == "home" && shown("hide")) {
-                val hidden = app.key in a.repo.spaces.hidden
-                tile(if (hidden) "show" else "hide", a.getString(if (hidden) R.string.unhide else R.string.hide)) {
-                    toggleHidden(app.key)
-                }
-            }
-            app?.takeIf { shown("store") }
-                ?.let(::storePage)
-                ?.let { page ->
-                    tile("download", a.getString(R.string.tile_store)) { startAny(page) }
-                }
-            if (app != null && !a.locked && shown("widgets") && a.widgetFlow.hasWidgets(app))
-                tile("widgets", a.getString(R.string.widgets)) {
-                    a.widgetFlow.pickWidget(app.pkg, user = app.info.user)
-                }
-            if (app != null && shown("saveApk")) tile("archive", a.getString(R.string.save_apk)) { saveApk(app) }
-            if (app != null && shown("uninstall") && !isSystemApp(app))
-                tile("delete", a.getString(R.string.uninstall)) { a.uninstall(app) }
         } else {
             // A greyed app (#173): its info page is where it is turned back on.
             (item ?: (payload as? FolderChild)?.child)
@@ -305,80 +266,269 @@ class HomeMenus(private val a: MainActivity) {
         // An app's menu is always tiles, so it has the same shape for every app and the hand learns where each one is.
         // Others (folders, widgets) are rarer and vary: four or fewer read as rows (addActions).
         val grow = showMenu(at, narrow = app == null && tiles.size <= 4, anchorView = (anchor as? IconView)?.image ?: anchor) {
-            // The app's icon, name, version and size on top, as a card.
-            if (app != null && payload !is FolderChild) {
-                addView(appHeader(app))
-                addView(hairline())
-            }
             rows.forEachIndexed { i, r ->
                 // Separate (popupStyle): each shortcut and the notification are panels of their own.
                 if (i > 0 && a.looks.str("popupStyle") == "separate") addView(hairline())
                 addView(r)
             }
             if (rows.isNotEmpty() && tiles.isNotEmpty()) addView(hairline())
-            if (app != null) addTiles(tiles, 4) else addActions(tiles, 4, lead = emptySet())
-            editorBox = null
-            if (app != null && (payload is App || payload is GroupChild)) {
-                editorBox = editorFor(app).also { addView(it) }
-            }
+            addActions(tiles, 4, lead = emptySet())
         }
         growMenu = grow
     }
 
-    /** Tiles that keep the menu open when tapped (the inline editor's toggle). */
+    /**
+     * The one long-press menu of an app, on home, in the dock, in the drawer or in a folder: its name, its shortcuts
+     * ([rows]), and four round buttons: Edit, Remove (Add, in the drawer), Info and More. Edit unfolds the editor in
+     * place, More unfolds the rest. What doesn't apply where the app is simply isn't there.
+     */
+    private fun appMenu(
+        anchor: View,
+        payload: Any?,
+        app: App,
+        rows: List<View>,
+        place: String,
+        shown: (String) -> Boolean,
+    ) {
+        val locked = a.locked
+        val homeBound = payload is Item || payload is FolderChild
+        val buttons = ArrayList<Triple<String, String, () -> Unit>>()
+        val toggleEdit: () -> Unit = { toggleEditor() }
+        val toggleMore: () -> Unit = { toggleMore() }
+        stayOpen += toggleEdit
+        stayOpen += toggleMore
+        if (!(locked && homeBound)) buttons += Triple("edit", a.getString(R.string.edit), toggleEdit)
+        when {
+            payload is Item && !locked -> buttons += Triple("close", a.getString(R.string.remove)) { a.removeItem(payload); a.render() }
+            payload is FolderChild && !locked -> buttons += Triple("close", a.getString(R.string.remove)) { a.removeFromFolder(payload) }
+            payload is GroupChild -> buttons += Triple("close", a.getString(R.string.remove)) { a.removeFromGroup(payload) }
+            payload is App && !locked -> buttons += Triple("add", a.getString(R.string.menu_add)) { a.addToHome(app) }
+            locked && homeBound -> buttons += Triple("unlock", a.getString(R.string.unlock)) { a.layoutLock.ask() }
+        }
+        buttons += Triple("info", a.getString(R.string.app_info)) {
+            runCatching { a.launcherApps.startAppDetailsActivity(app.info.componentName, app.info.user, null, null) }
+        }
+        // More: what is left, as rows; the store and uninstall side by side at the bottom.
+        val more = ArrayList<Triple<String, String, () -> Unit>>()
+        val favourites = a.store.strings("favourites")
+        if (payload is App || payload is GroupChild)
+            more += Triple("pin", a.getString(if (app.key in favourites) R.string.menu_unpin_favourite else R.string.menu_pin_favourite)) {
+                val now = a.store.strings("favourites").toMutableList()
+                if (app.key in now) now -= app.key else now += app.key
+                a.store.putStrings("favourites", now)
+                a.drawerOrNull?.let { d -> if (d.visible) d.refresh() else d.invalidate() }
+            }
+        if (payload is GroupChild && !locked) more += Triple("add", a.getString(R.string.menu_add)) { a.addToHome(app) }
+        if (!locked && shown("widgets") && a.widgetFlow.hasWidgets(app))
+            more += Triple("widgets", a.getString(R.string.widgets)) { a.widgetFlow.pickWidget(app.pkg, user = app.info.user) }
+        if (shown("saveApk")) more += Triple("archive", a.getString(R.string.save_apk)) { saveApk(app) }
+        val hidden = app.key in a.repo.spaces.hidden
+        if (hidden || shown("hide"))
+            more += Triple(if (hidden) "show" else "hide", a.getString(if (hidden) R.string.unhide else R.string.hide)) {
+                toggleHidden(app.key)
+            }
+        if (payload is App || payload is GroupChild) more += Triple("tabs", a.getString(R.string.menu_group)) { a.addToGroup(app.key) }
+        // From the frequent row: keep it out of it. Anywhere else, while it's kept out: the way back.
+        val kept = app.key in a.store.unsuggested()
+        if (kept || a.drawerOrNull?.suggests(app.key) == true)
+            more += Triple(if (kept) "star" else "close", a.getString(if (kept) R.string.suggest_again else R.string.dont_suggest)) {
+                suggest(app, kept)
+            }
+        val store = if (shown("store")) storePage(app) else null
+        val uninstall = shown("uninstall") && !isSystemApp(app)
+        if (more.isNotEmpty() || store != null || uninstall) buttons += Triple("more", a.getString(R.string.menu_more), toggleMore)
+        val at =
+            screenRect(anchor).apply {
+                screenRect((anchor as? IconView)?.image ?: anchor).let {
+                    left = it.left
+                    right = it.right
+                }
+            }
+        a.holdRing.end()
+        val grow = showMenu(at, anchorView = (anchor as? IconView)?.image ?: anchor) {
+            addView(appHeader(app))
+            addView(hairline())
+            rows.forEachIndexed { i, r ->
+                if (i > 0 && a.looks.str("popupStyle") == "separate") addView(hairline())
+                addView(r)
+            }
+            if (rows.isNotEmpty()) addView(hairline())
+            addTiles(buttons, 4)
+            editorBox = inlineEditor(payload, app).also { addView(it) }
+            moreBox =
+                LinearLayout(a).apply {
+                    orientation = LinearLayout.VERTICAL
+                    visibility = View.GONE
+                    addView(hairline())
+                    more.forEach { (sym, title, click) ->
+                        addView(a.listItem(a.symbol(sym, actionInk(sym, a.m3.onSurfaceVariant)), title, dense = true) {
+                            closeMenu()
+                            click()
+                        })
+                    }
+                    if (store != null || uninstall) {
+                        val pair =
+                            LinearLayout(a).apply {
+                                val p = (10 * a.dp).toInt()
+                                setPadding(p, (4 * a.dp).toInt(), p, (4 * a.dp).toInt())
+                            }
+                        fun half(sym: String, title: String, click: () -> Unit) =
+                            pill(sym, title, click).also { pair.addView(it, LinearLayout.LayoutParams(0, -2, 1f)) }
+                        if (store != null) half("download", a.getString(R.string.tile_store)) { startAny(store) }
+                        if (uninstall) half("delete", a.getString(R.string.uninstall)) { a.uninstall(app) }
+                        addView(pair)
+                    }
+                }
+                .also { addView(it) }
+        }
+        growMenu = grow
+    }
+
+    /** A home folder's menu: its icon and name, then Edit, Remove and More (its own actions), as an app's. */
+    private fun folderMenu(anchor: View, item: Item, rows: List<View>) {
+        val buttons = ArrayList<Triple<String, String, () -> Unit>>()
+        val toggleEdit: () -> Unit = { toggleEditor() }
+        val toggleMore: () -> Unit = { toggleMore() }
+        stayOpen += toggleEdit
+        stayOpen += toggleMore
+        buttons += Triple("edit", a.getString(R.string.edit), toggleEdit)
+        buttons += Triple("close", a.getString(R.string.remove)) { a.removeItem(item); a.render() }
+        val more = a.folderActions(item)
+        if (more.isNotEmpty()) buttons += Triple("more", a.getString(R.string.menu_more), toggleMore)
+        val at =
+            screenRect(anchor).apply {
+                screenRect((anchor as? IconView)?.image ?: anchor).let {
+                    left = it.left
+                    right = it.right
+                }
+            }
+        a.holdRing.end()
+        growMenu =
+            showMenu(at, anchorView = (anchor as? IconView)?.image ?: anchor) {
+                addView(
+                    LinearLayout(a).apply {
+                        gravity = Gravity.CENTER_VERTICAL
+                        val h = (16 * a.dp).toInt()
+                        setPadding(h, (6 * a.dp).toInt(), h, (6 * a.dp).toInt())
+                        addView(
+                            ImageView(a).apply { setImageDrawable(a.folderIcon(item.children, item.label)) },
+                            LinearLayout.LayoutParams((40 * a.dp).toInt(), (40 * a.dp).toInt()).apply { marginEnd = (12 * a.dp).toInt() },
+                        )
+                        addView(
+                            a.text(item.label.ifEmpty { a.getString(R.string.folder) }, 16f, a.m3.onSurface, medium = true).apply {
+                                maxLines = 1
+                                ellipsize = android.text.TextUtils.TruncateAt.END
+                            },
+                            LinearLayout.LayoutParams(0, -2, 1f),
+                        )
+                    },
+                )
+                addView(hairline())
+                addTiles(buttons, 4)
+                editorBox = inlineEditor(item, null).also { addView(it) }
+                moreBox =
+                    LinearLayout(a).apply {
+                        orientation = LinearLayout.VERTICAL
+                        visibility = View.GONE
+                        addView(hairline())
+                        more.forEach { (sym, title, click) ->
+                            addView(a.listItem(a.symbol(sym, actionInk(sym, a.m3.onSurfaceVariant)), title, dense = true) {
+                                closeMenu()
+                                click()
+                            })
+                        }
+                    }
+                        .also { addView(it) }
+            }
+    }
+
+    /** Tiles that keep the menu open when tapped (Edit and More unfold inside it). */
     private val stayOpen = HashSet<() -> Unit>()
 
-    /** The inline editor under the tiles of the open app menu, and the way to make the menu fit it. */
+    /** What unfolds inside the open menu: the editor and the "More" rows, and the way to make the menu fit them. */
     private var editorBox: View? = null
+    private var moreBox: View? = null
     private var growMenu: () -> Unit = {}
 
-    private fun toggleEditor(app: App) {
-        val box = editorBox ?: return a.editApp(app).also { closeMenu() }
+    private fun toggleEditor() {
+        val box = editorBox ?: return
+        moreBox?.visibility = View.GONE
         box.visibility = if (box.visibility == View.VISIBLE) View.GONE else View.VISIBLE
         growMenu()
     }
 
-    /** A name field, an icon button and Save, hidden until "Edit" is tapped. */
-    private fun editorFor(app: App): View =
+    private fun toggleMore() {
+        val box = moreBox ?: return
+        editorBox?.visibility = View.GONE
+        box.visibility = if (box.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        growMenu()
+    }
+
+    /**
+     * The editor of an app or a folder, hidden until Edit is tapped: its icon and name, "More options" for the rest
+     * (swipes, night icon, badge, animations), Reset and Save. The same panel as the Edit sheet, in the menu.
+     */
+    private fun inlineEditor(payload: Any?, app: App?): View =
         LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
             visibility = View.GONE
-            val pad = (14 * a.dp).toInt()
-            setPadding(pad, (4 * a.dp).toInt(), pad, pad)
-            addView(hairline().apply { (layoutParams as LinearLayout.LayoutParams).setMargins(-pad, 0, -pad, (10 * a.dp).toInt()) })
-            val name = a.field(a.repo.label(app), app.info.label.toString())
-            addView(name)
-            val buttons =
-                LinearLayout(a).apply {
-                    gravity = Gravity.CENTER_VERTICAL
-                    setPadding(0, (10 * a.dp).toInt(), 0, 0)
+            val pad = (16 * a.dp).toInt()
+            setPadding(pad, 0, pad, (10 * a.dp).toInt())
+            val into: (EditBody, () -> Unit) -> Unit = { body, save ->
+                addView(hairline().apply { (layoutParams as LinearLayout.LayoutParams).setMargins(-pad, (6 * a.dp).toInt(), -pad, (10 * a.dp).toInt()) })
+                addView(body.header)
+                if (body.hasRows()) {
+                    val rows = body.rows
+                    rows.visibility = View.GONE
+                    val toggle =
+                        a.text(a.getString(R.string.more_options), 14f, a.m3.primary, medium = true).apply {
+                            setPadding(0, (12 * a.dp).toInt(), 0, (8 * a.dp).toInt())
+                            setOnClickListener {
+                                val open = rows.visibility != View.VISIBLE
+                                rows.visibility = if (open) View.VISIBLE else View.GONE
+                                text = a.getString(if (open) R.string.menu_less_options else R.string.more_options)
+                                growMenu()
+                            }
+                        }
+                    addView(toggle)
+                    // The rows carry their own 16 dp inset: pulled out to the menu's edges.
+                    addView(rows, LinearLayout.LayoutParams(-1, -2).apply { setMargins(-pad, 0, -pad, 0) })
                 }
-            buttons.addView(
-                a.text(a.getString(R.string.icon), 14f, a.m3.primary, medium = true).apply {
-                    setPadding(0, (10 * a.dp).toInt(), (16 * a.dp).toInt(), (10 * a.dp).toInt())
-                    setOnClickListener {
-                        closeMenu()
-                        a.pickIcon(preview = a.appIconPreview(app), current = a.appIconValue(app)) { icon -> a.updateAppCustom(app, icon = icon) }
-                    }
-                },
-            )
-            buttons.addView(
-                a.text(a.getString(R.string.more_options), 14f, a.m3.primary, medium = true).apply {
-                    setPadding(0, (10 * a.dp).toInt(), 0, (10 * a.dp).toInt())
-                    setOnClickListener {
-                        closeMenu()
-                        a.editApp(app)
-                    }
-                },
-                LinearLayout.LayoutParams(0, -2, 1f),
-            )
-            buttons.addView(
-                a.tonalButton(a.getString(R.string.save)) {
-                    closeMenu()
-                    a.updateAppCustom(app, label = name.text.toString().trim())
-                },
-            )
-            addView(buttons)
+                addView(
+                    LinearLayout(a).apply {
+                        setPadding(0, (10 * a.dp).toInt(), 0, 0)
+                        addView(
+                            a.tonalButton(a.getString(R.string.reset)) { body.reset() },
+                            LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = (8 * a.dp).toInt() },
+                        )
+                        addView(
+                            a.tonalButton(a.getString(R.string.save)) {
+                                closeMenu()
+                                save()
+                            },
+                            LinearLayout.LayoutParams(0, -2, 1f),
+                        )
+                    },
+                )
+            }
+            when {
+                payload is Item -> a.editItem(payload, into = into)
+                payload is FolderChild ->
+                    a.editItem(
+                        payload.child,
+                        swipes = false,
+                        replace = { new ->
+                            // Into the folder as it is now, at the place the child holds now.
+                            a.folderOf(payload)?.let { f ->
+                                f.children.indexOf(payload.child).takeIf { it >= 0 }?.let { j ->
+                                    a.setFolderChildren(f, f.children.toMutableList().apply { set(j, new) })
+                                }
+                            }
+                        },
+                        into = into,
+                    )
+                app != null -> a.editApp(app, into = into)
+            }
         }
 
     /** The open long-press or home menu, an overlay inside this window. */
@@ -703,7 +853,7 @@ class HomeMenus(private val a: MainActivity) {
             }
         }
 
-    /** [app]'s icon, name, and "version · size" (when the system gives them). */
+    /** [app]'s icon and name on top of its menu. */
     private fun appHeader(app: App): View =
         LinearLayout(a).apply {
             gravity = Gravity.CENTER_VERTICAL
@@ -715,26 +865,10 @@ class HomeMenus(private val a: MainActivity) {
                     marginEnd = (12 * a.dp).toInt()
                 },
             )
-            val version = runCatching { a.packageManager.getPackageInfo(app.pkg, 0).versionName }.getOrNull()
-            val size =
-                runCatching {
-                        android.text.format.Formatter.formatShortFileSize(
-                            a,
-                            java.io.File(app.info.applicationInfo.sourceDir).length(),
-                        )
-                    }
-                    .getOrNull()
-            val detail = listOfNotNull(version?.takeIf { it.isNotBlank() }?.let { "v$it" }, size).joinToString(" · ")
             addView(
-                LinearLayout(a).apply {
-                    orientation = LinearLayout.VERTICAL
-                    addView(
-                        a.text(a.repo.label(app), 16f, a.m3.onSurface, medium = true).apply {
-                            maxLines = 1
-                            ellipsize = android.text.TextUtils.TruncateAt.END
-                        },
-                    )
-                    if (detail.isNotEmpty()) addView(a.text(detail, 12f, a.m3.onSurfaceVariant))
+                a.text(a.repo.label(app), 16f, a.m3.onSurface, medium = true).apply {
+                    maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
                 },
                 LinearLayout.LayoutParams(0, -2, 1f),
             )
