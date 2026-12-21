@@ -17,6 +17,8 @@ import com.n4ssd.kairolauncher.model.searchTemplate
 import com.n4ssd.kairolauncher.panel
 import com.n4ssd.kairolauncher.ui.PANEL_RADIUS
 import com.n4ssd.kairolauncher.ui.field
+import com.n4ssd.kairolauncher.ui.listItem
+import com.n4ssd.kairolauncher.ui.symbol
 import com.n4ssd.kairolauncher.ui.legend
 import com.n4ssd.kairolauncher.ui.rounded
 import com.n4ssd.kairolauncher.ui.text
