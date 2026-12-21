@@ -1525,5 +1525,5 @@
     <string name="set_dropSettle">Icons settle with a small bounce</string>
     <string name="set_dropSettle_info">When you drop an icon or widget it settles with a slight bounce</string>
     <string name="set_smoothHz">Maximum smoothness</string>
-    <string name="set_smoothHz_info">Asks for the screen's highest refresh rate (120 Hz) while animating. Uses a little more battery</string>
+    <string name="set_smoothHz_info">Asks for the screen\'s highest refresh rate (120 Hz) while animating. Uses a little more battery</string>
 </resources>
