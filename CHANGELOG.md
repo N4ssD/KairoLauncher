@@ -5,6 +5,10 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.9.3
+- Fermeture d'un dossier (Aimant, Aspiration) : la fenêtre ne reste plus vide et immobile. Elle se resserre vers
+  l'icône en même temps que les applis y entrent, puis s'efface sur la dernière moitié.
+
 ## 1.9.2
 - Menus d'appui long et de l'aperçu des écrans : fermeture à leur place, comme les dossiers, pour que le verre flouté
   ne disparaisse pas avant la fin.

@@ -744,6 +744,24 @@ private fun MainActivity.pullIntoIcon(card: View, grid: ViewGroup, anchor: Rect,
             )
             start()
         }
+    /**
+     * The window, its name and its menu button draw in towards the icon along with the apps (nothing sits there empty),
+     * and fade over the last half. [longest] is when the last app lands; the window is gone a little after it. The icon
+     * is the scale's fixed point, so the apps still land on it.
+     */
+    fun followIcons(longest: Long) {
+        val r = homeMenus.screenRect(card)
+        card.pivotX = ax - r.left
+        card.pivotY = ay - r.top
+        val total = longest + (180 * k).toLong()
+        val ease = android.view.animation.PathInterpolator(0.65f, 0f, 0.35f, 1f)
+        finishAfter((total / k).toLong()) { p ->
+            val s = 1f - 0.82f * ease.getInterpolation(p)
+            card.scaleX = s
+            card.scaleY = s
+            card.alpha = 1f - ((p - 0.55f) / 0.45f).coerceIn(0f, 1f)
+        }
+    }
     if (style == "drop") {
         // The window swells into a drop, stretches as it falls onto the icon, and is gone into it.
         val r = homeMenus.screenRect(card)
@@ -788,10 +806,7 @@ private fun MainActivity.pullIntoIcon(card: View, grid: ViewGroup, anchor: Rect,
                 .start()
             longest = maxOf(longest, delay + dur)
         }
-        // The window, its name and its menu button stay until the last app has landed, then go.
-        val fade = (180 * k).toLong()
-        card.animate().alpha(0f).setStartDelay(longest).setDuration(fade).start()
-        finishAfter(((longest + fade) / k).toLong())
+        followIcons(longest)
     } else if (style == "ripple") {
         // The window dissolves while a ring spreads out from the icon.
         val host = card.parent as? ViewGroup
@@ -865,10 +880,7 @@ private fun MainActivity.pullIntoIcon(card: View, grid: ViewGroup, anchor: Rect,
                 .start()
             longest = maxOf(longest, delay + (260 * k).toLong())
         }
-        // The window, its name and its menu button stay until the last app has landed, then go.
-        val fade = (180 * k).toLong()
-        card.animate().alpha(0f).setStartDelay(longest).setDuration(fade).start()
-        finishAfter(((longest + fade) / k).toLong())
+        followIcons(longest)
     }
 }
 
