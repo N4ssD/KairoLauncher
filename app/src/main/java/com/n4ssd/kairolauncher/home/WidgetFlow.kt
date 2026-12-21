@@ -34,6 +34,7 @@ import com.n4ssd.kairolauncher.ui.legend
 import com.n4ssd.kairolauncher.ui.listItem
 import com.n4ssd.kairolauncher.ui.onHold
 import com.n4ssd.kairolauncher.ui.pressable
+import com.n4ssd.kairolauncher.ui.rounded
 import com.n4ssd.kairolauncher.ui.searchField
 import com.n4ssd.kairolauncher.ui.seedWidgetColors
 import com.n4ssd.kairolauncher.ui.symbol
