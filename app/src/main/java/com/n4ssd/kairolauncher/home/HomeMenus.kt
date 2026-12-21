@@ -702,7 +702,22 @@ class HomeMenus(private val a: MainActivity) {
     fun homeOverview(animate: Boolean = true) {
         closeMenu()
         val row = LinearLayout(a)
-        homeButtons(row)
+        // The main buttons sit in a row of four, and More is a link under them, as in Samsung's page editor.
+        val more =
+            a.text(a.getString(R.string.home_more), 14f, a.looks.color("labelColor")).apply {
+                gravity = Gravity.CENTER
+                minHeight = (48 * a.dp).toInt()
+                setPadding((24 * a.dp).toInt(), 0, (24 * a.dp).toInt(), 0)
+                background = a.pressable(null, 24 * a.dp, a.looks.color("labelColor"))
+            }
+        val column =
+            LinearLayout(a).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                addView(row, LinearLayout.LayoutParams(-1, -2))
+                addView(more, LinearLayout.LayoutParams(-2, -2))
+            }
+        homeButtons(row, more)
         val shade =
             FrameLayout(a).apply {
                 // Off the buttons, touches go to the shrunk pages: swipe between them, tap one to open it, hold one to
@@ -713,7 +728,7 @@ class HomeMenus(private val a: MainActivity) {
                     true
                 }
                 addView(
-                    row,
+                    column,
                     FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply {
                         val p = (16 * a.dp).toInt()
                         setMargins(p, 0, p, a.insets.bottom + (24 * a.dp).toInt())
@@ -729,18 +744,20 @@ class HomeMenus(private val a: MainActivity) {
                 if (a.drag.homeState == HomeState.OVERVIEW) a.drag.setHomeState(HomeState.NORMAL)
             },
         )
-        row.measure(
+        column.measure(
             View.MeasureSpec.makeMeasureSpec(a.root.width - (32 * a.dp).toInt(), View.MeasureSpec.EXACTLY),
             View.MeasureSpec.UNSPECIFIED,
         )
-        a.drag.springBottom = row.measuredHeight + a.insets.bottom + (24 * a.dp).toInt()
+        a.drag.springBottom = column.measuredHeight + a.insets.bottom + (24 * a.dp).toInt()
         a.root.tick()
         a.drag.setHomeState(HomeState.OVERVIEW, animate)
         a.drag.springBottom = 0
     }
 
     /** [homeOverview]'s main buttons, into [row]. */
-    private fun homeButtons(row: LinearLayout): Unit =
+    private fun homeButtons(row: LinearLayout, more: View): Unit {
+        more.setOnClickListener { homeMore(row, more) }
+        more.visibility = View.VISIBLE
         fillHomeRow(
             row,
             listOf(
@@ -760,20 +777,21 @@ class HomeMenus(private val a: MainActivity) {
                         closeMenu()
                         a.showSettings()
                     },
-                    Triple("more", a.getString(R.string.home_more)) { homeMore(row) },
                 )
                 .filter { !a.locked || it.first != "widgets" },
         )
+    }
 
     /**
      * More: the same row turns into Back, Shortcuts, Clock and Lock, in the same style and place, so nothing new lands
      * on the page. Back turns it into the main buttons again; an action, a tap outside or the Back key closes it all.
      */
-    private fun homeMore(row: LinearLayout): Unit =
+    private fun homeMore(row: LinearLayout, more: View): Unit {
+        more.visibility = View.INVISIBLE
         fillHomeRow(
             row,
             buildList {
-                add(Triple("back", a.getString(R.string.back)) { homeButtons(row) })
+                add(Triple("back", a.getString(R.string.back)) { homeButtons(row, more) })
                 if (!a.locked) {
                     add(
                         Triple("add", a.getString(R.string.menu_add)) {
@@ -806,6 +824,7 @@ class HomeMenus(private val a: MainActivity) {
                 )
             },
         )
+    }
 
     /** Fills [row] with [entries] as large buttons: fading in when it's new, cross-fading when it had some. */
     private fun fillHomeRow(row: LinearLayout, entries: List<Triple<String, String, () -> Unit>>) {
@@ -840,7 +859,7 @@ class HomeMenus(private val a: MainActivity) {
     private fun homeButton(sym: String, title: String, ink: Int, click: () -> Unit) =
         a.text(title, HOME_BUTTON_SP, ink).apply {
             gravity = Gravity.CENTER
-            maxLines = 1
+            maxLines = 2
             ellipsize = android.text.TextUtils.TruncateAt.END
             compoundDrawablePadding = (8 * a.dp).toInt()
             setCompoundDrawablesWithIntrinsicBounds(null, a.symbol(sym, ink, 32f), null, null)
@@ -1193,7 +1212,7 @@ class HomeMenus(private val a: MainActivity) {
     }
 }
 
-private const val HOME_BUTTON_SP = 13f
+private const val HOME_BUTTON_SP = 14f
 
 /**
  * One text size for a row of labels: [sp], or less until the widest of [widths] (measured at [sp]) fits [avail], in
