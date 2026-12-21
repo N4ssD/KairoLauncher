@@ -1436,4 +1436,9 @@
     <string name="folderClose_morph">Retour dans l’icône (comme avant)</string>
     <string name="set_folderKeepIcon">Garder l’icône visible</string>
     <string name="set_folderKeepIcon_info">L’icône reste sur l’accueil pendant que le dossier est ouvert (pas avec « Retour dans l’icône »)</string>
+    <string name="theme_home">Accueil</string>
+    <string name="theme_style">Style</string>
+    <string name="theme_behaviour">Comportement</string>
+    <string name="set_homeGroups">Réglages par thèmes</string>
+    <string name="set_homeGroups_info">Titres Accueil, Style et Comportement sur la page d’accueil des réglages ; désactivé : une seule liste</string>
 </resources>

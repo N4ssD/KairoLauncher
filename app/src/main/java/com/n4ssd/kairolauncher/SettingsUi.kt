@@ -768,11 +768,17 @@ private fun SettingsActivity.settingsHome(page: LinearLayout): (String) -> Unit 
                 showPage(name)
             }
         }
-    panel(
-        list,
-        getString(R.string.settings),
-        listOf(HOME, DRAWER, FOLDERS, LOOK, SEARCH_GROUP, GESTURES, NOW, BADGES).map(::category),
-    )
+    if (looks.on("homeGroups")) {
+        // By theme: where things sit, how they look, how they react.
+        panel(list, getString(R.string.theme_home), listOf(HOME, DRAWER, FOLDERS).map(::category))
+        panel(list, getString(R.string.theme_style), listOf(LOOK, BADGES, NOW).map(::category))
+        panel(list, getString(R.string.theme_behaviour), listOf(GESTURES, SEARCH_GROUP).map(::category))
+    } else
+        panel(
+            list,
+            getString(R.string.settings),
+            listOf(HOME, DRAWER, FOLDERS, LOOK, SEARCH_GROUP, GESTURES, NOW, BADGES).map(::category),
+        )
     panel(
         list,
         getString(R.string.panel_launcher),

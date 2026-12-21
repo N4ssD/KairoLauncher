@@ -923,6 +923,7 @@ val LOOKS =
         // The settings' top bar: see-through, the page scrolls under it and fades out of view (SettingsUi.kt).
         onOff(LOOK, "barFade", R.string.set_barFade, true, R.string.set_barFade_info),
         percent(LOOK, "barFadeAlpha", R.string.set_barFadeAlpha, "90"),
+        onOff(LOOK, "homeGroups", R.string.set_homeGroups, true, R.string.set_homeGroups_info),
         Choice(
             LOOK,
             "touchAnim",
@@ -1200,7 +1201,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                 R.string.sec_colors_night to listOf("accent", "@colors", "nightMode+nightStart+nightEnd"),
                 R.string.sec_motion_blur to listOf("launchAnim", "wiggle", "blur"),
                 R.string.sec_icon_anim to listOf("iconAnim", "iconAnimTarget", "iconAnimPower", "touchAnim"),
-                R.string.sec_bar to listOf("barFade", "barFadeAlpha"),
+                R.string.sec_bar to listOf("barFade", "barFadeAlpha", "homeGroups"),
                 R.string.sec_popups to
                     listOf("popupShortcuts", "popupNotifications", "popupStyle", "popupItems", "dragZoom", "undoBar"),
             ),

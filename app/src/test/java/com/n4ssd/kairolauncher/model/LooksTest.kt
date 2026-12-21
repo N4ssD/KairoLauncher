@@ -254,7 +254,9 @@ class LooksTest {
         // 2026-12-21.
         // 168 for how a folder closes (Spring, Pull in, Morph) and keeping its icon in view: the owner's "Jaime bien le
         // 1 et 2, rajoute une option pour choisir", 2026-12-21.
-        const val SETTINGS_BUDGET = 168
+        // 169 for the settings home grouped by theme (Home, Style, Behavior), switchable: the owner's "Ok teste la B",
+        // 2026-12-21.
+        const val SETTINGS_BUDGET = 169
         const val MAX_SECTION_ROWS = 8
     }
 

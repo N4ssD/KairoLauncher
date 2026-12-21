@@ -313,7 +313,8 @@
         {
           "keys": [
             "barFade",
-            "barFadeAlpha"
+            "barFadeAlpha",
+            "homeGroups"
           ],
           "title": "Settings bar"
         }
@@ -6186,6 +6187,26 @@
             "90",
             "100"
           ]
+        },
+        "homeGroups": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Look & feel. Values: on (On), off (Off).",
+          "title": "Settings by theme"
         },
         "searchBest": {
           "default": "on",

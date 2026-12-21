@@ -1456,4 +1456,9 @@
     <string name="folderClose_morph">Back into the icon</string>
     <string name="set_folderKeepIcon">Keep the icon in view</string>
     <string name="set_folderKeepIcon_info">The icon stays on the home screen while the folder is open (not with Back into the icon)</string>
+    <string name="theme_home">Home</string>
+    <string name="theme_style">Style</string>
+    <string name="theme_behaviour">Behavior</string>
+    <string name="set_homeGroups">Settings by theme</string>
+    <string name="set_homeGroups_info">Home, Style and Behavior headings on the settings home; off shows one single list</string>
 </resources>
