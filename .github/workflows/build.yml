@@ -56,6 +56,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Kairo Launcher ${{ steps.version.outputs.name }} (dernière version)
-          body: "Dernière version, compilée le ${{ github.event.head_commit.timestamp || 'à la demande' }}. Désinstalle l'ancienne version avant d'installer, et fais une sauvegarde dans l'appli avant."
+          name: Kairo Launcher ${{ steps.version.outputs.name }} · build ${{ github.run_number }} (dernière version)
+          body: "Version ${{ steps.version.outputs.name }}, build ${{ github.run_number }} (affichés en bas de la page d'accueil des réglages). Compilée le ${{ github.event.head_commit.timestamp || 'à la demande' }}. Désinstalle l'ancienne version avant d'installer, et fais une sauvegarde dans l'appli avant."
           files: KairoLauncher.apk

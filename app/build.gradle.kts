@@ -342,8 +342,12 @@ android {
         applicationId = "com.n4ssd.kairolauncher"
         minSdk = 26
         targetSdk = 36
-        versionCode = 42
-        versionName = "1.0.0"
+        // Le numéro de version se change à la main (voir CHANGELOG.md) ; le numéro de compilation vient de GitHub et monte
+        // à chaque compilation : il s'affiche dans les réglages et dans la publication pour savoir quelle version on a.
+        val build = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0
+        versionCode = 100 + build
+        versionName = "1.2.0"
+        versionNameSuffix = if (build > 0) " (build $build)" else ""
         // On-device gesture check (app/src/androidTest); a plain Instrumentation, no test libraries.
         testInstrumentationRunner = "com.n4ssd.kairolauncher.DeviceCheck"
     }

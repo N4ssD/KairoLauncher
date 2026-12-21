@@ -71,3 +71,7 @@ docs/schema/                       schéma JSON des sauvegardes
 Un réglage est un `Choice` dans `model/Looks.kt`, classé dans `SECTIONS`. Chaque réglage a ses chaînes (anglais et
 français), son entrée dans `docs/schema/kairo-backup-2.json` et, s'il change selon l'écran, sa clé dans `SCREEN_KEYS`
 (`model/Screens.kt`). Les tests (`SchemaTest`, `LooksTest`, `StringsTest`) vérifient la cohérence.
+
+## Versions
+
+La version et le numéro de build sont affichés en bas de la page d'accueil des réglages. Ce qui change à chaque version est dans [CHANGELOG.md](CHANGELOG.md).
