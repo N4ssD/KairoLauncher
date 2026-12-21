@@ -1399,4 +1399,11 @@
     <string name="wallpaper_system">Wallpaper and style (phone)</string>
     <string name="wallpaper_live">Animated wallpapers</string>
     <string name="wallpaper_set">Wallpaper changed</string>
+    <string name="wallpaper_hint">Move and zoom to centre the picture</string>
+    <string name="wallpaper_both">Home and lock screens</string>
+    <string name="wallpaper_home">Home screen</string>
+    <string name="wallpaper_lock">Lock screen</string>
+    <string name="wallpaper_center">Centre</string>
+    <string name="wallpaper_apply">Set</string>
+    <string name="wallpaper_unreadable">This picture can’t be read</string>
 </resources>

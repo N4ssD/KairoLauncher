@@ -1379,4 +1379,11 @@
     <string name="wallpaper_system">Fond d’écran et style (téléphone)</string>
     <string name="wallpaper_live">Fonds d’écran animés</string>
     <string name="wallpaper_set">Fond d’écran changé</string>
+    <string name="wallpaper_hint">Déplace et zoome pour centrer l’image</string>
+    <string name="wallpaper_both">Accueil et verrouillage</string>
+    <string name="wallpaper_home">Accueil</string>
+    <string name="wallpaper_lock">Verrouillage</string>
+    <string name="wallpaper_center">Centrer</string>
+    <string name="wallpaper_apply">Appliquer</string>
+    <string name="wallpaper_unreadable">Impossible de lire cette image</string>
 </resources>

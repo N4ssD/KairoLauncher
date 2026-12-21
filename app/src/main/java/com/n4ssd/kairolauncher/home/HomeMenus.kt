@@ -1087,55 +1087,8 @@ class HomeMenus(private val a: MainActivity) {
         }
     }
 
-    /** A small window, centred on the screen in use: your images, the phone's picker, or the animated wallpapers. */
-    private fun wallpaperChoice() {
-        val labels =
-            arrayOf(
-                a.getString(R.string.wallpaper_images),
-                a.getString(R.string.wallpaper_system),
-                a.getString(R.string.wallpaper_live),
-            )
-        android.app.AlertDialog.Builder(a)
-            .setTitle(R.string.wallpaper)
-            .setItems(labels) { _, which ->
-                when (which) {
-                    0 -> a.pickImage(::setWallpaperFrom)
-                    1 -> openWallpaperPicker()
-                    else ->
-                        runCatching {
-                                a.startActivity(
-                                    Intent(android.app.WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER)
-                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                )
-                            }
-                            .onFailure { a.toast(R.string.no_app_handles) }
-                }
-            }
-            .show()
-    }
-
-    /** An image of the gallery as wallpaper: through the system's crop screen, or straight in when it has none. */
-    private fun setWallpaperFrom(uri: android.net.Uri) {
-        val wm = android.app.WallpaperManager.getInstance(a)
-        val cropped =
-            runCatching {
-                    a.startActivity(
-                        wm.getCropAndSetWallpaperIntent(uri)
-                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    )
-                }
-                .isSuccess
-        if (cropped) return
-        Thread {
-                val done =
-                    runCatching {
-                            a.contentResolver.openInputStream(uri)?.use { wm.setStream(it) }
-                        }
-                        .isSuccess
-                a.runOnUiThread { a.toast(if (done) R.string.wallpaper_set else R.string.no_app_handles) }
-            }
-            .start()
-    }
+    /** As Nova: pick a picture, then move and zoom it under the screen's frame before setting it. */
+    private fun wallpaperChoice() = a.pickImage(a::editWallpaper)
 
     /**
      * The phone's own wallpaper picker (Samsung's "Fond d'écran et style", Pixel's, AOSP's), straight to its images,
