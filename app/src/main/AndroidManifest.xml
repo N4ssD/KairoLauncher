@@ -4,6 +4,7 @@
 
     <!-- Swipe down on home opens the notification shade. -->
     <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
 
     <!-- Uninstall from the long-press menu or drop target (the system asks the user to confirm). -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />

@@ -1375,4 +1375,8 @@
     <string name="subgrid_off">Cellules entières</string>
     <string name="subgrid_on">Demi-cellules</string>
     <string name="subgrid_fine">Quarts de cellule</string>
+    <string name="wallpaper_images">Mes images</string>
+    <string name="wallpaper_system">Fond d’écran et style (téléphone)</string>
+    <string name="wallpaper_live">Fonds d’écran animés</string>
+    <string name="wallpaper_set">Fond d’écran changé</string>
 </resources>

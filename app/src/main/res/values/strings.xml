@@ -1395,4 +1395,8 @@
     <string name="subgrid_off">Whole cells</string>
     <string name="subgrid_on">Half cells</string>
     <string name="subgrid_fine">Quarter cells</string>
+    <string name="wallpaper_images">My pictures</string>
+    <string name="wallpaper_system">Wallpaper and style (phone)</string>
+    <string name="wallpaper_live">Animated wallpapers</string>
+    <string name="wallpaper_set">Wallpaper changed</string>
 </resources>
