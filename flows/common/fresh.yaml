@@ -1,0 +1,9 @@
+# Start from a fresh install's layout (Gmail, Photos, the Kairo settings icon; Phone, Messages, Maps, Chrome, Camera dock).
+# Wipes Kairo's data: only for flows tagged "edits", which run on the emulators, where Kairo is the home app.
+# Home restarts it; launchApp would go through the hand-off to home, which on Android 11 leaves the last app in front.
+appId: com.n4ssd.kairolauncher
+---
+- clearState
+- pressKey: Home
+- waitForAnimationToEnd
+- runFlow: welcome.yaml

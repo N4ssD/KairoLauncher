@@ -1,0 +1,67 @@
+package com.n4ssd.kairolauncher.ui
+
+import android.view.View
+import com.n4ssd.kairolauncher.MainActivity
+
+private var semFailed = false
+
+/** Samsung's view blur: SemBlurInfo.Builder(mode), its setters and build(), and View.semSetBlurInfo. */
+private class SemBlur(
+    val builder: java.lang.reflect.Constructor<*>,
+    val mode: Int,
+    val radius: java.lang.reflect.Method,
+    val color: java.lang.reflect.Method,
+    val corner: java.lang.reflect.Method,
+    val build: java.lang.reflect.Method,
+    val set: java.lang.reflect.Method,
+)
+
+// ponytail: One UI's private API through reflection (One UI turns Android's own cross-window blur off). If an update
+// renames it, SEM_BLUR is null and panels fall back to the denser tint.
+private val SEM_BLUR: SemBlur? by lazy {
+    runCatching {
+        val info = Class.forName("android.view.SemBlurInfo")
+        val b = Class.forName("android.view.SemBlurInfo\$Builder")
+        SemBlur(
+            b.getConstructor(Int::class.javaPrimitiveType),
+            info.getField("BLUR_MODE_WINDOW").getInt(null),
+            b.getMethod("setRadius", Int::class.javaPrimitiveType),
+            b.getMethod("setBackgroundColor", Int::class.javaPrimitiveType),
+            b.getMethod("setBackgroundCornerRadius", Float::class.javaPrimitiveType),
+            b.getMethod("build"),
+            View::class.java.getMethod("semSetBlurInfo", info),
+        )
+    }
+        .getOrNull()
+}
+
+/**
+ * Frosts this view on Samsung phones: what's behind it, wallpaper included, blurred by [radius] px under a [tint],
+ * clipped to [corner]. [radius] 0 removes it. Does nothing elsewhere.
+ */
+fun View.semBlur(radius: Int, tint: Int, corner: Float) {
+    if (semFailed) return
+    val s = SEM_BLUR ?: return
+    runCatching {
+        s.set.invoke(
+            this,
+            if (radius <= 0) null
+            else
+                s.builder.newInstance(s.mode).let {
+                    s.radius.invoke(it, radius)
+                    s.color.invoke(it, tint)
+                    s.corner.invoke(it, corner)
+                    s.build.invoke(it)
+                },
+        )
+    }
+        .onFailure { semFailed = true }
+}
+
+/** True when a single view (a menu card, the dock) can blur what's behind it: Samsung's view blur. */
+val MainActivity.viewBlur
+    get() =
+        looks.on("blur") &&
+            SEM_BLUR != null &&
+            !semFailed &&
+            !getSystemService(android.os.PowerManager::class.java).isPowerSaveMode

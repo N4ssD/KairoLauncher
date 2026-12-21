@@ -1,0 +1,10 @@
+# Long-press empty home space for the home menu (Wallpaper, Widgets, Settings, Pages). Retried: see drawer.yaml.
+appId: com.n4ssd.kairolauncher
+---
+- repeat:
+    times: 3
+    while:
+      notVisible: "(?i)wallpaper"
+    commands:
+      - longPressOn: { point: "50%,40%" }
+      - waitForAnimationToEnd

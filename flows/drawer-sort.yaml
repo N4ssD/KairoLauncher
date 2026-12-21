@@ -1,0 +1,19 @@
+# Sorting Z–A puts YouTube above Camera; A–Z puts it back. (Not the first app, which is missing from the accessibility tree.)
+appId: com.n4ssd.kairolauncher
+tags: [edits]
+---
+- runFlow: common/fresh.yaml
+- runFlow: common/drawer.yaml
+- tapOn: "More options"
+- tapOn: "Sort apps"
+- tapOn: "Title \\(Z–A\\)"
+# Which of a first and a last app comes first; apps the home screen doesn't have, so only the drawer's count.
+- scrollUntilVisible: { element: { text: "Calendar|YT Music" }, direction: DOWN, timeout: 90000 }
+- copyTextFrom: { text: "Calendar|YT Music", index: 0 }
+- assertTrue: ${maestro.copiedText == "YT Music"}
+- tapOn: "More options"
+- tapOn: "Sort apps"
+- tapOn: "Title \\(A–Z\\)"
+- scrollUntilVisible: { element: { text: "Calendar|YT Music" }, direction: DOWN, timeout: 90000 }
+- copyTextFrom: { text: "Calendar|YT Music", index: 0 }
+- assertTrue: ${maestro.copiedText == "Calendar"}

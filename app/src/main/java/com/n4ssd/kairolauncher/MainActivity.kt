@@ -1,0 +1,2360 @@
+package com.n4ssd.kairolauncher
+
+import android.annotation.SuppressLint
+import android.app.WallpaperManager
+import android.appwidget.AppWidgetHost
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProviderInfo
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.pm.LauncherApps
+import android.content.pm.PackageManager
+import android.content.pm.ShortcutInfo
+import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.PointF
+import android.graphics.Rect
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.os.Bundle
+import android.os.UserHandle
+import android.os.UserManager
+import android.provider.Settings
+import android.view.DragEvent
+import android.view.Gravity
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.View
+import android.view.WindowManager
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.n4ssd.kairolauncher.drawer.Drawer
+import com.n4ssd.kairolauncher.home.Badges
+import com.n4ssd.kairolauncher.home.CellLayout
+import com.n4ssd.kairolauncher.home.Depth
+import com.n4ssd.kairolauncher.home.DragController
+import com.n4ssd.kairolauncher.home.FolderFx
+import com.n4ssd.kairolauncher.home.Glance
+import com.n4ssd.kairolauncher.home.HomeChrome
+import com.n4ssd.kairolauncher.home.HomeMenus
+import com.n4ssd.kairolauncher.home.HomeRoot
+import com.n4ssd.kairolauncher.home.Indicator
+import com.n4ssd.kairolauncher.home.LayoutLock
+import com.n4ssd.kairolauncher.home.Lifetime
+import com.n4ssd.kairolauncher.home.NowAhead
+import com.n4ssd.kairolauncher.home.NowPanel
+import com.n4ssd.kairolauncher.home.OverlayHost
+import com.n4ssd.kairolauncher.home.OverlayKind
+import com.n4ssd.kairolauncher.home.PageMove
+import com.n4ssd.kairolauncher.home.WidgetFlow
+import com.n4ssd.kairolauncher.home.WidgetHostView
+import com.n4ssd.kairolauncher.home.Workspace
+import com.n4ssd.kairolauncher.home.answerClose
+import com.n4ssd.kairolauncher.home.clockView
+import com.n4ssd.kairolauncher.home.closeOverlay
+import com.n4ssd.kairolauncher.home.defaultLayout
+import com.n4ssd.kairolauncher.home.endCircle
+import com.n4ssd.kairolauncher.home.firstFreeSpot
+import com.n4ssd.kairolauncher.home.fitItems
+import com.n4ssd.kairolauncher.home.folderIcon
+import com.n4ssd.kairolauncher.home.granted
+import com.n4ssd.kairolauncher.home.markWelcome
+import com.n4ssd.kairolauncher.home.nowCards
+import com.n4ssd.kairolauncher.home.open
+import com.n4ssd.kairolauncher.home.openFolder
+import com.n4ssd.kairolauncher.home.pullNow
+import com.n4ssd.kairolauncher.home.refreshOverlay
+import com.n4ssd.kairolauncher.home.refreshWelcome
+import com.n4ssd.kairolauncher.home.reopenNow
+import com.n4ssd.kairolauncher.home.searchBar
+import com.n4ssd.kairolauncher.home.showUndo
+import com.n4ssd.kairolauncher.home.showWelcome
+import com.n4ssd.kairolauncher.home.takeCloseContract
+import com.n4ssd.kairolauncher.home.wallpaperOffset
+import com.n4ssd.kairolauncher.home.wallpaperStep
+import com.n4ssd.kairolauncher.home.welcome
+import com.n4ssd.kairolauncher.home.welcomeBack
+import com.n4ssd.kairolauncher.home.welcoming
+import com.n4ssd.kairolauncher.home.withoutFolderChild
+import com.n4ssd.kairolauncher.icons.BadgeStyle
+import com.n4ssd.kairolauncher.icons.IconStyle
+import com.n4ssd.kairolauncher.icons.IconView
+import com.n4ssd.kairolauncher.icons.Icons
+import com.n4ssd.kairolauncher.icons.accessibleActions
+import com.n4ssd.kairolauncher.importer.REPIN_SHORTCUTS
+import com.n4ssd.kairolauncher.model.ACTION_SYMBOLS
+import com.n4ssd.kairolauncher.model.App
+import com.n4ssd.kairolauncher.model.AppRepo
+import com.n4ssd.kairolauncher.model.DockBg
+import com.n4ssd.kairolauncher.model.Item
+import com.n4ssd.kairolauncher.model.LOOKS
+import com.n4ssd.kairolauncher.model.Looks
+import com.n4ssd.kairolauncher.model.NightMode
+import com.n4ssd.kairolauncher.model.PageLayout
+import com.n4ssd.kairolauncher.model.Store
+import com.n4ssd.kairolauncher.model.actionName
+import com.n4ssd.kairolauncher.model.badgeMode
+import com.n4ssd.kairolauncher.model.checked
+import com.n4ssd.kairolauncher.model.dockBg
+import com.n4ssd.kairolauncher.model.dockIndex
+import com.n4ssd.kairolauncher.model.dockPaddingOf
+import com.n4ssd.kairolauncher.model.folderSwipeOpens
+import com.n4ssd.kairolauncher.model.groups
+import com.n4ssd.kairolauncher.model.isDock
+import com.n4ssd.kairolauncher.model.keepWidgets
+import com.n4ssd.kairolauncher.model.name
+import com.n4ssd.kairolauncher.model.nightMode
+import com.n4ssd.kairolauncher.model.paddingOf
+import com.n4ssd.kairolauncher.model.pinsByApp
+import com.n4ssd.kairolauncher.model.rebindItems
+import com.n4ssd.kairolauncher.model.removeApps
+import com.n4ssd.kairolauncher.model.removePackage
+import com.n4ssd.kairolauncher.model.savesNow
+import com.n4ssd.kairolauncher.model.searchUrl
+import com.n4ssd.kairolauncher.settings.saveGroups
+import com.n4ssd.kairolauncher.ui.blend
+import com.n4ssd.kairolauncher.ui.housing
+import com.n4ssd.kairolauncher.ui.housingFace
+import com.n4ssd.kairolauncher.ui.onHold
+import com.n4ssd.kairolauncher.ui.semBlur
+import com.n4ssd.kairolauncher.ui.viewBlur
+import com.n4ssd.kairolauncher.ui.well
+
+/**
+ * Drag payload for an item dragged out of a home-screen folder: an item inside the home folder on cell ([page], [x],
+ * [y]). The child itself and the folder's cell, not a copy of the folder and a position in it: a rename, sort or
+ * uninstall since would leave those pointing at the wrong thing.
+ */
+class FolderChild(val page: Int, val x: Int, val y: Int, val child: Item)
+
+/** Drag payload for an app in the drawer folder named [group]: it reorders there; dropped on home, it's a copy. */
+class GroupChild(val group: String, val app: App)
+
+/** How far the page shrinks while dragging (Launcher3's spring-loaded state is about 0.8). */
+const val SPRING_SCALE = 0.8f
+
+/** Air in dp around a dock icon (above and below together): kept small so the dock sits on the bottom edge. */
+const val DOCK_SLACK_DP = 12
+
+/**
+ * The shrunk page's scale: [SPRING_SCALE], or less so a [height]-tall page whose top lands at [top] ends by [bottom].
+ */
+fun springScale(height: Int, top: Float, bottom: Float) =
+    if (height <= 0) SPRING_SCALE else ((bottom - top) / height).coerceIn(0.5f, SPRING_SCALE)
+
+/** What home shows: itself, the hold-home buttons over the shrunk page, or a drag over the shrunk page. */
+enum class HomeState {
+    NORMAL,
+    OVERVIEW,
+    DRAG,
+}
+
+/**
+ * A [w]-wide menu's left edge: on the anchor's left edge, or its right edge when that runs off a [width]-wide screen.
+ */
+fun menuX(left: Int, right: Int, w: Int, width: Int, margin: Int) =
+    (if (left + w <= width - margin) left else right - w).coerceIn(margin, maxOf(margin, width - w - margin))
+
+/**
+ * Corner radius in dp for the Housing dock: a full pill for a single-row (or side-column) dock, or a 32 dp rounded
+ * housing when the home search bar is stacked inside the dock box so outer icons and search bar corners never clip past
+ * semicircular ends.
+ */
+fun dockHousingRadiusDp(hasSearchInDock: Boolean): Float = if (hasSearchInDock) 32f else 1000f
+
+class MainActivity : KairoActivity() {
+    companion object {
+        const val HOST_ID = 1024
+        const val REQ_BIND = 1
+        const val REQ_CONFIG = 2
+        const val REQ_SHORTCUT = 3
+        const val REQ_BACKUP = 4
+        const val REQ_RESTORE = 5
+        const val REQ_ICON = 6
+        const val REQ_RECONFIG = 7
+        const val REQ_DOC = 8
+        const val REQ_PERMISSION = 9
+        const val REQ_HOME = 10
+        const val REQ_ACTION_SHORTCUT = 11
+        const val REQ_VOICE = 12
+        const val REQ_SAVE_APK = 13
+        const val REQ_BACKUP_FOLDER = 14
+        /** The live launcher activity, for the on-device check (androidTest/DeviceCheck). */
+        var running: java.lang.ref.WeakReference<MainActivity>? = null
+        private val autoBackupWorker =
+            java.util.concurrent
+                .ThreadPoolExecutor(
+                    1,
+                    1,
+                    10L,
+                    java.util.concurrent.TimeUnit.SECONDS,
+                    java.util.concurrent.LinkedBlockingQueue(),
+                ) { r ->
+                    Thread(r, "kairo-backup").apply {
+                        isDaemon = true
+                        priority = Thread.NORM_PRIORITY - 1
+                    }
+                }
+                .apply { allowCoreThreadTimeOut(true) }
+    }
+
+    override val home
+        get() = this
+
+    /**
+     * A setting changed in SettingsActivity: home is built again a moment later, while settings still covers it, so
+     * pressing Home doesn't wait for it (#100: ~200 ms in onStart). onStart still catches one that hasn't run yet.
+     */
+    var stale = false
+        set(v) {
+            field = v
+            mainHandler.removeCallbacks(rebuildStale)
+            if (v) mainHandler.postDelayed(rebuildStale, 400)
+        }
+
+    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val rebuildStale = Runnable {
+        if (stale && !isDestroyed) {
+            stale = false
+            rebuild()
+        }
+    }
+    lateinit var icons: Icons
+        private set
+
+    /** Home's layout, the single source of truth: changed only through [editLayout]. */
+    var pageLayout = PageLayout(emptyList(), 1, 0)
+        private set
+
+    val items: List<Item>
+        get() = pageLayout.items
+
+    lateinit var host: AppWidgetHost
+        private set
+
+    lateinit var awm: AppWidgetManager
+        private set
+
+    lateinit var launcherApps: LauncherApps
+        private set
+
+    lateinit var um: UserManager
+        private set
+
+    /** Apps, labels, icons and shortcuts. */
+    lateinit var repo: AppRepo
+        private set
+
+    /** Home pages, indicator and dock: blurred while a panel is open. */
+    lateinit var content: LinearLayout
+        private set
+
+    lateinit var workspace: Workspace
+        private set
+
+    lateinit var pages: List<CellLayout>
+        private set
+
+    lateinit var dock: Workspace
+        private set
+
+    lateinit var dockPages: List<CellLayout>
+        private set
+
+    lateinit var dockBox: LinearLayout
+        private set
+
+    lateinit var indicator: Indicator
+        private set
+
+    /** Where a tap or double tap is home's (not an item's): the pages, the dock and the strips between them. */
+    var homeTaps = listOf<View>()
+        private set
+
+    private var _drawer: Drawer? = null
+    private var lastDrawerInsets: IntArray? = null
+
+    /** The drawer if already built for the current home, or null while home hasn't needed it yet. */
+    val drawerOrNull: Drawer?
+        get() = _drawer
+
+    /** Lazily built on first open/pull/settings access so cold start skips constructing ~25 hidden drawer views. */
+    val drawer: Drawer
+        get() = _drawer ?: ensureDrawer()
+
+    private fun ensureDrawer(): Drawer {
+        _drawer?.let {
+            return it
+        }
+        val d = Drawer(this)
+        _drawer = d
+        if (hasRoot && ::content.isInitialized) {
+            val idx = root.indexOfChild(content).let { if (it >= 0) it + 1 else root.childCount }
+            root.addView(d.root, idx.coerceAtMost(root.childCount))
+            lastDrawerInsets?.let { ins -> d.applyInsets(ins[0], ins[1], ins[2], ins[3], ins[4]) }
+        }
+        return d
+    }
+
+    /** What is open over home: the folder window, desktop previews, resize frame or Now page, and a menu. */
+    val overlays = OverlayHost(this)
+    val overlay
+        get() = overlays.panel
+
+    val views = HashMap<Item, View>()
+    val viewItems = HashMap<View, Item>()
+    val folderFx = FolderFx(this)
+    val homeMenus = HomeMenus(this)
+    val layoutLock = LayoutLock(this)
+    val drag = DragController(this)
+    val barHidden
+        get() = chrome.barHidden
+
+    val widgetFlow = WidgetFlow(this)
+    val iconViews = ArrayList<IconView>()
+    /** Gets the gallery picker's image for the open edit dialog, which a restart closes (see [restarted]). */
+    private var onPickedImage: ((Uri) -> Unit)? = null
+    /**
+     * What the open document picker is for, as a key the welcome knows: kept across a restart (onSaveInstanceState).
+     */
+    private var pickingDocument: String? = null
+
+    /** Opens the document picker for the welcome's [key]; the file comes back in onActivityResult. */
+    @Suppress("DEPRECATION")
+    fun pickDocument(key: String) {
+        pickingDocument = key
+        startActivityForResult(
+            Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),
+            REQ_DOC,
+        )
+    }
+
+    /** Opens the gallery picker; [onPicked] gets the image. */
+    @Suppress("DEPRECATION")
+    fun pickImage(onPicked: (Uri) -> Unit) {
+        onPickedImage = onPicked
+        startActivityForResult(
+            Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"),
+            REQ_ICON,
+        )
+    }
+
+    /** Adds a page that isn't in the layout: the extra ones a drag shows. [detachPage] takes it away. */
+    fun attachPage(p: CellLayout) {
+        pages = pages + p
+        workspace.addView(p)
+    }
+
+    fun detachPage(p: CellLayout) {
+        pages = pages - p
+        workspace.removeView(p)
+    }
+
+    fun toggleBar() = chrome.toggleBar()
+
+    internal val viewsReady
+        get() =
+            hasRoot &&
+                ::content.isInitialized &&
+                ::dockBox.isInitialized &&
+                ::dock.isInitialized &&
+                ::indicator.isInitialized &&
+                ::workspace.isInitialized
+
+    /** Subgrid factor of the grid, set when home is built (onCreate, [rebuild]). */
+    var sub = 1
+        private set
+
+    val accent
+        get() = m3.primary
+
+    val locked
+        get() = layoutLock.locked
+
+    val landscape
+        get() = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    /**
+     * Whether the dock is a column down the right edge rather than a row at the bottom: Dock position "Right", or
+     * "Automatic" (the default) with the screen held sideways.
+     */
+    val dockSide
+        get() =
+            when (looks.str("dockPos")) {
+                "right" -> true
+                "bottom" -> false
+                else -> landscape
+            }
+
+    /** Housing, card and glass docks float above the bottom edge instead of running under the navigation bar. */
+    val floatingDock
+        get() = looks.dockBg().floats
+
+    val depth = Depth(this)
+    val chrome = HomeChrome(this)
+    val nowAhead = NowAhead(this)
+    val glance = Glance(this)
+    val badges = Badges(this)
+    /** Notifications come in bursts (a busy chat): the glance line and the Now page follow once the burst settles. */
+    private var notifyQueued = false
+    private val notified = Runnable {
+        notifyQueued = false
+        if (!isDestroyed) {
+            glance.update()
+            nowAhead.prepare()
+        }
+    }
+    private val sweepWidgets = Runnable {
+        if (!isDestroyed && store.allLayoutsReadable)
+            runCatching { host.appWidgetIds.toSet() }
+                .onFailure { android.util.Log.w("Kairo", "can't list widget IDs", it) }
+                .getOrNull()
+                ?.let { ids ->
+                    // An ID with no widget bound to it (a pin before 0.36 accepted without binding) draws nothing and
+                    // only holds its cells.
+                    val live = { id: Int -> id in ids && awm.getAppWidgetInfo(id) != null }
+                    val kept = keepWidgets(items, live)
+                    if (kept != items) {
+                        cutTouch()
+                        editLayout(automatic = true) { l -> l.copy(items = keepWidgets(l.items, live)) }
+                    }
+                    val searchId = widgetFlow.searchBarWidgetId
+                    if (searchId > 0 && searchId !in ids) {
+                        store.data.edit().remove(com.n4ssd.kairolauncher.home.SEARCH_WIDGET_ID).apply()
+                        rebuild()
+                    }
+                    // Widget IDs no item holds (the process died mid-flow, a pin failed, an undo bar was cut short)
+                    // still get updates from their providers: free them.
+                    val held = widgetFlow.heldWidgetIds()
+                    ids.filter { it !in held }.forEach(host::deleteAppWidgetId)
+                }
+    }
+    /** Where the last touch went down, in window coordinates; menus opened by a long-press appear there. */
+    val lastDown = PointF()
+
+    /** A picker's result reached a launcher that was restarted meanwhile, so what it was for is gone. */
+    private fun restarted() = toast(R.string.picker_restarted)
+
+    @Suppress("DEPRECATION")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        pickingDocument = savedInstanceState?.getString("pickingDocument")
+        layoutLock.restore(savedInstanceState)
+        homeMenus.restore(savedInstanceState)
+        if (handOffToHome()) return
+        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            // Debug builds only: log main-thread disk and network access, and leaked activities and registrations.
+            android.os.StrictMode.setThreadPolicy(
+                android.os.StrictMode.ThreadPolicy.Builder().detectAll().penaltyLog().build(),
+            )
+            android.os.StrictMode.setVmPolicy(
+                android.os.StrictMode.VmPolicy.Builder()
+                    .detectActivityLeaks()
+                    .detectLeakedRegistrationObjects()
+                    .detectLeakedClosableObjects()
+                    .penaltyLog()
+                    .build(),
+            )
+        }
+        running = java.lang.ref.WeakReference(this)
+        // The application's LauncherApps, not this activity's: the system keeps its listener binder (and so its
+        // context)
+        // alive after unregisterCallback, which leaked every recreated activity (~20 MB each).
+        launcherApps = applicationContext.getSystemService(LauncherApps::class.java)
+        um = getSystemService(UserManager::class.java)
+        // Overlap PackageManagerService getActivityList Binder IPC with Store/Looks/widget host initialization.
+        val prefetchedApps = AppRepo.prefetchApps(launcherApps, um)
+        store = Store(this)
+        // Clean up old sent backups (not freshly shared ones) and any leftover incoming opens from a prior process.
+        val app = applicationContext
+        autoBackupWorker.execute {
+            runCatching { BackupProvider.clearStale(app) }
+            runCatching { EntryActivity.clearStaleOnStart(app) }
+        }
+        repo = AppRepo(this, store, launcherApps, um)
+        looks = Looks(this)
+        looks.adoptDefaults(upgrade = !store.isNew)
+        store.adoptPages() // an install from before 0.16 has just had its page count written to looks
+        markWelcome()
+        awm = AppWidgetManager.getInstance(this)
+        host =
+            object : AppWidgetHost(this, HOST_ID) {
+                override fun onCreateView(context: Context, id: Int, info: AppWidgetProviderInfo?) =
+                    WidgetHostView(context)
+            }
+        repo.onDateIconsChanged = {
+            if (!isDestroyed) {
+                cutTouch()
+                drawerOrNull?.invalidate()
+                render()
+            }
+        }
+        // Folding or unfolding recreates home on the other screen, whose layout has its own pages: the page that was
+        // showing only means something on the screen it was saved on; the other one opens on its default page.
+        val sameScreen = savedInstanceState?.getString("screen") == store.screen.name
+        build(
+            savedInstanceState?.takeIf { sameScreen }?.getInt("page", -1)?.takeIf { it >= 0 },
+            prefetchedApps,
+            deferOffscreen = true,
+        )
+        // A recreate (a rotation, a dark-mode switch) puts back the drawer that was open.
+        savedInstanceState?.getBundle("drawer")?.let { if (!welcoming) drawer.restore(it) }
+        // On the window, once: it outlives every root a rebuild puts in it, and coverDock reads the current views.
+        window.decorView.viewTreeObserver.addOnGlobalLayoutListener(coverDockListener)
+        store.data
+            .getString("pendingWidget", "")!!
+            .split(" ")
+            .takeIf { it.size in 2..3 }
+            ?.let { parts ->
+                val id = parts[0].toIntOrNull() ?: return@let
+                val c = ComponentName.unflattenFromString(parts[1]) ?: return@let
+                val serial = parts.getOrNull(2)?.toLongOrNull()
+                val profile = serial?.let { um.getUserForSerialNumber(it) }
+                val providers =
+                    if (profile != null)
+                        runCatching { awm.getInstalledProvidersForProfile(profile) }.getOrDefault(emptyList())
+                    else
+                        launcherApps.profiles.flatMap { u ->
+                            runCatching { awm.getInstalledProvidersForProfile(u) }.getOrDefault(emptyList())
+                        }
+                providers.firstOrNull { it.provider == c }?.let { widgetFlow.pendingWidget = id to it }
+            }
+        // A fresh start gets no result for a setup begun before it (a reboot or crash mid-setup): let that widget go,
+        // or its spot would catch the next widget added and an import's restore would never resume.
+        if (savedInstanceState == null && widgetFlow.pendingWidget != null) {
+            widgetFlow.pendingWidget?.let { host.deleteAppWidgetId(it.first) }
+            widgetFlow.pendingWidget = null
+            widgetFlow.pendingSlot = null
+        }
+        // A widget whose ID is gone (its app uninstalled while Kairo wasn't running) has no view, but would hold its
+        // cells. Deferred past the first frame so cold start skips the AppWidgetService binder round-trip and JSON
+        // parse of Now cards. Not tied to home's lifetime so an early rebuild can't drop it.
+        mainHandler.postDelayed(sweepWidgets, 500L)
+        BadgeService.onChange = { pkgs ->
+            runOnUiThread {
+                if (pkgs.isNotEmpty()) {
+                    badges.update(pkgs)
+                    drawerOrNull?.refreshBadges()
+                }
+                // Also with no badge change: a player whose channel shows no dot still changes the glance line. Not
+                // pushed
+                // back by each one: a download's progress, posted several times a second, would hold the line still.
+                if (!notifyQueued) {
+                    notifyQueued = true
+                    mainHandler.postDelayed(notified, 500)
+                }
+            }
+        }
+        // Defer broadcast and LauncherApps callback Binder registrations past frame 1 on decorView (which outlives
+        // any root swap if first onResume triggers rebuild()).
+        window.decorView.post {
+            registerListeners()
+            // Just imported: put the widgets back (not when a restore was already under way and this is its restart).
+            // While the welcome shows, its widgets step starts this instead, after saying what Android will ask.
+            if (!isDestroyed && widgetFlow.pendingWidget == null && !welcoming) widgetFlow.restoreNextWidget()
+        }
+    }
+
+    private var receiversRegistered = false
+
+    private fun registerListeners() {
+        if (isDestroyed || receiversRegistered) return
+        receiversRegistered = true
+        launcherApps.registerCallback(appsCallback)
+        val dateFilter =
+            android.content.IntentFilter(Intent.ACTION_DATE_CHANGED).apply {
+                addAction(Intent.ACTION_TIME_CHANGED)
+                addAction(Intent.ACTION_TIMEZONE_CHANGED)
+            }
+        if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(dateReceiver, dateFilter, RECEIVER_NOT_EXPORTED)
+        else registerReceiver(dateReceiver, dateFilter)
+        // 34 and later report every kind of profile; before that only the work profile's own broadcasts exist.
+        // PROFILE_AVAILABLE and _UNAVAILABLE exist from 35, not 34: asked for from 34, Android 14 heard of no pause or
+        // resume at all. ACCESSIBLE / UNLOCKED: the profile's storage is open, so it answers shortcut queries again
+        // (#103).
+        val profileFilter =
+            android.content.IntentFilter().apply {
+                (if (android.os.Build.VERSION.SDK_INT >= 35)
+                        listOf(
+                            Intent.ACTION_PROFILE_ADDED,
+                            Intent.ACTION_PROFILE_REMOVED,
+                            Intent.ACTION_PROFILE_AVAILABLE,
+                            Intent.ACTION_PROFILE_UNAVAILABLE,
+                            Intent.ACTION_PROFILE_ACCESSIBLE,
+                        )
+                    else
+                        listOf(
+                            Intent.ACTION_MANAGED_PROFILE_ADDED,
+                            Intent.ACTION_MANAGED_PROFILE_REMOVED,
+                            Intent.ACTION_MANAGED_PROFILE_AVAILABLE,
+                            Intent.ACTION_MANAGED_PROFILE_UNAVAILABLE,
+                            Intent.ACTION_MANAGED_PROFILE_UNLOCKED,
+                        ))
+                    .forEach(::addAction)
+            }
+        if (android.os.Build.VERSION.SDK_INT >= 33)
+            registerReceiver(profileReceiver, profileFilter, RECEIVER_NOT_EXPORTED)
+        else registerReceiver(profileReceiver, profileFilter)
+    }
+
+    /**
+     * Applies changed settings by building home again in this window, as Launcher3 does for a grid change
+     * (onIdpChanged). recreate() tears the window down, and on older Android versions the wallpaper or a blank frame
+     * showed in between. Settings changed in SettingsActivity only mark home [stale]; it's built once, before it shows
+     * again.
+     */
+    fun rebuild() {
+        registerListeners()
+        val page = workspace.current
+        teardown()
+        build(page)
+        if (dialogs.any { it.isShowing }) dialogScrim(true)
+    }
+
+    /** Home's lifetime: [rebuild] ends one. See [later] and [afterLayout]. */
+    val lifetime = Lifetime()
+
+    /**
+     * Ends this home before it's built again. Everything below belongs to the old views, and none of it is shown again:
+     * what's open closes (its closed callback runs), the drag and depth stop, and work scheduled against it ([later],
+     * [afterLayout], bound animators) does nothing from here on.
+     */
+    private fun teardown() {
+        cutTouch()
+        overlays.closeAll()
+        folderFx.clearOpenFolder()
+        drag.reset()
+        // Its open or close animator would go on writing the new home's alpha until it ended.
+        drawerOrNull?.hide(animate = false)
+        _drawer = null
+        lastDrawerInsets = null
+        deferredItems = emptyList()
+        deferredRender?.let {
+            if (hasRoot) root.removeCallbacks(it)
+            cancelLater(it)
+        }
+        deferredRender = null
+        depth.reset()
+        chrome.reset()
+        nowAhead.clear()
+        badges.clear()
+        widgetFlow.keepViews(emptySet()) // build() reloads the apps, which drops the cached icons
+        lifetime.end()
+    }
+
+    /** [block] after [delayMs], unless home is rebuilt first; cancel with [cancelLater]. */
+    fun later(delayMs: Long = 0, block: () -> Unit): Runnable =
+        lifetime.bind(block).let { Runnable(it) }.also { mainHandler.postDelayed(it, delayMs) }
+
+    fun cancelLater(r: Runnable?) {
+        r?.let(mainHandler::removeCallbacks)
+    }
+
+    /**
+     * [block] once [v] is laid out: now if it is and nothing asked for a new layout, else after the next layout pass,
+     * before its first frame. Unless home is rebuilt first: then its listener goes too.
+     */
+    fun afterLayout(v: View, block: () -> Unit) {
+        if (v.isLaidOut && !v.isLayoutRequested) {
+            block()
+            return
+        }
+        val alive = lifetime.token()
+        // The window's observer once attached, which outlives the view: the listener must remove itself.
+        val observer = v.viewTreeObserver
+        observer.addOnGlobalLayoutListener(
+            object : android.view.ViewTreeObserver.OnGlobalLayoutListener {
+                override fun onGlobalLayout() {
+                    (if (observer.isAlive) observer else v.viewTreeObserver).removeOnGlobalLayoutListener(this)
+                    if (alive() && !isDestroyed) block()
+                }
+            },
+        )
+    }
+
+    private var loadedRevision = -1L
+
+    /** Everything the settings shape: palette, icons, layout and the views. At creation, and again in [rebuild]. */
+    @Suppress("DEPRECATION")
+    private fun build(
+        initialPage: Int? = null,
+        prefetchedApps: java.util.concurrent.Future<com.n4ssd.kairolauncher.model.AppRepo.PrefetchedApps>? = null,
+        deferOffscreen: Boolean = false,
+    ) {
+        loadItems(prefetchedApps)
+        val startPage = (initialPage ?: pageLayout.defaultPage).coerceIn(0, pageLayout.pages - 1)
+        // Warm only the visible start page and dock page 0 icons (reversed so worker and forward render() don't
+        // collide on the same first items, plus folder previews) while window styling and views build (~8 ms).
+        val visibleApps =
+            items
+                .asSequence()
+                .filter { it.page == startPage || (isDock(it.page) && dockIndex(it.page) == 0) }
+                .flatMap { item ->
+                    when {
+                        item.folder && item.icon.isEmpty() ->
+                            item.children.asSequence().take(6).filter { it.isApp && it.icon.isEmpty() }
+                        item.folder && item.icon == "first" ->
+                            item.children.asSequence().take(1).filter { it.isApp && it.icon.isEmpty() }
+                        item.isApp && item.icon.isEmpty() -> sequenceOf(item)
+                        else -> emptySequence()
+                    }
+                }
+                .mapNotNull { repo.app(it) }
+                .distinctBy { it.key }
+                .toList()
+                .asReversed()
+        if (visibleApps.isNotEmpty()) repo.prefetchIcons(visibleApps)
+        styleWindow()
+
+        val gesture = { g: String -> homeMenus.perform(looks.str("g_$g")) }
+        pages = List(pageLayout.pages) { drag.newPage(it) }
+        // A colour of its own draws the whole indicator in it; else it's the labels' with the accent for this page.
+        val own = looks.str("indicatorColor").takeIf { it != "system" }?.let { looks.color("indicatorColor") }
+        indicator =
+            Indicator(
+                this,
+                pageLayout.pages,
+                looks.str("indicator"),
+                own ?: looks.color("labelColor"),
+                own ?: m3.signal,
+            )
+        workspace =
+            Workspace(this).apply {
+                paddingOf(looks.str("pageMargin")).let { (x, t, b) ->
+                    marginX = (x * dp).toInt()
+                    marginTop = (t * dp).toInt()
+                    marginBottom = (b * dp).toInt()
+                }
+                pages.forEach { addView(it) }
+                onGesture = gesture
+                effect = looks.str("scrollEffect")
+                infinite = looks.on("infiniteScroll")
+                onScroll = {
+                    // Initial layout on a non-zero startPage scrolls straight to workspace.current; only flush on real
+                    // movement away from the landing page so frame 1 keeps off-screen items deferred.
+                    if (deferredItems.isNotEmpty() && it != workspace.current.toFloat()) flushDeferredRender()
+                    val last = (workspace.childCount - 1).coerceAtLeast(0)
+                    val wrapping = workspace.infinite && last > 0 && (it < 0f || it > last)
+                    if (wrapping) {
+                        // Keep the active dot on an endpoint while the wallpaper moves across its full range.
+                        val position = if (it < 0f) -it * last else (last + 1 - it) * last
+                        indicator.position = if (position > last / 2f) last.toFloat() else 0f
+                        wallpaperScroll(position)
+                    } else {
+                        indicator.position = it
+                        wallpaperScroll(it)
+                        clockPage(it)
+                    }
+                }
+                snapTo(startPage, animate = false)
+            }
+        val search = looks.str("searchBar")
+        buildDock(gesture, search)
+        val pagesBox = pagesBox(search)
+        homeTaps = listOfNotNull(workspace, dock, indicator, arrowStrip)
+        content =
+            if (!dockSide) pagesBox
+            else
+                LinearLayout(this).apply {
+                    addView(pagesBox, LinearLayout.LayoutParams(0, -1, 1f))
+                    addView(
+                        dockBox,
+                        LinearLayout.LayoutParams(-2, -1).apply {
+                            if (floatingDock)
+                                setMargins((4 * dp).toInt(), (14 * dp).toInt(), (10 * dp).toInt(), (14 * dp).toInt())
+                        },
+                    )
+                }
+        content.forceHasOverlappingRendering(
+            false,
+        ) // faded as the drawer opens: no full-screen offscreen buffer (see Drawer.root)
+        _drawer = null
+        lastDrawerInsets = null
+        // Likewise swipe right on the first page pulls the Now page in under the finger.
+        if (looks.str("g_swipeRight") == "now") workspace.onEdgePull = ::pullNow
+        drag.dropBar = dropBar()
+        root = homeRoot()
+        setContentView(root)
+        render(deferOffscreen = deferOffscreen)
+        showWelcome()
+    }
+
+    /** Rebinds home/dock/folder items whose app swapped its dynamic `<activity-alias>` (#187, #200). */
+    fun rebindLayoutAliases(): Boolean {
+        if (loadedRevision != Store.layoutRevision.get()) reloadItems()
+        val (rebound, changed) = rebindItems(items, repo::resolveKey)
+        if (!changed) return false
+        editLayout(redraw = false, automatic = true) { it.copy(items = rebound) }
+        return true
+    }
+
+    /** Refreshes a package whose alias swapped before `onPackageChanged` arrived (#200). */
+    fun refreshSwappedPackage(pkg: String) {
+        cutTouch()
+        repo.loadApps(listOf(pkg))
+        rebindLayoutAliases()
+        drawerOrNull?.invalidate()
+        render()
+    }
+
+    /** The stored items, fitted to the grid the settings give. */
+    private fun loadItems(
+        prefetchedApps: java.util.concurrent.Future<com.n4ssd.kairolauncher.model.AppRepo.PrefetchedApps>? = null,
+    ) {
+        sub = looks.sub
+        icons = Icons(this, looks)
+        repo.restyle(icons)
+        recolor()
+        repo.night = night
+        applyOrientation()
+        repo.loadApps(prefetched = prefetchedApps)
+        val rev = Store.layoutRevision.get()
+        // Items of apps uninstalled while the launcher wasn't running (no callback came) would hold their cells unseen.
+        var next =
+            fit(
+                if (store.isNew) PageLayout(defaultLayout(), 1, 0)
+                else
+                    store.load(sub).let {
+                        it.copy(items = rebindItems(removeApps(it.items, repo::uninstalled), repo::resolveKey).first)
+                    },
+            )
+        // Before 0.24 the clock was a strip fixed above the first page ("glance"); now it's an item on the first free
+        // row.
+        if (looks.raw("glance") == "on") {
+            looks["glance"] = "item"
+            firstFreeSpot(
+                    next.items.filter { !isDock(it.page) },
+                    next.pages,
+                    looks.cols * sub,
+                    looks.rows * sub,
+                    looks.cols * sub,
+                    sub,
+                )
+                ?.let { next = next.copy(items = next.items + it.copy(action = "clock")) }
+        }
+        editLayout(redraw = false, automatic = true) { next }
+        if (loadedRevision < rev) loadedRevision = rev
+    }
+
+    /** Transparent system bars, home drawn behind them and into the notch. */
+    @Suppress("DEPRECATION")
+    private fun styleWindow() {
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+        window.decorView.systemUiVisibility =
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+        // No grey scrim behind three-button navigation, and a hidden status bar gives its space (notch included) to
+        // home.
+        // After decorView: installing the decor resets these from the theme.
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            window.isNavigationBarContrastEnforced = false
+            window.isStatusBarContrastEnforced = false
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 28)
+            window.attributes =
+                window.attributes.apply {
+                    layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                }
+        chrome.initBar(looks.str("statusBar") == "hide")
+        depth.applySystemBarAppearance(force = true)
+    }
+
+    /** The dock's pages and the box around them, with its background and its search bar. */
+    private fun buildDock(gesture: (String) -> Unit, search: String) {
+        dockPages =
+            List(looks.dockPages) {
+                CellLayout(this, looks.dockCols, 1, -1 - it, dockSide).apply {
+                    setOnDragListener(drag.dropListener(this))
+                    held = {
+                        items.filter { it !in views }
+                    } // as home pages: an app that's missing for now keeps its cell
+                }
+            }
+        val (dockPadX, dockPadY) = dockPaddingOf(looks.str("dockPadding"))
+        dock =
+            Workspace(this).apply {
+                dockPages.forEach { addView(it) }
+                marginX = (dockPadX * dp).toInt()
+                marginTop = (dockPadY * dp).toInt()
+                marginBottom = (dockPadY * dp).toInt()
+                infinite = looks.on("dockInfinite") && looks.dockPages > 1
+                snapTo(defaultDockPage(), animate = false)
+                onGesture = gesture
+                onScroll = { if (deferredItems.isNotEmpty() && it != dock.current.toFloat()) flushDeferredRender() }
+            }
+        dockBox =
+            LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                visibility = if (looks.dockOn) View.VISIBLE else View.GONE
+                // Landscape: the dock is a column down the right edge; its search bar moves under the pages.
+                if (search == "dockAbove" && !dockSide) addView(searchBar())
+                val labels = dockLabelDp()
+                addView(
+                    dock,
+                    if (dockSide) LinearLayout.LayoutParams(((dockIconDp() + DOCK_SLACK_DP + 2 * dockPadX) * dp).toInt(), -1)
+                    else LinearLayout.LayoutParams(-1, ((dockIconDp() + DOCK_SLACK_DP + labels + 2 * dockPadY) * dp).toInt()),
+                )
+                if (search == "dockBelow" && !dockSide) addView(searchBar())
+                val bg = looks.dockBg()
+                // Glass: a light frost that's a little brighter at the top, with a hairline edge; on Samsung it really
+                // blurs the wallpaper behind it.
+                // Housing: an Appliance body standing off the wallpaper, a pill in the housing colour (or the chosen
+                // one)
+                // with a recessed channel that the icons sit in.
+                if (bg == DockBg.HOUSING) {
+                    val c = themed("dockColor", m3.surface)
+                    val hasSearchInDock = !dockSide && (search == "dockAbove" || search == "dockBelow")
+                    val r = dockHousingRadiusDp(hasSearchInDock) * dp
+                    val wellInset = (5 * dp).toInt()
+                    val wellR = if (hasSearchInDock) maxOf(0f, r - wellInset) else r
+                    housing(this, r, c)
+                    background =
+                        android.graphics.drawable
+                            .LayerDrawable(
+                                arrayOf(
+                                    housingFace(c, r),
+                                    well(wellR, blend(c, Color.BLACK, if (m3.dark) 0.3f else 0.06f)),
+                                ),
+                            )
+                            .apply { setLayerInset(1, wellInset, wellInset, wellInset, wellInset) }
+                } else if (bg == DockBg.GLASS) {
+                    val c = if (looks.str("dockColor") == "system") 0xFFFFFF else looks.color("dockColor") and 0xFFFFFF
+                    background =
+                        GradientDrawable(
+                                GradientDrawable.Orientation.TOP_BOTTOM,
+                                intArrayOf(c or 0x3D000000, c or 0x24000000),
+                            )
+                            .apply {
+                                cornerRadius = 32 * dp
+                                setStroke(maxOf(1, (dp / 2).toInt()), 0x2EFFFFFF)
+                            }
+                    if (viewBlur) semBlur((24 * dp).toInt(), c or 0x33000000, 32 * dp)
+                } else if (bg != DockBg.NONE)
+                    background =
+                        GradientDrawable().apply {
+                            setColor(
+                                themed("dockColor", m3.surfaceContainer) and
+                                    0xFFFFFF or
+                                    ((looks.int("dockAlpha") * 255 / 100) shl 24),
+                            )
+                            cornerRadius = if (bg == DockBg.RECT) 0f else 28 * dp
+                        }
+                if (bg.castsShadow && looks.on("dockShadow")) {
+                    elevation = 8 * dp
+                    outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+                }
+            }
+    }
+
+    /** The pages with what sits under them: indicator, swipe arrow, and in portrait the dock. */
+    private var arrowStrip: View? = null
+
+    /**
+     * The dock's icon size as it shows, in dp: no more than fits across one of [cols] dock cells ([fitIcon]'s air), so
+     * a large size on a full dock doesn't leave the dock taller than its icons. Settings asks it for a size not saved
+     * yet.
+     */
+    fun dockIconDp(
+        size: Int = looks.iconDp("dockIconSize"),
+        cols: Int = looks.dockCols,
+        padX: Int = dockPaddingOf(looks.str("dockPadding")).first,
+        padY: Int = dockPaddingOf(looks.str("dockPadding")).second,
+    ): Int {
+        val m = resources.displayMetrics
+        val avail =
+            (if (dockSide) m.heightPixels / m.density - 2 * padY else m.widthPixels / m.density - 2 * padX)
+                .coerceAtLeast(cols * 24f)
+        val cell = avail / cols
+        return minOf(size, (cell * 10 / 11).toInt())
+    }
+
+    private fun pagesBox(search: String): LinearLayout {
+        val dockPadY = dockPaddingOf(looks.str("dockPadding")).second
+        val dockHeight = ((dockIconDp() + DOCK_SLACK_DP + dockLabelDp() + 2 * dockPadY) * dp).toInt()
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            if (search == "top") addView(searchBar())
+            // As an overlay, later children (indicator, dock) are pulled up over the bottom of the pages.
+            val overlay = looks.on("dockOverlay") && looks.dockOn && !dockSide
+            addView(workspace, LinearLayout.LayoutParams(-1, 0, 1f).apply { if (overlay) bottomMargin = -dockHeight })
+            // Even for one page (it's gone then): a page added in the overview brings it in without a rebuild.
+            // The strips between pages and dock pass their touches on to the pages, so swipes and double taps start
+            // there too (#68).
+            val toPages = View.OnTouchListener { v, e ->
+                val at = IntArray(2).also(v::getLocationInWindow)
+                val pages = IntArray(2).also(workspace::getLocationInWindow)
+                val ev =
+                    MotionEvent.obtain(e).apply {
+                        offsetLocation((at[0] - pages[0]).toFloat(), (at[1] - pages[1]).toFloat())
+                    }
+                workspace.dispatchTouchEvent(ev).also { ev.recycle() }
+            }
+            if (looks.str("indicator") != "none")
+                addView(
+                    indicator.apply { setOnTouchListener(toPages) },
+                    LinearLayout.LayoutParams(-1, (14 * dp).toInt()),
+                )
+            arrowStrip = null
+            if (looks.on("swipeIndicator"))
+                addView(
+                    FrameLayout(context).apply {
+                        arrowStrip = this
+                        setOnTouchListener(toPages)
+                        // Only the arrow itself opens the drawer; it passes its touches on as well, so a swipe can
+                        // start on it.
+                        addView(
+                            TextView(context).apply {
+                                text = "︿"
+                                gravity = Gravity.CENTER
+                                setTextColor(looks.color("labelColor"))
+                                contentDescription = getString(R.string.action_drawer)
+                                setOnClickListener { homeMenus.perform("drawer") }
+                                setOnTouchListener { v, e ->
+                                    toPages.onTouch(v, e)
+                                    false
+                                }
+                            },
+                            FrameLayout.LayoutParams((64 * dp).toInt(), -1, Gravity.CENTER),
+                        )
+                    },
+                    LinearLayout.LayoutParams(-1, (20 * dp).toInt()),
+                )
+            if (dockSide && search in listOf("dockAbove", "dockBelow")) addView(searchBar())
+            if (!dockSide)
+                addView(
+                    dockBox,
+                    LinearLayout.LayoutParams(-1, -2).apply {
+                        if (floatingDock)
+                            setMargins((14 * dp).toInt(), (4 * dp).toInt(), (14 * dp).toInt(), (10 * dp).toInt())
+                    },
+                )
+            if (search == "bottom") addView(searchBar())
+            // Spring-loaded, the page is a card: holding a drag beside it turns the page, as the edge of a full page
+            // does.
+            setOnDragListener { v, e ->
+                if (e.localState !is PageMove) drag.trackDrag(v, e)
+                when (e.action) {
+                    DragEvent.ACTION_DRAG_LOCATION -> {
+                        val r = Rect().also(workspace::getHitRect)
+                        if (drag.spring > 0f && e.y >= r.top && e.y <= r.bottom && (e.x < r.left || e.x > r.right))
+                            drag.edgeFlip(
+                                workspace,
+                                if (e.x < r.left) 0f else workspace.width.toFloat(),
+                                workspace.width,
+                            )
+                        else drag.cancelEdgeFlip()
+                    }
+                    DragEvent.ACTION_DROP,
+                    DragEvent.ACTION_DRAG_ENDED -> drag.cancelEdgeFlip()
+                }
+                e.action != DragEvent.ACTION_DROP
+            }
+        }
+    }
+
+    /** Remove, App info and Uninstall, shown at the top while an item is dragged. */
+    private fun dropBar(): LinearLayout {
+        val barPad = (12 * dp).toInt()
+        val normalPadH = (16 * dp).toInt()
+        val normalPadEnd = normalPadH * 5 / 4
+        val normalGap = barPad / 2
+        val compactPadH = (8 * dp).toInt()
+        val compactPadEnd = (10 * dp).toInt()
+        val compactGap = (4 * dp).toInt()
+        val minTextPx = 11f * dp
+        val normalTextPx = 14f * resources.displayMetrics.scaledDensity
+        val pillH = (48 * dp).toInt()
+        return object : LinearLayout(this) {
+                override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                    val avail = (MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight).coerceAtLeast(0)
+                    val visible = (0 until childCount).map { getChildAt(it) }.filter { it.visibility == View.VISIBLE }
+                    if (avail > 0 && visible.isNotEmpty()) {
+                        fun applyStyle(
+                            textPx: Float,
+                            padStart: Int,
+                            padEnd: Int,
+                            iconGap: Int,
+                            marginH: Int,
+                            weight: Float,
+                        ) {
+                            for (v in visible) {
+                                val tv = v as TextView
+                                tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, textPx)
+                                tv.setPaddingRelative(padStart, 0, padEnd, 0)
+                                tv.compoundDrawablePadding = iconGap
+                                val lp = tv.layoutParams as LayoutParams
+                                lp.width = if (weight > 0f) 0 else -2
+                                lp.weight = weight
+                                lp.setMargins(marginH, 0, marginH, 0)
+                            }
+                        }
+                        fun naturalTotal(): Int = visible.sumOf { v ->
+                            v.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.makeMeasureSpec(pillH, MeasureSpec.EXACTLY))
+                            val lp = v.layoutParams as LayoutParams
+                            v.measuredWidth + lp.leftMargin + lp.rightMargin
+                        }
+                        // Keep the normal pill size when all visible targets fit; shrink padding and text smoothly on
+                        // narrow screens or extreme font scales so labels stay readable instead of collapsing to "…".
+                        applyStyle(normalTextPx, normalPadH, normalPadEnd, normalPadH / 2, normalGap, 0f)
+                        if (naturalTotal() > avail) {
+                            var size = minOf(normalTextPx, 14f * dp)
+                            applyStyle(size, compactPadH, compactPadEnd, compactGap, compactGap, 0f)
+                            while (size > minTextPx && naturalTotal() > avail) {
+                                size = maxOf(minTextPx, size - dp)
+                                applyStyle(size, compactPadH, compactPadEnd, compactGap, compactGap, 0f)
+                            }
+                            if (naturalTotal() > avail) {
+                                applyStyle(minTextPx, compactPadH, compactPadEnd, compactGap, compactGap, 1f)
+                            }
+                        }
+                    }
+                    super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+                }
+            }
+            .apply {
+                visibility = View.GONE
+                gravity = Gravity.CENTER
+                alpha = 0f
+                elevation = 12 * dp
+                setPadding(barPad, barPad, barPad, barPad)
+                // As in Launcher3: Remove (Cancel from the drawer), App info for anything from an app, and Uninstall
+                // for
+                // apps that can be. Children are found by their place (DragController.startDrag).
+                listOf("remove", "info", "uninstall").forEach {
+                    addView(
+                        drag.dropTarget(it),
+                        LinearLayout.LayoutParams(-2, pillH).apply { setMargins(normalGap, 0, normalGap, 0) },
+                    )
+                }
+            }
+    }
+
+    /** Home, the drawer and the drop bar stacked, each kept clear of the system bars. */
+    @Suppress("DEPRECATION")
+    private fun homeRoot(): FrameLayout {
+        // "Solid": plain views over the status and navigation bars' insets, since Android 15+ ignores window bar
+        // colours
+        // for an app targeting it. Under the drawer and the panels, which are added above.
+        // ponytail: a navigation bar at the side (landscape, three buttons) stays see-through; paint the side insets
+        // too
+        // if anyone uses solid bars in landscape.
+        val solid =
+            if (looks.str("statusBar") == "solid")
+                listOf(Gravity.TOP, Gravity.BOTTOM).map { View(this).apply { setBackgroundColor(m3.surface) } to it }
+            else emptyList()
+        fun padDropBar() {
+            val base = drag.dropBar.paddingBottom
+            val dockReserve =
+                if (dockSide && looks.dockOn && dockBox.visibility == View.VISIBLE)
+                    dockBox.width + if (floatingDock) (14 * dp).toInt() else 0
+                else 0
+            drag.dropBar.setPadding(insets.left + base, insets.top + base, insets.right + base + dockReserve, base)
+        }
+        if (dockSide) {
+            dockBox.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> padDropBar() }
+        }
+        // "Shadow" (Nova's Show shadow): a shade fading in from the top and bottom edges, under home's icons.
+        val shade =
+            if (looks.str("statusBar") == "shadow")
+                listOf(Gravity.TOP, Gravity.BOTTOM).map { g ->
+                    View(this).apply {
+                        background =
+                            android.graphics.drawable.GradientDrawable(
+                                if (g == Gravity.TOP) android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM
+                                else android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP,
+                                intArrayOf(0x66000000, 0),
+                            )
+                    } to g
+                }
+            else emptyList()
+        return HomeRoot(this).apply {
+            shade.forEach { (v, g) -> addView(v, FrameLayout.LayoutParams(-1, 0, g)) }
+            addView(content)
+            solid.forEach { (v, g) -> addView(v, FrameLayout.LayoutParams(-1, 0, g)) }
+            addView(drag.dropBar, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
+            setOnApplyWindowInsetsListener { _, ins ->
+                // LAYOUT_STABLE keeps reporting the status bar while it's hidden: only stay clear of a notch then.
+                val top =
+                    if (!barHidden) ins.systemWindowInsetTop
+                    else if (android.os.Build.VERSION.SDK_INT >= 28) ins.displayCutout?.safeInsetTop ?: 0 else 0
+                val behind = looks.on("dockBehindNav") && looks.dockOn && !floatingDock && !dockSide && solid.isEmpty()
+                // The keyboard (renaming a folder) mustn't squash home: only the drawer and the folder card move for
+                // it.
+                // Ignoring visibility: another app's popup that hides the nav bar must not drop the dock (#124).
+                val bars =
+                    if (android.os.Build.VERSION.SDK_INT >= 30)
+                        ins.getInsetsIgnoringVisibility(android.view.WindowInsets.Type.systemBars()).bottom
+                    // Before Android 11 the insets reaching this view have lost their stable part (0 on Android 10,
+                    // #142); the window's own still have it. In split screen the decor already stops above the bar.
+                    else if (isInMultiWindowMode) ins.stableInsetBottom
+                    else window.decorView.rootWindowInsets?.stableInsetBottom ?: ins.stableInsetBottom
+                content.setPadding(ins.systemWindowInsetLeft, top, ins.systemWindowInsetRight, if (behind) 0 else bars)
+                solid.forEach { (v, g) ->
+                    v.layoutParams = v.layoutParams.apply { height = if (g == Gravity.TOP) top else bars }
+                }
+                shade.forEach { (v, g) ->
+                    v.layoutParams =
+                        v.layoutParams.apply {
+                            height = if (g == Gravity.TOP) top + (64 * dp).toInt() else bars + (96 * dp).toInt()
+                        }
+                }
+                dockBox.setPadding(0, 0, 0, if (behind) bars else 0)
+                val kb = maxOf(0, ins.systemWindowInsetBottom - bars)
+                lastDrawerInsets =
+                    intArrayOf(
+                        ins.systemWindowInsetLeft,
+                        top,
+                        ins.systemWindowInsetRight,
+                        ins.systemWindowInsetBottom,
+                        kb,
+                    )
+                drawerOrNull?.applyInsets(
+                    ins.systemWindowInsetLeft,
+                    top,
+                    ins.systemWindowInsetRight,
+                    ins.systemWindowInsetBottom,
+                    keyboard = kb,
+                )
+                val safeLeft: Int
+                val safeRight: Int
+                if (android.os.Build.VERSION.SDK_INT >= 30) {
+                    val side =
+                        ins.getInsets(
+                            android.view.WindowInsets.Type.systemBars() or
+                                android.view.WindowInsets.Type.displayCutout(),
+                        )
+                    safeLeft = side.left
+                    safeRight = side.right
+                } else if (android.os.Build.VERSION.SDK_INT >= 28) {
+                    val cutout = ins.displayCutout
+                    safeLeft = maxOf(ins.systemWindowInsetLeft, cutout?.safeInsetLeft ?: 0)
+                    safeRight = maxOf(ins.systemWindowInsetRight, cutout?.safeInsetRight ?: 0)
+                } else {
+                    safeLeft = ins.systemWindowInsetLeft
+                    safeRight = ins.systemWindowInsetRight
+                }
+                insets.set(safeLeft, top, safeRight, ins.systemWindowInsetBottom)
+                padDropBar()
+                ins
+            }
+        }
+    }
+
+    /**
+     * As an overlay the grid runs behind the dock: home icons under the shown dock hide so the two never draw over each
+     * other, and come back when the dock is toggled off. Widgets stay, they're what the space behind is for. Layout
+     * positions, not screen ones, so a shrunk page in the overview doesn't change the answer.
+     */
+    fun coverDock() = chrome.updateDockCover()
+
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        // Before lastDown moves: a new DOWN must drop a pending drag measured from the old one.
+        drag.onTouch(ev)
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) lastDown.set(ev.x, ev.y)
+        return super.dispatchTouchEvent(ev)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt("page", workspace.current)
+        outState.putString("screen", store.screen.name)
+        // Only for a recreate: after a process death, Home lands on home, as it does when the drawer was left open.
+        if (isChangingConfigurations) drawerOrNull?.save(outState)
+        outState.putString("pickingDocument", pickingDocument)
+        layoutLock.save(outState)
+        homeMenus.save(outState)
+    }
+
+    // Home's own pickers and setup flows (requestCode >= 0; a plain startActivity passes -1) don't end an unlock.
+    @Deprecated("Plain Activity result API is fine without androidx")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        if (requestCode >= 0) layoutLock.awaitingResult = true
+        super.startActivityForResult(intent, requestCode, options)
+    }
+
+    // AppWidgetHost.startAppWidgetConfigureActivityForResult comes this way.
+    @Deprecated("Plain Activity result API is fine without androidx")
+    override fun startIntentSenderForResult(
+        intent: android.content.IntentSender,
+        requestCode: Int,
+        fillInIntent: Intent?,
+        flagsMask: Int,
+        flagsValues: Int,
+        extraFlags: Int,
+        options: Bundle?,
+    ) {
+        if (requestCode >= 0) layoutLock.awaitingResult = true
+        super.startIntentSenderForResult(intent, requestCode, fillInIntent, flagsMask, flagsValues, extraFlags, options)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (!::launcherApps.isInitialized) return // handed off to home in onCreate
+        lifetime.end()
+        repo.destroy()
+        widgetFlow.undoWidgetIds.clear()
+        chrome.cancel()
+        nowAhead.clear()
+        if (window.decorView.viewTreeObserver.isAlive)
+            window.decorView.viewTreeObserver.removeOnGlobalLayoutListener(coverDockListener)
+        onPickedImage = null
+        if (receiversRegistered) {
+            receiversRegistered = false
+            launcherApps.unregisterCallback(appsCallback)
+            unregisterReceiver(dateReceiver)
+            unregisterReceiver(profileReceiver)
+        }
+        appsCallback.cancel()
+        // A copy left over from before Kairo became the home app must not take the live one's badge updates away.
+        if (running?.get() === this) {
+            BadgeService.onChange = {}
+            running = null
+        }
+        mainHandler.removeCallbacks(rebuildStale)
+        mainHandler.removeCallbacks(notified)
+        mainHandler.removeCallbacks(sweepWidgets)
+        mainHandler.removeCallbacks(listenAgain)
+        homeMenus.torchWatch?.let {
+            getSystemService(android.hardware.camera2.CameraManager::class.java).unregisterTorchCallback(it)
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (stale) {
+            stale = false
+            rebuild()
+        }
+        chrome.reconcile(snapAnimations = true)
+        // The system answers with every widget's waiting update at once; too big a reply throws, and home must still
+        // open.
+        // Once more a moment later, or widgets would stay frozen until the next start.
+        runCatching { host.startListening() }
+            .onFailure {
+                android.util.Log.w("Kairo", "widget host: can't start listening, retrying", it)
+                mainHandler.postDelayed(listenAgain, 1000)
+            }
+    }
+
+    private val listenAgain = Runnable {
+        if (!isDestroyed && running?.get() === this)
+            runCatching { host.startListening() }
+                .onFailure { android.util.Log.w("Kairo", "widget host: can't start listening", it) }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        endCircle()
+        // Stops the host id for the whole process: only the live copy may (see onDestroy).
+        mainHandler.removeCallbacks(listenAgain)
+        if (running?.get() === this) host.stopListening()
+        drawerOrNull?.let { d ->
+            if (d.closeOnStop || d.closing) {
+                d.closeOnStop = false
+                d.hide(animate = false)
+            }
+        }
+        if ((overlay?.view as? NowPanel)?.isClosing == true) closeOverlay(animate = false)
+        layoutLock.leftHome(rotating = isChangingConfigurations)
+        chrome.leftHome()
+        chrome.reconcile(snapAnimations = true)
+        // An ordinary app switch keeps every icon, the icon pack and the drawer as they are, so coming back and opening
+        // the drawer decodes nothing (#218); the Now page is built afresh on resume anyway. Eviction waits for
+        // onTrimMemory(TRIM_MEMORY_BACKGROUND).
+        nowAhead.clear()
+        // Daily automatic backup, kept privately on the device and offered in Backup & restore.
+        // Once a day (not on every stop) so a reset or bad change can't overwrite the last good copy straight away.
+        // Runs off the UI thread so disk reads, writes and fsync never stall onStop.
+        val s = store
+        autoBackupWorker.execute {
+            val auto = s.autoBackups[0]
+            if (!auto.exists() || System.currentTimeMillis() - auto.lastModified() > 24 * 3600_000L)
+                runCatching { s.rotateAutoBackup() }
+                    .onFailure { android.util.Log.w("Kairo", "automatic backup failed", it) }
+            s.copyAutoBackupsToFolder() // only when the folder's copies are the older ones
+        }
+    }
+
+    /**
+     * Cleanup when Android signals real memory pressure (`TRIM_MEMORY_BACKGROUND`, legacy `TRIM_MEMORY_COMPLETE`):
+     * release the retained bitmaps and hidden views. Let Android schedule collection.
+     */
+    private fun trimForPressure(complete: Boolean) {
+        repo.evictAllIcons()
+        if (::icons.isInitialized) icons.trim(all = complete || activeCount == 0)
+        nowAhead.clear()
+        com.n4ssd.kairolauncher.icons.IconImage.clearShadows()
+        badges.clear()
+        drawerOrNull?.let { it.trimMemory(releaseViews = !it.visible) }
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (!::repo.isInitialized) return // handed off to home in onCreate
+        when {
+            level >= TRIM_MEMORY_BACKGROUND -> trimForPressure(complete = level >= TRIM_MEMORY_COMPLETE)
+            // Every app switch: nothing to drop, see onStop (#218).
+            level >= TRIM_MEMORY_UI_HIDDEN -> Unit
+            // Android 8–13 foreground pressure (not delivered on API 34+).
+            level >= TRIM_MEMORY_RUNNING_CRITICAL -> {
+                repo.evictAllIcons()
+                if (::icons.isInitialized && activeCount == 0) icons.dropPacks()
+                com.n4ssd.kairolauncher.icons.IconImage.clearShadows()
+                badges.clear()
+                nowAhead.clear()
+            }
+            level >= TRIM_MEMORY_RUNNING_LOW -> {
+                if (::icons.isInitialized && activeCount == 0) icons.dropPacks()
+                nowAhead.clear()
+            }
+        }
+    }
+
+    /** Between onResume and onPause: home is what the user sees. */
+    @Volatile
+    var resumed = false
+        private set
+
+    private var coldResumed = false
+
+    override fun onResume() {
+        super.onResume()
+        resumed = true
+        chrome.backHome()
+        endCircle()
+        // A copy opened from another launcher before Kairo became the default one.
+        if (handOffToHome()) return
+        val firstResume = !coldResumed
+        coldResumed = true
+        if (!firstResume) (root as? HomeRoot)?.checkDefaultHome()
+        updateLocation()
+        if (themeChanged()) rebuild()
+        refreshWelcome()
+        setClockHidden(true)
+        depth.watchWallpaper(true)
+        glance.update()
+        if (firstResume) window.decorView.post { if (!isDestroyed) (root as? HomeRoot)?.checkDefaultHome() }
+        // PinActivity may have added an item while we were in the background or recreating; skip only when the stored
+        // layout revision hasn't changed since we last loaded or saved it.
+        if (loadedRevision != Store.layoutRevision.get()) reloadItems()
+        // Shortcuts restored before Kairo was the default home app: pinned now that it is, and drawn with their icons.
+        if (store.data.getBoolean(REPIN_SHORTCUTS, false)) {
+            repinShortcuts()
+            if (!store.data.getBoolean(REPIN_SHORTCUTS, false)) render()
+        }
+        // Calendar, media and the apps' launch counts may have changed while away; not while the page is open.
+        if (overlay?.kind != OverlayKind.NOW) nowAhead.prepare()
+        chrome.reconcile(snapAnimations = true)
+        depth.applySystemBarAppearance(force = true)
+        // Every resume, not only the first: a restyle or memory pressure may have emptied the cache since. Last, so a
+        // rebuild above can't drop it with the views it replaced.
+        afterLayout(root) { repo.warm { resumed } }
+        // Settings asked for from outside: App info, Kairo's icon shortcut or a backup opened from another app.
+        EntryActivity.take()?.let { showSettings(it.page, opened = it.name, openedFile = it.file) }
+    }
+
+    /** Takes [items] from the store, where PinActivity may have added something meanwhile. */
+    private fun reloadItems() {
+        val rev = Store.layoutRevision.get()
+        editLayout(automatic = true) { fit(store.load(sub)) }
+        if (loadedRevision < rev) loadedRevision = rev
+    }
+
+    /**
+     * Started outside the home task (another launcher's icon, Settings → Open, `am start -n`) while Kairo is the
+     * default home: hands over to the home copy and finishes, so only one activity ever edits the layout. Two copies
+     * each saved their own [items], and the one in the background overwrote the other's changes.
+     */
+    private fun handOffToHome(): Boolean {
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) return false
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        if (
+            packageManager.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName !=
+                packageName
+        )
+            return false
+        // Task removed first: on Android 11 this singleTask copy otherwise took the home intent itself and then
+        // finished, leaving the previous app in front.
+        finishAndRemoveTask()
+        startActivity(home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        return true
+    }
+
+    override fun onPause() {
+        super.onPause()
+        resumed = false
+        setClockHidden(false)
+        depth.watchWallpaper(false)
+        cutTouch()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!viewsReady) return
+        if (!hasFocus) cutTouch(cancelDrag = false)
+        else {
+            chrome.reconcile(snapAnimations = true)
+            depth.applySystemBarAppearance(force = true)
+            // The first build scrolls to its page before the window has a token, so that offset was dropped, and a
+            // home that never scrolls (one page) sent none until something rebuilt it: the wallpaper sat wherever it
+            // was left (#253). Here rather than on attach: Android passes on only what a window on screen sends.
+            wallpaperScroll(workspace.current.toFloat())
+        }
+    }
+
+    /** The page home last came to rest on, so "Hide the clock on the default page" switches once per page. */
+    private var clockPage = -1
+
+    private fun clockPage(position: Float) {
+        val page = position.toInt()
+        if (page.toFloat() != position || page == clockPage) return
+        clockPage = page
+        if (resumed && looks.str("hideClock") == "page") setClockHidden(true, page)
+    }
+
+    /** Persisted, so a launcher killed while showing (no onPause) still puts the clock back on its next start. */
+    private var addedClock: Boolean
+        get() = looks.raw("clockHiddenByUs") == "1"
+        set(v) {
+            looks["clockHiddenByUs"] = if (v) "1" else "0"
+        }
+
+    /**
+     * "Hide clock": hides the status-bar clock while the home screen is showing. Needs WRITE_SECURE_SETTINGS (granted
+     * over adb).
+     */
+    private fun setClockHidden(hide: Boolean, page: Int = if (viewsReady) workspace.current else -1) {
+        val mode = looks.str("hideClock")
+        if (mode == "off" && !addedClock) return
+        if (!granted(android.Manifest.permission.WRITE_SECURE_SETTINGS)) return
+        // Only our own "clock" token is added or removed; the rest of the system's list is left exactly as it was.
+        val list =
+            Settings.Secure.getString(contentResolver, "icon_blacklist")
+                .orEmpty()
+                .split(",")
+                .filter { it.isNotBlank() }
+                .toMutableList()
+        // "page": only while the default page shows ([clockPage] calls this again as home settles on a page).
+        // Android 17 ignores icon_blacklist's "clock" token; stop adding it there while still removing any leftover.
+        val want =
+            hide &&
+                android.os.Build.VERSION.SDK_INT < 37 &&
+                (mode == "on" || mode == "page" && page == pageLayout.defaultPage.coerceAtMost(pageLayout.pages - 1))
+        if (want && "clock" !in list) {
+            list += "clock"
+            addedClock = true
+        } else if (!want && addedClock) {
+            list.remove("clock")
+            addedClock = false
+        } else return
+        runCatching { Settings.Secure.putString(contentResolver, "icon_blacklist", list.joinToString(",")) }
+            .onFailure { android.util.Log.w("Kairo", "hide clock: can't write icon_blacklist", it) }
+    }
+
+    /** For sunset-to-sunrise night mode: the last location Android already knows. No new fix is requested. */
+    @SuppressLint("MissingPermission")
+    private fun updateLocation() {
+        if (looks.nightMode() != NightMode.SUN || !granted(android.Manifest.permission.ACCESS_COARSE_LOCATION)) return
+        val lm = getSystemService(android.location.LocationManager::class.java)
+        val loc =
+            lm.getProviders(true)
+                .mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
+                .maxByOrNull { it.time } ?: return
+        looks["lat"] = loc.latitude.toString()
+        looks["lon"] = loc.longitude.toString()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        // The Now page asked: fill its card in place. rebuild() would close the page and reload every home widget.
+        if (requestCode == REQ_PERMISSION) {
+            if (overlay?.kind == OverlayKind.NOW) reopenNow() else rebuild()
+        }
+    }
+
+    /** Sends a query to the chosen search engine (in the browser) or to the default web search app. */
+    fun webSearch(q: String) {
+        val url = searchUrl(looks.str("searchEngine"), q)
+        val intent =
+            if (url != null) Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            else Intent(Intent.ACTION_WEB_SEARCH).putExtra(android.app.SearchManager.QUERY, q)
+        runCatching { startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            .onFailure { toast(R.string.no_web_search_app) }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (!viewsReady) return // handed off to home in onCreate; Android 11 still delivers that home intent here
+        // Without focus an app was in front: coming home only closes what was open, the action is for a second press.
+        val onHome = hasWindowFocus()
+        // Swiping home from an app: the system may ask where that app's icon is, to shrink the app into it. First, as
+        // it only steers toward an answer that comes while its window animation still runs.
+        if (!onHome) takeCloseContract(intent)?.let(::answerClose)
+        cutTouch()
+        // Home leaves pickers and dialogs too (#99: the icon pack grid kept it), at once: their slide-outs, one per
+        // open
+        // dialog, ran while the activity paused and resumed under them, and stuttered (#100).
+        dialogs.toList().forEach {
+            it.window?.setWindowAnimations(0)
+            it.dismiss()
+        }
+        when {
+            // The welcome (or an import's review) covers home: a panel opened now would sit over it, and Back would
+            // step the hidden welcome.
+            welcoming -> {}
+            homeMenus.menu != null -> homeMenus.closeMenu()
+            overlay != null -> closeOverlay()
+            drawerOrNull?.visible == true -> drawerOrNull?.hide()
+            onHome -> {
+                val action = looks.str("homeButton")
+                val main = pageLayout.defaultPage.coerceAtMost(pageLayout.pages - 1)
+                val dockDefault = defaultDockPage()
+                val offHome = workspace.current != main
+                // A dock that isn't showing (Toggle dock flips the setting) isn't seen to move: it doesn't take the
+                // press.
+                val offDock = looks.dockOn != chrome.dockToggled && looks.dockPages > 1 && dock.current != dockDefault
+                if (looks.on("homeFirst") && (offHome || offDock)) goDefaultPages() else homeMenus.perform(action)
+            }
+        }
+        chrome.reconcile()
+    }
+
+    /** A keyboard's Menu key on home: a press opens the home menu, held it runs Long-press Menu. */
+    private fun menuKey(keyCode: Int) =
+        keyCode == KeyEvent.KEYCODE_MENU && viewsReady && !welcoming && overlay == null && drawerOrNull?.visible != true
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (!menuKey(keyCode)) return super.onKeyDown(keyCode, event)
+        event.startTracking()
+        return true
+    }
+
+    override fun onKeyLongPress(keyCode: Int, event: KeyEvent): Boolean {
+        if (!menuKey(keyCode)) return super.onKeyLongPress(keyCode, event)
+        cutTouch()
+        homeMenus.closeMenu()
+        homeMenus.perform(looks.str("longMenu"))
+        return true
+    }
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
+        // The up after a long press is marked FLAG_CANCELED_LONG_PRESS, which isCanceled doesn't report.
+        val press = event.isTracking && !event.isCanceled && event.flags and KeyEvent.FLAG_CANCELED_LONG_PRESS == 0
+        if (!menuKey(keyCode) || !press) return super.onKeyUp(keyCode, event)
+        cutTouch()
+        if (homeMenus.menu != null) homeMenus.closeMenu()
+        else homeMenus.homeMenu(android.graphics.Rect(root.width / 2, root.height / 2, root.width / 2, root.height / 2))
+        return true
+    }
+
+    /** 0-based default dock page, clamped to the current dock page count (#203). */
+    fun defaultDockPage(): Int =
+        store.data.getInt(com.n4ssd.kairolauncher.model.DEFAULT_DOCK_PAGE, 0).coerceIn(0, maxOf(0, looks.dockPages - 1))
+
+    /** Snaps both the home workspace and multi-page dock back to their default pages (#203). */
+    fun goDefaultPages() {
+        val main = pageLayout.defaultPage.coerceAtMost(pageLayout.pages - 1)
+        workspace.snapTo(main)
+        if (looks.dockOn && looks.dockPages > 1) dock.snapTo(defaultDockPage())
+    }
+
+    /**
+     * HOME or BACK with a finger still down: that touch and any drag end first, so what they close stays closed and a
+     * dragged icon goes back instead of landing where HOME took the page. A rebuild does the same in [teardown].
+     */
+    private fun cutTouch(cancelDrag: Boolean = true) {
+        if (viewsReady) (root as? HomeRoot)?.cutTouch()
+        drag.cancelPending()
+        if (cancelDrag && drag.dragging && viewsReady) root.cancelDragAndDrop()
+    }
+
+    override fun handleBack() {
+        cutTouch()
+        when {
+            welcoming -> welcomeBack()
+            homeMenus.menu != null -> homeMenus.closeMenu()
+            overlay != null -> overlay?.onBack()
+            drawerOrNull?.visible == true -> drawerOrNull?.hide()
+            else -> {
+                val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                val isDefault =
+                    packageManager
+                        .resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)
+                        ?.activityInfo
+                        ?.packageName == packageName
+                if (!isDefault) finish()
+            }
+        }
+    }
+
+    fun fit(l: PageLayout) =
+        l.copy(
+            items =
+                fitItems(
+                    l.items,
+                    l.pages,
+                    looks.cols * sub,
+                    looks.rows * sub,
+                    looks.dockCols,
+                    looks.dockPages,
+                    sub,
+                    looks.on("widgetOverlap"),
+                ),
+        )
+
+    /**
+     * The one way home's layout changes: [edit] turns it into the next, which is checked ([checked]), stored in one
+     * write, then home is built again if the page count changed or redrawn if only the items did. [redraw] false: the
+     * caller puts the views right itself. Returns the layout now.
+     *
+     * [automatic]: a tidy nobody asked for (the load on start, a package change). While home shows a stand-in for a
+     * stored layout it can't read ([Store.layoutReadable]), that changes home only; the first edit the user makes is
+     * the one that saves the stand-in over the stored text.
+     */
+    fun editLayout(redraw: Boolean = true, automatic: Boolean = false, edit: (PageLayout) -> PageLayout): PageLayout {
+        val was = pageLayout
+        val next = edit(was).checked()
+        if (next == was) return was
+        pageLayout = next
+        if (savesNow(automatic, store::layoutReadable)) {
+            store.save(next, sub)
+            loadedRevision = Store.layoutRevision.get()
+        }
+        if (redraw) {
+            if (next.pages != was.pages) rebuild() else if (next.items != was.items) render()
+        }
+        return next
+    }
+
+    /** [editLayout] of the items alone. */
+    fun editItems(redraw: Boolean = true, edit: (MutableList<Item>) -> Unit) =
+        editLayout(redraw) { it.copy(items = it.items.toMutableList().apply(edit)) }
+
+    /** Puts [item] in place of the one at [i], saves and redraws. */
+    fun replace(i: Int, item: Item) = editItems { it[i] = item }
+
+    private val appsCallback =
+        object : LauncherApps.Callback() {
+            // Both write the layout: start from the stored one, which PinActivity may have changed while we were in the
+            // background.
+            override fun onPackageAdded(pkg: String, user: UserHandle) {
+                cutTouch()
+                reloadItems()
+                reload(listOf(pkg))
+                // Not twice: a second MainActivity, or an app that was removed and came back, already has its icon.
+                if (looks.on("autoAdd") && store.layoutReadable)
+                    repo
+                        .activities(pkg, user)
+                        .filter { app ->
+                            items.none { i ->
+                                (i.children + i).any { it.pkg == app.pkg && it.cls == app.cls && it.user == app.serial }
+                            }
+                        }
+                        .forEach { addToHome(it, quiet = true) }
+            }
+
+            // Uninstalled (an update is onPackageChanged): its icons go too, or they'd hold their cells invisibly. The
+            // system has already deleted its widgets.
+            override fun onPackageRemoved(pkg: String, user: UserHandle) {
+                cutTouch()
+                reloadItems()
+                editLayout(redraw = false, automatic = true) { l ->
+                    l.copy(
+                        items =
+                            keepWidgets(removePackage(l.items, pkg, repo.serial(user))) {
+                                awm.getAppWidgetInfo(it) != null
+                            },
+                    )
+                }
+                // The widget replacing the search bar went with it: Kairo's bar comes back.
+                // The widget service may not have dropped the provider yet, so its package is checked too.
+                widgetFlow.searchBarWidgetId.let {
+                    val info = if (it > 0) awm.getAppWidgetInfo(it) else return@let
+                    if (info == null || (info.provider.packageName == pkg && info.profile == user))
+                        widgetFlow.setSearchBarWidget(-1)
+                }
+                reload(listOf(pkg))
+            }
+
+            // An update or a component switched on or off (including disabling an app): clear a dead search widget too.
+            override fun onPackageChanged(pkg: String, user: UserHandle) {
+                widgetFlow.searchBarWidgetId.let {
+                    val info = if (it > 0) awm.getAppWidgetInfo(it) else return@let
+                    if (
+                        info == null ||
+                            (info.provider.packageName == pkg &&
+                                info.profile == user &&
+                                !launcherApps.isPackageEnabled(pkg, user))
+                    )
+                        widgetFlow.setSearchBarWidget(-1)
+                }
+                reload(listOf(pkg), homeOnly = true)
+            }
+
+            override fun onPackagesAvailable(pkgs: Array<out String>, user: UserHandle, replacing: Boolean) =
+                reload(pkgs.toList(), homeOnly = true)
+
+            override fun onPackagesUnavailable(pkgs: Array<out String>, user: UserHandle, replacing: Boolean) =
+                reload(pkgs.toList(), homeOnly = true)
+
+            override fun onPackagesSuspended(pkgs: Array<out String>, user: UserHandle) =
+                reload(pkgs.toList(), homeOnly = true, iconsChanged = false)
+
+            override fun onPackagesUnsuspended(pkgs: Array<out String>, user: UserHandle) =
+                reload(pkgs.toList(), homeOnly = true, iconsChanged = false)
+
+            // Apps republish their shortcuts often (messaging apps on every message): redraw only for one pinned on
+            // home.
+            override fun onShortcutsChanged(pkg: String, shortcuts: MutableList<ShortcutInfo>, user: UserHandle) {
+                val s = repo.serial(user)
+                if ((items + items.flatMap { it.children }).any { it.isShortcut && it.pkg == pkg && it.user == s })
+                    reload(emptyList())
+            }
+
+            /**
+             * Changes come in storms (the Play Store updating 40 apps, an SD card mounting, a chat republishing
+             * shortcuts): the apps are listed and home is drawn once for all that came within 100 ms, not once each.
+             */
+            private val changed = HashSet<String>()
+            private val stateOnly = HashSet<String>()
+            private var redraw = false
+            private var queued = false
+            private val reloadNow = Runnable {
+                queued = false
+                if (isDestroyed) return@Runnable
+                val iconPkgs = changed.toList().also { changed.clear() }
+                val statePkgs = stateOnly.toList().also { stateOnly.clear() }
+                // The icon pack itself was updated, removed or put back: build home again, as after choosing it, so
+                // every icon re-resolves against the pack as it is now (its version is part of Icons.signature) instead
+                // of the map parsed from the old one, which is otherwise held until memory pressure.
+                if (looks.iconPack.let { it.isNotEmpty() && it in iconPkgs }) stale = true
+                val allPkgs = if (statePkgs.isEmpty()) iconPkgs else iconPkgs + statePkgs
+                var homeAffected = redraw || (items + items.flatMap { it.children }).any { it.pkg in allPkgs }
+                if (homeAffected) cutTouch()
+                if (allPkgs.isNotEmpty()) {
+                    // Suspend/unsuspend only flips FLAG_SUSPENDED; passing iconPkgs (empty for state-only batches)
+                    // avoids evicting cached icons or re-scanning date-icon metadata on Focus-mode toggles (#205).
+                    repo.loadApps(iconPkgs)
+                    if (rebindLayoutAliases()) {
+                        if (!homeAffected) cutTouch()
+                        homeAffected = true
+                    }
+                    drawerOrNull?.invalidate()
+                }
+                if (homeAffected) render()
+                redraw = false
+            }
+
+            private fun reload(pkgs: List<String>, homeOnly: Boolean = false, iconsChanged: Boolean = true) {
+                if (iconsChanged) changed += pkgs else stateOnly += pkgs
+                if (!homeOnly) redraw = true
+                // Not pushed back by each new change: a steady stream still redraws every 100 ms.
+                if (!queued) {
+                    queued = true
+                    mainHandler.postDelayed(reloadNow, 100)
+                }
+            }
+
+            fun cancel() {
+                mainHandler.removeCallbacks(reloadNow)
+                queued = false
+            }
+        }
+
+    /** Midnight or a clock/time-zone change: date icons redraw with the new day/zone. */
+    private val dateReceiver =
+        object : android.content.BroadcastReceiver() {
+            override fun onReceive(c: android.content.Context, i: Intent) {
+                val dated = repo.datedPackages
+                if (dated.isEmpty()) return
+                cutTouch()
+                repo.loadApps(dated)
+                drawerOrNull?.invalidate()
+                render()
+            }
+        }
+
+    /** Private Space (or a work profile) locked, unlocked, paused or resumed. */
+    private val coverDockListener = android.view.ViewTreeObserver.OnGlobalLayoutListener { coverDock() }
+
+    private val profileReceiver =
+        object : android.content.BroadcastReceiver() {
+            override fun onReceive(c: android.content.Context, i: Intent) {
+                cutTouch()
+                repo.loadApps()
+                drawerOrNull?.invalidate()
+                render()
+            }
+        }
+
+    fun launches() = store.launches()
+
+    /** Gesture and home button actions, the ones settings hold. */
+    fun settingActions() = LOOKS.filter { it.action }.map { looks[it] }
+
+    /**
+     * Pins exactly the shortcuts of [pkg] that home or an action uses (plus [also], about to be), so removed ones are
+     * released.
+     */
+    // ponytail: runs when a shortcut is picked, placed or removed, not when a gesture is cleared, so that one stays
+    // pinned until the next sync
+    fun syncPins(pkg: String, user: Long, also: String? = null) {
+        val ids = pinsByApp(items, settingActions())[pkg to user].orEmpty() + listOfNotNull(also)
+        // A profile that's gone: userOf would fall back to the personal one, and pinning there unpins that app's own
+        // shortcuts.
+        val u = um.getUserForSerialNumber(user) ?: return
+        runCatching { launcherApps.pinShortcuts(pkg, ids.distinct(), u) }
+            .onFailure { android.util.Log.w("Kairo", "can't pin shortcuts of $pkg", it) }
+    }
+
+    // ---- Home screen ----
+
+    fun style(surface: String): IconStyle {
+        val size = looks.iconDp(if (surface == "") "iconSize" else "${surface}IconSize")
+        val labels = looks.str(if (surface == "") "labels" else "${surface}Labels") != "off"
+        return IconStyle(
+            (size * dp).toInt(),
+            labels,
+            // The dock's labels setting holds its size: "on" is the home screen's.
+            looks.labelSize(if (surface == "dock") "dockLabels" else "${surface}LabelSize"),
+            looks.color("labelColor"),
+            looks.on("labelShadow"),
+            looks.on("iconShadow"),
+            font = looks.str("labelFont"),
+            lines = looks.int("labelLines"),
+        )
+    }
+
+    /** The height the dock's labels take, in dp: 22 at the default 12 sp, more or less as their size. */
+    private fun dockLabelDp() =
+        if (looks.str("dockLabels") == "off") 0 else Math.round(22 * looks.labelSize("dockLabels") / 12)
+
+    fun badgeStyle() =
+        BadgeStyle(
+            looks.badgeMode(),
+            looks.str("badgePos"),
+            when (looks.str("badgeSize")) {
+                "small" -> 0.8f
+                "large" -> 1.3f
+                else -> 1f
+            },
+            looks.color("badgeColor"),
+            looks.str("badgeShape"),
+            fromIcon = looks.str("badgeColor") == "match",
+        )
+
+    private var deferredItems: List<Item> = emptyList()
+    private var deferredRender: Runnable? = null
+
+    private fun mountItem(item: Item, home: IconStyle, dockStyle: IconStyle, badge: BadgeStyle) {
+        val cell =
+            (if (isDock(item.page)) dockPages.getOrNull(dockIndex(item.page)) else pages.getOrNull(item.page)) ?: return
+        if (item.x + item.w > cell.cols || item.y + item.h > cell.rows) return // no room after a grid change
+        val v = itemView(item, if (isDock(item.page)) dockStyle else home, badge) ?: return
+        v.layoutParams = CellLayout.CellParams(item.x, item.y, item.w, item.h)
+        v.onHold { drag.startDrag(it, item) }
+        accessibleActions(
+            v,
+            { homeMenus.showPopup(v, item) },
+            if (locked || isDock(item.page)) null
+            else {
+                { moveToPage(item) }
+            },
+        )
+        cell.addView(v)
+        views[item] = v
+        viewItems[v] = item
+    }
+
+    /** Populates any off-screen pages deferred past frame 1. Safe to call repeatedly; no-op once flushed. */
+    fun flushDeferredRender() {
+        val pending = deferredItems
+        deferredItems = emptyList()
+        deferredRender?.let {
+            if (hasRoot) root.removeCallbacks(it)
+            cancelLater(it)
+        }
+        deferredRender = null
+        if (pending.isEmpty() || isDestroyed) return
+        val home = style("")
+        val dockStyle = style("dock")
+        val badge = badgeStyle()
+        for (item in pending) mountItem(item, home, dockStyle, badge)
+        badges.update()
+        glance.update()
+        folderFx.settle()
+    }
+
+    /**
+     * Rebuilds every page from [items]. Apps that are missing are skipped, not deleted; ones Android still has show
+     * greyed (#173). When [deferOffscreen] is true (initial build), non-visible pages mount right after frame 1 so
+     * off-screen widgets and icons don't stall cold start.
+     */
+    fun render(deferOffscreen: Boolean = false) {
+        deferredItems = emptyList()
+        deferredRender?.let {
+            if (hasRoot) root.removeCallbacks(it)
+            cancelLater(it)
+        }
+        deferredRender = null
+        (pages + dockPages).forEach { it.removeAllViews() }
+        views.clear()
+        viewItems.clear()
+        iconViews.clear()
+        val home = style("")
+        val dockStyle = style("dock")
+        val badge = badgeStyle()
+        val visiblePage = workspace.current
+        val visibleDock = dock.current
+        val deferred = if (deferOffscreen) ArrayList<Item>() else null
+        for (item in items) {
+            if (
+                deferred != null &&
+                    if (isDock(item.page)) dockIndex(item.page) != visibleDock else item.page != visiblePage
+            ) {
+                deferred += item
+                continue
+            }
+            mountItem(item, home, dockStyle, badge)
+        }
+        if (!deferred.isNullOrEmpty()) {
+            deferredItems = deferred
+            val r = Runnable(lifetime.bind(::flushDeferredRender))
+            deferredRender = r
+            // root isn't attached yet during build(): root.post queues until after frame 1's performTraversals.
+            if (hasRoot) root.post(r) else mainHandler.post(r)
+        }
+        widgetFlow.keepViews(
+            (items + nowCards()).flatMap { it.widgetIds }.toSet() +
+                setOfNotNull(widgetFlow.searchBarWidgetId.takeIf { it > 0 }),
+        )
+        badges.update()
+        glance.update()
+        folderFx.settle()
+        refreshOverlay()
+        chrome.reconcile()
+    }
+
+    /**
+     * Label and icon for any non-widget item, or null when its app is gone. An app or activity Android still has but
+     * Kairo can't open (turned off, say) comes greyed, so it doesn't hold its cell unseen (#173); [orUnavailable]
+     * false leaves those out too, as an import does. In night mode an item's [Item.nightIcon] stands in for its icon.
+     */
+    fun resolve(item: Item, orUnavailable: Boolean = true): Pair<CharSequence, Drawable>? =
+        face(if (night && item.nightIcon.isNotEmpty()) item.copy(icon = item.nightIcon) else item, orUnavailable)
+
+    private fun face(item: Item, orUnavailable: Boolean): Pair<CharSequence, Drawable>? =
+        when {
+            item.folder ->
+                item.label to
+                    ((if (item.icon == "first") item.children.firstOrNull()?.let { resolve(it)?.second }
+                    else icons.custom(item.icon)) ?: folderIcon(item.children))
+            // The settings shortcut wears the app icon, so it takes the app's short name; "Launcher settings" didn't
+            // fit.
+            item.isAction ->
+                item.label.ifEmpty {
+                    if (item.action == "settings") getString(R.string.app_name)
+                    else actionName(item.action, repo::appLabel)
+                } to
+                    (icons.custom(item.icon)
+                        ?: if (item.action == "settings")
+                            icons.shaped("settings") { packageManager.getApplicationIcon(applicationInfo) }
+                        else
+                            icons.action(
+                                m3.primaryContainer,
+                                m3.onPrimaryContainer,
+                                when {
+                                    item.action.startsWith("page:") -> "carousel"
+                                    item.action.startsWith("app:") -> "apps"
+                                    item.action.startsWith("url:") -> "globe"
+                                    else -> ACTION_SYMBOLS[item.action] ?: "bolt"
+                                },
+                            ))
+            item.isShortcut ->
+                repo.pinnedShortcut(item).let { s ->
+                    item.label.ifEmpty { s?.shortLabel?.toString() ?: "" } to
+                        (repo.shortcutFace(item, s, item.icon) ?: packageManager.defaultActivityIcon)
+                }
+            item.action == "activity" ->
+                runCatching { packageManager.getActivityInfo(ComponentName(item.pkg, item.cls), 0) }
+                    .getOrNull()
+                    ?.let {
+                        item.label.ifEmpty { it.loadLabel(packageManager).toString() } to
+                            (icons.custom(item.icon)
+                                ?: icons.shaped("act:${item.pkg}/${item.cls}") { it.loadIcon(packageManager) })
+                    } ?: unavailable(item, orUnavailable)
+            else ->
+                repo.app(item)?.let { a ->
+                    item.label.ifEmpty { repo.label(a) } to repo.icon(a, item.icon)
+                } ?: unavailable(item, orUnavailable)
+        }
+
+    private fun unavailable(item: Item, wanted: Boolean) =
+        if (!wanted) null
+        else repo.unavailableFace(item, item.icon)?.let { (label, icon) -> item.label.ifEmpty { label } to icon }
+
+    fun itemView(item: Item, style: IconStyle, badge: BadgeStyle = badgeStyle()): View? {
+        if (item.isWidget)
+            return if (item.children.isEmpty()) widgetFlow.widgetView(item) else widgetFlow.stackView(item)
+        if (item.isWidgetSlot) return widgetFlow.widgetSlotView(item)
+        if (item.isClock) return clockView()
+        val (label, icon) = resolve(item) ?: return null
+        val key =
+            if (item.folder) item.children.joinToString("|") { repo.badgeKey(it.pkg, it.user) }
+            else repo.badgeKey(item.pkg, item.user)
+        return IconView(this, label, icon, style, badge, key).apply {
+            contentDescription = label.ifEmpty { if (item.folder) getString(R.string.folder) else label }
+            setOnClickListener { open(item, it) }
+            onSwipe =
+                when {
+                    item.folder && folderSwipeOpens(item.swipe, looks.on("folderSwipe")) -> {
+                        { openFolder(item) }
+                    }
+                    item.folder && item.swipe == "first" -> {
+                        { item.children.firstOrNull()?.let { open(it, this) } }
+                    }
+                    // A folder's "none" only opts out of Swipe to open; like an app with no action, the swipe goes to
+                    // home (#71).
+                    item.swipe.isNotEmpty() && item.swipe != "none" -> {
+                        { homeMenus.perform(item.swipe) }
+                    }
+                    else -> null
+                }
+            onSwipeDown =
+                when {
+                    item.folder && item.swipeDown == "folder" -> {
+                        { openFolder(item) }
+                    }
+                    item.folder && item.swipeDown == "first" -> {
+                        { item.children.firstOrNull()?.let { open(it, this) } }
+                    }
+                    item.swipeDown.isNotEmpty() && item.swipeDown != "none" -> {
+                        { homeMenus.perform(item.swipeDown) }
+                    }
+                    else -> null
+                }
+            iconViews += this
+        }
+    }
+
+    /** Moves a home item to the first free spot on a page picked from a list: the TalkBack way to move it. */
+    fun moveToPage(item: Item) {
+        sheet()
+            .setTitle(R.string.move_to_page)
+            .setItems(Array(pages.size) { getString(R.string.page_n, it + 1) }) { _, p ->
+                val spot =
+                    firstFreeSpot(
+                        items.filter { it != item && !isDock(it.page) },
+                        pageLayout.pages,
+                        looks.cols * sub,
+                        looks.rows * sub,
+                        item.w,
+                        item.h,
+                        p,
+                    )
+                if (spot == null) {
+                    toast(R.string.no_room)
+                    return@setItems
+                }
+                val i = items.indexOf(item)
+                if (i < 0) return@setItems // gone while the list was open
+                replace(i, item.copy(page = spot.page, x = spot.x, y = spot.y))
+                workspace.snapTo(spot.page)
+            }
+            .show()
+    }
+
+    // ---- Drag and drop ----
+    /**
+     * [list] with a dragged item taken out of where it came from. Null when it's no longer there: the drop must then do
+     * nothing.
+     */
+    fun detached(list: List<Item>, p: Any?): List<Item>? =
+        when (p) {
+            is Item -> list.toMutableList().takeIf { it.remove(p) }
+            is FolderChild -> withoutFolderChild(list, p)
+            else -> list // from the drawer: a copy, with nothing to take out
+        }
+
+    /**
+     * Takes an app out of its drawer folder (from its menu: a drag only copies it to home); a folder left empty goes.
+     */
+    fun removeFromGroup(p: GroupChild) =
+        saveGroups(
+            store.groups().mapNotNull { g ->
+                if (g.name != p.group) g else g.copy(apps = g.apps - p.app.key).takeIf { it.apps.isNotEmpty() }
+            },
+        )
+
+    fun removeItem(item: Item) {
+        if (item !in items) return // a second tap on Remove while the menu fades
+        editItems(redraw = false) { it.remove(item) }
+        showUndo(item) {
+            item.widgetIds.forEach(host::deleteAppWidgetId)
+            if (item.isShortcut) syncPins(item.pkg, item.user)
+        }
+    }
+
+    fun uninstall(a: App) {
+        startActivity(
+            Intent(Intent.ACTION_DELETE, Uri.parse("package:${a.pkg}")).putExtra(Intent.EXTRA_USER, a.info.user),
+        )
+    }
+
+    /** Puts an item on the first free spot, starting at the current page; on a new last page when they are all full. */
+    fun addItem(item: Item, quiet: Boolean = false): Boolean {
+        val room = pageLayout.roomFor(item.w, item.h, looks.cols * sub, looks.rows * sub, workspace.current)
+        if (room == null) {
+            if (!quiet) toast(R.string.no_room)
+            return false
+        }
+        val (roomy, spot) = room
+        editLayout { roomy.copy(items = roomy.items + item.copy(page = spot.page, x = spot.x, y = spot.y)) }
+        if (!quiet) toast(R.string.added_to_home)
+        return true
+    }
+
+    // ponytail: a locked Private Space's icons vanish but keep their cells (like an app on an unmounted SD card).
+    fun addToHome(a: App, quiet: Boolean = false) =
+        addItem(Item(0, 0, 0, sub, sub, pkg = a.pkg, cls = a.cls, user = a.serial), quiet)
+
+    /** Apps ticked in one list ([keys]), each on the next free spot from the current page on, in one layout edit. */
+    fun addApps(keys: List<String>) {
+        val apps =
+            keys.mapNotNull(repo.apps::get).map {
+                Item(0, 0, 0, sub, sub, pkg = it.pkg, cls = it.cls, user = it.serial)
+            }
+        if (apps.isEmpty()) return
+        // ponytail: apps past the last possible page (MAX_PAGES) are left out with no word; add a count if it happens.
+        val (next, n) = pageLayout.withAll(apps, looks.cols * sub, looks.rows * sub, workspace.current)
+        if (n == 0) return toast(R.string.no_room)
+        editLayout { next }
+        toast(resources.getQuantityString(R.plurals.apps_added, n, n))
+    }
+
+    @Suppress("DEPRECATION")
+    fun applyBar() {
+        if (barHidden) window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+        window.decorView.requestApplyInsets()
+    }
+
+    @Suppress("DEPRECATION")
+    fun syncBar() {
+        val hasFlag = window.attributes.flags and WindowManager.LayoutParams.FLAG_FULLSCREEN != 0
+        if (hasFlag != barHidden) applyBar()
+    }
+
+    private var wallpaperPages = -1
+    private val wallpaperManager by lazy(LazyThreadSafetyMode.NONE) { WallpaperManager.getInstance(this) }
+
+    private fun wallpaperScroll(pos: Float) {
+        val n = pageLayout.pages
+        val token = window.decorView.windowToken ?: return
+        val wm = wallpaperManager
+        // As Launcher3: the steps change only with the page count, so they're set then rather than every scroll frame.
+        if (n != wallpaperPages) {
+            wm.setWallpaperOffsetSteps(wallpaperStep(n), 1f)
+            wallpaperPages = n
+        }
+        val rtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        wm.setWallpaperOffsets(token, wallpaperOffset(pos, n, looks.str("wallpaperScroll"), rtl), 0.5f)
+    }
+
+    /**
+     * Pins every shortcut the stored layout and actions use: a restored backup's, which this install never pinned
+     * (#103). Android pins only for the default home app, so a restore made before Kairo is one waits here for
+     * onResume.
+     */
+    fun repinShortcuts() {
+        if (!runCatching { launcherApps.hasShortcutHostPermission() }.getOrDefault(false)) {
+            store.data.edit().putBoolean(REPIN_SHORTCUTS, true).apply()
+            return
+        }
+        store.data.edit().remove(REPIN_SHORTCUTS).apply()
+        pinsByApp(store.load(looks.sub).items, settingActions()).forEach { (key, ids) ->
+            um.getUserForSerialNumber(key.second)?.let { u ->
+                runCatching { launcherApps.pinShortcuts(key.first, ids, u) }
+                    .onFailure { android.util.Log.w("Kairo", "can't pin shortcuts of ${key.first}", it) }
+            }
+        }
+    }
+
+    // ---- Activity results ----
+
+    @Deprecated("Plain Activity result API is fine without androidx")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        layoutLock.awaitingResult = false
+        if (shortcutMade(requestCode, resultCode, data)) return
+        val ok = resultCode == RESULT_OK
+        when (requestCode) {
+            REQ_BIND -> if (ok) widgetFlow.configureWidget() else widgetFlow.cancelWidget()
+            REQ_CONFIG ->
+                if (ok) widgetFlow.placeWidget()
+                else if (widgetFlow.pendingSlot != null) widgetFlow.skipWidget() else widgetFlow.cancelWidget()
+            REQ_SHORTCUT ->
+                if (ok && data != null) {
+                    val req = launcherApps.getPinItemRequest(data)
+                    // ponytail: pre-Android 8 style EXTRA_SHORTCUT_INTENT results aren't stored; every current app uses
+                    // pin requests
+                    // The user can change the default Home app while the external picker is open.
+                    val added =
+                        try {
+                            req != null && addPinned(this, req)
+                        } catch (_: SecurityException) {
+                            toast(R.string.shortcut_requires_home)
+                            false
+                        }
+                    if (added) reloadItems()
+                }
+            REQ_DOC ->
+                data
+                    ?.data
+                    ?.takeIf { ok }
+                    ?.let { uri ->
+                        if (pickingDocument?.let { welcome?.picked(it, uri) } != true) restarted()
+                    }
+                    .also { pickingDocument = null }
+            REQ_SAVE_APK -> homeMenus.apkPicked(data?.data?.takeIf { ok })
+            REQ_VOICE ->
+                data
+                    ?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)
+                    ?.firstOrNull()
+                    ?.takeIf { ok && it.isNotBlank() }
+                    ?.let(drawer::searchFor)
+            REQ_ICON -> {
+                val callback = onPickedImage.also { onPickedImage = null }
+                data
+                    ?.data
+                    ?.takeIf { ok }
+                    ?.let { uri ->
+                        runCatching {
+                            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        callback?.invoke(uri) ?: restarted()
+                    }
+            }
+        }
+    }
+}
+
+/**
+ * A readable name from an activity's class: "a.b.FaceEnrollConfirmationActivity" → "Face enroll confirmation"; acronyms
+ * stay.
+ */
+fun activityName(cls: String): String {
+    val simple =
+        cls.substringAfterLast('.').substringAfterLast('$').let {
+            if (it.length > 8) it.removeSuffix("Activity") else it
+        }
+    val words = simple.split(Regex("(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")).filter { it.isNotEmpty() }
+    return words
+        .mapIndexed { i, w -> if (i == 0 || w.all { it.isUpperCase() || it.isDigit() }) w else w.lowercase() }
+        .joinToString(" ")
+}

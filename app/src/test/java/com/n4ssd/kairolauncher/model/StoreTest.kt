@@ -1,0 +1,663 @@
+package com.n4ssd.kairolauncher.model
+
+import com.n4ssd.kairolauncher.home.widgetSizes
+import com.n4ssd.kairolauncher.importer.REPIN_SHORTCUTS
+import com.n4ssd.kairolauncher.importer.readAtMost
+import com.n4ssd.kairolauncher.settings.pickerResult
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class StoreTest {
+    @Test
+    fun refusedBackupsSayWhy() {
+        assertEquals(com.n4ssd.kairolauncher.R.string.backup_empty, notBackupReason(" \n"))
+        assertEquals(com.n4ssd.kairolauncher.R.string.backup_empty, notBackupReason("\uFEFF"))
+        assertEquals(com.n4ssd.kairolauncher.R.string.backup_other_launcher, notBackupReason("PK\u0003\u0004rest"))
+        assertEquals(com.n4ssd.kairolauncher.R.string.backup_newer, notBackupReason("""{"format":"kairo-backup-9"}"""))
+        assertEquals(com.n4ssd.kairolauncher.R.string.not_kairo_backup, notBackupReason("""{"format":"kairo-backup-2"}"""))
+        assertEquals(com.n4ssd.kairolauncher.R.string.not_kairo_backup, notBackupReason("""{"a":1}"""))
+        assertEquals(com.n4ssd.kairolauncher.R.string.not_kairo_backup, notBackupReason("<html>"))
+    }
+
+    @Test
+    fun widgetStacks() {
+        val a = Item(1, 2, 0, 4, 2, widgetId = 7)
+        val stack = a.withWidgets(a.widgetIds + listOf(8, 9))!!
+        assertEquals(listOf(7, 8, 9), stack.widgetIds)
+        assertEquals(Triple(1, 2, 4), Triple(stack.page, stack.x, stack.w))
+        // Survives the store, so the stack is still whole after a restart or a backup.
+        assertEquals(listOf(7, 8, 9), itemsFromJson(itemsToJson(listOf(stack)))[0].widgetIds)
+        // Unstacking the front widget leaves the rest; the last one left is a plain widget.
+        assertEquals(listOf(8, 9), stack.withWidgets(stack.widgetIds - 7)!!.widgetIds)
+        assertEquals(emptyList<Item>(), stack.withWidgets(listOf(9))!!.children)
+        assertEquals(null, stack.withWidgets(emptyList()))
+        assertEquals(emptyList<Int>(), Item(0, 0, 0, pkg = "p", cls = "c").widgetIds)
+        // A widget stacked onto another keeps its own padding and colour (through the store), for when it leaves.
+        val b = Item(0, 0, 0, widgetId = 8, pad = 200, tint = "#2F5E46")
+        val two = itemsFromJson(itemsToJson(listOf(a.copy(pad = 0).withWidgets(listOf(7, 8), b.stacked)!!)))[0]
+        assertEquals(listOf(0 to "", 200 to "#2F5E46"), listOf(two, two.children[0]).map { it.pad to it.tint })
+        assertEquals(200, two.withWidgets(listOf(7, 8, 9))!!.children[0].pad)
+        // An uninstalled provider takes its widget out of the stack; the stack goes when nothing is left.
+        val app = Item(0, 0, 0, pkg = "p", cls = "c")
+        assertEquals(
+            listOf(listOf(7, 9), emptyList()),
+            keepWidgets(listOf(stack, app)) { it != 8 }.map { it.widgetIds },
+        )
+        assertEquals(listOf(app), keepWidgets(listOf(stack, app)) { false })
+        assertEquals(listOf(9), keepWidgets(listOf(stack)) { it == 9 }[0].widgetIds)
+        // An app's removal never touches a stack (its children have no package).
+        assertEquals(listOf(stack), removePackage(listOf(stack), "", 0))
+    }
+
+    @Test
+    fun restoredFlagsAreBooleansWhateverTheFileSays() {
+        // getBoolean throws on text, and these are read on every start.
+        for (k in
+            listOf(
+                "welcome",
+                "welcomeImport",
+                "restoringWidgets",
+                "repinShortcuts",
+                "hideAllTab",
+                "hideWorkTab",
+            )) assertEquals(k, true, dataValue(k, "true"))
+        // Any other key stays text, even "false": a hand-edited "groups": false stored as a boolean made getString
+        // throw.
+        assertEquals("false", dataValue("groups", "false"))
+        // The Work tab's place is an int, as GroupEditor stores it; a backup has it as text.
+        assertEquals(listOf(3, null, 3), listOf("3", "x", 3).map { dataValue(WORK_AT, it) })
+        // What such a restore left behind is put right on the next start; text and real flags are left alone.
+        assertEquals(
+            mapOf("groups" to "false", "welcome" to true, "hideWorkTab" to false),
+            dataTypeFixes(
+                mapOf(
+                    "groups" to false,
+                    "welcome" to "true",
+                    "hideWorkTab" to "false",
+                    "repinShortcuts" to true,
+                    "hidden" to "[]",
+                    "custom" to "true",
+                ),
+            ),
+        )
+    }
+
+    @Test
+    fun restoreSkipsPassingStateAndLocation() {
+        assertEquals(false, restoredKey("data", "pendingWidget"))
+        assertEquals(false, restoredKey("looks", "lat"))
+        assertEquals(false, restoredKey("looks", "lon"))
+        assertEquals(false, restoredKey("looks", "clockHiddenByUs"))
+        assertEquals(true, restoredKey("data", "groups"))
+        assertEquals(true, restoredKey("looks", "cols"))
+    }
+
+    @Test
+    fun autoBackupsKeepDifferentSetups() {
+        // Restoring back and forth between kept backups moves one up instead of pushing the last different one out.
+        assertEquals(listOf("b", "a", "c"), rotatedBackups("b", listOf("a", "b", "c"), 3))
+        assertEquals(listOf("d", "a", "b"), rotatedBackups("d", listOf("a", "b", "c"), 3))
+        assertEquals(listOf("a"), rotatedBackups("a", emptyList(), 3))
+        assertEquals(listOf("a", "b"), rotatedBackups("a", listOf("a", "b", "b"), 3))
+        // Changing only launch counts must not evict older distinct backups.
+        val day1 = """{"home":[{"page":0}],"data":{"launches":{"a/b/0":1}}}"""
+        val day2 = """{"home":[{"page":0}],"data":{"launches":{"a/b/0":2}}}"""
+        val older = """{"home":[{"page":1}],"data":{"launches":{"a/b/0":1}}}"""
+        assertEquals(listOf(day2, older), rotatedBackups(day2, listOf(day1, older), 3))
+        assertEquals(backupIdentity(day1), backupIdentity(day2))
+    }
+
+    @Test
+    fun swipeDownAndNightIconRoundTrip() {
+        val item =
+            Item(
+                0,
+                1,
+                2,
+                pkg = "a",
+                cls = "b",
+                swipe = "drawer",
+                swipeDown = "notifications",
+                nightIcon = "pack:p:moon",
+            )
+        assertEquals(listOf(item), itemsFromJson(itemsToJson(listOf(item))))
+        // Layouts saved before them read as none.
+        val old = itemsFromJson("""[{"page":0,"x":1,"y":2,"pkg":"a","cls":"b","swipe":"drawer","swipeDown":null}]""")[0]
+        assertEquals("", old.swipeDown)
+        assertEquals("", old.nightIcon)
+    }
+
+    @Test
+    fun widgetPaddingAndColourKeepAndRepair() {
+        val w = Item(0, 0, 0, 4, 2, widgetId = 7, pad = 25, tint = "#2F5E46")
+        assertEquals(w, itemsFromJson(itemsToJson(listOf(w))).single())
+        val odd = decodeItems(org.json.JSONArray(listOf(w.toJson().put("pad", 900).put("tint", "red"))))
+        assertEquals(Pair(-1, ""), odd.value!!.single().let { it.pad to it.tint })
+        assertEquals(listOf("item 0"), odd.repaired)
+    }
+
+    @Test
+    fun explicitJsonNullFieldsDecodeAsEmptyStrings() {
+        val json =
+            """[{"page":0,"x":1,"y":2,"pkg":"com.example","cls":"com.example.Main","shortcutId":null,"action":null,"label":null,"icon":null,"swipe":null}]"""
+        val items = itemsFromJson(json)
+        assertEquals(1, items.size)
+        val item = items[0]
+        assertEquals("", item.shortcutId)
+        assertEquals("", item.action)
+        assertEquals("", item.label)
+        assertEquals("", item.icon)
+        assertEquals("", item.swipe)
+        assertEquals(true, item.isApp)
+        assertEquals(false, item.isAction)
+        assertEquals(false, item.isShortcut)
+    }
+
+    @Test
+    fun restoredWidgetsComeBackAsSpots() {
+        val providers = mapOf(7 to "p/W", 8 to "q/V")
+        fun restore(items: List<Item>, canAdd: Boolean = true) = restoredWidgets(items, providers::get) { canAdd }
+        // A live widget stays, without the provider its backup noted.
+        assertEquals(
+            listOf(Item(0, 1, 1, 2, 2, widgetId = 7)),
+            restore(listOf(Item(0, 1, 1, 2, 2, pkg = "p", cls = "W", widgetId = 7))),
+        )
+        // Its ID freed by an import or reset: a spot that adds the same widget again, in the same place and profile.
+        assertEquals(
+            listOf(Item(0, 1, 1, 2, 2, pkg = "p", cls = "W", user = 10, action = WIDGET_SLOT)),
+            restore(listOf(Item(0, 1, 1, 2, 2, pkg = "p", cls = "W", user = 10, widgetId = 5))),
+        )
+        // The spot keeps the widget's own padding and colour, for the widget added again there.
+        assertEquals(
+            0 to "#2F5E46",
+            restore(listOf(Item(0, 0, 0, pkg = "p", cls = "W", widgetId = 5, pad = 0, tint = "#2F5E46")))[0].let {
+                it.pad to it.tint
+            },
+        )
+        // A hand-edited padding comes back on the Padding slider's 25% steps.
+        assertEquals(
+            listOf(25, -1, -1, 0),
+            listOf(30, 999, -7, 0).map { wellFormed(Item(0, 0, 0, widgetId = 5, pad = it))!!.pad },
+        )
+        // The same ID naming another widget here (another phone's backup) is a spot too.
+        assertEquals(WIDGET_SLOT, restore(listOf(Item(0, 0, 0, pkg = "p", cls = "W", widgetId = 8)))[0].action)
+        // Gone with no provider noted (a backup from before 0.35), or one that isn't installed: dropped, as before.
+        assertEquals(emptyList<Item>(), restore(listOf(Item(0, 0, 0, widgetId = 5))))
+        assertEquals(
+            emptyList<Item>(),
+            restore(listOf(Item(0, 0, 0, pkg = "p", cls = "W", widgetId = 5)), canAdd = false),
+        )
+        // A stack keeps what's left of it.
+        val stack = Item(0, 0, 0, pkg = "p", cls = "W", widgetId = 5).withWidgets(listOf(5, 8))!!
+        assertEquals(listOf(8), restore(listOf(stack))[0].widgetIds)
+        // A cross-device stack with mismatched child providers does not adopt foreign widgets.
+        val foreignStack =
+            Item(
+                0,
+                0,
+                0,
+                pkg = "p",
+                cls = "W",
+                widgetId = 8,
+                children = listOf(Item(0, 0, 0, pkg = "r", cls = "Z", widgetId = 7)),
+            )
+        assertEquals(WIDGET_SLOT, restore(listOf(foreignStack))[0].action)
+    }
+
+    @Test
+    fun pickedFilesHaveASizeCap() {
+        assertEquals(3, java.io.ByteArrayInputStream(ByteArray(3)).readAtMost(3, "big").size)
+        val e =
+            assertThrows(java.io.IOException::class.java) {
+                java.io.ByteArrayInputStream(ByteArray(20000)).readAtMost(10000, "big")
+            }
+        assertEquals("big", e.message)
+    }
+
+    @Test
+    fun badItemIsDroppedNotTheLayout() {
+        val json =
+            """[{"page":0,"x":0,"y":0,"pkg":"a","cls":"b"}, {"page":"oops"}, 7,
+            {"page":1,"x":0,"y":0,"folder":true,"children":[{"x":1}, {"page":0,"x":0,"y":0,"pkg":"c"}]}]"""
+        assertEquals(
+            listOf(
+                Item(0, 0, 0, pkg = "a", cls = "b"),
+                Item(1, 0, 0, folder = true, children = listOf(Item(0, 0, 0, pkg = "c"))),
+            ),
+            itemsFromJson(json),
+        )
+        assertThrows(Exception::class.java) { itemsFromJson("{not json") }
+    }
+
+    @Test
+    fun uninstalledPackageLeavesHome() {
+        val gone = Item(0, 0, 0, pkg = "x", cls = "X")
+        val workTwin = Item(0, 1, 0, pkg = "x", cls = "X", user = 10)
+        val shortcut = Item(0, 2, 0, pkg = "x", shortcutId = "s")
+        val widget = Item(1, 0, 0, 2, 2, pkg = "x", widgetId = 5)
+        val other = Item(0, 0, 0, pkg = "y", cls = "Y")
+        val pair = Item(2, 3, 4, 2, 2, folder = true, children = listOf(gone, other))
+        val trio = pair.copy(children = listOf(gone, other, workTwin))
+        val solo = Item(3, 0, 0, folder = true, children = listOf(gone, shortcut))
+        assertEquals(
+            listOf(
+                workTwin,
+                widget,
+                other.copy(page = 2, x = 3, y = 4, w = 2, h = 2),
+                trio.copy(children = listOf(other, workTwin)),
+            ),
+            removePackage(listOf(gone, workTwin, shortcut, widget, pair, trio, solo), "x", 0),
+        )
+    }
+
+    @Test
+    fun layoutReadsInTheSubgridItWasSavedIn() {
+        val whole = listOf(Item(0, 1, 2, 2, 1, pkg = "a"), Item(DOCK, 3, 0, pkg = "d"))
+        val half = listOf(Item(0, 2, 4, 4, 2, pkg = "a"), Item(DOCK, 3, 0, pkg = "d")) // the dock has no subgrid
+        assertEquals(half, layoutIn(whole, 1, 2))
+        assertEquals(whole, layoutIn(half, 2, 1))
+        assertEquals(half, layoutIn(half, 2, 2))
+        // Version 1 saved no factor: it was always in the current one.
+        assertEquals(whole, layoutIn(whole, null, 2))
+    }
+
+    @Test
+    fun aDraggedFolderChildIsTakenFromTheFolderAsItIsNow() {
+        val a = Item(0, 0, 0, pkg = "a")
+        val b = Item(0, 0, 0, pkg = "b")
+        val c = Item(0, 0, 0, pkg = "c")
+        val other = Item(0, 3, 3, pkg = "z")
+        // Renamed and re-sorted since the drag began: found by its cell, and the child by itself, not by its old place.
+        val folder = Item(1, 2, 2, folder = true, label = "New name", children = listOf(c, b, a))
+        assertEquals(
+            listOf(other, folder.copy(children = listOf(c, b))),
+            takeFromFolder(listOf(other, folder), 1, 2, 2, a),
+        )
+        // Two left: the folder turns back into the one that stays, on the folder's cell.
+        val pair = folder.copy(children = listOf(a, b))
+        assertEquals(listOf(b.copy(page = 1, x = 2, y = 2)), takeFromFolder(listOf(pair), 1, 2, 2, a))
+        // The child or the folder is gone: nothing to do, so the drop places nothing.
+        assertEquals(null, takeFromFolder(listOf(other, folder), 1, 2, 2, Item(0, 0, 0, pkg = "gone")))
+        assertEquals(null, takeFromFolder(listOf(other), 1, 2, 2, a))
+    }
+
+    @Test
+    fun appsGoneWhileTheLauncherWasDeadLeaveHome() {
+        val gone = Item(0, 0, 0, pkg = "x")
+        val kept = Item(0, 1, 0, pkg = "y")
+        val action = Item(0, 2, 0, action = "drawer")
+        val widget = Item(1, 0, 0, 2, 2, pkg = "x", widgetId = 3)
+        val folder = Item(2, 1, 1, folder = true, label = "F", children = listOf(gone, kept))
+        val asked = mutableListOf<Item>()
+        assertEquals(
+            listOf(kept, action, widget, kept.copy(page = 2, x = 1, y = 1)),
+            removeApps(listOf(gone, kept, action, widget, folder)) {
+                asked += it
+                it.pkg == "x"
+            },
+        )
+        // Never asked about widgets, folders or items without a package.
+        assertEquals(listOf(gone, kept, gone, kept), asked)
+        // A restore reports the same icons: the one on home and the one in the folder.
+        assertEquals(2, missingApps(listOf(gone, kept, action, widget, folder)) { it.pkg == "x" })
+    }
+
+    @Test
+    fun widgetSizesStayInTheGrid() {
+        assertEquals(listOf(2 to 1, 3 to 1, 2 to 2, 3 to 2), widgetSizes(1, 4, 2, 1, 4, 6))
+    }
+
+    @Test
+    fun readableBackupRoundTrips() {
+        val items =
+            listOf(
+                Item(0, 1, 2, pkg = "a", cls = "A", label = "Mail"),
+                Item(
+                    -1,
+                    0,
+                    0,
+                    folder = true,
+                    label = "F",
+                    children = listOf(Item(0, 0, 0, pkg = "b", cls = "B", user = 10)),
+                ),
+            )
+        val doc =
+            readableBackup(
+                mapOf("cols" to "5", "c_surface" to "#101828", "lat" to "51.5", "lon" to "-0.1"),
+                items,
+                1,
+                mapOf("hidden" to "[]", "unsuggested" to """["a/A/0"]"""),
+                listOf(Triple("A app", "a", "A") to 0L),
+            ) {
+                "s$it"
+            }
+        // The phone's location (sunset night mode) never leaves it in a backup.
+        assertEquals(false, doc.getJSONObject("settings").has("lat") || doc.getJSONObject("settings").has("lon"))
+        // Fields left at their defaults aren't written.
+        assertEquals(
+            setOf("page", "x", "y", "pkg", "cls", "label"),
+            doc.getJSONObject("home").getJSONArray("items").getJSONObject(0).keys().asSequence().toSet(),
+        )
+        assertEquals("a/A/0", doc.getJSONObject("data").getJSONArray("unsuggested").getString(0))
+        val (files, rejected) = readableBackupFiles(org.json.JSONObject(doc.toString()), { _, _ -> null })
+        assertEquals(items, itemsFromJson(files["layout"]!!["items"]!!))
+        assertEquals("5", files["looks"]!!["cols"])
+        assertEquals("5", files["looks"]!!["dockCols"]) // every setting is written out, defaults too
+        assertEquals("on", files["looks"]!!["defaults0362Dock"])
+        assertEquals("#101828", files["looks"]!!["c_surface"]) // custom colours travel with the settings
+        assertEquals("[]", files["data"]!!["hidden"])
+        assertEquals("""["a/A/0"]""", files["data"]!!["unsuggested"])
+        assertEquals(emptyList<String>(), rejected)
+    }
+
+    @Test
+    fun unreadableLayoutFallsBackToABackupOfEitherFormat() {
+        val items = listOf(Item(0, 2, 4, pkg = "a", cls = "A"), Item(-1, 0, 0, pkg = "b", cls = "B"))
+        // What export() writes to files/auto-backup.json today.
+        val now = readableBackup(emptyMap(), items, 2, emptyMap(), emptyList()) { "s$it" }
+        val l = backupLayout(now.toString())!!
+        assertEquals(items, l.items)
+        assertEquals(2, l.sub)
+        // The format before it: the preference files as they were, the subgrid factor in the settings.
+        val old =
+            org.json
+                .JSONObject()
+                .put("format", "kairo-backup-1")
+                .put("layout", org.json.JSONObject().put("items", itemsToJson(items)))
+                .put("looks", org.json.JSONObject().put("subgrid", "on"))
+        assertEquals(items to 2, backupLayout(old.toString())!!.let { it.items to it.sub })
+        // A settings-only style file holds no layout: the next backup is tried, home isn't taken as empty.
+        assertEquals(null, backupLayout("""{"format":"kairo-backup-2","settings":{}}"""))
+    }
+
+    @Test
+    fun handWrittenBackupIsChecked() {
+        val json =
+            """{"format":"kairo-backup-2","settings":{"cols":"100","labels":false,"labelColor":"#80FF8800","g_doubleTap":"lock",
+            "g_swipeDown":"page:2","accent":"#12","iconPack":"x.pack"},"home":{"items":[{"page":0,"x":0,"y":0,"pkg":"chrome"},
+            {"page":0,"x":1,"y":0,"pkg":"maps","shortcutId":"s"}]}}"""
+        val (files, rejected) =
+            readableBackupFiles(org.json.JSONObject(json)) { pkg, _ -> if (pkg == "chrome") "Main" else null }
+        assertEquals(setOf("cols=100", "accent=#12"), rejected.toSet())
+        assertEquals(
+            mapOf(
+                "labels" to "off",
+                "labelColor" to "#80FF8800",
+                "g_doubleTap" to "lock",
+                "g_swipeDown" to "page:2",
+                "iconPack" to "x.pack",
+                "defaults" to "nova",
+                "defaults032" to "on",
+                "defaults0362" to "on",
+                "defaults0362Dock" to "on",
+            ),
+            files["looks"],
+        )
+        assertEquals(
+            listOf(Item(0, 0, 0, pkg = "chrome", cls = "Main"), Item(0, 1, 0, pkg = "maps", shortcutId = "s")),
+            itemsFromJson(files["layout"]!!["items"]!!),
+        )
+        assertEquals("1", files["layout"]!!["sub"])
+    }
+
+    @Test
+    fun aBackupFromBeforeTheTabBarStillRestores() {
+        // Tab bar replaced the Work tab setting; an older file still loads, and the retired key does no harm.
+        val json = """{"format":"kairo-backup-2","settings":{"tabBar":"scroll","workTab":"off"},"home":{"items":[]}}"""
+        val (files, rejected) = readableBackupFiles(org.json.JSONObject(json)) { _, _ -> null }
+        assertEquals(emptyList<String>(), rejected)
+        assertEquals("scroll", files["looks"]!!["tabBar"])
+        assertEquals("off", files["looks"]!!["workTab"])
+    }
+
+    @Test
+    fun legacyFolderNamesOnAndTrueMigrateToBottomInBackups() {
+        val v2Str = """{"format":"kairo-backup-2","settings":{"folderNames":"on"},"home":{"items":[]}}"""
+        val (f2s, r2s) = readableBackupFiles(org.json.JSONObject(v2Str)) { _, _ -> null }
+        assertEquals(emptyList<String>(), r2s)
+        assertEquals("bottom", f2s["looks"]!!["folderNames"])
+
+        val v2Bool = """{"format":"kairo-backup-2","settings":{"folderNames":true}}"""
+        val (f2b, r2b) = readableBackupFiles(org.json.JSONObject(v2Bool)) { _, _ -> null }
+        assertEquals(emptyList<String>(), r2b)
+        assertEquals("bottom", f2b["looks"]!!["folderNames"])
+
+        val v1Str = """{"looks":{"folderNames":"on"}}"""
+        val (f1s, r1s) = legacyBackupFiles(org.json.JSONObject(v1Str))
+        assertEquals(emptyList<String>(), r1s)
+        assertEquals("bottom", f1s["looks"]!!["folderNames"])
+
+        val v1Bool = """{"looks":{"folderNames":true}}"""
+        val (f1b, r1b) = legacyBackupFiles(org.json.JSONObject(v1Bool))
+        assertEquals(emptyList<String>(), r1b)
+        assertEquals("bottom", f1b["looks"]!!["folderNames"])
+    }
+
+    @Test
+    fun settingsOnlyDesignerFileDoesNotSupplyLayoutOrDrawerData() {
+        val style = org.json.JSONObject("""{"format":"kairo-backup-2","settings":{"labels":false,"cols":"100"}}""")
+        val (files, rejected) = readableBackupFiles(style) { _, _ -> error("A style has no apps") }
+        assertEquals(mapOf("looks" to mapOf("labels" to "off")), files)
+        assertEquals(listOf("cols=100"), rejected)
+
+        // A real backup can intentionally restore an empty home.
+        style.put("home", org.json.JSONObject("""{"items":[]}"""))
+        val (backup, _) = readableBackupFiles(style) { _, _ -> null }
+        assertEquals("[]", backup["layout"]?.get("items"))
+        assertEquals(emptyMap<String, String>(), backup["data"])
+    }
+
+    @Test
+    fun backupDataIsReadableJson() {
+        val groups = """[{"name":"Social","type":"tab","apps":["a/A/0"]}]"""
+        val doc =
+            readableBackup(emptyMap(), emptyList(), 1, mapOf("groups" to groups, "pendingWidget" to ""), emptyList()) {
+                "s$it"
+            }
+        // Stored JSON text is written as JSON, so people and assistants can edit it, and read back as the same text.
+        assertEquals("Social", doc.getJSONObject("data").getJSONArray("groups").getJSONObject(0).getString("name"))
+        val (files, _) = readableBackupFiles(org.json.JSONObject(doc.toString())) { _, _ -> null }
+        assertEquals(groups, files["data"]!!["groups"])
+        assertEquals("", files["data"]!!["pendingWidget"])
+    }
+
+    @Test
+    fun groupsFromAnything() {
+        // A restored or hand-edited file can hold anything here; home must still start (it read these on every
+        // refresh).
+        for (bad in listOf("oops", "{\"a\":1}", "5", "")) assertEquals(emptyList<Group>(), groupsFromJson(bad))
+        val s =
+            """[{"type":"folder"}, 5, null, {"name":"X","type":"folder","apps":"no"},
+            {"name":"Y","type":"tab","apps":["a",1,null,{"b":2},"c"]}, {"name":7,"type":"tab","apps":[]}]"""
+        assertEquals(
+            listOf(Group("X", GroupType.FOLDER, emptyList()), Group("Y", GroupType.TAB, listOf("a", "c"))),
+            groupsFromJson(s),
+        )
+        assertEquals(
+            listOf(Group("Z", GroupType.FOLDER, listOf("k"))),
+            groupsFromJson(groupsToJson(listOf(Group("Z", GroupType.FOLDER, listOf("k"))))),
+        )
+        assertFalse("keepInDrawer" in groupsToJson(listOf(Group("Z", GroupType.FOLDER, listOf("k")))))
+        // A folder's keepInDrawer = false survives JSON round-trip; a missing or non-boolean value loads as true.
+        val keptFolder = Group("K", GroupType.FOLDER, listOf("k"), keepInDrawer = false)
+        assertEquals(listOf(keptFolder), groupsFromJson(groupsToJson(listOf(keptFolder))))
+        assertEquals(
+            listOf(Group("T", GroupType.TAB, emptyList()), Group("F", GroupType.FOLDER, emptyList())),
+            groupsFromJson(
+                """[{"name":"T","type":"tab","apps":[]},{"name":"F","type":"folder","apps":[],"keepInDrawer":"yes"}]""",
+            ),
+        )
+        // A tab's colour survives a save; one that isn't #RRGGBB falls back to the theme's.
+        assertEquals(
+            listOf(Group("T", GroupType.TAB, listOf("k"), "#E53935")),
+            groupsFromJson(groupsToJson(listOf(Group("T", GroupType.TAB, listOf("k"), "#E53935")))),
+        )
+        assertEquals(
+            listOf(Group("T", GroupType.TAB, emptyList())),
+            groupsFromJson("""[{"name":"T","type":"tab","apps":[],"color":"red"}]"""),
+        )
+        // All apps' colour (#131) takes the same check.
+        assertEquals("#2F6F73", tabColor("#2F6F73"))
+        assertEquals(null, tabColor("red"))
+        assertEquals(null, tabColor(null))
+        // Reserved tab keys, blank names and repeats are numbered, so each group keeps its own identity and apps.
+        val read =
+            groupsFromJson(
+                groupsToJson(listOf("work", "private", "", "T", "T").map { Group(it, GroupType.TAB, emptyList()) }),
+            )
+        assertEquals(listOf("work 2", "private 2", "2", "T", "T 2"), read.map { it.name })
+    }
+
+    @Test
+    fun aBackupWithoutHomeItemsIsRefusedNotReadAsEmpty() {
+        for (home in listOf("", ""","home":{}""", ""","home":{"Items":[]}""", ""","home":[]""")) assertThrows(
+            IllegalArgumentException::class.java,
+        ) {
+            readableBackupFiles(org.json.JSONObject("""{"format":"kairo-backup-2","data":{}$home}""")) { _, _ -> null }
+        }
+        assertEquals(
+            emptyList<Item>(),
+            itemsFromJson(
+                readableBackupFiles(org.json.JSONObject("""{"format":"kairo-backup-2","home":{"items":[]}}""")) { _, _
+                        ->
+                        null
+                    }
+                    .first
+                    .getValue("layout")
+                    .getValue("items"),
+            ),
+        )
+    }
+
+    @Test
+    fun appPickerKeepsTickedAppsItCouldNotShow() {
+        assertEquals(listOf("a", "c", "locked"), pickerResult(listOf("a", "b", "c"), setOf("c", "locked", "a")))
+        assertEquals(emptyList<String>(), pickerResult(listOf("a"), emptySet()))
+    }
+
+    @Test
+    fun groupNamesAndTheWorkTabsPlace() {
+        val groups = listOf(Group("Games", GroupType.TAB, emptyList()))
+        assertEquals(
+            listOf(true, true, true, false),
+            listOf("Games", "work", "private", "Work").map { nameTaken(groups, it) },
+        )
+        // A, Work, B, C with A deleted: Work stays between what's left of its neighbours.
+        assertEquals(0, workAtAfter(listOf("A", "B", "C"), listOf("B", "C"), 1))
+        assertEquals(1, workAtAfter(listOf("A", "B", "C"), listOf("A", "B"), 1))
+        // A rename, an added tab or a reorder leaves it alone.
+        assertEquals(2, workAtAfter(listOf("A", "B"), listOf("A", "X"), 2))
+        assertEquals(1, workAtAfter(listOf("A"), listOf("A", "B"), 1))
+    }
+
+    @Test
+    fun aHandWrittenBackupIsNotTakenForAnOldInstall() {
+        val looks =
+            readableBackupFiles(
+                    org.json.JSONObject("""{"format":"kairo-backup-2","settings":{"cols":"6"},"home":{"items":[]}}"""),
+                ) { _, _ ->
+                    null
+                }
+                .first
+                .getValue("looks")
+        assertEquals(
+            mapOf(
+                "cols" to "6",
+                "defaults" to "nova",
+                "defaults032" to "on",
+                "defaults0362" to "on",
+                "defaults0362Dock" to "on",
+            ),
+            looks,
+        )
+    }
+
+    @Test
+    fun aFormatOneBackupIsCheckedLikeFormatTwo() {
+        val old =
+            org.json.JSONObject(
+                """{"format":"kairo-backup-1","layout":{"items":"[]"},"looks":{"pages":"100000","cols":"6","subgrid":"on"},"data":{"hidden":"[]"}}""",
+            )
+        val (files, rejected) = legacyBackupFiles(old)
+        assertEquals(mapOf("cols" to "6", "subgrid" to "on"), files["looks"])
+        assertEquals(listOf("pages=100000"), rejected)
+        assertEquals(mapOf("hidden" to "[]"), files["data"])
+    }
+
+    @Test
+    fun aFormatOneBackupWithoutALayoutReplacesNoLayout() {
+        // import() clears every file when "layout" is among them: settings alone must not wipe home.
+        val (files, _) = legacyBackupFiles(org.json.JSONObject("""{"format":"kairo-backup-1","looks":{"cols":"6"}}"""))
+        assertEquals(mapOf("looks" to mapOf("cols" to "6")), files)
+    }
+
+    @Test
+    fun backupPreservesBracketedTabNamesAndSkipsJsonNulls() {
+        val json =
+            readableBackup(
+                mapOf("cols" to "5"),
+                emptyList(),
+                1,
+                mapOf(ALL_NAME to "[1] Apps", "hidden" to "[\"a/A#0\"]"),
+                emptyList(),
+            ) {
+                ""
+            }
+        assertEquals("[1] Apps", json.getJSONObject("data").getString(ALL_NAME))
+        assertTrue(json.getJSONObject("data").get("hidden") is org.json.JSONArray)
+        val withNull =
+            org.json.JSONObject(
+                """{"format":"kairo-backup-2","settings":{"cols":"5","iconPack":null},"home":{"items":[]},"data":{"allTabName":null}}""",
+            )
+        val (files, _) = readableBackupFiles(withNull) { _, _ -> null }
+        assertFalse("iconPack" in files.getValue("looks"))
+        assertFalse("allTabName" in files.getValue("data"))
+        assertTrue(REPIN_SHORTCUTS in PASSING_STATE)
+    }
+
+    @Test
+    fun backupFolderBelongsToThisPhone() {
+        // Access this phone was given: never written into a backup or read from one, and a restore leaves it alone.
+        assertTrue(PASSING_STATE.containsAll(BACKUP_FOLDER_KEYS))
+        assertFalse(restoredKey("data", BACKUP_FOLDER))
+        assertTrue(KEPT_ON_RESTORE.getValue("data").containsAll(BACKUP_FOLDER_KEYS))
+    }
+
+    @Test
+    fun legacyKairoCardsAreDroppedCleanlyOnDecodeAndRestore() {
+        val backup =
+            org.json.JSONObject(
+                """{
+                    "format": "kairo-backup-2",
+                    "settings": {"cols": "5"},
+                    "home": {
+                        "items": [
+                            {"page": 0, "x": 0, "y": 0, "w": 4, "h": 2, "cls": "year-progress", "shortcutId": "year-progress_12345678", "action": "card", "surface": "floating"},
+                            {"page": 0, "x": 0, "y": 2, "pkg": "com.example.app", "cls": "com.example.app.Main"}
+                        ]
+                    },
+                    "data": {
+                        "hidden": ["a/A/0"],
+                        "cards": ["{\"schema\":\"kairo-card-1\"}"],
+                        "cardParams": {"year-progress_12345678": {"label": "2026"}},
+                        "cardState": {"counters": {"water": 3}}
+                    }
+                }""",
+            )
+        val (files, _) = readableBackupFiles(backup) { _, _ -> null }
+        val restored = itemsFromJson(files.getValue("layout").getValue("items"))
+        assertEquals(1, restored.size)
+        assertEquals("com.example.app", restored.single().pkg)
+        val data = files.getValue("data")
+        assertTrue("hidden" in data)
+        assertFalse("cards" in data)
+        assertFalse("cardParams" in data)
+        assertFalse("cardState" in data)
+        assertFalse(restoredKey("data", "cards"))
+        assertFalse(restoredKey("data", "cardParams"))
+        assertFalse(restoredKey("data", "cardState"))
+    }
+}

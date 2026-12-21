@@ -1,0 +1,9 @@
+# Launcher settings open from the drawer's ⋮ menu.
+appId: com.n4ssd.kairolauncher
+---
+- runFlow: common/start.yaml
+- runFlow: common/drawer.yaml
+- tapOn: "More options"
+- tapOn: "Launcher settings"
+- assertVisible: "Home screen"
+- back

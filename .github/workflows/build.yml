@@ -1,0 +1,45 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Compiler l'APK
+        run: ./gradlew --no-daemon --stacktrace assembleDebug
+
+      - name: Renommer l'APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk KairoLauncher.apk
+
+      # Les tests ne bloquent pas l'APK : ils servent à repérer une régression sans empêcher l'installation.
+      - name: Tests unitaires
+        continue-on-error: true
+        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KairoLauncher-apk
+          path: KairoLauncher.apk
+
+      - name: Publier dans les Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Kairo Launcher (dernière version)
+          files: KairoLauncher.apk

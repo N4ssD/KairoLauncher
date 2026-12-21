@@ -1,0 +1,238 @@
+package com.n4ssd.kairolauncher.drawer
+
+import com.n4ssd.kairolauncher.model.DrawerStyle
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** The drawer's row height (DrawerCells.kt): the keyboard and a search don't move it, and only one place decides it. */
+class DrawerCellsTest {
+    private val grids = DrawerStyle.entries - DrawerStyle.LIST
+
+    private fun height(known: Int, area: Int, keyboard: Int = 0, searching: Boolean = false, style: DrawerStyle) =
+        drawerRowHeight(known, style, area, keyboard, searching, 6)
+
+    @Test
+    fun landscapeGrid() {
+        // Automatic: the portrait 4 x 6 scaled to the screen's shape.
+        assertEquals(4 to 6, drawerGrid(4, 6, "auto", 1080, 2400))
+        assertEquals(9 to 3, drawerGrid(4, 6, "auto", 2400, 1080))
+        // Its own landscape grid shows only in landscape; a value it can't read is automatic.
+        assertEquals(6 to 3, drawerGrid(4, 6, "6x3", 2400, 1080))
+        assertEquals(4 to 6, drawerGrid(4, 6, "6x3", 1080, 2400))
+        assertEquals(9 to 3, drawerGrid(4, 6, "40x1", 2400, 1080))
+    }
+
+    @Test
+    fun issue151_keyboardUpKeepsTheRow() {
+        for (style in grids) {
+            val rest = height(0, 1200, style = style)
+            assertEquals(200, rest)
+            // The keyboard takes 500 px of the list area: the rows aren't split again from what is left.
+            assertEquals("$style", 200, height(rest, 700, keyboard = 500, style = style))
+        }
+    }
+
+    @Test
+    fun scrollingResultsKeepsTheRow() {
+        for (style in grids) {
+            // A query hides the tabs and the frequent row, so the area is taller; a scroll then puts the keyboard away.
+            assertEquals("$style", 200, height(200, 880, keyboard = 500, searching = true, style = style))
+            assertEquals("$style", 200, height(200, 1380, searching = true, style = style))
+        }
+    }
+
+    @Test
+    fun theBarThatIsOffKeepsTheRow() {
+        // Search bar "off": it shows for a search, before the keyboard does, and takes its height from the list.
+        assertEquals(200, height(200, 1128, searching = true, style = DrawerStyle.GRID))
+    }
+
+    @Test
+    fun firstSeenWithTheKeyboardUp() {
+        assertEquals(200, height(0, 700, keyboard = 500, style = DrawerStyle.PAGES))
+    }
+
+    @Test
+    fun firstSeenWhileSearchingThenCleared() {
+        // Opened straight into a search (the mic): the tabs are hidden, so the first height is a little off...
+        val first = height(0, 1380, searching = true, style = DrawerStyle.GRID)
+        assertEquals(230, first)
+        // ...and it stays put while the search lasts, then becomes the resting one.
+        assertEquals(230, height(first, 880, keyboard = 500, searching = true, style = DrawerStyle.GRID))
+        assertEquals(200, height(first, 1200, style = DrawerStyle.GRID))
+    }
+
+    @Test
+    fun noAreaKeepsWhatIsKnown() {
+        assertEquals(0, height(0, 0, keyboard = 500, style = DrawerStyle.GRID))
+        assertEquals(0, height(0, -24, style = DrawerStyle.GRID))
+        assertEquals(200, height(200, 0, style = DrawerStyle.GRID))
+        assertEquals(200, drawerRowHeight(200, DrawerStyle.GRID, 1200, 0, false, 0))
+    }
+
+    @Test
+    fun restingChangeIsFollowed() {
+        // At rest the frequent row appears: the same rows share what is left.
+        assertEquals(180, height(200, 1080, style = DrawerStyle.GRID))
+    }
+
+    @Test
+    fun listRowsWrap() {
+        assertEquals(0, height(0, 1200, style = DrawerStyle.LIST))
+        assertEquals(0, height(0, 700, keyboard = 500, searching = true, style = DrawerStyle.LIST))
+    }
+
+    @Test
+    fun measureSaysWhenItChanged() {
+        val cells = DrawerCells(DrawerStyle.GRID, 6)
+        assertEquals(0, cells.rowHeight)
+        assertTrue(cells.measure(1200, 0, false))
+        assertEquals(200, cells.rowHeight)
+        assertFalse(cells.measure(1200, 0, false))
+        assertFalse(cells.measure(700, 500, false))
+        assertTrue(cells.measure(1080, 0, false))
+        assertEquals(180, cells.rowHeight)
+    }
+
+    /** A whole search, step by step as the drawer's list area sees it: the row moves on no step of it. */
+    @Test
+    fun aSearchSessionNeverMovesTheRow() {
+        for (style in grids) {
+            val cells = DrawerCells(style, 6)
+            cells.measure(1200, 0, false) // opened
+            val rest = cells.rowHeight
+            val steps =
+                listOf(
+                    Triple(700, 500, false), // search focused, the keyboard up
+                    Triple(880, 500, true), // a letter typed: tabs and frequent row gone
+                    Triple(880, 500, true), // results scrolled: focus gone, the keyboard still on its way out
+                    Triple(1380, 0, true), // the keyboard gone, the query still there
+                    Triple(880, 500, true), // back in the field, another letter
+                    Triple(700, 500, false), // the query cleared
+                    Triple(1200, 0, false), // the keyboard put away
+                )
+            for ((area, keyboard, searching) in steps) {
+                assertFalse("$style $area/$keyboard/$searching", cells.measure(area, keyboard, searching))
+                assertEquals(rest, cells.rowHeight)
+            }
+        }
+    }
+
+    /**
+     * Nothing in the drawer but DrawerCells.kt works out a row's height: no other height split into rows, no second
+     * caller of the rule or of the measuring, and no second grid that splits its own height (CellLayout does). A second
+     * copy of the rule is how #151 happened. [DrawerCells.rowHeight]'s private setter is the other half.
+     */
+    @Test
+    fun noSecondCopyOfTheRowHeight() {
+        val rules =
+            listOf(
+                Regex("""/\s*(?:\w+\.)?rows\b""") to 0,
+                Regex("""\bdrawerRowHeight\(""") to 0,
+                Regex("""\bcells\.measure\(""") to 1,
+                Regex("""\bCellLayout\(""") to 1,
+            )
+        val sources =
+            java.io
+                .File("src/main/java/com/n4ssd/kairolauncher/drawer")
+                .walk()
+                .filter { it.extension == "kt" && it.name != "DrawerCells.kt" }
+                .toList()
+        assertTrue(sources.any { it.name == "Drawer.kt" })
+        for ((rule, allowed) in rules) {
+            val found = sources.flatMap { f -> rule.findAll(f.readText()).map { "${f.name}: ${it.value}" } }
+            assertEquals("$rule: $found", allowed, found.size)
+        }
+    }
+
+    @Test
+    fun drawerTabMetricsScaleForTabletsAndKeepTopMargin() {
+        val phone = drawerTabMetrics(smallestWidthDp = 411, drawerLabelSp = 12f)
+        assertEquals(DrawerTabMetrics(textSp = 14f, chipHeightDp = 32, topPadDp = 8, horizPadDp = 16), phone)
+        val tablet = drawerTabMetrics(smallestWidthDp = 600, drawerLabelSp = 12f)
+        assertEquals(DrawerTabMetrics(textSp = 16f, chipHeightDp = 38, topPadDp = 10, horizPadDp = 20), tablet)
+        assertTrue(tablet.textSp > phone.textSp && tablet.chipHeightDp > phone.chipHeightDp)
+        assertEquals(18f, drawerTabMetrics(smallestWidthDp = 800, drawerLabelSp = 18f).textSp, 0.01f)
+    }
+
+    @Test
+    fun wrapTabStripShowsWholeRows() {
+        // 48 dp rows at 2.625: three whole rows on a phone (128 dp cut the third, L4-05).
+        assertEquals(20 + 3 * 126, wrapTabStripHeight(2400, 126, 0, 20))
+        // A short window: only the rows a third of it holds, never a part row, and at least one.
+        assertEquals(20 + 2 * 126 + 8, wrapTabStripHeight(900, 126, 8, 20))
+        assertEquals(20 + 126, wrapTabStripHeight(100, 126, 8, 20))
+    }
+
+    @Test
+    fun equalTabBarDividesWidthEvenlyAndScrollsPastMinWidth() {
+        val equal =
+            layoutTabChips(
+                chipWidths = listOf(80, 120, 60),
+                availableWidth = 340,
+                paddingStart = 10,
+                paddingEnd = 10,
+                paddingTop = 4,
+                paddingBottom = 4,
+                gap = 8,
+                chipHeight = 48,
+                wrap = false,
+                rtl = false,
+                equal = true,
+                minEqualWidth = 60,
+            )
+        // Inner width 320 - 16 gap = 304 -> 102, 101, 101 across 3 chips, edge-to-edge.
+        assertEquals(340, equal.width)
+        assertEquals(56, equal.height)
+        assertEquals(listOf(102, 101, 101), equal.chips.map { it.right - it.left })
+        assertEquals(10, equal.chips.first().left)
+        assertEquals(330, equal.chips.last().right)
+
+        val rtl =
+            layoutTabChips(
+                chipWidths = listOf(80, 120, 60),
+                availableWidth = 340,
+                paddingStart = 10,
+                paddingEnd = 10,
+                paddingTop = 4,
+                paddingBottom = 4,
+                gap = 8,
+                chipHeight = 48,
+                wrap = false,
+                rtl = true,
+                equal = true,
+                minEqualWidth = 60,
+            )
+        assertEquals(330, rtl.chips.first().right)
+        assertEquals(10, rtl.chips.last().left)
+
+        // When 6 tabs exceed available width at minEqualWidth, each keeps minEqualWidth and strip widens to scroll.
+        val overflow =
+            layoutTabChips(
+                chipWidths = List(6) { 50 },
+                availableWidth = 300,
+                paddingStart = 10,
+                paddingEnd = 10,
+                paddingTop = 4,
+                paddingBottom = 4,
+                gap = 8,
+                chipHeight = 48,
+                wrap = false,
+                rtl = false,
+                equal = true,
+                minEqualWidth = 72,
+            )
+        assertEquals(10 + 6 * 72 + 5 * 8 + 10, overflow.width)
+        assertEquals(List(6) { 72 }, overflow.chips.map { it.right - it.left })
+    }
+
+    @Test
+    fun isolateTabsBlocksPagedTabSwipe() {
+        val keys = listOf("", "Games", "Work")
+        assertEquals("Games" to true, pagedTabSwipe(keys, "", "swipeLeft", isolated = false))
+        assertEquals(null, pagedTabSwipe(keys, "", "swipeLeft", isolated = true))
+        assertEquals(null, pagedTabSwipe(keys, "Games", "swipeRight", isolated = true))
+    }
+}

@@ -1,0 +1,6 @@
+# Home screen comes up with its dock and search bar.
+appId: com.n4ssd.kairolauncher
+---
+- runFlow: common/start.yaml
+- assertVisible: "Search"
+- assertVisible: "Phone"

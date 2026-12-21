@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Receives no events and reads no window content: it exists only to call performGlobalAction. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:canRetrieveWindowContent="false"
+    android:description="@string/action_service_description"
+    android:notificationTimeout="1000"
+    android:packageNames="com.n4ssd.kairolauncher" />
