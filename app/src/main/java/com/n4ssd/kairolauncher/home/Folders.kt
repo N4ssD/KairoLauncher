@@ -627,8 +627,12 @@ private fun MainActivity.reveal(
             // curves
             // (a long creep in, a slow start out) measured as half a second of lag on a 120 Hz phone.
             // A close that cuts an open short runs back from where the open got to, in its share of the time.
-            duration = ((if (open) 200 else 160) * abs((if (open) 1f else 0f) - f)).toLong()
-            interpolator = DecelerateInterpolator(1.5f)
+            // The close is longer and starts gently: with the opening's ease-out it was done in its first two frames
+            // (the window was already back in its icon after 30 ms) and read as no animation at all.
+            duration = ((if (open) 200 else 280) * abs((if (open) 1f else 0f) - f)).toLong()
+            interpolator =
+                if (open) DecelerateInterpolator(1.5f)
+                else android.view.animation.PathInterpolator(0.4f, 0f, 0.2f, 1f)
             addUpdateListener {
                 f = it.animatedValue as Float
                 frame()
