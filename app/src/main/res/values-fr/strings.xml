@@ -1480,17 +1480,7 @@
     <string name="perm_calendar_info">Carte Agenda de Radar, ligne « événements » du résumé du jour, recherche d’agenda</string>
     <string name="perm_location">Position approximative</string>
     <string name="perm_location_info">Mode nuit au lever et au coucher du soleil</string>
-    <string name="sec_popup_card">Menu d’appui long d’une appli</string>
-    <string name="set_popupHeader">En-tête de l’appli</string>
-    <string name="set_popupHeader_info">Icône, nom, version et taille en haut du menu</string>
-    <string name="set_popupPills">Actions en pastilles</string>
-    <string name="set_popupPills_info">Info, Masquer, Désinstaller… en boutons ronds avec leur nom dessous</string>
     <string name="set_popupNotifMax">Notifications affichées</string>
-    <string name="set_popupAppear">Apparition du menu</string>
-    <string name="popupAppear_lift">Icône qui se soulève</string>
-    <string name="popupAppear_reveal">Révélation classique</string>
-    <string name="set_popupEdit">Éditeur dans le menu</string>
-    <string name="set_popupEdit_info">« Modifier » déplie le nom et l’icône dans le menu, sans changer de fenêtre</string>
     <string name="icon_tab_bubbles">Bulles</string>
     <string name="icon_tab_packs">Packs</string>
     <string name="icon_tab_mine">Mes images</string>

@@ -32,6 +32,7 @@ import com.n4ssd.kairolauncher.icons.IconView
 import com.n4ssd.kairolauncher.model.ALL_COLOR
 import com.n4ssd.kairolauncher.model.ALL_HIDDEN
 import com.n4ssd.kairolauncher.model.ALL_NAME
+import com.n4ssd.kairolauncher.home.folderFace
 import com.n4ssd.kairolauncher.model.App
 import com.n4ssd.kairolauncher.model.BadgeMode
 import com.n4ssd.kairolauncher.model.CAT_FINANCE
@@ -209,6 +210,19 @@ fun KairoActivity.appSwitches(
         .setPositiveButton(R.string.save) { _, _ -> onSave(pickerResult(all.map { it.key }, chosen)) }
         .setNegativeButton(R.string.cancel, null)
         .show()
+}
+
+/** What the drawer folder [g] would wear for icon value [v]: its preview, its first app, a bubble, or its own picture. */
+private fun KairoActivity.groupIconPreview(g: Group, v: String): Drawable? {
+    val apps = g.apps.mapNotNull { home.repo.app(it) }
+    fun face(app: App) = home.repo.cachedIcon(app) ?: home.repo.icon(app)
+    return when {
+        v.isEmpty() -> drawerFolderIcon(g)
+        v == "first" -> apps.firstOrNull()?.let(::face)
+        v.startsWith("bubble:") ->
+            home.folderFace(apps.take(MAX_FOLDER_PREVIEW).map(::face), m3.surfaceHigh, g.name, v.removePrefix("bubble:"))
+        else -> home.icons.custom(v)
+    }
 }
 
 /**
@@ -1336,7 +1350,7 @@ fun KairoActivity.editGroup(g: Group) {
             ) {
                 d.dismiss()
                 keep()
-                home.pickIcon(folder = true) { v ->
+                home.pickIcon(folder = true, preview = { v -> groupIconPreview(g, v) }, current = g.icon) { v ->
                     saveGroups(store.groups().map { if (it.name == now && it.type == g.type) it.copy(icon = v) else it })
                 }
             },

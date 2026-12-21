@@ -320,6 +320,14 @@ fun MainActivity.editItem(
     }
 }
 
+/** [app]'s icon for an icon value ("" is its default), for the live preview of the icon picker. */
+fun MainActivity.appIconPreview(app: App): (String) -> Drawable? = { ic ->
+    icons.get(app.pkg, app.cls, ic, older = { repo.older(app) }) { app.info.getBadgedIcon(0) }
+}
+
+/** The icon value set for [app] everywhere ("" when it keeps its own). */
+fun MainActivity.appIconValue(app: App): String = repo.customs.optJSONObject(app.key)?.optString("icon") ?: ""
+
 /** Drawer edits apply to the app everywhere it has no home-screen override. */
 fun MainActivity.editApp(app: App) {
     val c = repo.customs.optJSONObject(app.key)
@@ -332,7 +340,7 @@ fun MainActivity.editApp(app: App) {
             badge = badgeOn(app.key),
         ),
         app.info.label.toString(),
-        { ic -> icons.get(app.pkg, app.cls, ic, older = { repo.older(app) }) { app.info.getBadgedIcon(0) } },
+        appIconPreview(app),
         pkg = app.pkg,
     ) { e ->
         synchronized(repo.customs) {

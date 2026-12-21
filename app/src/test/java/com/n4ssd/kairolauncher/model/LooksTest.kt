@@ -261,9 +261,8 @@ class LooksTest {
         // 175 for the opening speed and "Home steps back" of the new opening animations: the owner's "pour les animation
         // oui jaime sauf la 5 ... rend possible de desactiver", 2026-12-21.
         // 177 for the unfoldable settings title and its speed: the owner's "le A", 2026-12-21.
-        // 182 for the app long-press menu's header, round buttons, inline editor, notification count and appearance:
-        // the owner's "ok vasy" to A + B + D, 2026-12-21.
-        const val SETTINGS_BUDGET = 182
+        // 178 for the app long-press menu's notification count: the owner's "ok vasy" to A + B + D, 2026-12-21.
+        const val SETTINGS_BUDGET = 178
         const val MAX_SECTION_ROWS = 8
     }
 

@@ -1500,17 +1500,7 @@
     <string name="perm_calendar_info">Radar Calendar card, the daily summary\u2019s events line, calendar search</string>
     <string name="perm_location">Approximate location</string>
     <string name="perm_location_info">Night mode at sunrise and sunset</string>
-    <string name="sec_popup_card">App long-press menu</string>
-    <string name="set_popupHeader">App header</string>
-    <string name="set_popupHeader_info">Icon, name, version and size at the top of the menu</string>
-    <string name="set_popupPills">Round action buttons</string>
-    <string name="set_popupPills_info">Info, Hide, Uninstall… as round buttons with their name under them</string>
     <string name="set_popupNotifMax">Notifications shown</string>
-    <string name="set_popupAppear">How the menu appears</string>
-    <string name="popupAppear_lift">Icon lifts</string>
-    <string name="popupAppear_reveal">Classic reveal</string>
-    <string name="set_popupEdit">Editor in the menu</string>
-    <string name="set_popupEdit_info">Edit unfolds the name and icon inside the menu, without another window</string>
     <string name="icon_tab_bubbles">Bubbles</string>
     <string name="icon_tab_packs">Packs</string>
     <string name="icon_tab_mine">My images</string>

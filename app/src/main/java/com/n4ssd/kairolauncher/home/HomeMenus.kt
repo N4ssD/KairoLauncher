@@ -41,6 +41,8 @@ import com.n4ssd.kairolauncher.model.urlAction
 import com.n4ssd.kairolauncher.settings.addToGroup
 import com.n4ssd.kairolauncher.settings.appSwitches
 import com.n4ssd.kairolauncher.settings.editApp
+import com.n4ssd.kairolauncher.settings.appIconPreview
+import com.n4ssd.kairolauncher.settings.appIconValue
 import com.n4ssd.kairolauncher.settings.pickIcon
 import com.n4ssd.kairolauncher.settings.updateAppCustom
 import com.n4ssd.kairolauncher.settings.editGroup
@@ -60,7 +62,6 @@ import com.n4ssd.kairolauncher.ui.text
 import com.n4ssd.kairolauncher.ui.tick
 import com.n4ssd.kairolauncher.ui.viewBlur
 import java.io.File
-import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 /** The long-press menu, the home overview and menu, and the actions a gesture or a menu row can run. */
@@ -144,12 +145,10 @@ class HomeMenus(private val a: MainActivity) {
         when {
             app != null && (payload is App || payload is GroupChild) -> {
                 if (!a.locked) tile("add", a.getString(R.string.menu_add)) { a.addToHome(app) }
-                if (a.looks.on("popupEdit")) {
-                    // The editor unfolds inside this menu (popupEdit); "More options" opens the full dialog.
-                    val toggleEdit: () -> Unit = { toggleEditor(app) }
-                    stayOpen += toggleEdit
-                    tile("edit", a.getString(R.string.edit), toggleEdit)
-                } else tile("edit", a.getString(R.string.edit)) { a.editApp(app) }
+                // The editor unfolds inside this menu; "More options" opens the full dialog.
+                val toggleEdit: () -> Unit = { toggleEditor(app) }
+                stayOpen += toggleEdit
+                tile("edit", a.getString(R.string.edit), toggleEdit)
                 val hidden = app.key in a.repo.spaces.hidden
                 if (hidden || shown("hide"))
                     tile(if (hidden) "show" else "hide", a.getString(if (hidden) R.string.unhide else R.string.hide)) {
@@ -305,8 +304,8 @@ class HomeMenus(private val a: MainActivity) {
         // An app's menu is always tiles, so it has the same shape for every app and the hand learns where each one is.
         // Others (folders, widgets) are rarer and vary: four or fewer read as rows (addActions).
         val grow = showMenu(at, narrow = app == null && tiles.size <= 4, anchorView = (anchor as? IconView)?.image ?: anchor) {
-            // popupHeader: the app's icon, name, version and size on top, as a card.
-            if (app != null && payload !is FolderChild && a.looks.on("popupHeader")) {
+            // The app's icon, name, version and size on top, as a card.
+            if (app != null && payload !is FolderChild) {
                 addView(appHeader(app))
                 addView(hairline())
             }
@@ -318,7 +317,7 @@ class HomeMenus(private val a: MainActivity) {
             if (rows.isNotEmpty() && tiles.isNotEmpty()) addView(hairline())
             if (app != null) addTiles(tiles, 4) else addActions(tiles, 4, lead = emptySet())
             editorBox = null
-            if (app != null && a.looks.on("popupEdit") && (payload is App || payload is GroupChild)) {
+            if (app != null && (payload is App || payload is GroupChild)) {
                 editorBox = editorFor(app).also { addView(it) }
             }
         }
@@ -358,7 +357,7 @@ class HomeMenus(private val a: MainActivity) {
                     setPadding(0, (10 * a.dp).toInt(), (16 * a.dp).toInt(), (10 * a.dp).toInt())
                     setOnClickListener {
                         closeMenu()
-                        a.pickIcon { icon -> a.updateAppCustom(app, icon = icon) }
+                        a.pickIcon(preview = a.appIconPreview(app), current = a.appIconValue(app)) { icon -> a.updateAppCustom(app, icon = icon) }
                     }
                 },
             )
@@ -515,8 +514,8 @@ class HomeMenus(private val a: MainActivity) {
                     },
                 )
             }
-        // popupAppear "lift": home dims, the icon lifts with a spring, and the menu springs out of it.
-        val lift = a.looks.str("popupAppear") == "lift" && android.animation.ValueAnimator.areAnimatorsEnabled()
+        // Home dims, the icon lifts with a spring, and the menu springs out of it (nothing moves with animations off).
+        val lift = android.animation.ValueAnimator.areAnimatorsEnabled()
         val spring = android.view.animation.OvershootInterpolator(1.4f)
         if (lift) {
             shade.setBackgroundColor(0)
@@ -561,18 +560,6 @@ class HomeMenus(private val a: MainActivity) {
                 card.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(300).setInterpolator(spring).start()
                 return@afterLayout
             }
-            android.view.ViewAnimationUtils.createCircularReveal(
-                    card,
-                    ax - x + aw / 2,
-                    if (up) 0 else card.height,
-                    0f,
-                    hypot(card.width.toFloat(), card.height.toFloat()),
-                )
-                .apply {
-                    duration = 220
-                    interpolator = EASE
-                }
-                .start()
         }
         // Makes the card fit its content again (the inline editor opening): it grows towards the free side.
         return {
@@ -658,28 +645,7 @@ class HomeMenus(private val a: MainActivity) {
     private fun LinearLayout.addTiles(tiles: List<Triple<String, String, () -> Unit>>, maxCols: Int) {
         if (tiles.isEmpty()) return
         val pad = (6 * a.dp).toInt()
-        val pills = a.looks.on("popupPills")
-        val views = tiles.map { (sym, title, click) ->
-            if (pills) return@map pill(sym, title, click)
-            (if (a.m3.housing) a.legend(title, 10f) else a.text(title, 11f, a.m3.onSurfaceVariant)).apply {
-                gravity = Gravity.CENTER
-                maxLines = 1
-                ellipsize = android.text.TextUtils.TruncateAt.END
-                compoundDrawablePadding = (6 * a.dp).toInt()
-                setCompoundDrawablesWithIntrinsicBounds(
-                    null,
-                    a.symbol(sym, actionInk(sym, a.m3.onSurface), 22f),
-                    null,
-                    null,
-                )
-                setPadding(0, (12 * a.dp).toInt(), 0, (10 * a.dp).toInt())
-                background = a.pressable(null, 16 * a.dp)
-                setOnClickListener {
-                    if (click !in stayOpen) closeMenu()
-                    click()
-                }
-            }
-        }
+        val views = tiles.map { (sym, title, click) -> pill(sym, title, click) }
         val widest =
             views.maxOfOrNull {
                 it.measure(0, 0)
@@ -701,7 +667,7 @@ class HomeMenus(private val a: MainActivity) {
         }
     }
 
-    /** popupPills: an action as a round tonal button with its name under it. */
+    /** An action as a round tonal button with its name under it. */
     private fun pill(sym: String, title: String, click: () -> Unit): View =
         LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
@@ -736,7 +702,7 @@ class HomeMenus(private val a: MainActivity) {
             }
         }
 
-    /** popupHeader: [app]'s icon, name, and "version · size" (when the system gives them). */
+    /** [app]'s icon, name, and "version · size" (when the system gives them). */
     private fun appHeader(app: App): View =
         LinearLayout(a).apply {
             gravity = Gravity.CENTER_VERTICAL

@@ -1040,19 +1040,7 @@ val LOOKS =
             listOf("rounded", "separate", "square"),
             listOf(R.string.popupStyle_rounded, R.string.popupStyle_separate, R.string.popupStyle_square),
         ),
-        // The app's long-press menu card: a header, round action buttons, several notifications, how it appears.
-        onOff(LOOK, "popupHeader", R.string.set_popupHeader, true, R.string.set_popupHeader_info),
-        onOff(LOOK, "popupPills", R.string.set_popupPills, true, R.string.set_popupPills_info),
-        onOff(LOOK, "popupEdit", R.string.set_popupEdit, true, R.string.set_popupEdit_info),
         Choice(LOOK, "popupNotifMax", R.string.set_popupNotifMax, "3", listOf("1", "2", "3")),
-        Choice(
-            LOOK,
-            "popupAppear",
-            R.string.set_popupAppear,
-            "lift",
-            listOf("lift", "reveal"),
-            listOf(R.string.popupAppear_lift, R.string.popupAppear_reveal),
-        ),
         // Any list of POPUP_ITEMS tokens (Choice.accepts): the one value here is the default.
         Choice(LOOK, "popupItems", R.string.set_popupItems, POPUP_ITEMS_DEFAULT, listOf(POPUP_ITEMS_DEFAULT)),
         onOff(LOOK, "dragZoom", R.string.set_dragZoom, false, R.string.set_dragZoom_info),
@@ -1273,8 +1261,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                 R.string.sec_icon_anim to listOf("iconAnim", "iconAnimTarget", "iconAnimPower", "touchAnim"),
                 R.string.sec_bar to listOf("barFade", "barFadeAlpha", "homeGroups", "titleExpand", "titleExpandSpeed"),
                 R.string.sec_popups to
-                    listOf("popupShortcuts", "popupNotifications", "popupStyle", "popupItems", "dragZoom", "undoBar"),
-                R.string.sec_popup_card to listOf("popupHeader", "popupPills", "popupEdit", "popupNotifMax", "popupAppear"),
+                    listOf("popupShortcuts", "popupNotifications", "popupNotifMax", "popupStyle", "popupItems", "dragZoom", "undoBar"),
             ),
         NOW to
             listOf(
