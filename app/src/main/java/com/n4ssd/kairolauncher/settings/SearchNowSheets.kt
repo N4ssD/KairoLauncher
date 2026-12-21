@@ -1,6 +1,8 @@
 package com.n4ssd.kairolauncher.settings
 
 import com.n4ssd.kairolauncher.home.nowTitle
+import com.n4ssd.kairolauncher.model.NOW
+import com.n4ssd.kairolauncher.settingsCategory
 import com.n4ssd.kairolauncher.home.NOW_TITLE
 import android.view.View
 import android.widget.FrameLayout
@@ -117,6 +119,8 @@ fun SettingsActivity.nowPage(list: LinearLayout) {
             }
             .apply { tag = master.key }
     panel(list, null, listOf(masterRow, colorsLink()))
+    // Look (style, opacity, time tint, title) and the daily summary: plain sections, as on the other pages.
+    settingsCategory(NOW, list, setOf(R.string.sec_now_look, R.string.sec_now_brief))
 
     val cardRows = NOW_CARD_KEYS.flatMap { key ->
         val c = choiceOf(key)!!

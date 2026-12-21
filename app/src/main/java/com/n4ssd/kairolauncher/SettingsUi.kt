@@ -944,7 +944,7 @@ private fun SettingsActivity.nameplate() =
 /** Android 17 ignores `icon_blacklist`'s `clock` token, so Hide the status bar clock is hidden on API 37+. */
 private fun SettingsActivity.shows(c: Choice) = c.key != "hideClock" || android.os.Build.VERSION.SDK_INT < 37
 
-private fun SettingsActivity.settingsCategory(group: String, list: LinearLayout) {
+internal fun SettingsActivity.settingsCategory(group: String, list: LinearLayout, only: Set<Int>? = null) {
     val choices = LOOKS.filter { it.group == group && shows(it) }
     fun pickNamed(c: Choice) {
         val names = c.values.indices.map { choiceName(c, it) }
@@ -1074,7 +1074,7 @@ private fun SettingsActivity.settingsCategory(group: String, list: LinearLayout)
             else -> byKey[key]?.let(::row)
         }?.apply { if (tag == null) tag = key }
     val sections = SECTIONS[group] ?: return panel(list, null, choices.map(::row))
-    for ((title, keys) in sections) keys
+    for ((title, keys) in sections) if (only == null || title in only) keys
         .mapNotNull(::link)
         .takeIf { it.isNotEmpty() }
         ?.let { foldablePanel(list, group, title, it) }

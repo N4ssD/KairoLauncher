@@ -183,8 +183,8 @@
     <string name="badgeSize_medium">Moyenne</string>
     <string name="badgeSize_large">Grande</string>
     <string name="set_badgeColor">Couleur</string>
-    <string name="set_nowPage">Page Maintenant</string>
-    <string name="set_nowPage_info">Désactivée : l’action Page Maintenant ne fait rien</string>
+    <string name="set_nowPage">Radar</string>
+    <string name="set_nowPage_info">Désactivée : l’action Radar ne fait rien</string>
     <string name="set_nowClock">Date et heure</string>
     <string name="set_nowMedia">Commandes multimédias</string>
     <string name="set_nowMedia_info">Utilise l’accès aux notifications</string>
@@ -278,7 +278,7 @@
     <string name="shape_octagon">Octogone</string>
     <string name="action_none">Rien</string>
     <string name="action_drawer">Tiroir d’applis</string>
-    <string name="action_now">Page Maintenant</string>
+    <string name="action_now">Radar</string>
     <string name="action_notifications">Déplier les notifications</string>
     <string name="action_quicksettings">Déplier les réglages rapides</string>
     <string name="action_togglebar">Afficher/masquer la barre de notifications</string>
@@ -329,7 +329,7 @@
     <string name="group_look">Apparence &amp; style</string>
     <string name="group_badges">Pastilles de notification</string>
     <string name="group_gestures">Gestes &amp; entrées</string>
-    <string name="group_now">Page Maintenant</string>
+    <string name="group_now">Radar</string>
     <string name="action_jump_to_page">Aller à la page %1$d</string>
     <string name="action_open_app">Ouvrir %1$s</string>
     <string name="action_app_fallback">appli</string>
@@ -345,7 +345,7 @@
     <string name="cat_look">Icônes, couleurs, mode nuit et animation</string>
     <string name="cat_badges">Pastilles et compteurs de notification</string>
     <string name="cat_gestures">Balayages, appuis, pincements et bouton Accueil</string>
-    <string name="cat_now">Cartes de la page Maintenant</string>
+    <string name="cat_now">Cartes de Radar</string>
     <string name="group_search">Recherche</string>
     <string name="cat_search">Apparence de la barre, résultats web et contacts</string>
     <string name="sec_layout">Disposition</string>
@@ -522,7 +522,7 @@
     <string name="move_apps_keep">Garder dans les deux</string>
     <string name="sec_cards">Cartes</string>
     <string name="sec_general">Général</string>
-    <string name="now_cards_info">Les cartes sans contenu restent masquées. Maintenez une carte sur la page Maintenant pour la déplacer.</string>
+    <string name="now_cards_info">Les cartes sans contenu restent masquées. Maintenez une carte sur Radar pour la déplacer.</string>
     <string name="tab_work">Profil professionnel</string>
     <string name="tab_private">Privé</string>
     <string name="private_space">Espace privé</string>
