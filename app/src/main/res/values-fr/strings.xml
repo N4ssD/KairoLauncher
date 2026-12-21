@@ -1480,4 +1480,6 @@
     <string name="perm_calendar_info">Carte Agenda de Radar, ligne « événements » du résumé du jour, recherche d’agenda</string>
     <string name="perm_location">Position approximative</string>
     <string name="perm_location_info">Mode nuit au lever et au coucher du soleil</string>
+    <string name="set_inlineMenus">Menus qui se déroulent sur place</string>
+    <string name="set_inlineMenus_info">Les choix courts s’ouvrent sous leur ligne au lieu d’une boîte de dialogue</string>
 </resources>

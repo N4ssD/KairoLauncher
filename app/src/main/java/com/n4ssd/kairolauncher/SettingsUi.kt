@@ -10,6 +10,7 @@ import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -1141,6 +1142,7 @@ internal fun SettingsActivity.settingsCategory(group: String, list: LinearLayout
                 }
             }
             c.action -> gestureActionRow(c)
+            looks.on("inlineMenus") && inlineChoice(c) -> inlineMenuRow(c)
             else -> listItem(null, getString(c.title), valueName(c), trailing = swatch(c)) { pick(c) }
         }.apply { tag = c.key }
     val byKey = choices.associateBy { it.key }
@@ -1216,6 +1218,110 @@ internal fun SettingsActivity.settingsCategory(group: String, list: LinearLayout
         .mapNotNull(::link)
         .takeIf { it.isNotEmpty() }
         ?.let { foldablePanel(list, group, title, it) }
+}
+
+/** Whether [c] is a short plain list of named choices, which unfolds in place (the rest keep their sheet). */
+private fun inlineChoice(c: Choice) =
+    c.values.size in 2..8 &&
+        !c.action &&
+        !c.isSchedule &&
+        c.values.none { it.startsWith("#") } &&
+        c.key !in listOf("accent", "bubbleColor", "shape")
+
+/**
+ * A choice that unfolds in place: the row, then its options sliding out under it (the rows below move down), the
+ * chosen one marked. A pick closes it again and saves; the Settings "Menus unfold in place" turns it off for the old
+ * sheet.
+ */
+private fun SettingsActivity.inlineMenuRow(c: Choice): View {
+    val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+    val chevron = ImageView(this).apply { setImageDrawable(symbol("down", m3.onSurfaceVariant)) }
+    val head = listItem(null, getString(c.title), valueName(c), trailing = chevron) {}
+    val summary = ((head as LinearLayout).getChildAt(0) as LinearLayout).getChildAt(1) as TextView
+    val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+    val wrap = FrameLayout(this).apply { addView(body) }
+    wrap.layoutParams = LinearLayout.LayoutParams(-1, 0)
+    wrap.visibility = View.GONE
+    var open = false
+    var anim: android.animation.ValueAnimator? = null
+    fun run(to: Boolean, then: (() -> Unit)? = null) {
+        open = to
+        anim?.cancel()
+        val width = (box.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels)
+        body.measure(
+            View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+        )
+        val full = body.measuredHeight
+        val from = wrap.layoutParams.height.coerceAtLeast(0)
+        val target = if (to) full else 0
+        if (to) wrap.visibility = View.VISIBLE
+        fun set(h: Int) {
+            wrap.layoutParams = wrap.layoutParams.apply { height = h }
+            chevron.rotation = 180f * h / full.coerceAtLeast(1)
+        }
+        if (!android.animation.ValueAnimator.areAnimatorsEnabled()) {
+            set(target)
+            if (!to) wrap.visibility = View.GONE
+            then?.invoke()
+            return
+        }
+        anim =
+            android.animation.ValueAnimator.ofInt(from, target).apply {
+                duration = 240
+                interpolator = android.view.animation.PathInterpolator(0.3f, 0.9f, 0.3f, 1f)
+                addUpdateListener { set(it.animatedValue as Int) }
+                addListener(
+                    object : android.animation.AnimatorListenerAdapter() {
+                        private var cancelled = false
+                        override fun onAnimationCancel(a: android.animation.Animator) {
+                            cancelled = true
+                        }
+                        override fun onAnimationEnd(a: android.animation.Animator) {
+                            if (cancelled) return
+                            if (!to) wrap.visibility = View.GONE
+                            then?.invoke()
+                        }
+                    },
+                )
+                start()
+            }
+    }
+    fun fill() {
+        body.removeAllViews()
+        val now = looks[c]
+        c.values.forEachIndexed { i, v ->
+            val chosen = v == now
+            val item =
+                listItem(
+                    null,
+                    choiceName(c, i),
+                    null,
+                    trailing = if (chosen) ImageView(this).apply { setImageDrawable(symbol("check", m3.onPrimaryContainer)) } else null,
+                    dense = true,
+                ) {
+                    if (v == looks[c]) return@listItem run(false)
+                    applyChoice(c, v)
+                    summary.text = valueName(c)
+                    fill()
+                    run(false) { changed(c.reload) }
+                }
+            if (chosen) item.background = rounded(m3.primaryContainer, 12 * dp)
+            body.addView(
+                item,
+                LinearLayout.LayoutParams(-1, -2).apply {
+                    val m = (8 * dp).toInt()
+                    setMargins(m, 0, m, if (i == c.values.lastIndex) m else 0)
+                },
+            )
+        }
+    }
+    fill()
+    head.setOnClickListener { run(!open) }
+    head.contentDescription = getString(c.title) + ", " + valueName(c)
+    box.addView(head)
+    box.addView(wrap)
+    return box
 }
 
 /**
