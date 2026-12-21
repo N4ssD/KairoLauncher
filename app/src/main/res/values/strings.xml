@@ -1448,4 +1448,32 @@
     <string name="touchAnim_ripple">Ripple</string>
     <string name="set_nowTime">Follow the time of day</string>
     <string name="set_nowTime_info">The page\u2019s tint changes from morning to night</string>
+
+    <string name="now_brief">Day summary</string>
+    <string name="sec_now_brief">Day summary</string>
+    <string name="set_nowBrief">Day summary</string>
+    <string name="set_nowBrief_info">A few lines on your day at the top of the page, made on your phone</string>
+    <string name="set_nowBriefSentence">Summary sentence</string>
+    <string name="set_nowBriefEvents">Calendar events</string>
+    <string name="set_nowBriefAlarm">Next alarm</string>
+    <string name="set_nowBriefNotifs">Unread notifications</string>
+    <string name="set_nowBriefBattery">Battery</string>
+    <string name="brief_then">then %1$s · %2$s</string>
+    <string name="brief_alarm">Next alarm · %1$s</string>
+    <string name="brief_alarm_short">Your alarm rings %1$s.</string>
+    <string name="brief_free">Nothing planned for the rest of today.</string>
+    <string name="brief_battery">Battery %1$d%%</string>
+    <string name="brief_charging">Charging</string>
+    <plurals name="brief_notifs">
+        <item quantity="one">%d unread notification</item>
+        <item quantity="other">%d unread notifications</item>
+    </plurals>
+    <plurals name="brief_events">
+        <item quantity="one">You have %1$d event today, at %2$s.</item>
+        <item quantity="other">You have %1$d events today, the first at %2$s.</item>
+    </plurals>
+    <string name="sec_bar">Settings bar</string>
+    <string name="set_barFade">Transparent bar</string>
+    <string name="set_barFade_info">The settings scroll under the top bar and fade out of view</string>
+    <string name="set_barFadeAlpha">Bar opacity</string>
 </resources>

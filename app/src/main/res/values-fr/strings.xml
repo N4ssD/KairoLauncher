@@ -1428,4 +1428,32 @@
     <string name="touchAnim_ripple">Onde</string>
     <string name="set_nowTime">Suivre l’heure de la journée</string>
     <string name="set_nowTime_info">La teinte de la page change du matin à la nuit</string>
+
+    <string name="now_brief">Résumé du jour</string>
+    <string name="sec_now_brief">Résumé du jour</string>
+    <string name="set_nowBrief">Résumé du jour</string>
+    <string name="set_nowBrief_info">Quelques lignes sur ta journée en haut de la page, faites sur ton téléphone</string>
+    <string name="set_nowBriefSentence">Phrase de synthèse</string>
+    <string name="set_nowBriefEvents">Événements du calendrier</string>
+    <string name="set_nowBriefAlarm">Prochain réveil</string>
+    <string name="set_nowBriefNotifs">Notifications non lues</string>
+    <string name="set_nowBriefBattery">Batterie</string>
+    <string name="brief_then">puis %1$s · %2$s</string>
+    <string name="brief_alarm">Prochain réveil · %1$s</string>
+    <string name="brief_alarm_short">Ton réveil sonne %1$s.</string>
+    <string name="brief_free">Rien de prévu pour le reste de la journée.</string>
+    <string name="brief_battery">Batterie %1$d %%</string>
+    <string name="brief_charging">En charge</string>
+    <plurals name="brief_notifs">
+        <item quantity="one">%d notification non lue</item>
+        <item quantity="other">%d notifications non lues</item>
+    </plurals>
+    <plurals name="brief_events">
+        <item quantity="one">Tu as %1$d événement aujourd’hui, à %2$s.</item>
+        <item quantity="other">Tu as %1$d événements aujourd’hui, le premier à %2$s.</item>
+    </plurals>
+    <string name="sec_bar">Barre des réglages</string>
+    <string name="set_barFade">Barre transparente</string>
+    <string name="set_barFade_info">Les réglages défilent sous la barre du haut et s’effacent en fondu</string>
+    <string name="set_barFadeAlpha">Opacité de la barre</string>
 </resources>

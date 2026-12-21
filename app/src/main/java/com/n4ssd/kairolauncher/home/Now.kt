@@ -176,7 +176,128 @@ fun MainActivity.addNowCard() {
             }
             // Under the clock, where Nova's sits; it moves as any card.
             if (which == 2) {
-                val order = nowOrder(store.data.getString(NOW_ORDER, null), nowCards().map(::nowCardId))
+                // The day in a few lines, made on the phone from what it already knows: the calendar, the next alarm, the unread
+    // notifications and the battery. A line with nothing to say stays away; each is a setting.
+    fun brief(): View? {
+        if (!looks.on("nowBrief")) return null
+        val timeFmt = SimpleDateFormat(datePattern("jmm"), Locale.getDefault())
+        val whenFmt = SimpleDateFormat(datePattern("EEEjmm"), Locale.getDefault())
+        val lines = ArrayList<Pair<String, String?>>()
+        var firstTime: String? = null
+        var today = 0
+        if (looks.on("nowBriefEvents") && granted(Manifest.permission.READ_CALENDAR)) {
+            val now = System.currentTimeMillis()
+            val end =
+                java.util.Calendar.getInstance()
+                    .apply {
+                        set(java.util.Calendar.HOUR_OF_DAY, 23)
+                        set(java.util.Calendar.MINUTE, 59)
+                        set(java.util.Calendar.SECOND, 59)
+                    }
+                    .timeInMillis
+            val uri =
+                CalendarContract.Instances.CONTENT_URI.buildUpon()
+                    .also {
+                        ContentUris.appendId(it, now)
+                        ContentUris.appendId(it, end)
+                    }
+                    .build()
+            val events = ArrayList<Pair<String, Long>>()
+            runCatching {
+                contentResolver
+                    .query(
+                        uri,
+                        arrayOf(CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN, CalendarContract.Instances.ALL_DAY),
+                        "${CalendarContract.Instances.VISIBLE}=1 AND ${CalendarContract.Instances.SELF_ATTENDEE_STATUS}!=${CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED}",
+                        null,
+                        "${CalendarContract.Instances.BEGIN} ASC",
+                    )
+                    ?.use { c -> while (c.moveToNext()) if (c.getInt(2) != 1) events += (c.getString(0) ?: "") to c.getLong(1) }
+            }
+            today = events.size
+            if (events.isNotEmpty()) {
+                firstTime = timeFmt.format(Date(events[0].second))
+                val next = events.getOrNull(1)?.let { getString(R.string.brief_then, it.first, timeFmt.format(Date(it.second))) }
+                lines += (events[0].first + " · " + firstTime) to next
+            }
+        }
+        var alarmText: String? = null
+        if (looks.on("nowBriefAlarm")) {
+            getSystemService(android.app.AlarmManager::class.java)?.nextAlarmClock?.let {
+                alarmText = whenFmt.format(Date(it.triggerTime))
+                lines += getString(R.string.brief_alarm, alarmText) to null
+            }
+        }
+        if (looks.on("nowBriefNotifs")) {
+            val hidden = repo.hiddenBadges
+            val per =
+                BadgeService.byPackage
+                    .filterKeys { it !in hidden }
+                    .mapValues { (_, l) -> l.sumOf { it.badgeCount() } }
+                    .filterValues { it > 0 }
+            val total = per.values.sum()
+            if (total > 0) {
+                val top =
+                    per.entries.sortedByDescending { it.value }.take(2).joinToString(" · ") { (k, n) ->
+                        val label = repo.apps.values.firstOrNull { repo.badgeKey(it.pkg, it.serial) == k }?.let(repo::label) ?: k
+                        "$label $n"
+                    }
+                lines += resources.getQuantityString(R.plurals.brief_notifs, total, total) to top
+            }
+        }
+        if (looks.on("nowBriefBattery")) {
+            val intent = registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            val level = intent?.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1) ?: -1
+            val scale = intent?.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100) ?: 100
+            val status = intent?.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1) ?: -1
+            if (level >= 0) {
+                val pct = level * 100 / maxOf(1, scale)
+                val charging = status == android.os.BatteryManager.BATTERY_STATUS_CHARGING || status == android.os.BatteryManager.BATTERY_STATUS_FULL
+                lines += getString(R.string.brief_battery, pct) to (if (charging) getString(R.string.brief_charging) else null)
+            }
+        }
+        val sentence =
+            if (!looks.on("nowBriefSentence")) null
+            else
+                buildList {
+                    if (today > 0 && firstTime != null)
+                        add(resources.getQuantityString(R.plurals.brief_events, today, today, firstTime))
+                    else if (looks.on("nowBriefEvents") && granted(Manifest.permission.READ_CALENDAR)) add(getString(R.string.brief_free))
+                    alarmText?.let { add(getString(R.string.brief_alarm_short, it)) }
+                }
+                    .joinToString(" ")
+                    .ifEmpty { null }
+        if (lines.isEmpty() && sentence == null) return null
+        val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        sentence?.let {
+            body.addView(
+                text(it, 17f).apply { setPadding(0, 0, 0, if (lines.isEmpty()) 0 else pad / 2) },
+            )
+        }
+        for ((title, sub) in lines)
+            body.addView(
+                LinearLayout(this).apply {
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(0, pad / 4, 0, pad / 4)
+                    addView(
+                        View(context).apply { background = rounded(m3.primary, 2 * dp) },
+                        LinearLayout.LayoutParams((4 * dp).toInt(), (if (sub == null) 24 else 36).let { (it * dp).toInt() }).apply {
+                            marginEnd = pad * 3 / 4
+                        },
+                    )
+                    addView(
+                        LinearLayout(context).apply {
+                            orientation = LinearLayout.VERTICAL
+                            addView(text(title, 16f).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
+                            sub?.let { addView(text(it, 14f).apply { setTextColor(m3.onSurfaceVariant); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }) }
+                        },
+                    )
+                },
+            )
+        return card(getString(R.string.now_brief), body)
+    }
+
+    val order = nowOrder(store.data.getString(NOW_ORDER, null), nowCards().map(::nowCardId))
                 saveNowCards(nowCards() + Item(0, 0, 0, action = NOW_SEARCH))
                 store.data.edit().putString(NOW_ORDER, (listOf(NOW_SEARCH) + order).joinToString(",")).apply()
                 reopenNow()
@@ -803,6 +924,7 @@ private fun MainActivity.buildNow(): NowPanel {
             else -> cards.firstOrNull { nowCardId(it) == id }?.let(::custom)
         }?.let { id to it }
     }
+    brief()?.let { list.addView(it) }
     shown.forEach { list.addView(it.second) }
     list.addView(
         action(getString(R.string.now_add_card)) { addNowCard() }.apply { gravity = Gravity.CENTER_HORIZONTAL },

@@ -897,6 +897,9 @@ val LOOKS =
             listOf(R.string.iconAnimTarget_all, R.string.iconAnimTarget_apps, R.string.iconAnimTarget_folders),
         ),
         percent(LOOK, "iconAnimPower", R.string.set_iconAnimPower, "50"),
+        // The settings' top bar: see-through, the page scrolls under it and fades out of view (SettingsUi.kt).
+        onOff(LOOK, "barFade", R.string.set_barFade, true, R.string.set_barFade_info),
+        percent(LOOK, "barFadeAlpha", R.string.set_barFadeAlpha, "90"),
         Choice(
             LOOK,
             "touchAnim",
@@ -1021,6 +1024,13 @@ val LOOKS =
         ),
         percent(NOW, "nowAlpha", R.string.set_nowAlpha, "80"),
         onOff(NOW, "nowTime", R.string.set_nowTime, false, R.string.set_nowTime_info),
+        // The day in a few lines at the top of the page (home/Now.kt); each line is its own switch.
+        onOff(NOW, "nowBrief", R.string.set_nowBrief, true, R.string.set_nowBrief_info),
+        onOff(NOW, "nowBriefSentence", R.string.set_nowBriefSentence, true),
+        onOff(NOW, "nowBriefEvents", R.string.set_nowBriefEvents, true),
+        onOff(NOW, "nowBriefAlarm", R.string.set_nowBriefAlarm, true),
+        onOff(NOW, "nowBriefNotifs", R.string.set_nowBriefNotifs, true),
+        onOff(NOW, "nowBriefBattery", R.string.set_nowBriefBattery, false),
         onOff(NOW, "nowClock", R.string.set_nowClock, true),
         onOff(NOW, "nowMedia", R.string.set_nowMedia, true, R.string.set_nowMedia_info),
         onOff(NOW, "nowCalendar", R.string.set_nowCalendar, false, R.string.set_nowCalendar_info),
@@ -1166,6 +1176,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                 R.string.sec_colors_night to listOf("accent", "@colors", "nightMode+nightStart+nightEnd"),
                 R.string.sec_motion_blur to listOf("launchAnim", "wiggle", "blur"),
                 R.string.sec_icon_anim to listOf("iconAnim", "iconAnimTarget", "iconAnimPower", "touchAnim"),
+                R.string.sec_bar to listOf("barFade", "barFadeAlpha"),
                 R.string.sec_popups to
                     listOf("popupShortcuts", "popupNotifications", "popupStyle", "popupItems", "dragZoom", "undoBar"),
             ),
@@ -1173,6 +1184,8 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
             listOf(
                 R.string.sec_general to listOf("nowPage", "@colors"),
                 R.string.sec_now_look to listOf("nowStyle", "nowAlpha", "nowTime", "@nowTitle"),
+                R.string.sec_now_brief to
+                    listOf("nowBrief", "nowBriefSentence", "nowBriefEvents", "nowBriefAlarm", "nowBriefNotifs", "nowBriefBattery"),
                 R.string.sec_cards to
                     listOf("nowClock", "nowMedia", "nowCalendar", "nowContacts", "nowApps", "@nowCards"),
             ),

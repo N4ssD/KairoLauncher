@@ -246,7 +246,9 @@ class LooksTest {
         // (#121), the owner's yes 2026-11-24; 118 since Pages and Default page are the layout's (2026-11-27)
         // 154 for generated bubbles, icon animations, the Now page's time of day and popular widgets: the owner's
         // "Rajoute tout", 2026-12-21.
-        const val SETTINGS_BUDGET = 154
+        // 162 for the Now page's day summary (one switch per line) and the settings bar's fade: the owner's "Integre
+        // Now brief" and "Le fondu", 2026-12-21.
+        const val SETTINGS_BUDGET = 162
         const val MAX_SECTION_ROWS = 8
     }
 

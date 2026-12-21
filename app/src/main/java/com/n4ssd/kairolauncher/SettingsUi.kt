@@ -522,7 +522,7 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
                 22f,
             )
             .apply {
-                setPaddingRelative((8 * dp).toInt(), 0, 0, 0)
+                gravity = Gravity.CENTER
                 maxLines = 1
                 ellipsize = android.text.TextUtils.TruncateAt.END
             }
@@ -555,12 +555,19 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
     }
     // Which screen these settings are for, beside the title; out of the way while the search field is open.
     val screenTag = screenBadge()
+    // The title with the screen badge under it, centred in the bar.
+    val titleBox =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            addView(title, LinearLayout.LayoutParams(-2, -2))
+            addView(screenTag, LinearLayout.LayoutParams(-2, -2).apply { topMargin = (4 * dp).toInt() })
+        }
     val ime = getSystemService(android.view.inputmethod.InputMethodManager::class.java)
     val searchButton = field?.let { f ->
         iconButton("search", getString(R.string.settings_search), m3.onSurface) { v ->
             v.visibility = View.GONE
-            title.visibility = View.GONE
-            screenTag.visibility = View.GONE
+            titleBox.visibility = View.GONE
             f.visibility = View.VISIBLE
             f.requestFocus()
             ime.showSoftInput(f, 0)
@@ -572,32 +579,50 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
             ime.hideSoftInputFromWindow(field.windowToken, 0)
             field.setText("")
             field.visibility = View.GONE
-            title.visibility = View.VISIBLE
-            screenTag.visibility = View.VISIBLE
+            titleBox.visibility = View.VISIBLE
             searchButton?.visibility = View.VISIBLE
         } else if (page == "") finish() else PARENT[page].orEmpty().let { showPage(it, leftAt[it] ?: 0) }
     }
-    val panel =
+    val header =
         LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(m3.surface)
-            isClickable = true
-            addView(
-                LinearLayout(context).apply {
-                    gravity = Gravity.CENTER_VERTICAL
-                    minimumHeight = (64 * dp).toInt() // not a fixed height: a large font scale would cut the title off
-                    setPadding((4 * dp).toInt(), 0, (4 * dp).toInt(), 0)
-                    addView(iconButton("back", getString(R.string.back), m3.onSurface) { back.run() })
-                    addView(title, LinearLayout.LayoutParams(0, -2, 1f))
-                    addView(screenTag, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = (4 * dp).toInt() })
-                    field?.let { addView(it, LinearLayout.LayoutParams(0, -1, 1f)) }
-                    searchButton?.let { addView(it) }
-                },
-                LinearLayout.LayoutParams(-1, -2),
-            )
-            addView(scrollView, LinearLayout.LayoutParams(-1, 0, 1f))
-            tag = back
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = (64 * dp).toInt() // not a fixed height: a large font scale would cut the title off
+            setPadding((4 * dp).toInt(), 0, (4 * dp).toInt(), 0)
+            addView(iconButton("back", getString(R.string.back), m3.onSurface) { back.run() })
+            addView(titleBox, LinearLayout.LayoutParams(0, -2, 1f))
+            field?.let { addView(it, LinearLayout.LayoutParams(0, -1, 1f)) }
+            // Where there is no search button, a blank one's width keeps the title centred.
+            addView(searchButton ?: View(context), LinearLayout.LayoutParams((48 * dp).toInt(), (48 * dp).toInt()))
         }
+    val fade = looks.on("barFade")
+    val panel: android.view.ViewGroup =
+        if (!fade)
+            LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(header, LinearLayout.LayoutParams(-1, -2))
+                addView(scrollView, LinearLayout.LayoutParams(-1, 0, 1f))
+            }
+        else
+            android.widget.FrameLayout(this).apply {
+                // The page runs under the bar: the bar is the surface at the chosen opacity at the top, fading to
+                // nothing at its lower edge, so the settings show through as they scroll up.
+                val a = 255 * looks.int("barFadeAlpha") / 100
+                val rgb = m3.surface and 0xFFFFFF
+                header.background =
+                    android.graphics.drawable.GradientDrawable(
+                        android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                        intArrayOf(rgb or (a shl 24), rgb or ((a * 0.7f).toInt() shl 24), rgb),
+                    )
+                scrollView.clipToPadding = false
+                header.addOnLayoutChangeListener { _, _, t, _, b, _, _, _, _ ->
+                    if (scrollView.paddingTop != b - t) scrollView.setPadding(0, b - t, 0, 0)
+                }
+                addView(scrollView, android.widget.FrameLayout.LayoutParams(-1, -1))
+                addView(header, android.widget.FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
+            }
+    panel.setBackgroundColor(m3.surface)
+    panel.isClickable = true
+    panel.tag = back
     // Drop any previous pages still fading out so rapid navigation never leaks view trees in pages.
     for (i in pages.childCount - 1 downTo 0) {
         val child = pages.getChildAt(i)
