@@ -1296,7 +1296,7 @@ class MainActivity : KairoActivity() {
 
     override fun onDestroy() {
         // Before anything is torn down: the icons' places, for the glide on the next screen (see FoldMotion).
-        if (::store.isInitialized && isChangingConfigurations) com.n4ssd.kairolauncher.home.FoldMotion.remember(this)
+        if (::launcherApps.isInitialized && isChangingConfigurations) com.n4ssd.kairolauncher.home.FoldMotion.remember(this)
         super.onDestroy()
         if (!::launcherApps.isInitialized) return // handed off to home in onCreate
         lifetime.end()
