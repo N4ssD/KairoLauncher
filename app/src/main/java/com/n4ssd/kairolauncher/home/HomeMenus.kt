@@ -694,12 +694,12 @@ class HomeMenus(private val a: MainActivity) {
                 OverlayKind.MENU,
                 shade,
                 exit = { done ->
-                    // The card leaves in the root's overlay layer, where Samsung's blur can't follow and takes the whole
-                    // glass with it: the plain veil stays, and fades with the shade.
-                    card.semBlur(0, 0, 0f)
                     if (lift) anchorView?.animate()?.scaleX(1f)?.scaleY(1f)?.setDuration(160)?.start()
                     shade.animate().alpha(0f).setDuration(120).withEndAction(done).start()
                 },
+                // Samsung's blur can't follow the card into the root's overlay layer and takes the whole glass with it:
+                // it is taken off here, in the window, and the plain veil fades with the shade.
+                prepareExit = { card.semBlur(0, 0, 0f) },
             ) {
                 if (lift) anchorView?.apply { scaleX = 1f; scaleY = 1f }
                 if (a.drag.homeState == HomeState.OVERVIEW) a.drag.setHomeState(HomeState.NORMAL)

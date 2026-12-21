@@ -5,6 +5,10 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.8.6
+- Fermeture d'un dossier ou d'un menu sur Samsung, deuxième essai : le flou est retiré avant que la fenêtre quitte
+  l'écran (et non pendant), pour que le voile de couleur reste affiché jusqu'à la fin au lieu de disparaître d'un coup.
+
 ## 1.8.5
 - Fermeture d'un dossier ou d'un menu sur un téléphone Samsung : la carte ne disparaît plus d'un coup au premier
   instant. Le fond reste et s'efface à la fin, avec l'arrivée des icônes.

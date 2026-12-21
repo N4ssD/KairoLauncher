@@ -30,6 +30,8 @@ class Overlay(
     private val exit: ((done: () -> Unit) -> Unit)? = null,
     val refresh: (() -> Boolean)? = null,
     val coversTop: Boolean = true,
+    /** Runs first when it closes with an animation, while its view is still in the window (see [OverlayHost.close]). */
+    val prepareExit: () -> Unit = {},
     val closed: () -> Unit = {},
 ) {
     internal var host: OverlayHost? = null
@@ -80,6 +82,7 @@ class OverlayHost(private val a: MainActivity) {
             o === menu -> menu = null
             else -> return // closed already
         }
+        if (animate) o.prepareExit()
         // Cleared first, so the root's onViewRemoved doesn't close it a second time.
         a.root.removeView(o.view)
         // An exit animation plays in the root's overlay layer: drawn, but already gone for touch, drags and Back.

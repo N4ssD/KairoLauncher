@@ -1562,9 +1562,6 @@ fun MainActivity.openFolderWindow(
             // it came in.
             { done ->
                 exiting = true
-                // The window leaves in the root's overlay layer, where Samsung's blur can't follow and takes the whole
-                // glass with it: the plain veil stays, and fades.
-                if (!full) card.semBlur(0, 0, 0f)
                 val v: View = if (full) dim else card
                 v.animate()
                     .alpha(0f)
@@ -1580,8 +1577,6 @@ fun MainActivity.openFolderWindow(
                 cancelOpenReveal?.invoke()
                 cancelOpenReveal = null
                 exiting = true
-                // As above: the veil stays and fades at the end of the close, with the apps' flight.
-                card.semBlur(0, 0, 0f)
                 val at =
                     opening
                         ?.takeIf { it.isRunning }
@@ -1608,7 +1603,16 @@ fun MainActivity.openFolderWindow(
     // A pending shuffle or leave dies with the window: Back during a drag out once left [leave] to hide the drawer 400
     // ms later.
     showOverlay(
-        Overlay(OverlayKind.FOLDER, dim, exit, refresh, coversTop = full) {
+        Overlay(
+            OverlayKind.FOLDER,
+            dim,
+            exit,
+            refresh,
+            coversTop = full,
+            // Samsung's blur can't follow the window into the root's overlay layer and takes the whole glass with it
+            // (the card vanished at once): it is taken off here, in the window, and the plain veil fades at the end.
+            prepareExit = { if (!full) card.semBlur(0, 0, 0f) },
+        ) {
             stay()
             stopShuffle()
             if (!exiting) {
