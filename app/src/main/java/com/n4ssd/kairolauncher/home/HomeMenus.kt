@@ -40,6 +40,7 @@ import com.n4ssd.kairolauncher.model.shortcutAction
 import com.n4ssd.kairolauncher.model.urlAction
 import com.n4ssd.kairolauncher.settings.addToGroup
 import com.n4ssd.kairolauncher.settings.appSwitches
+import com.n4ssd.kairolauncher.settings.EditBody
 import com.n4ssd.kairolauncher.settings.editApp
 import com.n4ssd.kairolauncher.settings.appIconPreview
 import com.n4ssd.kairolauncher.settings.appIconValue
@@ -212,7 +213,7 @@ class HomeMenus(private val a: MainActivity) {
                 val child = payload.child
                 if (!child.isBlock)
                     tile("edit", a.getString(R.string.edit)) {
-                        a.editItem(child, swipes = false) { new ->
+                        a.editItem(child, swipes = false, replace = { new ->
                             // Into the folder as it is now, at the place the child holds now.
                             a.folderOf(payload)?.let { f ->
                                 f.children
@@ -222,7 +223,7 @@ class HomeMenus(private val a: MainActivity) {
                                         a.setFolderChildren(f, f.children.toMutableList().apply { set(j, new) })
                                     }
                             }
-                        }
+                        })
                     }
                 tile("close", a.getString(R.string.remove)) { a.removeFromFolder(payload) }
             }
