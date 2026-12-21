@@ -37,9 +37,20 @@ jobs:
           name: KairoLauncher-apk
           path: KairoLauncher.apk
 
+      # La version « latest » est recréée à chaque fois : son étiquette suit le dernier commit et sa date est celle
+      # du dernier build (sinon la page afficherait l'ancienne date et l'ancien code).
+      - name: Remettre la version à neuf
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes || true
+          git tag -f latest "$GITHUB_SHA"
+          git push -f origin refs/tags/latest
+
       - name: Publier dans les Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
           name: Kairo Launcher (dernière version)
+          body: "Dernière version, compilée le ${{ github.event.head_commit.timestamp || 'à la demande' }}. Désinstalle l'ancienne version avant d'installer, et fais une sauvegarde dans l'appli avant."
           files: KairoLauncher.apk
