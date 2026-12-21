@@ -577,8 +577,11 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
     // Which screen these settings are for, beside the title; out of the way while the search field is open.
     val screenTag = screenBadge()
     val ime = getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+    // Set below when the title can unfold: opening the search folds it away at once.
+    var foldTitle: () -> Unit = {}
     val searchButton = field?.let { f ->
         iconButton("search", getString(R.string.settings_search), m3.onSurface) { v ->
+            foldTitle()
             v.visibility = View.GONE
             title.visibility = View.GONE
             screenTag.visibility = View.GONE
@@ -598,6 +601,9 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
             searchButton?.visibility = View.VISIBLE
         } else if (page == "") finish() else PARENT[page].orEmpty().let { showPage(it, leftAt[it] ?: 0) }
     }
+    // How far the title is unfolded (0 folded, 1 fully shown): see below, "Unfoldable title".
+    var expandF = 0f
+    var collapsedMax = 0
     // "Settings" stays at the left; the screen badge sits on the same line, in the middle of the bar.
     val header =
         android.widget.FrameLayout(this).apply {
@@ -623,9 +629,92 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
                 if (field?.visibility == View.VISIBLE) return@addOnLayoutChangeListener
                 val room = (r - l) / 2 - screenTag.width / 2 - (8 * dp).toInt() - (56 * dp).toInt()
                 val max = maxOf(room, (48 * dp).toInt())
-                if (title.maxWidth != max) title.maxWidth = max
+                collapsedMax = max
+                if (expandF == 0f && title.maxWidth != max) title.maxWidth = max
             }
         }
+    // Unfoldable title: when the title is cut short ("Pa…"), a tap unfolds it in full while the badge glides to its
+    // right and shrinks to its dot, so nothing overlaps; a second tap folds it back. Off in a right-to-left language.
+    if (looks.on("titleExpand") && resources.configuration.layoutDirection != View.LAYOUT_DIRECTION_RTL) {
+        val tagDot = (screenTag as android.view.ViewGroup).getChildAt(0)
+        val tagText = screenTag.getChildAt(1) as TextView
+        var captured = false
+        var bw0 = 0f
+        var textPart = 0f
+        var tagTextW = 0
+        var tl = 0f
+        var searchW = 0f
+        var anim: android.animation.ValueAnimator? = null
+        var target = 0f
+        val gap = 8 * dp
+        fun apply(f: Float) {
+            expandF = f
+            val hw = header.width.toFloat()
+            val fullW = title.paint.measureText(title.text.toString()) + title.paddingStart + title.paddingEnd + 2 * dp
+            val bwEnd = bw0 - textPart
+            val room = hw - tl - searchW - bwEnd - gap * 3
+            val cap = maxOf(collapsedMax.toFloat(), minOf(fullW, room))
+            title.maxWidth = (collapsedMax + (cap - collapsedMax) * f).toInt()
+            tagText.maxWidth = ((1f - f) * tagTextW).toInt()
+            tagText.alpha = (1f - f * 1.7f).coerceIn(0f, 1f)
+            (tagDot.layoutParams as LinearLayout.LayoutParams).marginEnd = ((1f - f) * 6 * dp).toInt()
+            tagDot.requestLayout()
+            val bw = bw0 - f * textPart
+            val left1 = tl + cap + gap
+            val desired = (hw - bw0) / 2f + (left1 - (hw - bw0) / 2f) * f
+            screenTag.translationX = desired - (hw - bw) / 2f
+        }
+        fun runTo(to: Float) {
+            anim?.cancel()
+            target = to
+            val ms = when (looks.str("titleExpandSpeed")) { "fast" -> 180L; "slow" -> 450L; else -> 280L }
+            anim =
+                android.animation.ValueAnimator.ofFloat(expandF, to).apply {
+                    duration = if (android.animation.ValueAnimator.areAnimatorsEnabled()) (ms * kotlin.math.abs(to - expandF)).toLong().coerceAtLeast(60L) else 0L
+                    interpolator = android.view.animation.PathInterpolator(0.3f, 0.9f, 0.3f, 1f)
+                    addUpdateListener { apply(it.animatedValue as Float) }
+                    addListener(
+                        object : android.animation.AnimatorListenerAdapter() {
+                            override fun onAnimationEnd(a: android.animation.Animator) {
+                                if (target == 0f) {
+                                    apply(0f)
+                                    title.maxWidth = collapsedMax
+                                    captured = false
+                                }
+                            }
+                        },
+                    )
+                    start()
+                }
+        }
+        title.isClickable = true
+        title.setOnClickListener {
+            if (field?.visibility == View.VISIBLE) return@setOnClickListener
+            val l = title.layout
+            val cut = l != null && l.lineCount > 0 && l.getEllipsisCount(l.lineCount - 1) > 0
+            if (expandF == 0f && target == 0f && !cut) return@setOnClickListener
+            if (!captured) {
+                bw0 = screenTag.width.toFloat()
+                tagTextW = tagText.width
+                textPart = tagText.width + 6 * dp
+                tl = ((title.parent as View).left + title.left).toFloat()
+                searchW = searchButton?.let { it.width + 4 * dp } ?: 0f
+                captured = true
+            }
+            runTo(if (target == 0f) 1f else 0f)
+        }
+        foldTitle = {
+            anim?.cancel()
+            if (captured) {
+                target = 0f
+                apply(0f)
+                title.maxWidth = collapsedMax
+                captured = false
+            }
+            screenTag.translationX = 0f
+            tagText.alpha = 1f
+        }
+    }
     val fade = looks.on("barFade")
     // Under the navigation bar the page fades out too, to the surface, instead of ending on a black bar.
     val footer = View(this)

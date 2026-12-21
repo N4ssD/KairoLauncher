@@ -955,6 +955,16 @@ val LOOKS =
         onOff(LOOK, "barFade", R.string.set_barFade, true, R.string.set_barFade_info),
         percent(LOOK, "barFadeAlpha", R.string.set_barFadeAlpha, "90"),
         onOff(LOOK, "homeGroups", R.string.set_homeGroups, true, R.string.set_homeGroups_info),
+        // A page title cut short unfolds when tapped, the badge beside it gliding out of the way.
+        onOff(LOOK, "titleExpand", R.string.set_titleExpand, true, R.string.set_titleExpand_info),
+        Choice(
+            LOOK,
+            "titleExpandSpeed",
+            R.string.set_titleExpandSpeed,
+            "normal",
+            listOf("fast", "normal", "slow"),
+            listOf(R.string.speed_fast, R.string.speed_normal, R.string.speed_slow),
+        ),
         Choice(
             LOOK,
             "touchAnim",
@@ -1248,7 +1258,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                 R.string.sec_colors_night to listOf("accent", "@colors", "nightMode+nightStart+nightEnd"),
                 R.string.sec_motion_blur to listOf("launchAnim", "launchSpeed", "launchHomeBack", "wiggle", "blur"),
                 R.string.sec_icon_anim to listOf("iconAnim", "iconAnimTarget", "iconAnimPower", "touchAnim"),
-                R.string.sec_bar to listOf("barFade", "barFadeAlpha", "homeGroups"),
+                R.string.sec_bar to listOf("barFade", "barFadeAlpha", "homeGroups", "titleExpand", "titleExpandSpeed"),
                 R.string.sec_popups to
                     listOf("popupShortcuts", "popupNotifications", "popupStyle", "popupItems", "dragZoom", "undoBar"),
             ),

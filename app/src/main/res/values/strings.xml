@@ -1490,4 +1490,7 @@
     <string name="set_launchSpeed">Opening speed</string>
     <string name="set_launchHomeBack">Home steps back when opening</string>
     <string name="set_launchHomeBack_info">For Spring, Door, Book, Glow and Lift (Depth always does)</string>
+    <string name="set_titleExpand">Unfoldable title</string>
+    <string name="set_titleExpand_info">A cut-off title unfolds with a tap, the screen badge moves aside</string>
+    <string name="set_titleExpandSpeed">Unfolding speed</string>
 </resources>

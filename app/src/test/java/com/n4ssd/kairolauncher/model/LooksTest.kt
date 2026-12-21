@@ -260,7 +260,8 @@ class LooksTest {
         // lapplication", 2026-12-21.
         // 175 for the opening speed and "Home steps back" of the new opening animations: the owner's "pour les animation
         // oui jaime sauf la 5 ... rend possible de desactiver", 2026-12-21.
-        const val SETTINGS_BUDGET = 175
+        // 177 for the unfoldable settings title and its speed: the owner's "le A", 2026-12-21.
+        const val SETTINGS_BUDGET = 177
         const val MAX_SECTION_ROWS = 8
     }
 

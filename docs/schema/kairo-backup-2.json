@@ -320,7 +320,9 @@
           "keys": [
             "barFade",
             "barFadeAlpha",
-            "homeGroups"
+            "homeGroups",
+            "titleExpand",
+            "titleExpandSpeed"
           ],
           "title": "Settings bar"
         }
@@ -6351,6 +6353,41 @@
           ],
           "description": "Look & feel. Values: on (On), off (Off).",
           "title": "Settings by theme"
+        },
+        "titleExpand": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Look & feel. Values: on (On), off (Off).",
+          "title": "Unfoldable title"
+        },
+        "titleExpandSpeed": {
+          "default": "normal",
+          "x-names": {
+            "fast": "Fast",
+            "normal": "Normal",
+            "slow": "Slow"
+          },
+          "description": "Look & feel. Values: fast (Fast), normal (Normal), slow (Slow).",
+          "title": "Unfolding speed",
+          "enum": [
+            "fast",
+            "normal",
+            "slow"
+          ]
         },
         "searchBest": {
           "default": "on",

@@ -1470,4 +1470,7 @@
     <string name="set_launchSpeed">Vitesse d’ouverture</string>
     <string name="set_launchHomeBack">L’accueil recule à l’ouverture</string>
     <string name="set_launchHomeBack_info">Pour Ressort, Porte, Livre, Lueur et Remontée (Profondeur le fait toujours)</string>
+    <string name="set_titleExpand">Titre dépliable</string>
+    <string name="set_titleExpand_info">Un titre coupé se déplie d’un appui, le badge de l’écran se range à côté</string>
+    <string name="set_titleExpandSpeed">Vitesse du dépliage</string>
 </resources>
