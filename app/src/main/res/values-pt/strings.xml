@@ -404,7 +404,6 @@
     <string name="group_drawer">Gaveta de aplicativos</string>
     <string name="group_folders">Pastas</string>
     <string name="group_look">Aparência &amp; estilo</string>
-    <string name="group_night">Modo noturno</string>
     <string name="group_badges">Emblemas de notificação</string>
     <string name="group_gestures">Gestos &amp; entradas</string>
     <string name="group_now">Página Now</string>
@@ -426,24 +425,14 @@
     <string name="cat_now">Cartões na página Now</string>
     <string name="group_search">Pesquisa</string>
     <string name="cat_search">Visual da barra de pesquisa, resultados da web e contatos</string>
-    <string name="panel_style">Estilo</string>
     <string name="sec_layout">Layout</string>
     <string name="sec_labels">Rótulos</string>
-    <string name="sec_search">Pesquisa</string>
-    <string name="sec_scroll">Rolagem</string>
-    <string name="sec_widgets">Widgets &amp; relógio</string>
     <string name="sec_status">Barra de status</string>
-    <string name="sec_new_apps">Novos aplicativos</string>
     <string name="sec_advanced">Avançado</string>
-    <string name="sec_background">Plano de fundo</string>
-    <string name="sec_colors">Cores</string>
-    <string name="sec_apps">Aplicativos</string>
     <string name="sec_folder_icon">Ícone da pasta</string>
     <string name="sec_window">Janela da pasta</string>
     <string name="sec_search_bar">Barra de pesquisa</string>
-    <string name="sec_results">Resultados</string>
     <string name="sec_icons">Ícones</string>
-    <string name="sec_animation">Animação</string>
     <string name="sec_popups">Menus &amp; popups</string>
     <string name="sec_buttons">Ações dos botões</string>
     <string name="sec_gestures">Gestos</string>
@@ -541,7 +530,6 @@
     <string name="resize">Redimensionar</string>
     <string name="unstack">Desempilhar</string>
     <string name="widgets">Widgets</string>
-    <string name="shortcuts">Atalhos</string>
     <string name="wallpaper">Papel de parede</string>
     <string name="pages">Páginas</string>
     <string name="unlock">Desbloquear</string>
@@ -621,7 +609,6 @@
     <string name="charging">Carregando · %1$d%%</string>
     <string name="charged">Carregado</string>
     <string name="search">Pesquisar</string>
-    <string name="voice_search">Pesquisa por voz</string>
     <string name="pages_hint">Toque para abrir · toque em ⌂ para definir como tela inicial · mantenha pressionado e arraste para mover ou remover</string>
     <string name="page_set_default">Definir como página padrão</string>
     <string name="page_remove">Remover página</string>
@@ -756,7 +743,6 @@
     <string name="hsv_brightness">Brilho</string>
     <string name="step_less">Menos %1$s</string>
     <string name="step_more">Mais %1$s</string>
-    <string name="reset_colors">Redefinir todas as cores</string>
     <string name="low_contrast">Difícil de ler</string>
     <string name="low_contrast_info">Com esta cor, alguns textos teriam um contraste de %1$s:1, abaixo do mínimo de %2$s:1 necessário para uma leitura confortável.</string>
     <string name="save_anyway">Salvar mesmo assim</string>
@@ -813,23 +799,6 @@
     <string name="restore_auto_none_info">O Kairo salva um por dia neste telefone e mantém os três últimos</string>
     <string name="restore_auto_confirm">Substituir o layout e as configurações pelo backup automático de %1$s?</string>
     <string name="restore">Restaurar</string>
-    <string name="share_style_link">Compartilhar como URL</string>
-    <string name="share_style_message">O link contém as configurações compatíveis alteradas em relação ao padrão. Ele não inclui seus aplicativos, widgets e itens da tela inicial.</string>
-    <string name="share_style_copy">Copiar link</string>
-    <string name="share_style_send">Compartilhar</string>
-    <string name="apply_style_link">Importar de URL</string>
-    <string name="apply_style_hint">Cole o link de estilo</string>
-    <string name="apply_style_paste">Colar</string>
-    <string name="apply_style_review">Revisar</string>
-    <string name="apply_style_invalid">Cole um link de estilo válido do Kairo Designer.</string>
-    <string name="apply_style_empty_clipboard">Não há nenhum link na sua área de transferência.</string>
-    <string name="apply_style_no_changes">Nenhuma configuração para alterar neste link</string>
-    <string name="apply_style_apply">Aplicar</string>
-    <string name="apply_style_done">Estilo aplicado</string>
-    <plurals name="apply_style_confirm">
-        <item quantity="one">Aplicar %1$d configuração deste link? Seus itens da tela inicial permanecem salvos, embora alterações na grade possam movê-los.</item>
-        <item quantity="other">Aplicar %1$d configurações deste link? Seus itens da tela inicial permanecem salvos, embora alterações na grade possam movê-los.</item>
-    </plurals>
     <string name="import_launcher_backup">Importar de outro launcher</string>
     <string name="perm_intro">O Kairo nunca se conecta à internet. Estas permissões permitem que ele faça mais, e cada uma funciona somente após você autorizá-la nas configurações do Android.</string>
     <string name="perm_count">%1$d de %2$d permitidas</string>
@@ -868,7 +837,6 @@
     <string name="welcome_restore">Restaurar um backup do Kairo</string>
     <string name="welcome_fresh">Começar do zero</string>
 	<string name="quick_start">Início rápido</string>
-    <string name="quick_start_info">Escolha cores, claro ou escuro e a gaveta novamente</string>
     <string name="quick_start_title">Deixe do seu jeito</string>
     <string name="quick_start_body">Altere qualquer item depois em Configurações.</string>
     <string name="quick_colors">Cores</string>
@@ -1109,7 +1077,6 @@
         <item quantity="one">Rolar após %1$d linha</item>
         <item quantity="other">Rola após %1$d linhas</item>
     </plurals>
-    <string name="sheet_folder_labels">Rótulos</string>
     <string name="folder_sample_notes">Notas</string>
     <string name="badges_numeric_short">Numérico</string>
     <string name="badges_dynamic_short">Dinâmico</string>
@@ -1329,18 +1296,6 @@
     <string name="backup_restore_file_summary">Backup do Kairo (.json)</string>
     <string name="restore_file_confirm_named">Substituir seu layout e configurações por %1$s? O Kairo salva antes uma cópia automática da sua configuração atual.</string>
     <string name="restore_file_confirm">Substituir seu layout e configurações por este arquivo de backup? O Kairo salva antes uma cópia automática da sua configuração atual.</string>
-    <string name="backup_style_links">Links de estilo</string>
-    <string name="backup_style_default_summary">Configurações padrão · Importar um URL</string>
-    <string name="backup_style_default_pill">Padrão</string>
-    <string name="backup_style_stage_note">Apenas configurações · Exclui apps e widgets</string>
-    <string name="backup_style_offline">URL offline</string>
-    <string name="backup_style_tab_share">Compartilhar URL</string>
-    <string name="backup_style_tab_import">Importar URL</string>
-    <string name="backup_style_copy_info">Para a área de transferência</string>
-    <string name="backup_style_send_info">Enviar para um app</string>
-    <string name="backup_style_paste_info">Da área de transferência</string>
-    <string name="backup_style_review_btn">Revisar alterações</string>
-    <string name="backup_style_review_info">Prévia antes de aplicar</string>
     <string name="backup_quick_start_summary">Cores, modo noturno e gaveta</string>
     <string name="backup_reset_summary">Limpa o layout e todas as configurações</string>
     <plurals name="backup_daily_summary">
@@ -1362,9 +1317,5 @@
     <plurals name="backup_chip_settings">
         <item quantity="one">%1$d configuração</item>
         <item quantity="other">%1$d configurações</item>
-    </plurals>
-    <plurals name="backup_style_summary">
-        <item quantity="one">%1$d configuração · Compartilhar ou importar URL</item>
-        <item quantity="other">%1$d configurações · Compartilhar ou importar URL</item>
     </plurals>
 </resources>

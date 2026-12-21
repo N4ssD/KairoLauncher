@@ -327,7 +327,6 @@
     <string name="group_drawer">Tiroir d’applis</string>
     <string name="group_folders">Dossiers</string>
     <string name="group_look">Apparence &amp; style</string>
-    <string name="group_night">Mode nuit</string>
     <string name="group_badges">Pastilles de notification</string>
     <string name="group_gestures">Gestes &amp; entrées</string>
     <string name="group_now">Page Maintenant</string>
@@ -349,24 +348,14 @@
     <string name="cat_now">Cartes de la page Maintenant</string>
     <string name="group_search">Recherche</string>
     <string name="cat_search">Apparence de la barre, résultats web et contacts</string>
-    <string name="panel_style">Style</string>
     <string name="sec_layout">Disposition</string>
     <string name="sec_labels">Étiquettes</string>
-    <string name="sec_search">Recherche</string>
-    <string name="sec_scroll">Défilement</string>
-    <string name="sec_widgets">Widgets &amp; horloge</string>
     <string name="sec_status">Barre d’état</string>
-    <string name="sec_new_apps">Nouvelles applis</string>
     <string name="sec_advanced">Avancé</string>
-    <string name="sec_background">Arrière-plan</string>
-    <string name="sec_colors">Couleurs</string>
-    <string name="sec_apps">Applis</string>
     <string name="sec_folder_icon">Icône du dossier</string>
     <string name="sec_window">Fenêtre du dossier</string>
     <string name="sec_search_bar">Barre de recherche</string>
-    <string name="sec_results">Résultats</string>
     <string name="sec_icons">Icônes</string>
-    <string name="sec_animation">Animation</string>
     <string name="sec_popups">Menus &amp; fenêtres</string>
     <string name="sec_buttons">Actions des boutons</string>
     <string name="sec_gestures">Gestes</string>
@@ -455,7 +444,6 @@
     <string name="resize">Redimensionner</string>
     <string name="unstack">Dépiler</string>
     <string name="widgets">Widgets</string>
-    <string name="shortcuts">Raccourcis</string>
     <string name="wallpaper">Fond d’écran</string>
     <string name="pages">Pages</string>
     <string name="unlock">Déverrouiller</string>
@@ -506,7 +494,6 @@
     <string name="charging">En charge · %1$d%%</string>
     <string name="charged">Chargé</string>
     <string name="search">Rechercher</string>
-    <string name="voice_search">Recherche vocale</string>
     <string name="pages_hint">Touchez pour ouvrir · touchez ⌂ pour définir comme accueil · maintenez et faites glisser pour déplacer ou supprimer</string>
     <string name="page_set_default">Définir comme page par défaut</string>
     <string name="page_remove">Supprimer la page</string>
@@ -635,7 +622,6 @@
     <string name="hsv_brightness">Luminosité</string>
     <string name="step_less">Moins %1$s</string>
     <string name="step_more">Plus %1$s</string>
-    <string name="reset_colors">Réinitialiser toutes les couleurs</string>
     <string name="low_contrast">Difficile à lire</string>
     <string name="low_contrast_info">Avec cette couleur, certains textes auraient un contraste de %1$s:1, inférieur au %2$s:1 nécessaire pour une lecture confortable.</string>
     <string name="save_anyway">Enregistrer quand même</string>
@@ -661,23 +647,6 @@
     <string name="restore_auto_none_info">Kairo en enregistre une par jour sur ce téléphone et conserve les trois dernières</string>
     <string name="restore_auto_confirm">Remplacer la disposition et les paramètres par la sauvegarde automatique du %1$s ?</string>
     <string name="restore">Restaurer</string>
-    <string name="share_style_link">Partager sous forme de lien</string>
-    <string name="share_style_message">Le lien contient les paramètres pris en charge que vous avez modifiés par rapport aux valeurs par défaut. Il exclut vos applis, widgets et éléments de l’écran d’accueil.</string>
-    <string name="share_style_copy">Copier le lien</string>
-    <string name="share_style_send">Partager</string>
-    <string name="apply_style_link">Importer depuis une URL</string>
-    <string name="apply_style_hint">Collez le lien du style</string>
-    <string name="apply_style_paste">Coller</string>
-    <string name="apply_style_review">Vérifier</string>
-    <string name="apply_style_invalid">Collez un lien de style Kairo Designer valide.</string>
-    <string name="apply_style_empty_clipboard">Aucun lien dans le presse-papiers.</string>
-    <string name="apply_style_no_changes">Aucun paramètre à modifier dans ce lien</string>
-    <string name="apply_style_apply">Appliquer</string>
-    <string name="apply_style_done">Style appliqué</string>
-    <plurals name="apply_style_confirm">
-        <item quantity="one">Appliquer %1$d réglage de ce lien ? Vos éléments de l’écran d’accueil restent enregistrés, mais les changements de grille peuvent les déplacer.</item>
-        <item quantity="other">Appliquer %1$d réglages de ce lien ? Vos éléments de l’écran d’accueil restent enregistrés, mais les changements de grille peuvent les déplacer.</item>
-    </plurals>
     <string name="import_launcher_backup">Importer depuis un autre lanceur</string>
     <string name="perm_intro">Kairo ne va jamais en ligne. Ces autorisations lui permettent d’en faire plus, et chacune ne s’active qu’après votre accord dans les paramètres Android.</string>
     <string name="perm_count">%1$d sur %2$d autorisées</string>
@@ -870,18 +839,6 @@
     <string name="backup_restore_file_summary">Sauvegarde Kairo (.json)</string>
     <string name="restore_file_confirm_named">Remplacer votre disposition et vos paramètres par %1$s ? Kairo conserve d’abord une copie automatique de votre configuration actuelle.</string>
     <string name="restore_file_confirm">Remplacer votre disposition et vos paramètres par ce fichier de sauvegarde ? Kairo conserve d’abord une copie automatique de votre configuration actuelle.</string>
-    <string name="backup_style_links">Liens de style</string>
-    <string name="backup_style_default_summary">Paramètres par défaut · Importer une URL</string>
-    <string name="backup_style_default_pill">Par défaut</string>
-    <string name="backup_style_stage_note">Paramètres uniquement · Exclut applis &amp; widgets</string>
-    <string name="backup_style_offline">URL hors ligne</string>
-    <string name="backup_style_tab_share">Partager l’URL</string>
-    <string name="backup_style_tab_import">Importer l’URL</string>
-    <string name="backup_style_copy_info">Dans le presse-papiers</string>
-    <string name="backup_style_send_info">Envoyer à une appli</string>
-    <string name="backup_style_paste_info">Depuis le presse-papiers</string>
-    <string name="backup_style_review_btn">Vérifier les modifications</string>
-    <string name="backup_style_review_info">Aperçu avant d’appliquer</string>
     <string name="backup_quick_start_summary">Couleurs, mode nuit et tiroir</string>
     <string name="backup_reset_summary">Efface la disposition et tous les paramètres</string>
     <plurals name="backup_daily_summary">
@@ -903,10 +860,6 @@
     <plurals name="backup_chip_settings">
         <item quantity="one">%1$d paramètre</item>
         <item quantity="other">%1$d paramètres</item>
-    </plurals>
-    <plurals name="backup_style_summary">
-        <item quantity="one">%1$d paramètre · Partager ou importer une URL</item>
-        <item quantity="other">%1$d paramètres · Partager ou importer une URL</item>
     </plurals>
     <string name="corner_rounded">Coin arrondi</string>
     <string name="set_folderIconSize">Taille des icônes de dossier</string>
@@ -1063,7 +1016,6 @@
         <item quantity="other">%1$d raccourcis</item>
     </plurals>
     <string name="quick_start">Démarrage rapide</string>
-    <string name="quick_start_info">Choisir les couleurs, le mode clair ou sombre et le tiroir d’applications</string>
     <string name="quick_start_title">Personnalisez-le</string>
     <string name="quick_start_body">Tout est modifiable plus tard dans les paramètres.</string>
     <string name="quick_colors">Couleurs</string>
@@ -1208,7 +1160,6 @@
         <item quantity="one">Défilement après %1$d ligne</item>
         <item quantity="other">Défilement après %1$d lignes</item>
     </plurals>
-    <string name="sheet_folder_labels">Libellés</string>
     <string name="folder_sample_notes">Notes</string>
     <string name="badges_numeric_short">Numérique</string>
     <string name="badges_dynamic_short">Dynamique</string>
@@ -1456,4 +1407,21 @@
     <string name="set_barFade">Barre transparente</string>
     <string name="set_barFade_info">Les réglages défilent sous la barre du haut et s’effacent en fondu</string>
     <string name="set_barFadeAlpha">Opacité de la barre</string>
+
+    <string name="sec_search_preview">Aperçu des résultats</string>
+    <string name="set_searchBest">Carte du meilleur résultat</string>
+    <string name="set_searchBest_info">La première appli trouvée, en grand, avec Ouvrir et Infos</string>
+    <string name="set_searchFilters">Filtres rapides</string>
+    <string name="set_searchFilters_info">Seulement les applis, les contacts, les réglages ou le web</string>
+    <string name="set_searchRecents">Recherches récentes</string>
+    <string name="set_searchRecents_info">Tes dernières recherches, sous la barre, quand rien n’est tapé</string>
+    <string name="search_best">MEILLEUR RÉSULTAT</string>
+    <string name="search_best_open">Ouvrir</string>
+    <string name="search_best_info">Infos</string>
+    <string name="search_clear_recent">Effacer</string>
+    <string name="search_filter_all">Tout</string>
+    <string name="search_filter_apps">Applis</string>
+    <string name="search_filter_contacts">Contacts</string>
+    <string name="search_filter_settings">Réglages</string>
+    <string name="search_filter_web">Web</string>
 </resources>

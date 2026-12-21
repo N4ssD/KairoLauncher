@@ -154,7 +154,6 @@
     <string name="group_gestures">Gesten &amp; Eingaben</string>
     <string name="group_home">Startbildschirm</string>
     <string name="group_look">Aussehen &amp; Bedienung</string>
-    <string name="group_night">Nachtmodus</string>
     <string name="group_now">Jetzt-Seite</string>
     <string name="hidden_apps">Versteckte Apps</string>
     <string name="hidden_apps_info">Blendet Apps aus der Übersicht aus</string>
@@ -437,7 +436,6 @@ Einmal ausführen, dann den Launcher neu öffnen."</string>
     <string name="shape_teardrop">Tropfen</string>
     <string name="shape_vessel">Gefäß</string>
     <string name="shortcut_unavailable">"Verknüpfung ist nicht verfügbar (lege Kairo als Standard-Launcher fest)"</string>
-    <string name="shortcuts">Verknüpfungen</string>
     <string name="skipped_settings">"Übersprungene Einstellungen mit Werten, die Kairo nicht nutzen kann: %1$s"</string>
     <string name="sort_az">Titel (A–Z)</string>
     <string name="sort_installed">Zuletzt installierte Apps zuerst</string>
@@ -458,7 +456,6 @@ Einmal ausführen, dann den Launcher neu öffnen."</string>
     <string name="uninstall">Deinstallieren</string>
     <string name="unlock">Entsperren</string>
     <string name="version">Version %1$s</string>
-    <string name="voice_search">Sprachsuche</string>
     <string name="wallpaper">Hintergrundbild</string>
     <string name="wallpaperScroll_off">Aus</string>
     <string name="wallpaperScroll_on">An</string>
@@ -529,7 +526,6 @@ Einmal ausführen, dann den Launcher neu öffnen."</string>
     <string name="hsv_brightness">Helligkeit</string>
     <string name="step_less">Weniger %1$s</string>
     <string name="step_more">Mehr %1$s</string>
-    <string name="reset_colors">Alle Farben zurücksetzen</string>
     <string name="low_contrast">Schwer lesbar</string>
     <string name="low_contrast_info">Mit dieser Farbe erreicht der Text nur einen Kontrast von %1$s:1 statt der für gute Lesbarkeit erforderlichen %2$s:1.</string>
     <string name="save_anyway">Trotzdem speichern</string>
@@ -562,28 +558,18 @@ Einmal ausführen, dann den Launcher neu öffnen."</string>
     <string name="page_sound">Töne</string>
     <string name="page_storage">Speicher</string>
     <string name="page_wifi">WLAN</string>
-    <string name="panel_style">Stil</string>
     <string name="search_alarm">Wecker %1$s</string>
     <string name="search_timer">Timer %1$s</string>
     <string name="sec_advanced">Erweitert</string>
-    <string name="sec_animation">Animation</string>
-    <string name="sec_apps">Apps</string>
-    <string name="sec_background">Hintergrund</string>
     <string name="sec_buttons">Tastenaktionen</string>
-    <string name="sec_colors">Farben</string>
     <string name="sec_folder_icon">Ordnersymbol</string>
     <string name="sec_gestures">Gesten</string>
     <string name="sec_icons">Symbole</string>
     <string name="sec_labels">Beschriftungen</string>
     <string name="sec_layout">Layout</string>
-    <string name="sec_new_apps">Neue Apps</string>
     <string name="sec_popups">Menüs &amp; Pop-ups</string>
-    <string name="sec_results">Ergebnisse</string>
-    <string name="sec_scroll">Scrollen</string>
-    <string name="sec_search">Suche</string>
     <string name="sec_search_bar">Suchleiste</string>
     <string name="sec_status">Statusleiste</string>
-    <string name="sec_widgets">Widgets &amp; Uhr</string>
     <string name="sec_window">Ordnerfenster</string>
     <string name="set_themedIcons">Thematische Symbole</string>
     <string name="set_themedIcons_info">Einfarbige Symbole in den Farben deines Hintergrundbilds – für Apps, die ein thematisches Symbol bereitstellen (Android 13+)</string>
@@ -693,23 +679,6 @@ Einmal ausführen, dann den Launcher neu öffnen."</string>
     <plurals name="move_apps_message">
         <item quantity="one">%1$d dieser Apps ist auch in anderen Gruppen.</item>
         <item quantity="other">%1$d dieser Apps sind auch in anderen Gruppen.</item>
-    </plurals>
-    <string name="share_style_link">Als Link teilen</string>
-    <string name="share_style_message">Der Link enthält nur unterstützte Einstellungen, deren Werte du gegenüber den Standardwerten geändert hast. Apps, Widgets und Elemente des Startbildschirms sind nicht enthalten.</string>
-    <string name="share_style_copy">Link kopieren</string>
-    <string name="share_style_send">Teilen</string>
-    <string name="apply_style_link">Aus einem Link importieren</string>
-    <string name="apply_style_hint">Stil-Link einfügen</string>
-    <string name="apply_style_paste">Einfügen</string>
-    <string name="apply_style_review">Prüfen</string>
-    <string name="apply_style_invalid">Füge einen gültigen Designer-Stil-Link ein.</string>
-    <string name="apply_style_empty_clipboard">In der Zwischenablage ist kein Link.</string>
-    <string name="apply_style_no_changes">Keine Änderungen zum Anwenden</string>
-    <string name="apply_style_apply">Anwenden</string>
-    <string name="apply_style_done">Stil angewendet</string>
-    <plurals name="apply_style_confirm">
-        <item quantity="one">%1$d Einstellung aus diesem Link anwenden? Deine Startbildschirm-Elemente bleiben gespeichert, aber Rasteränderungen können sie verschieben.</item>
-        <item quantity="other">%1$d Einstellungen aus diesem Link anwenden? Deine Startbildschirm-Elemente bleiben gespeichert, aber Rasteränderungen können sie verschieben.</item>
     </plurals>
     <string name="app_shortcut_item">App-Verknüpfung…</string>
     <string name="create">Erstellen</string>
@@ -895,7 +864,6 @@ Einmal ausführen, dann den Launcher neu öffnen."</string>
     <string name="sec_folder_appearance">Aussehen</string>
     <string name="sec_folder_interaction">Interaktion</string>
     <string name="sheet_folder_grid">Spalten und Zeilen</string>
-    <string name="sheet_folder_labels">Beschriftungen</string>
     <string name="search_bar_off_unused">Wird bei deaktivierter Suchleiste nicht verwendet</string>
     <string name="search_engine_unused">Aktiviere die Websuche, um eine Suchmaschine auszuwählen</string>
     <string name="search_widgets">Widgets suchen</string>
@@ -1054,7 +1022,6 @@ Einmal ausführen, dann den Launcher neu öffnen."</string>
     <string name="color_on_dark">%1$s · für dunklen Hintergrund</string>
     <string name="color_on_light">%1$s · für hellen Hintergrund</string>
     <string name="quick_start">Schnelleinrichtung</string>
-    <string name="quick_start_info">Wähle Farben, den Hell- oder Dunkelmodus und die Ansicht der App-Übersicht</string>
     <string name="quick_start_title">Gestalte Kairo nach deinem Geschmack</string>
     <string name="quick_start_body">Du kannst alles später in den Einstellungen ändern.</string>
     <string name="quick_colors">Farben</string>
@@ -1321,18 +1288,6 @@ Einmal ausführen, dann den Launcher neu öffnen."</string>
     <string name="backup_restore_file_summary">Kairo-Sicherung (.json)</string>
     <string name="restore_file_confirm_named">Layout und Einstellungen durch %1$s ersetzen? Kairo legt vorher eine automatische Kopie deiner aktuellen Einrichtung an.</string>
     <string name="restore_file_confirm">Layout und Einstellungen durch diese Sicherungsdatei ersetzen? Kairo legt vorher eine automatische Kopie deiner aktuellen Einrichtung an.</string>
-    <string name="backup_style_links">Stil-Links</string>
-    <string name="backup_style_default_summary">Standardeinstellungen · URL importieren</string>
-    <string name="backup_style_default_pill">Standard</string>
-    <string name="backup_style_stage_note">Nur Einstellungen · Ohne Apps &amp; Widgets</string>
-    <string name="backup_style_offline">Offline-URL</string>
-    <string name="backup_style_tab_share">URL teilen</string>
-    <string name="backup_style_tab_import">URL importieren</string>
-    <string name="backup_style_copy_info">In die Zwischenablage</string>
-    <string name="backup_style_send_info">An eine App senden</string>
-    <string name="backup_style_paste_info">Aus der Zwischenablage</string>
-    <string name="backup_style_review_btn">Änderungen prüfen</string>
-    <string name="backup_style_review_info">Vorschau vor Übernahme</string>
     <string name="backup_quick_start_summary">Farben, Nachtmodus und App-Drawer</string>
     <string name="backup_reset_summary">Löscht Layout und alle Einstellungen</string>
     <plurals name="backup_daily_summary">
@@ -1354,9 +1309,5 @@ Einmal ausführen, dann den Launcher neu öffnen."</string>
     <plurals name="backup_chip_settings">
         <item quantity="one">%1$d Einstellung</item>
         <item quantity="other">%1$d Einstellungen</item>
-    </plurals>
-    <plurals name="backup_style_summary">
-        <item quantity="one">%1$d Einstellung · URL teilen oder importieren</item>
-        <item quantity="other">%1$d Einstellungen · URL teilen oder importieren</item>
     </plurals>
 </resources>

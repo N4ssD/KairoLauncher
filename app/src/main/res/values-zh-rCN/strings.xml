@@ -327,7 +327,6 @@
     <string name="group_drawer">应用抽屉</string>
     <string name="group_folders">文件夹</string>
     <string name="group_look">外观与风格</string>
-    <string name="group_night">夜间模式</string>
     <string name="group_badges">通知角标</string>
     <string name="group_gestures">手势与输入</string>
     <string name="group_now">即时页</string>
@@ -349,24 +348,14 @@
     <string name="cat_now">即时页上的卡片</string>
     <string name="group_search">搜索</string>
     <string name="cat_search">网页、联系人、快捷方式和即时答案</string>
-    <string name="panel_style">样式</string>
     <string name="sec_layout">布局</string>
     <string name="sec_labels">标签</string>
-    <string name="sec_search">搜索</string>
-    <string name="sec_scroll">滚动</string>
-    <string name="sec_widgets">小组件与时钟</string>
     <string name="sec_status">状态栏</string>
-    <string name="sec_new_apps">新应用</string>
     <string name="sec_advanced">高级</string>
-    <string name="sec_background">背景</string>
-    <string name="sec_colors">颜色</string>
-    <string name="sec_apps">应用</string>
     <string name="sec_folder_icon">文件夹图标</string>
     <string name="sec_window">文件夹窗口</string>
     <string name="sec_search_bar">搜索栏</string>
-    <string name="sec_results">结果</string>
     <string name="sec_icons">图标</string>
-    <string name="sec_animation">动画</string>
     <string name="sec_popups">菜单与弹窗</string>
     <string name="sec_buttons">按钮操作</string>
     <string name="sec_gestures">手势</string>
@@ -456,7 +445,6 @@
     <string name="resize">调整大小</string>
     <string name="unstack">取消堆叠</string>
     <string name="widgets">小组件</string>
-    <string name="shortcuts">快捷方式</string>
     <string name="wallpaper">壁纸</string>
     <string name="pages">页面</string>
     <string name="unlock">解锁</string>
@@ -507,7 +495,6 @@
     <string name="charging">正在充电 · %1$d%%</string>
     <string name="charged">已充满</string>
     <string name="search">搜索</string>
-    <string name="voice_search">语音搜索</string>
     <string name="pages_hint">点按打开 · 点按 ⌂ 设为默认页面 · 长按并拖动以移动或移除</string>
     <string name="page_set_default">设为默认页面</string>
     <string name="page_remove">移除页面</string>
@@ -632,7 +619,6 @@
     <string name="hsv_brightness">亮度</string>
     <string name="step_less">减小%1$s</string>
     <string name="step_more">增大%1$s</string>
-    <string name="reset_colors">重置所有颜色</string>
     <string name="low_contrast">难以阅读</string>
     <string name="low_contrast_info">使用此颜色时，部分文字的对比度为 %1$s:1，低于清晰阅读所需的 %2$s:1。</string>
     <string name="save_anyway">仍然保存</string>
@@ -658,22 +644,6 @@
     <string name="restore_auto_none_info">Kairo 每天在此手机上保存一份备份，并保留最近三份。</string>
     <string name="restore_auto_confirm">要用 %1$s 的自动备份替换当前布局和设置吗？</string>
     <string name="restore">恢复</string>
-    <string name="share_style_link">以链接形式分享</string>
-    <string name="share_style_message">链接仅包含受支持且不同于默认值的设置，不包含应用、小组件或主屏幕项目。</string>
-    <string name="share_style_copy">复制链接</string>
-    <string name="share_style_send">分享</string>
-    <string name="apply_style_link">从链接导入</string>
-    <string name="apply_style_hint">粘贴样式链接</string>
-    <string name="apply_style_paste">粘贴</string>
-    <string name="apply_style_review">查看更改</string>
-    <string name="apply_style_invalid">请粘贴有效的 Kairo Designer 样式链接。</string>
-    <string name="apply_style_empty_clipboard">剪贴板中没有链接。</string>
-    <string name="apply_style_no_changes">此链接中没有需要更改的设置</string>
-    <string name="apply_style_apply">应用</string>
-    <string name="apply_style_done">样式已应用</string>
-    <plurals name="apply_style_confirm">
-        <item quantity="other">要应用此链接中的 %1$d 项设置吗？主屏幕项目会保留，但网格变更可能会移动它们的位置。</item>
-    </plurals>
     <string name="import_launcher_backup">从其他启动器导入</string>
     <string name="perm_intro">Kairo 从不联网。以下权限可提供更多功能，且都需要你在 Android 设置中允许后才会生效。</string>
     <string name="perm_count">已允许 %1$d 项，共 %2$d 项</string>
@@ -890,7 +860,6 @@
     <plurals name="folder_rows_fixed_info">
         <item quantity="other">超过 %1$d 行时可滚动</item>
     </plurals>
-    <string name="sheet_folder_labels">标签</string>
     <string name="folder_sample_notes">便签</string>
     <string name="badges_numeric_short">数字</string>
     <string name="badges_dynamic_short">动态</string>
@@ -1031,18 +1000,6 @@
     <string name="backup_restore_file_summary">Kairo 备份 (.json)</string>
     <string name="restore_file_confirm_named">要使用 %1$s 替换您的布局和设置吗？Kairo 会先自动保存一份当前配置的副本。</string>
     <string name="restore_file_confirm">要使用此备份文件替换您的布局和设置吗？Kairo 会先自动保存一份当前配置的副本。</string>
-    <string name="backup_style_links">样式链接</string>
-    <string name="backup_style_default_summary">默认设置 · 导入链接</string>
-    <string name="backup_style_default_pill">默认</string>
-    <string name="backup_style_stage_note">仅含设置 · 不含应用和小组件</string>
-    <string name="backup_style_offline">离线链接</string>
-    <string name="backup_style_tab_share">分享链接</string>
-    <string name="backup_style_tab_import">导入链接</string>
-    <string name="backup_style_copy_info">复制到剪贴板</string>
-    <string name="backup_style_send_info">发送到应用</string>
-    <string name="backup_style_paste_info">从剪贴板粘贴</string>
-    <string name="backup_style_review_btn">查看更改</string>
-    <string name="backup_style_review_info">应用前先预览</string>
     <string name="backup_quick_start_summary">颜色、夜间模式与抽屉</string>
     <string name="backup_reset_summary">清除布局与所有设置</string>
     <plurals name="backup_daily_summary">
@@ -1059,8 +1016,5 @@
     </plurals>
     <plurals name="backup_chip_settings">
         <item quantity="other">%1$d 项设置</item>
-    </plurals>
-    <plurals name="backup_style_summary">
-        <item quantity="other">%1$d 项设置 · 分享或导入链接</item>
     </plurals>
 </resources>

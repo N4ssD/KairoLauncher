@@ -403,7 +403,6 @@
     <string name="group_drawer">App-overzicht</string>
     <string name="group_folders">Mappen</string>
     <string name="group_look">Kijk &amp; voel</string>
-    <string name="group_night">Nachtmodus</string>
     <string name="group_badges">Meldingsbadges</string>
     <string name="group_gestures">Gebaren en invoer</string>
     <string name="group_now">Nu-pagina</string>
@@ -425,24 +424,14 @@
     <string name="cat_now">Kaarten op de Nu-pagina</string>
     <string name="group_search">Zoeken</string>
     <string name="cat_search">Web, contacten, snelkoppelingen en snelle antwoorden</string>
-    <string name="panel_style">Stijl</string>
     <string name="sec_layout">Indeling</string>
     <string name="sec_labels">Etiketten</string>
-    <string name="sec_search">Zoeken</string>
-    <string name="sec_scroll">Scrollen</string>
-    <string name="sec_widgets">Widgets en klok</string>
     <string name="sec_status">Statusbalk</string>
-    <string name="sec_new_apps">Nieuwe apps</string>
     <string name="sec_advanced">Geavanceerd</string>
-    <string name="sec_background">Achtergrond</string>
-    <string name="sec_colors">Kleuren</string>
-    <string name="sec_apps">Apps</string>
     <string name="sec_folder_icon">Mapicoon</string>
     <string name="sec_window">Mapvenster</string>
     <string name="sec_search_bar">Zoekbalk</string>
-    <string name="sec_results">Resultaten</string>
     <string name="sec_icons">Iconen</string>
-    <string name="sec_animation">Animatie</string>
     <string name="sec_popups">Menu\'s en pop-ups</string>
     <string name="sec_buttons">Knopacties</string>
     <string name="sec_gestures">Gebaren</string>
@@ -540,7 +529,6 @@
     <string name="resize">Formaat wijzigen</string>
     <string name="unstack">Ontstapelen</string>
     <string name="widgets">Widgets</string>
-    <string name="shortcuts">Snelkoppelingen</string>
     <string name="wallpaper">Achtergrond</string>
     <string name="pages">Pagina\'s</string>
     <string name="unlock">Ontgrendelen</string>
@@ -620,7 +608,6 @@
     <string name="charging">Opladen · %1$d%%</string>
     <string name="charged">Opgeladen</string>
     <string name="search">Zoeken</string>
-    <string name="voice_search">Gesproken zoekopdracht</string>
     <string name="pages_hint">Tik om te openen · tik op ⌂ om naar huis te gaan · houd vast en sleep om te verplaatsen of te verwijderen</string>
     <string name="page_set_default">Instellen als standaardpagina</string>
     <string name="page_remove">Pagina verwijderen</string>
@@ -755,7 +742,6 @@
     <string name="hsv_brightness">Helderheid</string>
     <string name="step_less">Minder %1$s</string>
     <string name="step_more">Meer %1$s</string>
-    <string name="reset_colors">Alle kleuren resetten</string>
     <string name="low_contrast">Moeilijk te lezen</string>
     <string name="low_contrast_info">Met deze kleur zou sommige tekst een contrast van %1$s:1 hebben, onder de %2$s:1 moet deze gemakkelijk leesbaar zijn.</string>
     <string name="save_anyway">Toch sparen</string>
@@ -812,23 +798,6 @@
     <string name="restore_auto_none_info">Kairo bewaart er één per dag op deze telefoon en bewaart de laatste drie</string>
     <string name="restore_auto_confirm">De lay-out en instellingen vervangen door de automatische back-up van %1$s?</string>
     <string name="restore">Herstellen</string>
-    <string name="share_style_link">Deel als URL</string>
-    <string name="share_style_message">De link bevat ondersteunde instellingen die u hebt gewijzigd ten opzichte van de standaardwaarden. Het laat uw apps, widgets en startschermitems achterwege.</string>
-    <string name="share_style_copy">Kopieer link</string>
-    <string name="share_style_send">Deel</string>
-    <string name="apply_style_link">Importeren vanaf URL</string>
-    <string name="apply_style_hint">Plak de stijllink</string>
-    <string name="apply_style_paste">Plakken</string>
-    <string name="apply_style_review">Beoordeling</string>
-    <string name="apply_style_invalid">Plak een geldige Kairo Designer-stijllink.</string>
-    <string name="apply_style_empty_clipboard">Er staat geen link op uw klembord.</string>
-    <string name="apply_style_no_changes">Er zijn geen instellingen die via deze link kunnen worden gewijzigd</string>
-    <string name="apply_style_apply">Toepassen</string>
-    <string name="apply_style_done">Stijl toegepast</string>
-    <plurals name="apply_style_confirm">
-        <item quantity="one">Instelling %1$d via deze link toepassen? Uw startschermitems blijven opgeslagen, hoewel rasterwijzigingen deze kunnen verplaatsen.</item>
-        <item quantity="other">%1$d-instellingen toepassen via deze link? Uw startschermitems blijven opgeslagen, hoewel rasterwijzigingen deze kunnen verplaatsen.</item>
-    </plurals>
     <string name="import_launcher_backup">Importeren vanuit een andere launcher</string>
     <string name="perm_intro">Kairo gaat nooit online. Deze laten het meer doen, en ze werken allemaal alleen nadat u dit hebt toegestaan ​​in de Android-instellingen.</string>
     <string name="perm_count">%1$d of %2$d toegestaan</string>
@@ -867,7 +836,6 @@
     <string name="welcome_restore">Back-up herstellen</string>
     <string name="welcome_fresh">Een nieuwe start maken</string>
     <string name="quick_start">Snelstart</string>
-    <string name="quick_start_info">Configureer opnieuw de kleuren, licht of donker en het app-overzicht</string>
     <string name="quick_start_title">Maak het eigen</string>
     <string name="quick_start_body">Dit is later aan te passen in de instellingen</string>
     <string name="quick_colors">Kleuren</string>
@@ -1111,7 +1079,6 @@
         <item quantity="one">Scrollt na rij %1$d</item>
         <item quantity="other">Bladert na %1$d rijen</item>
     </plurals>
-    <string name="sheet_folder_labels">Etiketten</string>
     <string name="folder_sample_notes">Opmerkingen</string>
     <string name="badges_numeric_short">Numeriek</string>
     <string name="badges_dynamic_short">Dynamisch</string>
@@ -1331,18 +1298,6 @@
     <string name="backup_restore_file_summary">Kairo-back-up (.json)</string>
     <string name="restore_file_confirm_named">Je indeling en instellingen vervangen door %1$s? Kairo bewaart eerst een automatische kopie van je huidige instelling.</string>
     <string name="restore_file_confirm">Je indeling en instellingen vervangen door dit back-upbestand? Kairo bewaart eerst een automatische kopie van je huidige instelling.</string>
-    <string name="backup_style_links">Stijllinks</string>
-    <string name="backup_style_default_summary">Standaardinstellingen · Importeer een URL</string>
-    <string name="backup_style_default_pill">Standaard</string>
-    <string name="backup_style_stage_note">Alleen instellingen · Zonder apps &amp; widgets</string>
-    <string name="backup_style_offline">Offline URL</string>
-    <string name="backup_style_tab_share">Deel URL</string>
-    <string name="backup_style_tab_import">Importeer URL</string>
-    <string name="backup_style_copy_info">Naar klembord</string>
-    <string name="backup_style_send_info">Verzenden naar een app</string>
-    <string name="backup_style_paste_info">Vanaf klembord</string>
-    <string name="backup_style_review_btn">Wijzigingen bekijken</string>
-    <string name="backup_style_review_info">Voorbeeld vóór toepassen</string>
     <string name="backup_quick_start_summary">Kleuren, nachtmodus en app-lade</string>
     <string name="backup_reset_summary">Wist indeling en alle instellingen</string>
     <plurals name="backup_daily_summary">
@@ -1364,9 +1319,5 @@
     <plurals name="backup_chip_settings">
         <item quantity="one">%1$d instelling</item>
         <item quantity="other">%1$d instellingen</item>
-    </plurals>
-    <plurals name="backup_style_summary">
-        <item quantity="one">%1$d instelling · Deel of importeer URL</item>
-        <item quantity="other">%1$d instellingen · Deel of importeer URL</item>
     </plurals>
 </resources>

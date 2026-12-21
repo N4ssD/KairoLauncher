@@ -561,6 +561,11 @@ class Store(private val context: Context, val screen: Screen = context.homeScree
     fun countLaunch(key: String) =
         launches().let { usage.edit().putString("launches", it.put(key, it.optInt(key) + 1).toString()).apply() }
 
+    /** The last searches typed in the drawer, newest first, for the Recent searches under the bar. Not part of a backup. */
+    fun recentSearches(): List<String> = usage.getString("recentSearches", "")!!.split('\n').filter { it.isNotBlank() }
+
+    fun saveRecentSearches(list: List<String>) = usage.edit().putString("recentSearches", list.joinToString("\n")).apply()
+
     fun saveLaunches(o: JSONObject) = usage.edit().putString("launches", o.toString()).apply()
 
     /** Apps kept out of the drawer's frequent row ("Don't suggest"), by key; next to the counts it overrides. */

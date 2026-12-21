@@ -327,7 +327,6 @@
     <string name="group_drawer">Drawer delle app</string>
     <string name="group_folders">Cartelle</string>
     <string name="group_look">Aspetto</string>
-    <string name="group_night">Modalità notturna</string>
     <string name="group_badges">Badge di notifica</string>
     <string name="group_gestures">Gestures e input</string>
     <string name="group_now">Pagina Now</string>
@@ -349,24 +348,14 @@
     <string name="cat_now">Schede nella pagina Now</string>
     <string name="group_search">Ricerca</string>
     <string name="cat_search">Web, contatti, scorciatoie e risposte rapide</string>
-    <string name="panel_style">Stile</string>
     <string name="sec_layout">Layout</string>
     <string name="sec_labels">Etichette</string>
-    <string name="sec_search">Ricerca</string>
-    <string name="sec_scroll">Scorrimento</string>
-    <string name="sec_widgets">Widget e orologio</string>
     <string name="sec_status">Barra di stato</string>
-    <string name="sec_new_apps">Nuove app</string>
     <string name="sec_advanced">Avanzate</string>
-    <string name="sec_background">Sfondo</string>
-    <string name="sec_colors">Colori</string>
-    <string name="sec_apps">App</string>
     <string name="sec_folder_icon">Icona della cartella</string>
     <string name="sec_window">Finestra della cartella</string>
     <string name="sec_search_bar">Barra di ricerca</string>
-    <string name="sec_results">Risultati</string>
     <string name="sec_icons">Icone</string>
-    <string name="sec_animation">Animazione</string>
     <string name="sec_popups">Menu e popup</string>
     <string name="sec_buttons">Azioni dei pulsanti</string>
     <string name="sec_gestures">Gestures</string>
@@ -455,7 +444,6 @@
     <string name="resize">Ridimensiona</string>
     <string name="unstack">Separa</string>
     <string name="widgets">Widget</string>
-    <string name="shortcuts">Scorciatoie</string>
     <string name="wallpaper">Sfondo</string>
     <string name="pages">Pagine</string>
     <string name="unlock">Sblocca</string>
@@ -506,7 +494,6 @@
     <string name="charging">In carica · %1$d%%</string>
     <string name="charged">Carica completata</string>
     <string name="search">Cerca</string>
-    <string name="voice_search">Ricerca vocale</string>
     <string name="pages_hint">Tocca per aprire · tocca ⌂ per impostare come Home · tieni premuto e trascina per spostare o rimuovere</string>
     <string name="page_set_default">Imposta come pagina predefinita</string>
     <string name="page_remove">Rimuovi pagina</string>
@@ -636,7 +623,6 @@
     <string name="hsv_brightness">Luminosità</string>
     <string name="step_less">Meno %1$s</string>
     <string name="step_more">Più %1$s</string>
-    <string name="reset_colors">Reimposta tutti i colori</string>
     <string name="low_contrast">Difficile da leggere</string>
     <string name="low_contrast_info">Con questo colore, il contrasto di parte del testo sarebbe %1$s:1, inferiore al valore minimo di %2$s:1 necessario per una lettura agevole.</string>
     <string name="save_anyway">Salva comunque</string>
@@ -662,23 +648,6 @@
     <string name="restore_auto_none_info">Kairo ne salva uno al giorno su questo telefono e conserva gli ultimi tre</string>
     <string name="restore_auto_confirm">Sostituire il layout e le impostazioni con il backup automatico del %1$s?</string>
     <string name="restore">Ripristina</string>
-    <string name="share_style_link">Condividi come URL</string>
-    <string name="share_style_message">Il link include le impostazioni supportate che hai modificato rispetto ai valori predefiniti. Non include le app, i widget o gli elementi della schermata Home.</string>
-    <string name="share_style_copy">Copia link</string>
-    <string name="share_style_send">Condividi</string>
-    <string name="apply_style_link">Importa da URL</string>
-    <string name="apply_style_hint">Incolla il link dello stile</string>
-    <string name="apply_style_paste">Incolla</string>
-    <string name="apply_style_review">Rivedi</string>
-    <string name="apply_style_invalid">Incolla un link valido con lo stile di Kairo Designer.</string>
-    <string name="apply_style_empty_clipboard">Gli appunti non contengono link.</string>
-    <string name="apply_style_no_changes">Nessuna impostazione da modificare in questo link</string>
-    <string name="apply_style_apply">Applica</string>
-    <string name="apply_style_done">Stile applicato</string>
-    <plurals name="apply_style_confirm">
-        <item quantity="one">Applicare %1$d impostazione da questo link? Gli elementi della schermata Home resteranno salvati, anche se le modifiche alla griglia potrebbero spostarli.</item>
-        <item quantity="other">Applicare %1$d impostazioni da questo link? Gli elementi della schermata Home resteranno salvati, anche se le modifiche alla griglia potrebbero spostarli.</item>
-    </plurals>
     <string name="import_launcher_backup">Importa da un altro launcher</string>
     <string name="perm_intro">Kairo non si connette mai a Internet. Queste autorizzazioni permettono di aggiungere funzionalità, che funzioneranno tutte soltanto dopo aver concesso le relative autorizzazioni nelle impostazioni di Android.</string>
     <string name="perm_count">%1$d di %2$d consentite</string>
@@ -907,7 +876,6 @@
         <item quantity="one">Scorri dopo %1$d riga</item>
         <item quantity="other">Scorri dopo %1$d righe</item>
     </plurals>
-    <string name="sheet_folder_labels">Etichette</string>
     <string name="folder_sample_notes">Annotazioni</string>
     <string name="badges_numeric_short">Numerico</string>
     <string name="badges_dynamic_short">Dinamico</string>
@@ -1080,18 +1048,6 @@
     <string name="backup_restore_file_summary">Backup di Kairo (.json)</string>
     <string name="restore_file_confirm_named">Sostituire layout e impostazioni con %1$s? Kairo salva prima una copia automatica della configurazione attuale.</string>
     <string name="restore_file_confirm">Sostituire layout e impostazioni con questo file di backup? Kairo salva prima una copia automatica della configurazione attuale.</string>
-    <string name="backup_style_links">Link dello stile</string>
-    <string name="backup_style_default_summary">Impostazioni predefinite · Importa un URL</string>
-    <string name="backup_style_default_pill">Predefinito</string>
-    <string name="backup_style_stage_note">Solo impostazioni · Esclude app e widget</string>
-    <string name="backup_style_offline">URL offline</string>
-    <string name="backup_style_tab_share">Condividi URL</string>
-    <string name="backup_style_tab_import">Importa URL</string>
-    <string name="backup_style_copy_info">Negli appunti</string>
-    <string name="backup_style_send_info">Invia a un’app</string>
-    <string name="backup_style_paste_info">Dagli appunti</string>
-    <string name="backup_style_review_btn">Controlla modifiche</string>
-    <string name="backup_style_review_info">Anteprima prima di applicare</string>
     <string name="backup_quick_start_summary">Colori, modalità notte e drawer</string>
     <string name="backup_reset_summary">Cancella layout e tutte le impostazioni</string>
     <plurals name="backup_daily_summary">
@@ -1113,9 +1069,5 @@
     <plurals name="backup_chip_settings">
         <item quantity="one">%1$d impostazione</item>
         <item quantity="other">%1$d impostazioni</item>
-    </plurals>
-    <plurals name="backup_style_summary">
-        <item quantity="one">%1$d impostazione · Condividi o importa URL</item>
-        <item quantity="other">%1$d impostazioni · Condividi o importa URL</item>
     </plurals>
 </resources>

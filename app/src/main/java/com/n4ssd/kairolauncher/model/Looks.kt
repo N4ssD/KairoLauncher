@@ -79,13 +79,6 @@ val Choice.takesAlpha
 fun Choice.name(i: Int, text: (Int) -> String): String =
     names.getOrNull(i)?.takeIf { it != 0 }?.let(text) ?: shown.getOrElse(i) { "" }
 
-/** What stored value [v] is called on screen; custom icon shapes map to [R.string.shape_custom]. */
-fun Choice.valueLabel(v: String, text: (Int) -> String): String {
-    if (key == "shape" && customCorners(v) != null) return text(R.string.shape_custom)
-    val i = values.indexOf(v)
-    return if (i >= 0) name(i, text) else v
-}
-
 /** The night schedule's start or end: a time of day, "22:30", or a whole hour, "22", as stored before 0.36.2. */
 val Choice.isSchedule
     get() = key == "nightStart" || key == "nightEnd"
@@ -727,6 +720,10 @@ val LOOKS =
         onOff(SEARCH_GROUP, "quickAnswers", R.string.set_quickAnswers, true, R.string.set_quickAnswers_info),
         onOff(SEARCH_GROUP, "calendarSearch", R.string.set_calendarSearch, false, R.string.set_calendarSearch_info),
         onOff(SEARCH_GROUP, "hiddenSearch", R.string.set_hiddenSearch, false, R.string.set_hiddenSearch_info),
+        // What the drawer shows around the results (drawer/Drawer.kt, updatePreview).
+        onOff(SEARCH_GROUP, "searchBest", R.string.set_searchBest, true, R.string.set_searchBest_info),
+        onOff(SEARCH_GROUP, "searchFilters", R.string.set_searchFilters, true, R.string.set_searchFilters_info),
+        onOff(SEARCH_GROUP, "searchRecents", R.string.set_searchRecents, true, R.string.set_searchRecents_info),
         Choice(FOLDERS, "folderPreview", R.string.set_folderPreview, "grid", PREVIEWS, PREVIEW_NAMES),
         Choice(FOLDERS, "folderBg", R.string.set_folderBg, "icon", FOLDER_BGS, FOLDER_BG_NAMES),
         // Folder bubbles drawn by Kairo from the folder's apps (home/BubbleArt.kt); a folder's own picture still wins.
@@ -1167,6 +1164,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                         "calendarSearch",
                         "hiddenSearch",
                     ),
+                R.string.sec_search_preview to listOf("searchBest", "searchFilters", "searchRecents"),
                 R.string.sec_web_search to listOf("webSearch", "searchEngine"),
             ),
         LOOK to

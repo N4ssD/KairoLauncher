@@ -95,6 +95,14 @@
             "searchEngine"
           ],
           "title": "Results"
+        },
+        {
+          "keys": [
+            "searchBest",
+            "searchFilters",
+            "searchRecents"
+          ],
+          "title": "Results preview"
         }
       ],
       "group": "Search"
@@ -6175,6 +6183,66 @@
             "90",
             "100"
           ]
+        },
+        "searchBest": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Search. Values: on (On), off (Off).",
+          "title": "Best result card"
+        },
+        "searchFilters": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Search. Values: on (On), off (Off).",
+          "title": "Quick filters"
+        },
+        "searchRecents": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Search. Values: on (On), off (Off).",
+          "title": "Recent searches"
         }
       }
     },

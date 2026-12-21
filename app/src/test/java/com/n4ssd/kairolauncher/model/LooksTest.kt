@@ -248,7 +248,9 @@ class LooksTest {
         // "Rajoute tout", 2026-12-21.
         // 162 for the Now page's day summary (one switch per line) and the settings bar's fade: the owner's "Integre
         // Now brief" and "Le fondu", 2026-12-21.
-        const val SETTINGS_BUDGET = 162
+        // 165 for the search preview (best result, filters, recent searches): the owner's "J'aime, fais la maj",
+        // 2026-12-21.
+        const val SETTINGS_BUDGET = 165
         const val MAX_SECTION_ROWS = 8
     }
 

@@ -724,6 +724,140 @@ class Drawer(private val a: MainActivity) {
             visibility = View.GONE
         }
 
+    // The search preview: the best hit as a card, quick filters, and the last searches while nothing is typed.
+    private val previewBox =
+        LinearLayout(a).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+        }
+    /** Which results the filter chips keep: "all", "apps", "contacts", "settings" or "web". */
+    private var searchFilter = "all"
+
+    private fun chip(label: String, selected: Boolean, onClick: () -> Unit) =
+        text(label, 13f, if (selected) m3.onPrimary else m3.onSurface, medium = selected).apply {
+            val h = (13 * a.dp).toInt()
+            setPadding(h, (7 * a.dp).toInt(), h, (7 * a.dp).toInt())
+            background = a.pressable(a.rounded(if (selected) m3.primary else m3.surfaceContainer, 18 * a.dp), 18 * a.dp, m3.onSurface)
+            maxLines = 1
+            setOnClickListener { onClick() }
+        }
+
+    private fun chipRow(chips: List<View>) =
+        android.widget.HorizontalScrollView(a).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(
+                LinearLayout(a).apply {
+                    val side = (16 * a.dp).toInt()
+                    setPadding(side, (4 * a.dp).toInt(), side, (4 * a.dp).toInt())
+                    chips.forEach { addView(it, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = (8 * a.dp).toInt() }) }
+                },
+            )
+        }
+
+    private fun recordSearch(q: String) {
+        if (q.length < 2) return
+        a.store.saveRecentSearches((listOf(q) + a.store.recentSearches().filter { !it.equals(q, true) }).take(6))
+    }
+
+    /** Rebuilt whenever the results change: the best hit, the filters, or the recent searches. */
+    private fun updatePreview() {
+        previewBox.removeAllViews()
+        val q = search.text.toString().trim()
+        if (q.isEmpty()) {
+            val recents = if (a.looks.on("searchRecents")) a.store.recentSearches() else emptyList()
+            if (recents.isNotEmpty())
+                previewBox.addView(
+                    chipRow(
+                        recents.map { r ->
+                            chip("\u21BB  $r", false) {
+                                search.setText(r)
+                                search.setSelection(r.length)
+                            }
+                        } +
+                            chip(a.getString(R.string.search_clear_recent), false) {
+                                a.store.saveRecentSearches(emptyList())
+                                updatePreview()
+                            },
+                    ),
+                )
+        } else {
+            val best = (entries.firstOrNull { it is Entry.AppE } as? Entry.AppE)?.app
+            if (best != null && a.looks.on("searchBest") && (searchFilter == "all" || searchFilter == "apps")) {
+                val side = (16 * a.dp).toInt()
+                val label = a.repo.label(best)
+                val shown =
+                    android.text.SpannableString(label).apply {
+                        if (label.startsWith(q, true))
+                            setSpan(
+                                android.text.style.ForegroundColorSpan(m3.primary),
+                                0,
+                                q.length.coerceAtMost(label.length),
+                                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+                            )
+                    }
+                previewBox.addView(
+                    LinearLayout(a).apply {
+                        gravity = Gravity.CENTER_VERTICAL
+                        background = a.rounded(m3.surfaceContainer, 22 * a.dp)
+                        setPadding(side, side, side, side)
+                        addView(
+                            android.widget.ImageView(a).apply { setImageDrawable(a.repo.icon(best)) },
+                            LinearLayout.LayoutParams((56 * a.dp).toInt(), (56 * a.dp).toInt()).apply { marginEnd = side },
+                        )
+                        addView(
+                            LinearLayout(a).apply {
+                                orientation = LinearLayout.VERTICAL
+                                addView(text(a.getString(R.string.search_best), 11f, m3.primary, medium = true).apply { letterSpacing = 0.07f })
+                                addView(text(shown, 19f, m3.onSurface, medium = true).apply { maxLines = 1 })
+                                addView(
+                                    LinearLayout(a).apply {
+                                        setPadding(0, (8 * a.dp).toInt(), 0, 0)
+                                        addView(
+                                            chip(a.getString(R.string.search_best_open), true) { open(Entry.AppE(best), null) },
+                                            LinearLayout.LayoutParams(-2, -2).apply { marginEnd = (8 * a.dp).toInt() },
+                                        )
+                                        addView(
+                                            chip(a.getString(R.string.search_best_info), false) {
+                                                runCatching {
+                                                    a.startActivity(
+                                                        Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                                            .setData(android.net.Uri.parse("package:${best.pkg}"))
+                                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                                    )
+                                                }
+                                            },
+                                        )
+                                    },
+                                )
+                            },
+                            LinearLayout.LayoutParams(0, -2, 1f),
+                        )
+                    },
+                    LinearLayout.LayoutParams(-1, -2).apply { setMargins(side, (6 * a.dp).toInt(), side, (4 * a.dp).toInt()) },
+                )
+            }
+            if (a.looks.on("searchFilters"))
+                previewBox.addView(
+                    chipRow(
+                        listOf(
+                            "all" to R.string.search_filter_all,
+                            "apps" to R.string.search_filter_apps,
+                            "contacts" to R.string.search_filter_contacts,
+                            "settings" to R.string.search_filter_settings,
+                            "web" to R.string.search_filter_web,
+                        )
+                            .map { (k, n) ->
+                                chip(a.getString(n), searchFilter == k) {
+                                    searchFilter = k
+                                    refresh()
+                                }
+                            },
+                    ),
+                )
+        }
+        previewBox.visibility = if (previewBox.childCount > 0) View.VISIBLE else View.GONE
+    }
+
     private fun buildPrivateBar() {
         privateBar.removeAllViews()
         val locked = a.repo.spaces.privateLocked
@@ -890,6 +1024,7 @@ class Drawer(private val a: MainActivity) {
                 addView(tabScroll, LinearLayout.LayoutParams(-1, -2))
                 if (style == DrawerStyle.PAGES) addView(frequentRow, LinearLayout.LayoutParams(-1, -2))
                 addView(privateBar, LinearLayout.LayoutParams(-1, -2).apply { setMargins(pad, 0, pad / 2, 0) })
+                addView(previewBox, LinearLayout.LayoutParams(-1, -2))
                 if (!bottomControls) addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
                 if (pageIndicator != null) addView(pageIndicator, LinearLayout.LayoutParams(-1, (18 * a.dp).toInt()))
                 if (bottomBar) addView(bar, barParams)
@@ -1665,6 +1800,8 @@ class Drawer(private val a: MainActivity) {
                                 a.openFolder(f)
                             }
                         }
+                val filter = if (a.looks.on("searchFilters")) searchFilter else "all"
+                fun keep(kind: String, l: List<Entry>) = if (filter == "all" || filter == kind) l else emptyList()
                 val settings = places + s.settingsHits(q) + s.kairoHits(q)
                 // With web search on: the web, then maps, video and store for every query. Off: the store alone, when
                 // no app matched.
@@ -1675,15 +1812,18 @@ class Drawer(private val a: MainActivity) {
                 val alive = a.lifetime.token()
                 s.later(q, lists.shownInSearch, iconStyle.sizePx) { hits, people ->
                     if (!alive() || (hits.isEmpty() && people.isEmpty())) return@later
-                    entries = apps + hits + settings + people + web
+                    entries = keep("apps", apps + hits) + keep("settings", settings) + keep("contacts", people) + keep("web", web)
                     if (entries.any { it !is Entry.WebE }) empty.visibility = View.GONE
+                    updatePreview()
                     showEntries()
                 }
-                apps + settings + web
+                keep("apps", apps) + keep("settings", settings) + keep("web", web)
             } else {
                 found?.cancel()
+                searchFilter = "all"
                 entriesOf(tab)
             }
+        updatePreview()
         // As Nova: the row sits above the tabs and stays whichever tab is open.
         buildFrequent(
             if (q.isEmpty()) lists.frequentList else emptyList(),
@@ -2270,6 +2410,7 @@ class Drawer(private val a: MainActivity) {
 
     private fun open(e: Entry, v: View?) {
         if (!settled) return
+        if (search.text.isNotBlank()) recordSearch(search.text.toString().trim())
         when (e) {
             is Entry.AppE -> a.launch(e.app, v)
             is Entry.FolderE -> {

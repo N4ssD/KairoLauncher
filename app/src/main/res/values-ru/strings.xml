@@ -154,7 +154,6 @@
     <string name="group_gestures">Жесты и ввод</string>
     <string name="group_home">Главный экран</string>
     <string name="group_look">Внешний вид</string>
-    <string name="group_night">Ночной режим</string>
     <string name="group_now">Страница «Сейчас»</string>
     <string name="hidden_apps">Скрытые приложения</string>
     <string name="hidden_apps_info">Скрывать приложения из меню</string>
@@ -437,7 +436,6 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS
     <string name="shape_teardrop">Капля</string>
     <string name="shape_vessel">Сосуд</string>
     <string name="shortcut_unavailable">"Ярлык недоступен (назначьте Kairo лаунчером по умолчанию)"</string>
-    <string name="shortcuts">Ярлыки</string>
     <string name="skipped_settings">"Пропущены настройки со значениями, которые Kairo не может использовать: %1$s"</string>
     <string name="sort_az">По названию (А–Я)</string>
     <string name="sort_installed">Сначала недавно установленные</string>
@@ -458,7 +456,6 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS
     <string name="uninstall">Удалить</string>
     <string name="unlock">Разблокировать</string>
     <string name="version">Версия %1$s</string>
-    <string name="voice_search">Голосовой поиск</string>
     <string name="wallpaper">Обои</string>
     <string name="wallpaperScroll_off">Выкл.</string>
     <string name="wallpaperScroll_on">Вкл.</string>
@@ -538,7 +535,6 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS
     <string name="hsv_brightness">Яркость</string>
     <string name="step_less">Меньше %1$s</string>
     <string name="step_more">Больше %1$s</string>
-    <string name="reset_colors">Сбросить все цвета</string>
     <string name="low_contrast">Плохо читается</string>
     <string name="low_contrast_info">С этим цветом контраст текста составит %1$s:1, а для комфортного чтения нужно не меньше %2$s:1.</string>
     <string name="save_anyway">Всё равно сохранить</string>
@@ -571,28 +567,18 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS
     <string name="page_sound">Звук</string>
     <string name="page_storage">Хранилище</string>
     <string name="page_wifi">Wi-Fi</string>
-    <string name="panel_style">Стиль</string>
     <string name="search_alarm">Будильник %1$s</string>
     <string name="search_timer">Таймер %1$s</string>
     <string name="sec_advanced">Дополнительно</string>
-    <string name="sec_animation">Анимация</string>
-    <string name="sec_apps">Приложения</string>
-    <string name="sec_background">Фон</string>
     <string name="sec_buttons">Действия кнопок</string>
-    <string name="sec_colors">Цвета</string>
     <string name="sec_folder_icon">Значок папки</string>
     <string name="sec_gestures">Жесты</string>
     <string name="sec_icons">Значки</string>
     <string name="sec_labels">Подписи</string>
     <string name="sec_layout">Макет</string>
-    <string name="sec_new_apps">Новые приложения</string>
     <string name="sec_popups">Меню и всплывающие окна</string>
-    <string name="sec_results">Результаты</string>
-    <string name="sec_scroll">Прокрутка</string>
-    <string name="sec_search">Поиск</string>
     <string name="sec_search_bar">Панель поиска</string>
     <string name="sec_status">Строка состояния</string>
-    <string name="sec_widgets">Виджеты и часы</string>
     <string name="sec_window">Окно папки</string>
     <string name="set_themedIcons">Тематические значки</string>
     <string name="set_themedIcons_info">Одноцветные значки в цветах обоев для приложений, поддерживающих эту функцию (Android 13+)</string>
@@ -720,25 +706,6 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS
         <item quantity="few">%1$d из этих приложений уже есть в других группах.</item>
         <item quantity="many">%1$d из этих приложений уже есть в других группах.</item>
         <item quantity="other">%1$d из этих приложений уже есть в других группах.</item>
-    </plurals>
-    <string name="share_style_link">Поделиться ссылкой</string>
-    <string name="share_style_message">Ссылка содержит только поддерживаемые настройки, которые вы изменили по сравнению со значениями по умолчанию. Приложения, виджеты и элементы главного экрана в неё не входят.</string>
-    <string name="share_style_copy">Скопировать ссылку</string>
-    <string name="share_style_send">Поделиться</string>
-    <string name="apply_style_link">Импорт по ссылке</string>
-    <string name="apply_style_hint">Вставьте ссылку на стиль</string>
-    <string name="apply_style_paste">Вставить</string>
-    <string name="apply_style_review">Проверить</string>
-    <string name="apply_style_invalid">Вставьте корректную ссылку на стиль Kairo Designer.</string>
-    <string name="apply_style_empty_clipboard">В буфере обмена нет ссылки.</string>
-    <string name="apply_style_no_changes">Нет изменений для применения</string>
-    <string name="apply_style_apply">Применить</string>
-    <string name="apply_style_done">Стиль применён</string>
-    <plurals name="apply_style_confirm">
-        <item quantity="one">Применить %1$d настройку из этой ссылки? Элементы главного экрана сохранятся, но из-за изменения сетки могут сместиться.</item>
-        <item quantity="few">Применить %1$d настройки из этой ссылки? Элементы главного экрана сохранятся, но из-за изменения сетки могут сместиться.</item>
-        <item quantity="many">Применить %1$d настроек из этой ссылки? Элементы главного экрана сохранятся, но из-за изменения сетки могут сместиться.</item>
-        <item quantity="other">Применить %1$d настройки из этой ссылки? Элементы главного экрана сохранятся, но из-за изменения сетки могут сместиться.</item>
     </plurals>
     <string name="app_shortcut_item">Ярлык приложения…</string>
     <string name="create">Создать</string>
@@ -944,7 +911,6 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS
     <string name="sec_folder_appearance">Внешний вид</string>
     <string name="sec_folder_interaction">Взаимодействие</string>
     <string name="sheet_folder_grid">Столбцы и строки</string>
-    <string name="sheet_folder_labels">Подписи</string>
     <string name="search_bar_off_unused">Не используется, когда строка поиска отключена</string>
     <string name="search_engine_unused">Включите веб-поиск, чтобы выбрать поисковую систему</string>
     <string name="search_widgets">Поиск виджетов</string>
@@ -1105,7 +1071,6 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS
     <string name="color_on_dark">%1$s · для тёмного фона</string>
     <string name="color_on_light">%1$s · для светлого фона</string>
     <string name="quick_start">Быстрая настройка</string>
-    <string name="quick_start_info">Выбери цвета, светлый или тёмный режим и способ отображения приложений</string>
     <string name="quick_start_title">Настрой под себя</string>
     <string name="quick_start_body">Всё это можно изменить позже в настройках.</string>
     <string name="quick_colors">Цвета</string>
@@ -1384,18 +1349,6 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS
     <string name="backup_restore_file_summary">Резервная копия Kairo (.json)</string>
     <string name="restore_file_confirm_named">Заменить макет и настройки файлом %1$s? Kairo предварительно сохранит автоматическую копию текущей конфигурации.</string>
     <string name="restore_file_confirm">Заменить макет и настройки этим файлом резервной копии? Kairo предварительно сохранит автоматическую копию текущей конфигурации.</string>
-    <string name="backup_style_links">Ссылки на стиль</string>
-    <string name="backup_style_default_summary">Настройки по умолчанию · Импорт URL</string>
-    <string name="backup_style_default_pill">По умолчанию</string>
-    <string name="backup_style_stage_note">Только настройки · Без приложений и виджетов</string>
-    <string name="backup_style_offline">Офлайн-URL</string>
-    <string name="backup_style_tab_share">Поделиться URL</string>
-    <string name="backup_style_tab_import">Импорт URL</string>
-    <string name="backup_style_copy_info">В буфер обмена</string>
-    <string name="backup_style_send_info">Отправить в приложение</string>
-    <string name="backup_style_paste_info">Из буфера обмена</string>
-    <string name="backup_style_review_btn">Просмотреть изменения</string>
-    <string name="backup_style_review_info">Предпросмотр перед применением</string>
     <string name="backup_quick_start_summary">Цвета, ночной режим и меню приложений</string>
     <string name="backup_reset_summary">Очистит макет и все настройки</string>
     <plurals name="backup_daily_summary">
@@ -1427,11 +1380,5 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS
         <item quantity="few">%1$d настройки</item>
         <item quantity="many">%1$d настроек</item>
         <item quantity="other">%1$d настроек</item>
-    </plurals>
-    <plurals name="backup_style_summary">
-        <item quantity="one">%1$d настройка · Поделиться или импортировать URL</item>
-        <item quantity="few">%1$d настройки · Поделиться или импортировать URL</item>
-        <item quantity="many">%1$d настроек · Поделиться или импортировать URL</item>
-        <item quantity="other">%1$d настроек · Поделиться или импортировать URL</item>
     </plurals>
 </resources>
