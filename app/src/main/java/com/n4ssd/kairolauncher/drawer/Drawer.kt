@@ -734,7 +734,7 @@ class Drawer(private val a: MainActivity) {
     private var searchFilter = "all"
 
     private fun chip(label: String, selected: Boolean, onClick: () -> Unit) =
-        text(label, 13f, if (selected) m3.onPrimary else m3.onSurface, medium = selected).apply {
+        a.text(label, 13f, if (selected) m3.onPrimary else m3.onSurface, medium = selected).apply {
             val h = (13 * a.dp).toInt()
             setPadding(h, (7 * a.dp).toInt(), h, (7 * a.dp).toInt())
             background = a.pressable(a.rounded(if (selected) m3.primary else m3.surfaceContainer, 18 * a.dp), 18 * a.dp, m3.onSurface)
@@ -807,8 +807,8 @@ class Drawer(private val a: MainActivity) {
                         addView(
                             LinearLayout(a).apply {
                                 orientation = LinearLayout.VERTICAL
-                                addView(text(a.getString(R.string.search_best), 11f, m3.primary, medium = true).apply { letterSpacing = 0.07f })
-                                addView(text(shown, 19f, m3.onSurface, medium = true).apply { maxLines = 1 })
+                                addView(a.text(a.getString(R.string.search_best), 11f, m3.primary, medium = true).apply { letterSpacing = 0.07f })
+                                addView(a.text(shown, 19f, m3.onSurface, medium = true).apply { maxLines = 1 })
                                 addView(
                                     LinearLayout(a).apply {
                                         setPadding(0, (8 * a.dp).toInt(), 0, 0)
