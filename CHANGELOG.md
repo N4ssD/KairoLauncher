@@ -5,6 +5,11 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.5.1
+- Menu « Modifier » d'une appli : les boutons Réinitialiser et Enregistrer sont alignés (même hauteur, une ligne) et le
+  bas du menu n'est plus coupé quand la police est grande.
+- L'anneau qui se remplissait pendant l'appui long est retiré.
+
 ## 1.5.0
 - Un seul menu d'appui long pour les apps et les dossiers, identique sur l'accueil, le dock, le tiroir et dans un
   dossier : nom, raccourcis (3 au plus), puis Modifier, Retirer (ou Ajouter), Infos et Plus. « Plus » déroule sur place
@@ -14,8 +19,7 @@ les mêmes correctifs.
   animations).
 - Animations des icônes seulement sur les apps choisies : nouvelle valeur « Seulement les apps choisies » et liste
   « Apps animées ». Chaque app peut aussi avoir sa propre animation d'icône et d'ouverture dans « Modifier ».
-- Animations au toucher : repère coloré qui grandit sur le bord gauche des lignes de réglage, et anneau qui se remplit
-  autour de l'icône pendant l'appui long.
+- Animation au toucher : repère coloré qui grandit sur le bord gauche des lignes de réglage.
 
 ## 1.4.1
 - Le bouton d'épingle de l'aperçu de la page « Badges » fonctionne : épinglé, l'aperçu reste sous la barre du haut

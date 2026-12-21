@@ -255,7 +255,6 @@ class HomeMenus(private val a: MainActivity) {
                 }
         }
         if (rows.isEmpty() && tiles.isEmpty()) return
-        a.holdRing.end()
         // Lined up with the icon itself, not its cell; clear of its label.
         val at =
             screenRect(anchor).apply {
@@ -345,7 +344,6 @@ class HomeMenus(private val a: MainActivity) {
                     right = it.right
                 }
             }
-        a.holdRing.end()
         val grow = showMenu(at, anchorView = (anchor as? IconView)?.image ?: anchor) {
             addView(appHeader(app))
             addView(hairline())
@@ -403,7 +401,6 @@ class HomeMenus(private val a: MainActivity) {
                     right = it.right
                 }
             }
-        a.holdRing.end()
         growMenu =
             showMenu(at, anchorView = (anchor as? IconView)?.image ?: anchor) {
                 addView(
@@ -498,16 +495,23 @@ class HomeMenus(private val a: MainActivity) {
                 addView(
                     LinearLayout(a).apply {
                         setPadding(0, (10 * a.dp).toInt(), 0, 0)
+                        // Same height, one line each, so the two buttons line up whatever the font size.
+                        fun button(label: String, click: () -> Unit) =
+                            a.tonalButton(label, onClick = click).apply {
+                                maxLines = 1
+                                ellipsize = android.text.TextUtils.TruncateAt.END
+                                setPadding((8 * a.dp).toInt(), 0, (8 * a.dp).toInt(), 0)
+                            }
                         addView(
-                            a.tonalButton(a.getString(R.string.reset)) { body.reset() },
-                            LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = (8 * a.dp).toInt() },
+                            button(a.getString(R.string.reset)) { body.reset() },
+                            LinearLayout.LayoutParams(0, (44 * a.dp).toInt(), 1f).apply { marginEnd = (8 * a.dp).toInt() },
                         )
                         addView(
-                            a.tonalButton(a.getString(R.string.save)) {
+                            button(a.getString(R.string.save)) {
                                 closeMenu()
                                 save()
                             },
-                            LinearLayout.LayoutParams(0, -2, 1f),
+                            LinearLayout.LayoutParams(0, (44 * a.dp).toInt(), 1f),
                         )
                     },
                 )
@@ -713,27 +717,45 @@ class HomeMenus(private val a: MainActivity) {
                 return@afterLayout
             }
         }
-        // Makes the card fit its content again (the inline editor opening): it grows towards the free side.
-        return {
-            content.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED)
-            val room = if (up) a.root.height - a.insets.bottom - margin - y else y + h - a.insets.top
-            val to = minOf(content.measuredHeight, room)
+        // Makes the card fit its content again (Edit or More unfolding): it grows towards the free side. Once laid out,
+        // the real height is checked again, so a font size that wraps a label never leaves the bottom cut off.
+        var fit: (Boolean) -> Unit = {}
+        fit = { settle ->
+            // Settling reads the content as laid out for real, whatever the first measure guessed.
+            if (!settle)
+                content.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED)
+            val wanted = if (settle) content.height else content.measuredHeight
             val lp = card.layoutParams as FrameLayout.LayoutParams
             val from = lp.height
             val top = lp.topMargin
-            android.animation.ValueAnimator.ofInt(from, to).apply {
-                duration = if (android.animation.ValueAnimator.areAnimatorsEnabled()) 220 else 0
-                interpolator = EASE
-                addUpdateListener {
-                    val v = it.animatedValue as Int
-                    card.layoutParams = (card.layoutParams as FrameLayout.LayoutParams).apply {
-                        height = v
-                        if (!up) topMargin = top + from - v
+            val bottomEdge = top + from
+            val room = if (up) a.root.height - a.insets.bottom - margin - top else bottomEdge - a.insets.top
+            val to = minOf(wanted, room)
+            if (to != from) {
+                android.animation.ValueAnimator.ofInt(from, to).apply {
+                    duration = if (!settle && android.animation.ValueAnimator.areAnimatorsEnabled()) 220 else 0
+                    interpolator = EASE
+                    addUpdateListener {
+                        val v = it.animatedValue as Int
+                        card.layoutParams = (card.layoutParams as FrameLayout.LayoutParams).apply {
+                            height = v
+                            if (!up) topMargin = bottomEdge - v
+                        }
                     }
+                    if (!settle)
+                        addListener(
+                            object : android.animation.AnimatorListenerAdapter() {
+                                override fun onAnimationEnd(animation: android.animation.Animator) {
+                                    card.post { fit(true) }
+                                }
+                            }
+                        )
+                    start()
                 }
-                start()
-            }
+            } else if (!settle) card.post { fit(true) }
+            card.scrollTo(0, 0)
         }
+        return { fit(false) }
     }
 
     /** Width of the menu being built by [showMenu]. */
