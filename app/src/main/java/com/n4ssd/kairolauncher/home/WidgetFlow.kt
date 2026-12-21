@@ -437,7 +437,6 @@ class WidgetFlow(private val a: MainActivity) {
                 )
                 .joinToString(" · ")
         }
-        val flat = groups.size <= 1
         val previewH = (120 * a.dp).toInt()
         lateinit var d: android.app.AlertDialog
         // ponytail: a widget with only a previewLayout (Android 12+, no preview image) shows its app icon; inflating
@@ -506,9 +505,168 @@ class WidgetFlow(private val a: MainActivity) {
             ownerOf(key)?.let(a.repo::icon)
                 ?: runCatching { a.packageManager.getApplicationIcon(key.first) }.getOrNull()
         }
-        var close = {}
+        val sheetH = (a.resources.displayMetrics.heightPixels * 0.78f).toInt()
+        // One window, two pages: the apps that have widgets, then one app's widgets to swipe through and add.
+        val frame = android.widget.FrameLayout(a)
+        fun sizeOf(info: AppWidgetProviderInfo): String {
+            val (w, h) =
+                widgetSpan(
+                    info.targetCells(),
+                    info.minWidth,
+                    info.minHeight,
+                    page.cellW.toFloat(),
+                    page.cellH.toFloat(),
+                    page.cols,
+                    page.rows,
+                    a.sub,
+                )
+            return "${cellCount(w, a.sub)}×${cellCount(h, a.sub)}"
+        }
+        fun add(e: Any) {
+            if (!d.isShowing) return
+            d.dismiss()
+            if (e is AppWidgetProviderInfo) addWidget(e) else createShortcut(e as ActivityInfo)
+        }
+        lateinit var showList: () -> Unit
+        /** One app's widgets as pages to swipe, with the name and size under each, and the Add button below. */
+        fun showDetail(group: Triple<Pair<String, android.os.UserHandle>, String, List<Pair<Any, String>>>, back: Boolean) {
+            val entries = group.third
+            val column = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
+            val pad = (20 * a.dp).toInt()
+            column.addView(
+                LinearLayout(a).apply {
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(pad / 2, pad / 2, pad, pad / 2)
+                    if (back)
+                        addView(
+                            ImageView(a).apply {
+                                setImageDrawable(a.symbol("right"))
+                                scaleX = -1f
+                                contentDescription = a.getString(R.string.back)
+                                setPadding(pad / 2, pad / 2, pad / 2, pad / 2)
+                                background = a.pressable(null, 24 * a.dp)
+                                setOnClickListener { showList() }
+                            },
+                            LinearLayout.LayoutParams((48 * a.dp).toInt(), (48 * a.dp).toInt()),
+                        )
+                    else setPadding(pad, pad / 2, pad, pad / 2)
+                    iconsByGroup[group]?.let {
+                        addView(
+                            ImageView(a).apply { setImageDrawable(it) },
+                            LinearLayout.LayoutParams((40 * a.dp).toInt(), (40 * a.dp).toInt()).apply {
+                                marginEnd = (12 * a.dp).toInt()
+                            },
+                        )
+                    }
+                    addView(
+                        LinearLayout(a).apply {
+                            orientation = LinearLayout.VERTICAL
+                            addView(a.text(group.second, 18f, a.m3.onSurface, medium = true))
+                            addView(a.text(counted(entries), 13f, a.m3.onSurfaceVariant))
+                        },
+                    )
+                },
+            )
+            val pager = android.widget.HorizontalScrollView(a).apply {
+                isHorizontalScrollBarEnabled = false
+                overScrollMode = View.OVER_SCROLL_NEVER
+            }
+            val pages = LinearLayout(a).apply { orientation = LinearLayout.HORIZONTAL }
+            pager.addView(pages)
+            for ((e, label) in entries) {
+                pages.addView(
+                    LinearLayout(a).apply {
+                        orientation = LinearLayout.VERTICAL
+                        gravity = Gravity.CENTER
+                        setPadding(pad, 0, pad, 0)
+                        addView(
+                            ImageView(a).apply {
+                                adjustViewBounds = true
+                                scaleType = ImageView.ScaleType.FIT_CENTER
+                                if (e is AppWidgetProviderInfo) {
+                                    maxHeight = (sheetH * 0.4f).toInt()
+                                    setImageDrawable(e.loadPreviewImage(a, 0) ?: e.loadIcon(a, 0))
+                                } else {
+                                    maxHeight = (72 * a.dp).toInt()
+                                    setImageDrawable((e as ActivityInfo).loadIcon(a.packageManager))
+                                }
+                            },
+                            LinearLayout.LayoutParams(-2, -2),
+                        )
+                        addView(
+                            a.text(label, 17f, a.m3.onSurface, medium = true).apply {
+                                gravity = Gravity.CENTER
+                                setPadding(0, pad, 0, 0)
+                            },
+                        )
+                        if (e is AppWidgetProviderInfo)
+                            addView(
+                                a.text(sizeOf(e), 14f, a.m3.onSurfaceVariant).apply {
+                                    gravity = Gravity.CENTER
+                                    setPadding(0, pad / 5, 0, 0)
+                                    contentDescription = "$label (${sizeOf(e)})"
+                                },
+                            )
+                    },
+                    LinearLayout.LayoutParams(1, -1),
+                )
+            }
+            column.addView(pager, LinearLayout.LayoutParams(-1, 0, 1f))
+            // Dots under the pages, the current one long.
+            val dots = LinearLayout(a).apply { gravity = Gravity.CENTER }
+            var current = 0
+            fun paintDots() {
+                dots.removeAllViews()
+                if (entries.size < 2) return
+                entries.indices.forEach { i ->
+                    dots.addView(
+                        View(a).apply {
+                            background =
+                                a.rounded(if (i == current) a.m3.primary else a.m3.outlineVariant, 4 * a.dp)
+                        },
+                        LinearLayout.LayoutParams(((if (i == current) 20 else 8) * a.dp).toInt(), (8 * a.dp).toInt())
+                            .apply { setMargins((3 * a.dp).toInt(), 0, (3 * a.dp).toInt(), 0) },
+                    )
+                }
+            }
+            paintDots()
+            column.addView(dots, LinearLayout.LayoutParams(-1, -2).apply { topMargin = pad / 2 })
+            // Pages as wide as the window, set once it is measured; a lift of the finger settles on the nearest.
+            pager.addOnLayoutChangeListener { _, l, _, r, _, _, _, _, _ ->
+                val w = r - l
+                for (i in 0 until pages.childCount)
+                    pages.getChildAt(i).layoutParams = (pages.getChildAt(i).layoutParams as LinearLayout.LayoutParams).apply { width = w }
+            }
+            fun settle() {
+                val w = pager.width.coerceAtLeast(1)
+                val i = ((pager.scrollX + w / 2) / w).coerceIn(0, entries.size - 1)
+                pager.smoothScrollTo(i * w, 0)
+            }
+            pager.setOnTouchListener { _, ev ->
+                if (ev.actionMasked == android.view.MotionEvent.ACTION_UP || ev.actionMasked == android.view.MotionEvent.ACTION_CANCEL)
+                    pager.postDelayed({ settle() }, 60)
+                false
+            }
+            pager.setOnScrollChangeListener { _, x, _, _, _ ->
+                val i = ((x + pager.width / 2) / pager.width.coerceAtLeast(1)).coerceIn(0, entries.size - 1)
+                if (i != current) {
+                    current = i
+                    paintDots()
+                }
+            }
+            column.addView(
+                a.text(a.getString(R.string.menu_add), 16f, a.m3.onPrimary, medium = true).apply {
+                    gravity = Gravity.CENTER
+                    minHeight = (52 * a.dp).toInt()
+                    background = a.pressable(a.rounded(a.m3.primary, 28 * a.dp), 28 * a.dp, a.m3.onPrimary)
+                    setOnClickListener { add(entries[current].first) }
+                },
+                LinearLayout.LayoutParams(-1, -2).apply { setMargins(pad, pad / 2, pad, pad / 2) },
+            )
+            frame.removeAllViews()
+            frame.addView(column, android.widget.FrameLayout.LayoutParams(-1, -1))
+        }
         fun fill(query: String) {
-            close()
             list.removeAllViews()
             scroll.scrollTo(0, 0)
             val searching = query.isNotBlank()
@@ -525,62 +683,39 @@ class WidgetFlow(private val a: MainActivity) {
             }
             for ((group, widgets) in matched) {
                 val (_, app, _) = group
-                if (flat) {
-                    widgets.forEach { list.addView(row(it)) }
-                    continue
-                }
                 val icon = iconsByGroup[group]
                 if (searching) {
-                    list.addView(
-                        a.listItem(icon, app, counted(widgets), appIcon = true, onClick = null),
-                    )
+                    // A search lists the matching widgets under their app, each added with a tap.
+                    list.addView(a.listItem(icon, app, counted(widgets), appIcon = true, onClick = null))
                     widgets.forEach { list.addView(row(it)) }
                     continue
                 }
-                val rows by lazy { widgets.map(::row) }
                 val chevron =
                     ImageView(a).apply {
                         setImageDrawable(a.symbol("right"))
                         if (layoutDirection == View.LAYOUT_DIRECTION_RTL) scaleX = -1f
                     }
-                lateinit var header: View
-                var open = false
-                header =
-                    a.listItem(icon, app, counted(widgets), chevron, appIcon = true) {
-                        val opening = !open
-                        close()
-                        if (!opening) return@listItem
-                        open = true
-                        chevron.animate().rotation(90f * chevron.scaleX).setDuration(150).start()
-                        val at = list.indexOfChild(header) + 1
-                        rows.forEachIndexed { i, r -> list.addView(r, at + i) }
-                        close = {
-                            rows.forEach(list::removeView)
-                            chevron.animate().rotation(0f).setDuration(150).start()
-                            open = false
-                            close = {}
-                        }
-                        header.post { scroll.smoothScrollTo(0, header.top) }
-                    }
-                list.addView(header)
+                list.addView(
+                    a.listItem(icon, app, counted(widgets), chevron, appIcon = true) { showDetail(group, true) },
+                )
             }
         }
-        fill("")
-        val content: View =
-            if (flat) scroll
-            else {
-                val search =
-                    a.searchField(a.getString(R.string.search_widgets)).apply {
-                        addTextChangedListener(
-                            object : android.text.TextWatcher {
-                                override fun afterTextChanged(e: android.text.Editable?) = fill(e.toString().trim())
+        showList = {
+            fill("")
+            val search =
+                a.searchField(a.getString(R.string.search_widgets)).apply {
+                    addTextChangedListener(
+                        object : android.text.TextWatcher {
+                            override fun afterTextChanged(e: android.text.Editable?) = fill(e.toString().trim())
 
-                                override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, af: Int) {}
+                            override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, af: Int) {}
 
-                                override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) {}
-                            },
-                        )
-                    }
+                            override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) {}
+                        },
+                    )
+                }
+            frame.removeAllViews()
+            frame.addView(
                 LinearLayout(a).apply {
                     orientation = LinearLayout.VERTICAL
                     addView(
@@ -589,14 +724,15 @@ class WidgetFlow(private val a: MainActivity) {
                             setMargins((24 * a.dp).toInt(), (4 * a.dp).toInt(), (24 * a.dp).toInt(), (8 * a.dp).toInt())
                         },
                     )
-                    // A fixed height, as in appSwitches: inside a dialog a weighted view can measure to nothing.
-                    addView(
-                        scroll,
-                        LinearLayout.LayoutParams(-1, (a.resources.displayMetrics.heightPixels * 0.62f).toInt()),
-                    )
-                }
-            }
-        d = a.sheet().setTitle(R.string.widgets).setView(content).create().also { it.show() }
+                    addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+                },
+                android.widget.FrameLayout.LayoutParams(-1, -1),
+            )
+        }
+        // One app (or none): straight to its widgets, no list to go through.
+        if (groups.size == 1) showDetail(groups[0], false) else showList()
+        frame.minimumHeight = sheetH
+        d = a.sheet().setTitle(R.string.widgets).setView(frame).create().also { it.show() }
     }
 
     /** Runs an app's own "add a shortcut" screen; the pin request it answers with comes back as REQ_SHORTCUT. */
