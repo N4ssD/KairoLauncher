@@ -294,8 +294,6 @@ private fun MainActivity.iconSource(icon: String): String =
 private fun MainActivity.badgeOn(key: String) =
     synchronized(repo.customs) { repo.customs.optJSONObject(key)?.optBoolean("badge", true) != false }
 
-}
-
 /** Turns [key]'s badge on or off everywhere the app shows (home, dock, drawer, folder totals). */
 private fun MainActivity.setBadge(key: String, pkg: String, on: Boolean) {
     if (on == badgeOn(key)) return
