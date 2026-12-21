@@ -762,8 +762,24 @@ val LOOKS =
             "bubbleColors",
             R.string.set_bubbleColors,
             "auto",
-            listOf("auto", "wallpaper", "accent"),
-            listOf(R.string.bubbleColors_auto, R.string.bubbleColors_wallpaper, R.string.bubbleColors_accent),
+            listOf("auto", "wallpaper", "accent", "custom"),
+            listOf(
+                R.string.bubbleColors_auto,
+                R.string.bubbleColors_wallpaper,
+                R.string.bubbleColors_accent,
+                R.string.bubbleColors_custom,
+            ),
+        ),
+        // The colour of "Your colour" bubbles (neon above all), how strongly the neon glows, and the mosaic's grid.
+        color(FOLDERS, "bubbleColor", R.string.set_bubbleColor, "#1E88E5"),
+        percent(FOLDERS, "bubbleGlow", R.string.set_bubbleGlow, "70"),
+        Choice(
+            FOLDERS,
+            "bubbleMosaic",
+            R.string.set_bubbleMosaic,
+            "auto",
+            listOf("auto", "2", "3"),
+            listOf(R.string.bubbleMosaic_auto, R.string.bubbleMosaic_2, R.string.bubbleMosaic_3),
         ),
         Choice(
             FOLDERS,
@@ -785,8 +801,23 @@ val LOOKS =
             "folderClose",
             R.string.set_folderClose,
             "spring",
-            listOf("spring", "suck", "morph"),
-            listOf(R.string.folderClose_spring, R.string.folderClose_suck, R.string.folderClose_morph),
+            listOf("spring", "suck", "drop", "magnet", "ripple", "morph"),
+            listOf(
+                R.string.folderClose_spring,
+                R.string.folderClose_suck,
+                R.string.folderClose_drop,
+                R.string.folderClose_magnet,
+                R.string.folderClose_ripple,
+                R.string.folderClose_morph,
+            ),
+        ),
+        Choice(
+            FOLDERS,
+            "folderCloseSpeed",
+            R.string.set_folderCloseSpeed,
+            "normal",
+            listOf("fast", "normal", "slow"),
+            listOf(R.string.speed_fast, R.string.speed_normal, R.string.speed_slow),
         ),
         onOff(FOLDERS, "folderKeepIcon", R.string.set_folderKeepIcon, true, R.string.set_folderKeepIcon_info),
         Choice(
@@ -1177,8 +1208,8 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                         "folderCols+folderRows",
                         "folderIconSize+folderNames+folderLabelSize+folderLabelFont+folderLabelColor",
                     ),
-                R.string.sec_folder_interaction to listOf("folderSwipe", "folderClose", "folderKeepIcon"),
-                R.string.sec_folder_bubbles to listOf("bubbleStyle", "bubbleColors"),
+                R.string.sec_folder_interaction to listOf("folderSwipe", "folderClose", "folderCloseSpeed", "folderKeepIcon"),
+                R.string.sec_folder_bubbles to listOf("bubbleStyle", "bubbleColors", "bubbleColor", "bubbleGlow", "bubbleMosaic"),
             ),
         SEARCH_GROUP to
             listOf(

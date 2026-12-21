@@ -20,7 +20,7 @@ import com.n4ssd.kairolauncher.MainActivity
 import com.n4ssd.kairolauncher.icons.shapePath
 
 // Folder bubbles Kairo draws itself, from the name and the apps of the folder (no picture needed): a gradient with the
-// first letter, glass, neon, a mosaic of the apps' colours, or a 3D pearl. Settings: Bubble style and Bubble colours;
+// first letter, glass, neon (in your own colour, if you like), a mosaic of the apps themselves, or a 3D pearl. Settings: Bubble style and Bubble colours;
 // a folder can wear its own style ("bubble:<style>" as its icon). A picture picked for a folder still wins.
 
 /** The styles a bubble can be drawn in ("off" is the usual folder icon). */
@@ -69,6 +69,12 @@ private fun averageColor(d: Drawable): Int? {
 
 /** Up to four colours for a bubble: the folder's apps ("auto"), the wallpaper's, or the accent colour's. */
 fun MainActivity.bubblePalette(icons: List<Drawable>, mode: String): List<Int> {
+    // Your own colour: kept as it is (neon only lifts it to a vivid, bright version of itself).
+    if (mode == "custom") {
+        val own = looks.color("bubbleColor")
+        val lit = FloatArray(3).also { Color.colorToHSV(own, it) }.let { Color.HSVToColor(floatArrayOf(it[0], it[1].coerceAtLeast(0.55f), 1f)) }
+        return listOf(lit, hsv(lit, 24f), hsv(lit, -24f), hsv(lit, 48f))
+    }
     val base: List<Int> =
         when (mode) {
             "wallpaper" ->
@@ -106,6 +112,8 @@ class BubbleIcon(
     private val colors: List<Int>,
     private val letter: String,
     private val slots: List<Slot>,
+    private val glowPower: Float = 0.7f,
+    private val mosaicGrid: Int = 0,
 ) : Drawable() {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -130,7 +138,7 @@ class BubbleIcon(
         paint.textAlign = Paint.Align.CENTER
         paint.textSize = w * 0.5f
         paint.color = color
-        if (glowing) paint.setShadowLayer(w * 0.1f, 0f, 0f, color)
+        if (glowing) paint.setShadowLayer(w * 0.14f * glowPower.coerceIn(0.1f, 1f), 0f, 0f, color)
         canvas.drawText(letter, f.centerX(), f.centerY() - (paint.ascent() + paint.descent()) / 2, paint)
         paint.clearShadowLayer()
     }
@@ -204,8 +212,8 @@ class BubbleIcon(
                 glow.style = Paint.Style.STROKE
                 glow.strokeWidth = stroke * 1.8f
                 glow.color = c0
-                glow.alpha = 170
-                glow.maskFilter = BlurMaskFilter(w * 0.07f, BlurMaskFilter.Blur.NORMAL)
+                glow.alpha = (255 * glowPower.coerceIn(0.05f, 1f)).toInt()
+                glow.maskFilter = BlurMaskFilter(w * (0.03f + 0.07f * glowPower), BlurMaskFilter.Blur.NORMAL)
                 canvas.save()
                 canvas.clipPath(path)
                 canvas.drawPath(path, glow)
@@ -217,22 +225,25 @@ class BubbleIcon(
                 letterAt(canvas, c0, true)
             }
             "mosaic" -> {
-                canvas.save()
-                canvas.clipPath(path)
-                paint.style = Paint.Style.FILL
-                val hx = f.centerX()
-                val hy = f.centerY()
-                val tiles = listOf(c0 to RectF(f.left, f.top, hx, hy), c1 to RectF(hx, f.top, f.right, hy), c2 to RectF(f.left, hy, hx, f.bottom), c3 to RectF(hx, hy, f.right, f.bottom))
-                for ((c, r) in tiles) {
-                    paint.color = c
-                    canvas.drawRect(r, paint)
+                // The apps themselves, tiled in a grid on a dark glass face tinted by the folder's colours.
+                paint.shader = LinearGradient(f.left, f.top, f.right, f.bottom, hsv(c0, 0f, 0.5f, 0.32f), hsv(c1, 0f, 0.5f, 0.2f), Shader.TileMode.CLAMP)
+                canvas.drawPath(path, paint)
+                paint.shader = null
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = maxOf(1.5f, w / 45f)
+                paint.color = 0x33FFFFFF
+                canvas.drawPath(path, paint)
+                val shown = icons.take(9)
+                val n = if (mosaicGrid in 2..3) mosaicGrid else if (shown.size <= 4) 2 else 3
+                val pad = w * 0.12f
+                val gap = w * 0.05f
+                val cell = (w - 2 * pad - gap * (n - 1)) / n
+                for ((i, d) in shown.take(n * n).withIndex()) {
+                    val x = f.left + pad + (i % n) * (cell + gap)
+                    val y = f.top + pad + (i / n) * (cell + gap)
+                    d.setBounds(x.toInt(), y.toInt(), (x + cell).toInt(), (y + cell).toInt())
+                    d.draw(canvas)
                 }
-                paint.color = 0x55000000
-                paint.strokeWidth = maxOf(1f, w / 60f)
-                canvas.drawLine(hx, f.top, hx, f.bottom, paint)
-                canvas.drawLine(f.left, hy, f.right, hy, paint)
-                canvas.restore()
-                letterAt(canvas, 0xE6FFFFFF.toInt(), false)
             }
             else -> { // pearl
                 val cx = f.left + w * 0.34f

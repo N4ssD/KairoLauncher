@@ -1461,4 +1461,18 @@
     <string name="theme_behaviour">Behavior</string>
     <string name="set_homeGroups">Settings by theme</string>
     <string name="set_homeGroups_info">Home, Style and Behavior headings on the settings home; off shows one single list</string>
+    <string name="bubbleColors_custom">Your colour</string>
+    <string name="set_bubbleColor">Your bubble colour</string>
+    <string name="set_bubbleGlow">Neon glow</string>
+    <string name="set_bubbleMosaic">Mosaic grid</string>
+    <string name="bubbleMosaic_auto">Auto</string>
+    <string name="bubbleMosaic_2">2 × 2</string>
+    <string name="bubbleMosaic_3">3 × 3</string>
+    <string name="folderClose_drop">Drop</string>
+    <string name="folderClose_magnet">Magnet</string>
+    <string name="folderClose_ripple">Ripple</string>
+    <string name="set_folderCloseSpeed">Closing speed</string>
+    <string name="speed_fast">Fast</string>
+    <string name="speed_normal">Normal</string>
+    <string name="speed_slow">Slow</string>
 </resources>

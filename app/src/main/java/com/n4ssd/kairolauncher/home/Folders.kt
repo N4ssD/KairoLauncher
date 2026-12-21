@@ -351,6 +351,8 @@ internal fun MainActivity.folderFace(
             bubblePalette(previews, looks.str("bubbleColors")),
             bubbleLetter(name),
             folderPreview(looks.str("folderPreview"), previews.size, looks.on("folderFirstBig")),
+            looks.int("bubbleGlow") / 100f,
+            looks.str("bubbleMosaic").toIntOrNull() ?: 0,
         )
     return FolderIcon(
         previews,
@@ -721,9 +723,11 @@ private fun MainActivity.pullIntoIcon(card: View, grid: ViewGroup, anchor: Rect,
         done()
         return
     }
+    // Close speed: fast, normal or slow, for every style here.
+    val k = when (looks.str("folderCloseSpeed")) { "fast" -> 0.7f; "slow" -> 1.5f; else -> 1f }
     fun finishAfter(ms: Long, run: (Float) -> Unit = {}) =
         ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = ms
+            duration = (ms * k).toLong()
             addUpdateListener { run(it.animatedFraction) }
             addListener(
                 object : AnimatorListenerAdapter() {
@@ -735,7 +739,87 @@ private fun MainActivity.pullIntoIcon(card: View, grid: ViewGroup, anchor: Rect,
             )
             start()
         }
-    if (style == "spring") {
+    if (style == "drop") {
+        // The window swells into a drop, stretches as it falls onto the icon, and is gone into it.
+        val r = homeMenus.screenRect(card)
+        val dx = ax - r.exactCenterX()
+        val dy = ay - r.exactCenterY()
+        card.pivotX = card.width / 2f
+        card.pivotY = card.height / 2f
+        val fall = android.view.animation.AccelerateInterpolator(1.4f)
+        finishAfter(480) { p ->
+            val swell = (p / 0.3f).coerceAtMost(1f)
+            val f = fall.getInterpolation(((p - 0.3f) / 0.7f).coerceIn(0f, 1f))
+            card.translationX = dx * f
+            card.translationY = dy * f
+            val base = 1f - 0.88f * f
+            card.scaleX = base * (1f - 0.18f * swell * (1f - f))
+            card.scaleY = base * (1f + 0.14f * swell + 0.45f * f * (1f - f) * 2f)
+            card.alpha = if (f < 0.85f) 1f else 1f - (f - 0.85f) / 0.15f
+        }
+    } else if (style == "magnet") {
+        // The apps lean away a little, then are drawn in, the farthest first.
+        val kids = (0 until grid.childCount).mapNotNull { grid.getChildAt(it) as? IconView }
+        val far = kids.sortedByDescending {
+            val r = homeMenus.screenRect(it.image)
+            Math.hypot((ax - r.exactCenterX()).toDouble(), (ay - r.exactCenterY()).toDouble())
+        }
+        var longest = (300 * k).toLong()
+        far.forEachIndexed { n, v ->
+            val r = homeMenus.screenRect(v.image)
+            v.pivotX = v.image.left + v.image.width / 2f
+            v.pivotY = v.image.top + v.image.height / 2f
+            val delay = (45L * n.coerceAtMost(8) * k).toLong()
+            val dur = (340 * k).toLong()
+            v.animate()
+                .translationXBy(ax - r.exactCenterX())
+                .translationYBy(ay - r.exactCenterY())
+                .scaleX(0.2f)
+                .scaleY(0.2f)
+                .alpha(0f)
+                .setStartDelay(delay)
+                .setDuration(dur)
+                .setInterpolator(android.view.animation.AnticipateInterpolator(2.2f))
+                .start()
+            longest = maxOf(longest, delay + dur)
+        }
+        card.animate().alpha(0f).setStartDelay(longest - (200 * k).toLong()).setDuration((200 * k).toLong()).start()
+        finishAfter((longest / k).toLong())
+    } else if (style == "ripple") {
+        // The window dissolves while a ring spreads out from the icon.
+        val host = card.parent as? ViewGroup
+        val ring =
+            android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setStroke((3 * resources.displayMetrics.density).toInt(), m3.primary)
+                setColor(0)
+            }
+        val loc = IntArray(2)
+        host?.getLocationOnScreen(loc)
+        host?.overlay?.add(ring)
+        val base = anchor.width().coerceAtLeast(anchor.height()) * 0.5f
+        val cx = ax - loc[0]
+        val cy = ay - loc[1]
+        card.pivotX = card.width / 2f
+        card.pivotY = card.height / 2f
+        val anim =
+            finishAfter(460) { p ->
+                card.alpha = (1f - p / 0.65f).coerceAtLeast(0f)
+                card.scaleX = 1f + 0.08f * p
+                card.scaleY = card.scaleX
+                val rp = ((p - 0.25f) / 0.75f).coerceIn(0f, 1f)
+                val rad = base * (0.6f + 2.6f * rp)
+                ring.setBounds((cx - rad).toInt(), (cy - rad).toInt(), (cx + rad).toInt(), (cy + rad).toInt())
+                ring.alpha = if (p < 0.25f) 0 else (255 * (1f - rp)).toInt()
+            }
+        anim.addListener(
+            object : AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
+                    host?.overlay?.remove(ring)
+                }
+            },
+        )
+    } else if (style == "spring") {
         val r = homeMenus.screenRect(card)
         val dx = ax - r.exactCenterX()
         val dy = ay - r.exactCenterY()
@@ -753,14 +837,14 @@ private fun MainActivity.pullIntoIcon(card: View, grid: ViewGroup, anchor: Rect,
             card.alpha = if (tail < 0.5f) 1f else 1f - (tail - 0.5f) * 2f
         }
     } else {
-        var longest = 300L
+        var longest = (300 * k).toLong()
         var n = 0
         for (i in 0 until grid.childCount) {
             val v = grid.getChildAt(i) as? IconView ?: continue
             val r = homeMenus.screenRect(v.image)
             v.pivotX = v.image.left + v.image.width / 2f
             v.pivotY = v.image.top + v.image.height / 2f
-            val delay = 35L * n.coerceAtMost(8)
+            val delay = (35L * n.coerceAtMost(8) * k).toLong()
             n++
             v.animate()
                 .translationXBy(ax - r.exactCenterX())
@@ -769,13 +853,13 @@ private fun MainActivity.pullIntoIcon(card: View, grid: ViewGroup, anchor: Rect,
                 .scaleY(0.2f)
                 .alpha(0f)
                 .setStartDelay(delay)
-                .setDuration(260)
+                .setDuration((260 * k).toLong())
                 .setInterpolator(AccelerateInterpolator(1.3f))
                 .start()
-            longest = maxOf(longest, delay + 260)
+            longest = maxOf(longest, delay + (260 * k).toLong())
         }
-        card.animate().alpha(0f).setStartDelay(longest - 200).setDuration(200).start()
-        finishAfter(longest)
+        card.animate().alpha(0f).setStartDelay(longest - (200 * k).toLong()).setDuration((200 * k).toLong()).start()
+        finishAfter((longest / k).toLong())
     }
 }
 
@@ -1493,7 +1577,7 @@ fun MainActivity.openFolderWindow(
                         } ?: 1f
                 val closeSlots = if (pager == null || pager.current == 0) slots else emptyList()
                 val style = looks.str("folderClose")
-                if (style == "spring" || style == "suck")
+                if (style in listOf("spring", "suck", "drop", "magnet", "ripple"))
                     pullIntoIcon(card, activeCell(), anchor, style, tile) {
                         showTile()
                         done()

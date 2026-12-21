@@ -228,6 +228,7 @@
             "folderNames",
             "folderSwipe",
             "folderClose",
+            "folderCloseSpeed",
             "folderKeepIcon"
           ],
           "title": "Folder window"
@@ -246,7 +247,10 @@
         {
           "keys": [
             "bubbleStyle",
-            "bubbleColors"
+            "bubbleColors",
+            "bubbleColor",
+            "bubbleGlow",
+            "bubbleMosaic"
           ],
           "title": "Generated bubbles"
         }
@@ -5887,14 +5891,105 @@
           "x-names": {
             "auto": "From the folder’s apps",
             "wallpaper": "From the wallpaper",
-            "accent": "Accent colour"
+            "accent": "Accent colour",
+            "custom": "Your colour"
           },
-          "description": "Folders. Values: auto (From the folder’s apps), wallpaper (From the wallpaper), accent (Accent colour).",
+          "description": "Folders. Values: auto (From the folder’s apps), wallpaper (From the wallpaper), accent (Accent colour), custom (Your colour).",
           "title": "Bubble colours",
           "enum": [
             "auto",
             "wallpaper",
-            "accent"
+            "accent",
+            "custom"
+          ]
+        },
+        "bubbleColor": {
+          "default": "#1E88E5",
+          "x-names": {
+            "#FFFFFF": "White",
+            "#000000": "Black",
+            "#9E9E9E": "Grey",
+            "#212121": "Charcoal",
+            "#E53935": "Red",
+            "#FB8C00": "Orange",
+            "#FDD835": "Yellow",
+            "#43A047": "Green",
+            "#00897B": "Teal",
+            "#1E88E5": "Blue",
+            "#3949AB": "Indigo",
+            "#8E24AA": "Purple",
+            "#D81B60": "Pink"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "#FFFFFF",
+                "#000000",
+                "#9E9E9E",
+                "#212121",
+                "#E53935",
+                "#FB8C00",
+                "#FDD835",
+                "#43A047",
+                "#00897B",
+                "#1E88E5",
+                "#3949AB",
+                "#8E24AA",
+                "#D81B60"
+              ]
+            },
+            {
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "type": "string"
+            }
+          ],
+          "description": "Folders. Values: #FFFFFF (White), #000000 (Black), #9E9E9E (Grey), #212121 (Charcoal), #E53935 (Red), #FB8C00 (Orange), #FDD835 (Yellow), #43A047 (Green), #00897B (Teal), #1E88E5 (Blue), #3949AB (Indigo), #8E24AA (Purple), #D81B60 (Pink).",
+          "title": "Your bubble colour"
+        },
+        "bubbleGlow": {
+          "default": "70",
+          "x-names": {
+            "0": "0%",
+            "10": "10%",
+            "20": "20%",
+            "30": "30%",
+            "40": "40%",
+            "50": "50%",
+            "60": "60%",
+            "70": "70%",
+            "80": "80%",
+            "90": "90%",
+            "100": "100%"
+          },
+          "description": "Folders.",
+          "title": "Neon glow",
+          "enum": [
+            "0",
+            "10",
+            "20",
+            "30",
+            "40",
+            "50",
+            "60",
+            "70",
+            "80",
+            "90",
+            "100"
+          ]
+        },
+        "bubbleMosaic": {
+          "default": "auto",
+          "x-names": {
+            "auto": "Auto",
+            "2": "2 × 2",
+            "3": "3 × 3"
+          },
+          "description": "Folders. Values: auto (Auto), 2 (2 × 2), 3 (3 × 3).",
+          "title": "Mosaic grid",
+          "enum": [
+            "auto",
+            "2",
+            "3"
           ]
         },
         "iconAnim": {
@@ -6290,14 +6385,35 @@
           "x-names": {
             "spring": "Spring",
             "suck": "Pull in",
+            "drop": "Drop",
+            "magnet": "Magnet",
+            "ripple": "Ripple",
             "morph": "Back into the icon"
           },
-          "description": "Folders. Values: spring (Spring), suck (Pull in), morph (Back into the icon).",
+          "description": "Folders. Values: spring (Spring), suck (Pull in), drop (Drop), magnet (Magnet), ripple (Ripple), morph (Back into the icon).",
           "title": "Closing animation",
           "enum": [
             "spring",
             "suck",
+            "drop",
+            "magnet",
+            "ripple",
             "morph"
+          ]
+        },
+        "folderCloseSpeed": {
+          "default": "normal",
+          "x-names": {
+            "fast": "Fast",
+            "normal": "Normal",
+            "slow": "Slow"
+          },
+          "description": "Folders. Values: fast (Fast), normal (Normal), slow (Slow).",
+          "title": "Closing speed",
+          "enum": [
+            "fast",
+            "normal",
+            "slow"
           ]
         },
         "folderKeepIcon": {

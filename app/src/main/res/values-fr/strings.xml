@@ -1441,4 +1441,18 @@
     <string name="theme_behaviour">Comportement</string>
     <string name="set_homeGroups">Réglages par thèmes</string>
     <string name="set_homeGroups_info">Titres Accueil, Style et Comportement sur la page d’accueil des réglages ; désactivé : une seule liste</string>
+    <string name="bubbleColors_custom">Ta couleur</string>
+    <string name="set_bubbleColor">Ta couleur de bulle</string>
+    <string name="set_bubbleGlow">Intensité du néon</string>
+    <string name="set_bubbleMosaic">Grille de la mosaïque</string>
+    <string name="bubbleMosaic_auto">Auto</string>
+    <string name="bubbleMosaic_2">2 × 2</string>
+    <string name="bubbleMosaic_3">3 × 3</string>
+    <string name="folderClose_drop">Goutte</string>
+    <string name="folderClose_magnet">Aimant</string>
+    <string name="folderClose_ripple">Onde</string>
+    <string name="set_folderCloseSpeed">Vitesse de fermeture</string>
+    <string name="speed_fast">Rapide</string>
+    <string name="speed_normal">Normale</string>
+    <string name="speed_slow">Lente</string>
 </resources>
