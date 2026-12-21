@@ -1601,22 +1601,24 @@
         "subgrid": {
           "default": "off",
           "x-names": {
-            "off": "Off",
-            "on": "On"
+            "off": "Whole cells",
+            "on": "Half cells",
+            "fine": "Quarter cells"
           },
           "anyOf": [
             {
               "enum": [
+                "off",
                 "on",
-                "off"
+                "fine"
               ]
             },
             {
               "type": "boolean"
             }
           ],
-          "description": "Home screen. Half-cell steps Values: on (On), off (Off).",
-          "title": "Subgrid positioning"
+          "description": "Home screen. Between cells, in steps: whole, half or quarter cells Values: off (Whole cells), on (Half cells), fine (Quarter cells).",
+          "title": "Placement precision"
         },
         "labels": {
           "default": "on",
@@ -5913,10 +5915,11 @@
       "type": "object",
       "properties": {
         "sub": {
-          "description": "2 when positions and sizes count half cells (settings.subgrid on).",
+          "description": "2 when positions and sizes count half cells (settings.subgrid on), 4 for quarter cells (fine).",
           "enum": [
             1,
-            2
+            2,
+            4
           ]
         },
         "pages": {
@@ -5949,10 +5952,11 @@
           "type": "object",
           "properties": {
             "sub": {
-              "description": "2 when positions and sizes count half cells (settings.subgrid on).",
+              "description": "2 when positions and sizes count half cells (settings.subgrid on), 4 for quarter cells (fine).",
               "enum": [
                 1,
-                2
+                2,
+                4
               ]
             },
             "pages": {

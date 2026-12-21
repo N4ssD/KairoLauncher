@@ -396,7 +396,7 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
             addView(
                 LayoutPreview(
                     a,
-                    ImportedLayout(a.items.filter { it.page == 0 || it.page == -1 }, a.sub == 2, 0),
+                    ImportedLayout(a.items.filter { it.page == 0 || it.page == -1 }, a.sub > 1, 0),
                     a.looks.int("cols"),
                     a.looks.int("rows"),
                     a.looks.int("dockCols"),

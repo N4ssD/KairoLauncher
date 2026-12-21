@@ -46,6 +46,8 @@ import com.n4ssd.kairolauncher.model.SEARCH_LOGOS
 import com.n4ssd.kairolauncher.model.actionName
 import com.n4ssd.kairolauncher.model.choiceName
 import com.n4ssd.kairolauncher.model.choiceOf
+import com.n4ssd.kairolauncher.model.subValue
+import com.n4ssd.kairolauncher.model.subFor
 import com.n4ssd.kairolauncher.model.dockBg
 import com.n4ssd.kairolauncher.model.dockPaddingOf
 import com.n4ssd.kairolauncher.model.paddingOf
@@ -132,7 +134,7 @@ fun SettingsActivity.homeGridPaddingRow(): View {
 
     val curCols = looks.cols
     val curRows = looks.rows
-    val curSub = looks.on("subgrid")
+    val curSub = looks.sub
     val (curPx, curPt, curPb) = paddingOf(looks[padChoice])
 
     val summary = buildString {
@@ -144,9 +146,9 @@ fun SettingsActivity.homeGridPaddingRow(): View {
             append(" · ")
             append(getString(R.string.grid_padding_suffix, padText))
         }
-        if (curSub) {
+        if (curSub > 1) {
             append(" · ")
-            append(getString(R.string.set_subgrid_info))
+            append(choiceName(subChoice, subChoice.values.indexOf(subValue(curSub))))
         }
     }
 
@@ -277,12 +279,14 @@ fun SettingsActivity.homeGridPaddingRow(): View {
                             valView.text = choiceName(rowsChoice, i)
                             preview.setGrid(cols, rows, subgrid)
                         },
-                        sheetToggle(
+                        sheetSlider(
                             getString(subChoice.title),
-                            getString(subChoice.info),
-                            subgrid,
-                        ) { checked ->
-                            subgrid = checked
+                            choiceName(subChoice, subChoice.values.indexOf(subValue(subgrid))),
+                            subChoice.values.size - 1,
+                            subChoice.values.indexOf(subValue(subgrid)).coerceAtLeast(0),
+                        ) { i, valView ->
+                            subgrid = subFor(subChoice.values[i])
+                            valView.text = choiceName(subChoice, i)
                             preview.setGrid(cols, rows, subgrid)
                         },
                     ),
@@ -334,7 +338,7 @@ fun SettingsActivity.homeGridPaddingRow(): View {
         ) {
             applyChoice(colsChoice, cols.toString())
             applyChoice(rowsChoice, rows.toString())
-            applyChoice(subChoice, if (subgrid) "on" else "off")
+            applyChoice(subChoice, subValue(subgrid))
             applyChoice(padChoice, "${px}x${pt}x$pb")
             changed()
         }
@@ -349,7 +353,7 @@ private class GridPaddingPreview(
     private val a: SettingsActivity,
     private var cols: Int,
     private var rows: Int,
-    private var subgrid: Boolean,
+    private var subgrid: Int,
     private val dockCols: Int,
     private val dock: Boolean,
     shape: String,
@@ -396,7 +400,7 @@ private class GridPaddingPreview(
 
     fun prefHeight() = (phoneH + above + 2 * dp).roundToInt()
 
-    fun setGrid(newCols: Int, newRows: Int, newSubgrid: Boolean) {
+    fun setGrid(newCols: Int, newRows: Int, newSubgrid: Int) {
         cols = newCols
         rows = newRows
         subgrid = newSubgrid
@@ -491,14 +495,14 @@ private class GridPaddingPreview(
         if (cols > 0 && rows > 0 && ir > il && ib > it) {
             val cw = (ir - il) / cols
             val ch = (ib - it) / rows
-            if (subgrid) {
+            if (subgrid > 1) {
                 dashPaint.color = withAlpha(m3.signal, 0x66)
-                for (i in 0 until cols) {
-                    val mx = il + cw * (i + 0.5f)
+                for (i in 0 until cols) for (k in 1 until subgrid) {
+                    val mx = il + cw * (i + k / subgrid.toFloat())
                     canvas.drawLine(mx, it, mx, ib, dashPaint)
                 }
-                for (j in 0 until rows) {
-                    val my = it + ch * (j + 0.5f)
+                for (j in 0 until rows) for (k in 1 until subgrid) {
+                    val my = it + ch * (j + k / subgrid.toFloat())
                     canvas.drawLine(il, my, ir, my, dashPaint)
                 }
             }

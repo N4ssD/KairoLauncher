@@ -267,7 +267,7 @@ class StoredLayout(val items: List<Item>, val sub: Int?, val pages: Int = 1, val
 /**
  * The `layout` preferences as stored ([items], [version], [sub] are whatever the file holds). Null when they aren't a
  * layout this build can read: not a JSON list, or written by a newer build (after a downgrade), whose items may mean
- * something else. A subgrid factor other than 1 or 2 (a hand edit) is taken as the current one.
+ * something else. A subgrid factor other than 1, 2 or 4 (a hand edit) is taken as the current one.
  */
 fun decodeLayout(
     items: Any?,
@@ -283,7 +283,7 @@ fun decodeLayout(
         (items as? String)?.let { runCatching { JSONArray(it) }.getOrNull() } ?: return Decoded(null, listOf("items"))
     val d = decodeItems(list)
     val s = (sub as? String)?.toIntOrNull()
-    val goodSub = s?.takeIf { it == 1 || it == 2 }
+    val goodSub = s?.takeIf { it == 1 || it == 2 || it == 4 }
     val (n, home) = pageSettings(pages, defaultPage)
     val repaired =
         listOfNotNull(
@@ -858,7 +858,7 @@ class Store(private val context: Context, val screen: Screen = context.homeScree
                     "Unreadable layout"
                 }
             }
-        val sub = stored.sub ?: if (looks["subgrid"] == "on") 2 else 1
+        val sub = stored.sub ?: subFor(looks["subgrid"])
         // Each widget notes its provider, so a restore can offer it again once its ID is gone (an import or reset freed
         // it).
         val awm = android.appwidget.AppWidgetManager.getInstance(context)
@@ -1066,7 +1066,7 @@ val BACKUP_HOW_TO =
         "A Kairo setup. Edit it by hand or with an AI assistant, then load it on the phone: long-press the home screen, Settings, Backup & restore, Restore from a file.",
         "settings: one value per key. reference.settings lists every key, what it does, its default and the values it takes. A colour setting also takes any #RRGGBB or #AARRGGBB. A value that isn't allowed is skipped and the setting keeps its default.",
         "home.pages: how many home pages there are (1 to 9); home.defaultPage: the one the Home button goes to, 0 for the first. settings repeats both for older versions of Kairo; home's win.",
-        "home.items: everything on the home pages and the dock. page 0 is the first home page; the dock is page -1 (a second dock page is -2). x and y count cells from the top left; w and h are the size in cells (default 1). The grid is settings.cols by settings.rows; the dock is one row of settings.dockCols. When home.sub is 2, home positions and sizes count half cells. Don't overlap items; one that falls off the grid moves to the first free cell.",
+        "home.items: everything on the home pages and the dock. page 0 is the first home page; the dock is page -1 (a second dock page is -2). x and y count cells from the top left; w and h are the size in cells (default 1). The grid is settings.cols by settings.rows; the dock is one row of settings.dockCols. When home.sub is 2 (4), home positions and sizes count half (quarter) cells. Don't overlap items; one that falls off the grid moves to the first free cell.",
         "An app: {\"page\":0,\"x\":1,\"y\":3,\"pkg\":\"<package>\"} with pkg from reference.installedApps. cls picks one of its activities: leave it out for the main one, but give it when installedApps lists the package more than once (Google has search and voice search). Optional: label (replaces the name), swipe and swipeDown (action codes run when the icon is swiped up or down), nightIcon (the icon shown in night mode), user (a work profile number from installedApps).",
         "A folder: {\"page\":0,\"x\":0,\"y\":0,\"folder\":true,\"label\":\"Social\",\"children\":[apps, each with page, x and y set to 0]}. An action icon: {\"page\":0,\"x\":2,\"y\":0,\"action\":\"<action code>\",\"label\":\"Lock\"}.",
         "Action codes (gestures, swipe, action icons): see reference.actions, plus page:N (jump to page N, 0-based), app:<pkg>/<cls>/<user> (open an app) and url:https://... (open a website in your browser).",
@@ -1484,7 +1484,7 @@ fun legacyBackupFiles(root: JSONObject): BackupFiles {
                 }
             layoutFile(
                 stored.items,
-                stored.sub ?: if (looks["subgrid"] == "on") 2 else 1,
+                stored.sub ?: subFor(looks["subgrid"]),
                 stored.pages,
                 stored.defaultPage,
             )
@@ -1533,7 +1533,7 @@ fun readableBackupFiles(root: JSONObject, cls: (pkg: String, user: Long) -> Stri
         )
     val items = decodeItems(home.getJSONArray("items")).value!!.map(::fill)
     // Subgrid factors are 1 and 2: any other (a hand edit) is the settings' own.
-    val sub = home.optInt("sub").takeIf { it == 1 || it == 2 } ?: if (looks["subgrid"] == "on") 2 else 1
+    val sub = home.optInt("sub").takeIf { it == 1 || it == 2 || it == 4 } ?: subFor(looks["subgrid"])
     val data =
         root.optJSONObject("data")?.let { d ->
             d.keys()
@@ -1550,7 +1550,7 @@ fun readableBackupFiles(root: JSONObject, cls: (pkg: String, user: Long) -> Stri
         root.optJSONObject("innerScreen")?.let { s ->
             val h = s.optJSONObject("home")?.takeIf { it.optJSONArray("items") != null } ?: return@let null
             val innerItems = decodeItems(h.getJSONArray("items")).value!!.map(::fill)
-            val innerSub = h.optInt("sub").takeIf { it == 1 || it == 2 } ?: 1
+            val innerSub = h.optInt("sub").takeIf { it == 1 || it == 2 || it == 4 } ?: 1
             fun ip(k: String) = h.opt(k)?.takeIf { it != JSONObject.NULL }?.toString()
             val (ipages, idefault) = pageSettings(ip("pages"), ip("defaultPage"))
             val own = HashMap<String, String>()

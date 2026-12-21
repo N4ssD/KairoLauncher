@@ -6,8 +6,8 @@
     <string name="set_rows">Rows</string>
     <string name="set_pages">Pages</string>
     <string name="set_defaultPage">Default page</string>
-    <string name="set_subgrid">Subgrid positioning</string>
-    <string name="set_subgrid_info">Half-cell steps</string>
+    <string name="set_subgrid">Placement precision</string>
+    <string name="set_subgrid_info">Between cells, in steps: whole, half or quarter cells</string>
     <string name="set_iconSize">Icon size</string>
     <string name="set_folderIconSize">Folder icon size</string>
     <string name="set_labels">Labels</string>
@@ -1392,4 +1392,7 @@
     <string name="backup_holds_both">A backup holds both screens, the settings and the folders. Before updating Kairo, save one, then restore it after reinstalling.</string>
     <string name="cat_count">%1$s · %2$d options</string>
     <string name="icon_custom_set">Custom picture</string>
+    <string name="subgrid_off">Whole cells</string>
+    <string name="subgrid_on">Half cells</string>
+    <string name="subgrid_fine">Quarter cells</string>
 </resources>

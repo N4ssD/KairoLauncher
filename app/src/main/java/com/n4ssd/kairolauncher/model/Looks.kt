@@ -210,6 +210,22 @@ fun searchIconsOf(v: String): Pair<String, List<String>> =
 /** [logo] and [buttons] as a search bar icons value; buttons past the second are dropped. */
 fun searchIconsValue(logo: String, buttons: List<String>) = "$logo:${buttons.distinct().take(2).joinToString(",")}"
 
+/** The subgrid factor of a `subgrid` setting value: "on" is half cells, "fine" quarter cells, anything else whole. */
+fun subFor(v: String?) =
+    when (v) {
+        "fine" -> 4
+        "on" -> 2
+        else -> 1
+    }
+
+/** The `subgrid` setting value of subgrid factor [sub]. */
+fun subValue(sub: Int) =
+    when (sub) {
+        4 -> "fine"
+        2 -> "on"
+        else -> "off"
+    }
+
 private fun onOff(
     group: String,
     key: String,
@@ -347,7 +363,15 @@ val LOOKS =
     listOf(
         Choice(HOME, "cols", R.string.set_cols, "5", range(2, 12)),
         Choice(HOME, "rows", R.string.set_rows, "6", range(3, 12)),
-        onOff(HOME, "subgrid", R.string.set_subgrid, false, R.string.set_subgrid_info),
+        Choice(
+            HOME,
+            "subgrid",
+            R.string.set_subgrid,
+            "off",
+            listOf("off", "on", "fine"),
+            listOf(R.string.subgrid_off, R.string.subgrid_on, R.string.subgrid_fine),
+            info = R.string.set_subgrid_info,
+        ),
         sizes(HOME, "iconSize", R.string.set_iconSize, "64"),
         // As Nova's Padding: one row holding both, left and right x top and bottom (#96). SettingsUi.paddingRow edits
         // it.
@@ -1273,8 +1297,9 @@ class Looks(context: Context, screen: Screen = context.homeScreen()) {
     val dockPages
         get() = int("dockPages")
 
+    /** The grid's precision: 1 whole cells, 2 half cells, 4 quarter cells. */
     val sub
-        get() = if (on("subgrid")) 2 else 1
+        get() = subFor(str("subgrid"))
 
     val iconPack
         get() = prefs.getString("iconPack", "")!!

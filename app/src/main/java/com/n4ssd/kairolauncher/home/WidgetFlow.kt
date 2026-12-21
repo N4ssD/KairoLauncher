@@ -1148,9 +1148,17 @@ fun widgetSpan(
     (target?.first?.times(sub) ?: if (cellW > 0f) ceil(minW / cellW).toInt() else sub).coerceIn(1, cols) to
         (target?.second?.times(sub) ?: if (cellH > 0f) ceil(minH / cellH).toInt() else sub).coerceIn(1, rows)
 
-/** [n] sub-cells as whole cells, with a ½ for an odd half cell: "2", "1½", "½". */
-fun cellCount(n: Int, sub: Int) =
-    if (n % sub == 0) "${n / sub}" else "${(n / sub).takeIf { it > 0 }?.toString().orEmpty()}½"
+/** [n] sub-cells as whole cells, with a fraction for a part cell: "2", "1½", "¾", "½". */
+fun cellCount(n: Int, sub: Int): String {
+    val part =
+        when {
+            n % sub == 0 -> ""
+            sub == 4 && n % 4 == 1 -> "¼"
+            sub == 4 && n % 4 == 3 -> "¾"
+            else -> "½"
+        }
+    return if (part.isEmpty()) "${n / sub}" else "${(n / sub).takeIf { it > 0 }?.toString().orEmpty()}$part"
+}
 
 /**
  * Filters widget [groups] for search [query] (#184): an app whose name matches keeps all of its widgets; otherwise only
