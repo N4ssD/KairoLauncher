@@ -443,6 +443,65 @@ class WidgetFlow(private val a: MainActivity) {
         // ponytail: a widget with only a previewLayout (Android 12+, no preview image) shows its app icon; inflating
         // the
         // layout through an AppWidgetHostView would show the real thing.
+        /**
+         * What a widget looks like in the picker, as Launcher3 shows it: the preview the system or the widget's app
+         * generates (Android 15), the widget's preview layout (Android 12), its preview image, or its app's icon. The
+         * first two are the real widget, drawn at the size it takes on this grid and shrunk to fit [maxW] x [maxH].
+         */
+        fun previewOf(info: AppWidgetProviderInfo, maxW: Int, maxH: Int): View {
+            val remote =
+                (if (Build.VERSION.SDK_INT >= 35)
+                    runCatching {
+                            a.awm.getWidgetPreview(
+                                info.provider,
+                                info.profile,
+                                AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN,
+                            )
+                        }
+                        .getOrNull()
+                else null)
+                    ?: (if (Build.VERSION.SDK_INT >= 31 && info.previewLayout != 0)
+                        android.widget.RemoteViews(info.provider.packageName, info.previewLayout)
+                    else null)
+            if (remote != null) {
+                val (w, h) =
+                    widgetSpan(
+                        info.targetCells(),
+                        info.minWidth,
+                        info.minHeight,
+                        page.cellW.toFloat(),
+                        page.cellH.toFloat(),
+                        page.cols,
+                        page.rows,
+                        a.sub,
+                    )
+                val pw = (cellCount(w, a.sub) * page.cellW).coerceAtLeast(1)
+                val ph = (cellCount(h, a.sub) * page.cellH).coerceAtLeast(1)
+                val inner = android.widget.FrameLayout(a)
+                val drawn = runCatching { remote.apply(a, inner) }.getOrNull()
+                if (drawn != null) {
+                    inner.addView(drawn, android.widget.FrameLayout.LayoutParams(-1, -1))
+                    val k = minOf(maxW.toFloat() / pw, maxH.toFloat() / ph, 1f)
+                    inner.pivotX = 0f
+                    inner.pivotY = 0f
+                    inner.scaleX = k
+                    inner.scaleY = k
+                    // Only a look: a tap on it is the row's or the Add button's, not the widget's.
+                    inner.isClickable = false
+                    inner.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                    return android.widget.FrameLayout(a).apply {
+                        addView(inner, android.widget.FrameLayout.LayoutParams(pw, ph))
+                        layoutParams = LinearLayout.LayoutParams((pw * k).toInt(), (ph * k).toInt())
+                    }
+                }
+            }
+            return ImageView(a).apply {
+                adjustViewBounds = true
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                maxHeight = maxH
+                setImageDrawable(info.loadPreviewImage(a, 0) ?: info.loadIcon(a, 0))
+            }
+        }
         fun widgetRow(info: AppWidgetProviderInfo, label: String) =
             LinearLayout(a).apply {
                 orientation = LinearLayout.VERTICAL
@@ -450,12 +509,7 @@ class WidgetFlow(private val a: MainActivity) {
                 setPadding(pad * 3 / 2, pad / 2, pad * 3 / 2, pad / 2)
                 background = a.pressable(null)
                 addView(
-                    ImageView(context).apply {
-                        adjustViewBounds = true
-                        scaleType = ImageView.ScaleType.FIT_START
-                        maxHeight = previewH
-                        setImageDrawable(info.loadPreviewImage(a, 0) ?: info.loadIcon(a, 0))
-                    },
+                    previewOf(info, (a.resources.displayMetrics.widthPixels * 0.7f).toInt(), previewH),
                     LinearLayout.LayoutParams(-2, -2),
                 )
                 val (w, h) =
@@ -580,20 +634,21 @@ class WidgetFlow(private val a: MainActivity) {
                         orientation = LinearLayout.VERTICAL
                         gravity = Gravity.CENTER
                         setPadding(pad, 0, pad, 0)
-                        addView(
-                            ImageView(a).apply {
-                                adjustViewBounds = true
-                                scaleType = ImageView.ScaleType.FIT_CENTER
-                                if (e is AppWidgetProviderInfo) {
-                                    maxHeight = (sheetH * 0.4f).toInt()
-                                    setImageDrawable(e.loadPreviewImage(a, 0) ?: e.loadIcon(a, 0))
-                                } else {
+                        if (e is AppWidgetProviderInfo)
+                            addView(
+                                previewOf(e, (a.resources.displayMetrics.widthPixels * 0.72f).toInt(), (sheetH * 0.4f).toInt()),
+                                LinearLayout.LayoutParams(-2, -2),
+                            )
+                        else
+                            addView(
+                                ImageView(a).apply {
+                                    adjustViewBounds = true
+                                    scaleType = ImageView.ScaleType.FIT_CENTER
                                     maxHeight = (72 * a.dp).toInt()
                                     setImageDrawable((e as ActivityInfo).loadIcon(a.packageManager))
-                                }
-                            },
-                            LinearLayout.LayoutParams(-2, -2),
-                        )
+                                },
+                                LinearLayout.LayoutParams(-2, -2),
+                            )
                         addView(
                             a.text(label, 17f, a.m3.onSurface, medium = true).apply {
                                 gravity = Gravity.CENTER
