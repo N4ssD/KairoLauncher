@@ -57,6 +57,7 @@ import com.n4ssd.kairolauncher.ui.listItem
 import com.n4ssd.kairolauncher.ui.onHold
 import com.n4ssd.kairolauncher.ui.pickList
 import com.n4ssd.kairolauncher.ui.pressable
+import com.n4ssd.kairolauncher.ui.semBlur
 import com.n4ssd.kairolauncher.ui.snackbar
 import com.n4ssd.kairolauncher.ui.symbol
 import com.n4ssd.kairolauncher.ui.text
@@ -693,6 +694,9 @@ class HomeMenus(private val a: MainActivity) {
                 OverlayKind.MENU,
                 shade,
                 exit = { done ->
+                    // The card leaves in the root's overlay layer, where Samsung's blur can't follow and takes the whole
+                    // glass with it: the plain veil stays, and fades with the shade.
+                    card.semBlur(0, 0, 0f)
                     if (lift) anchorView?.animate()?.scaleX(1f)?.scaleY(1f)?.setDuration(160)?.start()
                     shade.animate().alpha(0f).setDuration(120).withEndAction(done).start()
                 },

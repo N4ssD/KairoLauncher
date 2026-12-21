@@ -45,6 +45,7 @@ import com.n4ssd.kairolauncher.ui.iconButton
 import com.n4ssd.kairolauncher.ui.luminance
 import com.n4ssd.kairolauncher.ui.onHold
 import com.n4ssd.kairolauncher.ui.rounded
+import com.n4ssd.kairolauncher.ui.semBlur
 import com.n4ssd.kairolauncher.ui.softInk
 import com.n4ssd.kairolauncher.ui.tick
 import com.n4ssd.kairolauncher.ui.withAlpha
@@ -809,7 +810,7 @@ private fun MainActivity.pullIntoIcon(card: View, grid: ViewGroup, anchor: Rect,
         card.pivotY = card.height / 2f
         val anim =
             finishAfter(460) { p ->
-                card.alpha = (1f - p / 0.65f).coerceAtLeast(0f)
+                card.alpha = 1f - ((p - 0.45f) / 0.55f).coerceIn(0f, 1f)
                 card.scaleX = 1f + 0.08f * p
                 card.scaleY = card.scaleX
                 val rp = ((p - 0.25f) / 0.75f).coerceIn(0f, 1f)
@@ -1561,6 +1562,9 @@ fun MainActivity.openFolderWindow(
             // it came in.
             { done ->
                 exiting = true
+                // The window leaves in the root's overlay layer, where Samsung's blur can't follow and takes the whole
+                // glass with it: the plain veil stays, and fades.
+                if (!full) card.semBlur(0, 0, 0f)
                 val v: View = if (full) dim else card
                 v.animate()
                     .alpha(0f)
@@ -1576,6 +1580,8 @@ fun MainActivity.openFolderWindow(
                 cancelOpenReveal?.invoke()
                 cancelOpenReveal = null
                 exiting = true
+                // As above: the veil stays and fades at the end of the close, with the apps' flight.
+                card.semBlur(0, 0, 0f)
                 val at =
                     opening
                         ?.takeIf { it.isRunning }

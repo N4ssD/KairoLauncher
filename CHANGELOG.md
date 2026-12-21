@@ -5,6 +5,11 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.8.5
+- Fermeture d'un dossier ou d'un menu sur un téléphone Samsung : la carte ne disparaît plus d'un coup au premier
+  instant. Le fond reste et s'efface à la fin, avec l'arrivée des icônes.
+- Animation « Onde » : la carte ne se dissout plus dès le départ, elle s'efface vers la fin.
+
 ## 1.8.4
 - Compilation sans avertissement : les anciennes langues des tests passent par la méthode actuelle, et les quelques
   fonctions Android obsolètes qu'il faut encore pour les anciens téléphones sont marquées, avec la raison, au lieu de
