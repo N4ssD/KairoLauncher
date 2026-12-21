@@ -1384,5 +1384,4 @@
     <string name="wallpaper_apply">Appliquer</string>
     <string name="wallpaper_unreadable">Impossible de lire cette image</string>
     <string name="wallpaper_phone">Fonds du téléphone (animés…)</string>
-    <string name="screen_you_edit">Tu modifies : %1$s</string>
 </resources>
