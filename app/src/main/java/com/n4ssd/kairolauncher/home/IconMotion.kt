@@ -22,6 +22,8 @@ class MotionState {
     var glow = 0f
     /** A ripple's progress, 0 (none) to 1 (gone). */
     var ring = 0f
+    /** Where the icon sits on its page, 0 to 1, so neighbours move one after the other like a wave (-1: not yet known). */
+    var phase = -1f
     val active
         get() = scale != 1f || lift != 0f || glow != 0f
 }
@@ -65,8 +67,18 @@ class IconMotion(private val a: MainActivity) : SensorEventListener {
             sensors =
                 (a.getSystemService(android.content.Context.SENSOR_SERVICE) as? SensorManager)?.also {
                     it.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { s ->
-                        it.registerListener(this, s, SensorManager.SENSOR_DELAY_UI)
+                        it.registerListener(this, s, SensorManager.SENSOR_DELAY_GAME)
                     }
+                }
+            // The sensor only says where to lean; every frame the icons move a part of the way there, so the tilt
+            // glides at the screen's rate instead of stepping at the sensor's.
+            timer =
+                ValueAnimator.ofFloat(0f, 1f).apply {
+                    duration = 1000L
+                    repeatCount = ValueAnimator.INFINITE
+                    interpolator = LinearInterpolator()
+                    addUpdateListener { leanTick() }
+                    start()
                 }
             return
         }
@@ -103,20 +115,44 @@ class IconMotion(private val a: MainActivity) : SensorEventListener {
         val it = shown.iterator()
         while (it.hasNext()) {
             val image = it.next().get()
-            if (image == null || !image.isAttachedToWindow) {
-                if (image == null) it.remove()
+            if (image == null) {
+                it.remove()
                 continue
             }
+            if (!image.isShown || !image.isLaidOut) continue
             val m = image.motion ?: continue
-            // Each icon a little out of step with its neighbours.
-            val phase = (System.identityHashCode(image) % 997) / 997f
-            val w = sin(2 * PI * (t + phase)).toFloat()
+            // A wave across the page: each icon a little behind its neighbour on the left and above.
+            if (m.phase < 0f) m.phase = phaseOf(image)
+            val w = sin(2 * PI * (t - m.phase)).toFloat()
             when (mode) {
                 "breathe" -> m.scale = 1f + 0.05f * power * w
                 "float" -> m.lift = -0.05f * power * (0.5f + 0.5f * w)
                 "glow" -> m.glow = power.coerceAtMost(2f) * (0.5f + 0.5f * w) / 2f
             }
             image.invalidate()
+        }
+    }
+
+    private fun phaseOf(image: IconImage): Float {
+        val cell = image.parent as? android.view.View ?: return 0f
+        val page = cell.parent as? android.view.View ?: return 0f
+        if (page.width <= 0) return 0f
+        return ((cell.left + 0.6f * cell.top) / (page.width + 0.6f * page.height)).coerceIn(0f, 1f)
+    }
+
+    private var leanX = 0f
+    private var leanY = 0f
+
+    /** Every frame: the lean moves a part of the way toward what the sensor last said. */
+    private fun leanTick() {
+        leanX += (tiltX - leanX) * 0.2f
+        leanY += (tiltY - leanY) * 0.2f
+        val max = 22f * power
+        for (ref in shown) {
+            val image = ref.get() ?: continue
+            if (!image.isShown) continue
+            image.rotationY = (leanX * max).coerceIn(-max, max)
+            image.rotationX = (leanY * max).coerceIn(-max, max)
         }
     }
 
@@ -134,16 +170,9 @@ class IconMotion(private val a: MainActivity) : SensorEventListener {
                 y = -y
             }
         }
-        // Smoothed, so the icons glide instead of trembling.
-        tiltX += (-(x / g) - tiltX) * 0.15f
-        tiltY += ((y / g - 0.6f) - tiltY) * 0.15f
-        val max = 22f * power
-        for (ref in shown) {
-            val image = ref.get() ?: continue
-            if (!image.isAttachedToWindow) continue
-            image.rotationY = (tiltX * max).coerceIn(-max, max)
-            image.rotationX = (tiltY * max).coerceIn(-max, max)
-        }
+        // Where to lean; [leanTick] does the gliding.
+        tiltX = -(x / g)
+        tiltY = y / g - 0.6f
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}

@@ -731,6 +731,14 @@ val LOOKS =
         onOff(SEARCH_GROUP, "searchBest", R.string.set_searchBest, true, R.string.set_searchBest_info),
         onOff(SEARCH_GROUP, "searchFilters", R.string.set_searchFilters, true, R.string.set_searchFilters_info),
         onOff(SEARCH_GROUP, "searchRecents", R.string.set_searchRecents, true, R.string.set_searchRecents_info),
+        Choice(
+            SEARCH_GROUP,
+            "searchAnim",
+            R.string.set_searchAnim,
+            "slide",
+            listOf("slide", "grow", "fade", "off"),
+            listOf(R.string.searchAnim_slide, R.string.searchAnim_grow, R.string.searchAnim_fade, R.string.off),
+        ),
         Choice(FOLDERS, "folderPreview", R.string.set_folderPreview, "grid", PREVIEWS, PREVIEW_NAMES),
         Choice(FOLDERS, "folderBg", R.string.set_folderBg, "icon", FOLDER_BGS, FOLDER_BG_NAMES),
         // Folder bubbles drawn by Kairo from the folder's apps (home/BubbleArt.kt); a folder's own picture still wins.
@@ -1171,7 +1179,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                         "calendarSearch",
                         "hiddenSearch",
                     ),
-                R.string.sec_search_preview to listOf("searchBest", "searchFilters", "searchRecents"),
+                R.string.sec_search_preview to listOf("searchBest", "searchFilters", "searchRecents", "searchAnim"),
                 R.string.sec_web_search to listOf("webSearch", "searchEngine"),
             ),
         LOOK to

@@ -190,6 +190,9 @@ class IconImage(context: Context, icon: Drawable, private val shadow: Boolean, v
     /** Set when the icons are in motion (Settings > Icon animations); null leaves the icon exactly as it was. */
     var motion: com.n4ssd.kairolauncher.home.MotionState? = null
     private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var glowShader: android.graphics.Shader? = null
+    private var glowSize = 0
+    private var glowColor = 0
 
     // Avoid allocating per-icon offscreen GPU saveLayers (and clipping badges outside view bounds) during alpha
     // reveals.
@@ -264,16 +267,29 @@ class IconImage(context: Context, icon: Drawable, private val shadow: Boolean, v
             val cx = l + s / 2f
             val cy = t + s / 2f
             if (m!!.glow > 0f) {
-                glowPaint.shader =
-                    android.graphics.RadialGradient(
-                        cx,
-                        cy,
-                        s * 0.72f,
-                        intArrayOf((iconColor() and 0xFFFFFF) or ((200 * m.glow.coerceIn(0f, 1f)).toInt() shl 24), 0),
-                        floatArrayOf(0.35f, 1f),
-                        android.graphics.Shader.TileMode.CLAMP,
-                    )
-                canvas.drawCircle(cx, cy, s * 0.72f, glowPaint)
+                // The glow's shader is made once for this size and colour; only its strength changes per frame.
+                val ic = iconColor() and 0xFFFFFF
+                if (glowShader == null || glowSize != s || glowColor != ic) {
+                    glowShader =
+                        android.graphics.RadialGradient(
+                            0f,
+                            0f,
+                            s * 0.78f,
+                            intArrayOf(ic or 0xC8000000.toInt(), ic or 0x60000000, 0),
+                            floatArrayOf(0.3f, 0.6f, 1f),
+                            android.graphics.Shader.TileMode.CLAMP,
+                        )
+                    glowSize = s
+                    glowColor = ic
+                }
+                glowPaint.shader = glowShader
+                glowPaint.alpha = (255 * m.glow.coerceIn(0f, 1f)).toInt()
+                canvas.save()
+                canvas.translate(cx, cy)
+                canvas.drawCircle(0f, 0f, s * 0.78f, glowPaint)
+                canvas.restore()
+                glowPaint.shader = null
+                glowPaint.alpha = 255
             }
             canvas.save()
             canvas.translate(0f, m.lift * s)

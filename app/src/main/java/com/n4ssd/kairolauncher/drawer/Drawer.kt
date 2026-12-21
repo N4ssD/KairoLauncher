@@ -759,6 +759,36 @@ class Drawer(private val a: MainActivity) {
         a.store.saveRecentSearches((listOf(q) + a.store.recentSearches().filter { !it.equals(q, true) }).take(6))
     }
 
+    private var wasSearching = false
+
+    /** The results come in as the Opening animation setting says, when a search starts (nothing typed before). */
+    private fun animateSearchIn() {
+        val kind = a.looks.str("searchAnim")
+        val views = listOf<View>(grid, previewBox)
+        for (v in views) {
+            v.animate().cancel()
+            v.alpha = 1f
+            v.translationY = 0f
+            v.scaleX = 1f
+            v.scaleY = 1f
+        }
+        if (kind == "off" || !android.animation.ValueAnimator.areAnimatorsEnabled()) return
+        val ease = android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f)
+        for (v in views) {
+            v.alpha = 0f
+            when (kind) {
+                "slide" -> v.translationY = 44 * a.dp
+                "grow" -> {
+                    v.pivotX = v.width / 2f
+                    v.pivotY = 0f
+                    v.scaleX = 0.92f
+                    v.scaleY = 0.92f
+                }
+            }
+            v.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f).setDuration(260).setInterpolator(ease).start()
+        }
+    }
+
     /** Rebuilt whenever the results change: the best hit, the filters, or the recent searches. */
     private fun updatePreview() {
         previewBox.removeAllViews()
@@ -1733,6 +1763,8 @@ class Drawer(private val a: MainActivity) {
         val rawQ = search.text.toString()
         shown = base + listOf(tab, rawQ)
         val q = rawQ.trim()
+        if (q.isNotEmpty() && !wasSearching) animateSearchIn()
+        wasSearching = q.isNotEmpty()
         val lists =
             if (base == cachedBaseInputs && cachedLists != null) cachedLists!!
             else

@@ -250,7 +250,9 @@ class LooksTest {
         // Now brief" and "Le fondu", 2026-12-21.
         // 165 for the search preview (best result, filters, recent searches): the owner's "J'aime, fais la maj",
         // 2026-12-21.
-        const val SETTINGS_BUDGET = 165
+        // 166 for the search opening animation, which the owner chose ("Pour animation choisi glissement"),
+        // 2026-12-21.
+        const val SETTINGS_BUDGET = 166
         const val MAX_SECTION_ROWS = 8
     }
 

@@ -1424,4 +1424,9 @@
     <string name="search_filter_contacts">Contacts</string>
     <string name="search_filter_settings">Réglages</string>
     <string name="search_filter_web">Web</string>
+
+    <string name="set_searchAnim">Animation d’ouverture</string>
+    <string name="searchAnim_slide">Glissement</string>
+    <string name="searchAnim_grow">Agrandissement</string>
+    <string name="searchAnim_fade">Fondu</string>
 </resources>
