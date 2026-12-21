@@ -55,7 +55,7 @@ private fun MainActivity.unavailableToast(item: Item) =
 
 fun MainActivity.launch(a: App, v: View?) {
     var target = a
-    val opts = launchOptions(v, a.key)
+    val opts = launchOptions(v)
     val rect = bounds(v)
     var err: Throwable? = null
     var ok = runCatching {
@@ -141,15 +141,8 @@ private val OPEN_IN =
 private val OPEN_STAY = intArrayOf(R.anim.launch_stay_fast, R.anim.launch_stay_normal, R.anim.launch_stay_slow)
 private val OPEN_BACK = intArrayOf(R.anim.launch_back_fast, R.anim.launch_back_normal, R.anim.launch_back_slow)
 
-/** [key]'s own opening animation (an app's "Opening animation" in Edit): "" follows the setting. */
-private fun MainActivity.openAnimOf(key: String): String =
-    if (key.isEmpty()) looks.str("launchAnim")
-    else
-        synchronized(repo.customs) { repo.customs.optJSONObject(key)?.optString("open").orEmpty() }
-            .ifEmpty { looks.str("launchAnim") }
-
-fun MainActivity.launchOptions(v: View?, key: String = ""): Bundle? {
-    val anim = openAnimOf(key)
+fun MainActivity.launchOptions(v: View?): Bundle? {
+    val anim = looks.str("launchAnim")
     return OPEN_IN[anim]?.let { ins ->
         val speed = when (looks.str("launchSpeed")) { "fast" -> 0; "slow" -> 2; else -> 1 }
         // Depth steps home back; the others leave it where it is.

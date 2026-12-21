@@ -5,6 +5,10 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.8.1
+- L'animation d'ouverture propre à chaque appli (Modifier → « Plus d'options ») est supprimée : l'animation d'ouverture
+  se règle une seule fois, dans « Effets visuels », pour toutes les applis.
+
 ## 1.8.0
 - Les menus d'appui long du widget, de l'horloge, du raccourci épinglé et du dossier du tiroir ont la même forme que
   celui d'une appli : leur nom en haut, puis des boutons ronds.

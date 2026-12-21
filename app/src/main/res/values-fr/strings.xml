@@ -1491,8 +1491,6 @@
     <string name="bubble_tint_auto">Auto</string>
     <string name="pin_on">Aperçu épinglé : touche pour le laisser défiler</string>
     <string name="pin_off">Aperçu qui défile : touche pour l\'épingler</string>
-    <string name="app_open_anim">Animation d’ouverture</string>
-    <string name="app_anim_follow">Suivre le réglage</string>
     <string name="menu_more">Plus</string>
     <string name="menu_pin_favourite">Épingler en haut du tiroir</string>
     <string name="menu_unpin_favourite">Retirer des favoris du tiroir</string>
