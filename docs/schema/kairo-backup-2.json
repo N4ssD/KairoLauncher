@@ -3063,7 +3063,7 @@
           ]
         },
         "popupNotifications": {
-          "default": "on",
+          "default": "off",
           "x-names": {
             "off": "Off",
             "on": "On"
