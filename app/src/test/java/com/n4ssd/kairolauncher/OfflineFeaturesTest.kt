@@ -5,7 +5,6 @@ import com.n4ssd.kairolauncher.icons.imageIcon
 import com.n4ssd.kairolauncher.icons.legacyFill
 import com.n4ssd.kairolauncher.icons.peelPlate
 import com.n4ssd.kairolauncher.icons.plateTint
-import com.n4ssd.kairolauncher.icons.visibleExtent
 import com.n4ssd.kairolauncher.importer.ImportRow
 import com.n4ssd.kairolauncher.importer.importToItems
 import com.n4ssd.kairolauncher.importer.importedPrefs
@@ -50,15 +49,6 @@ class OfflineFeaturesTest {
         assertTrue(isNightSun(22.0, rise to set))
         assertTrue(isNightSun(3.0, rise to set))
         assertFalse(isNightSun(12.0, rise to set))
-    }
-
-    @Test
-    fun normalizeExtent() {
-        val n = 10
-        val box = List(n * n) { i -> if (i % n in 2..7 && i / n in 3..6) 255 else 0 } // 6 wide, 4 tall
-        assertEquals(0.6f, visibleExtent(box, n)!!, 1e-6f)
-        assertNull(visibleExtent(List(n * n) { 0 }, n))
-        assertEquals(1f, visibleExtent(List(n * n) { 255 }, n)!!, 1e-6f)
     }
 
     @Test

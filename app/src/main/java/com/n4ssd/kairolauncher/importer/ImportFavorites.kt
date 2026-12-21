@@ -924,9 +924,6 @@ fun favoritesDbs(archive: BackupArchive): List<ByteArray> = buildList {
     for ((k, v) in archive.files) if (k.endsWith(".db") && k !in named && v.isNotEmpty()) add(v)
 }
 
-/** The database a favorites backup's layout is in: launcher.db or backup.db by name, else the first non-empty one. */
-fun favoritesDb(archive: BackupArchive) = favoritesDbs(archive).firstOrNull()
-
 /**
  * A favorites backup: [prefs] names the launcher's preferences files, the grid's source and the sign that a backup is
  * that launcher's; none for a catch-all.

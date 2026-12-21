@@ -52,7 +52,7 @@ fun Looks.setDrawerSort(sort: DrawerSort) = set("drawerSort", sort.key)
 /** Saves [place] as where the drawer's folders go. */
 fun Looks.setFolderPlace(place: FolderPlace) = set("foldersFirst", if (place == FolderPlace.FIRST) "on" else "off")
 
-private fun <T> sortComparator(sort: DrawerSort, keyOf: (T) -> SortKey, byLabel: Comparator<T>): Comparator<T> =
+internal fun <T> sortComparator(sort: DrawerSort, keyOf: (T) -> SortKey, byLabel: Comparator<T>): Comparator<T> =
     when (sort) {
         DrawerSort.AZ -> byLabel
         DrawerSort.ZA -> byLabel.reversed()
@@ -60,13 +60,6 @@ private fun <T> sortComparator(sort: DrawerSort, keyOf: (T) -> SortKey, byLabel:
         DrawerSort.USED -> compareByDescending<T> { keyOf(it).launches }.then(byLabel)
         DrawerSort.MANUAL -> compareBy<T> { keyOf(it).rank }.then(byLabel)
     }
-
-/**
- * The comparator of [sort]. Ties fall to the label in [locale]'s order, so the list never shuffles between two opens.
- * MANUAL: arranged entries by their [SortKey.rank], then the never arranged ones A–Z.
- */
-fun drawerComparator(sort: DrawerSort, locale: Locale = Locale.getDefault()): Comparator<SortKey> =
-    sortComparator(sort, { it }, compareBy(labelOrder(locale)) { k: SortKey -> k.label })
 
 /** A drawer folder's entry in data.drawerOrder, beside the app keys ("pkg/cls/user", never with ':'). */
 fun folderOrderKey(name: String) = "folder:$name"

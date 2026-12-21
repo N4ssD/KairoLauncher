@@ -79,13 +79,6 @@ val Choice.takesAlpha
 fun Choice.name(i: Int, text: (Int) -> String): String =
     names.getOrNull(i)?.takeIf { it != 0 }?.let(text) ?: shown.getOrElse(i) { "" }
 
-/** What stored value [v] is called on screen; custom icon shapes map to [R.string.shape_custom]. */
-fun Choice.valueLabel(v: String, text: (Int) -> String): String {
-    if (key == "shape" && customCorners(v) != null) return text(R.string.shape_custom)
-    val i = values.indexOf(v)
-    return if (i >= 0) name(i, text) else v
-}
-
 /** The night schedule's start or end: a time of day, "22:30", or a whole hour, "22", as stored before 0.36.2. */
 val Choice.isSchedule
     get() = key == "nightStart" || key == "nightEnd"

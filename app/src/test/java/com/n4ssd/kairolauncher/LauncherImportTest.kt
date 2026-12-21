@@ -16,7 +16,6 @@ import com.n4ssd.kairolauncher.importer.NovaFormat
 import com.n4ssd.kairolauncher.importer.NovaGroup
 import com.n4ssd.kairolauncher.importer.NovaIcon
 import com.n4ssd.kairolauncher.importer.componentKey
-import com.n4ssd.kairolauncher.importer.favoritesDb
 import com.n4ssd.kairolauncher.importer.favoritesDbs
 import com.n4ssd.kairolauncher.importer.gestureSettings
 import com.n4ssd.kairolauncher.importer.importToItems
@@ -842,10 +841,10 @@ class LauncherImportTest {
     fun novaDbBeatsOtherDatabases() {
         val nova = byteArrayOf(1)
         val other = byteArrayOf(2)
-        assertEquals(nova, favoritesDb(BackupArchive(linkedMapOf("widgets.db" to other, "nova.db" to nova))))
-        assertEquals(other, favoritesDb(BackupArchive(linkedMapOf("widgets.db" to other))))
+        assertEquals(nova, favoritesDbs(BackupArchive(linkedMapOf("widgets.db" to other, "nova.db" to nova))).first())
+        assertEquals(other, favoritesDbs(BackupArchive(linkedMapOf("widgets.db" to other))).first())
         // Real Nova 8.9.4 backups can ship an empty 0-byte launcher.db alongside nova.db (F231-03).
-        assertEquals(nova, favoritesDb(BackupArchive(linkedMapOf("launcher.db" to byteArrayOf(), "nova.db" to nova))))
+        assertEquals(nova, favoritesDbs(BackupArchive(linkedMapOf("launcher.db" to byteArrayOf(), "nova.db" to nova))).first())
         assertEquals(
             listOf(nova, other),
             favoritesDbs(

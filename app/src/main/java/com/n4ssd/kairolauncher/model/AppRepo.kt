@@ -45,17 +45,6 @@ fun <T> soleByPkgUser(items: Iterable<T>, keyOf: (T) -> String): Map<Pair<String
     return out
 }
 
-/**
- * Resolves a stored app key against [activeKeys]: returns [key] if still active, or the sole active key for the same
- * `(pkg, serial)` when an app swapped its dynamic `<activity-alias>` (#187, #200). Returns null if uninstalled or
- * ambiguous (multiple active launcher activities in the same package/profile).
- */
-fun resolveAppKey(key: String, activeKeys: Set<String>): String? {
-    if (key in activeKeys) return key
-    val (pkg, _, serial) = parseAppKey(key) ?: return null
-    return soleByPkgUser(activeKeys) { it }[pkg to serial]
-}
-
 /** Rebinds stale `<activity-alias>` classes on home/dock items and folder children using [resolve]. */
 fun rebindItems(items: List<Item>, resolve: (String) -> String?): Pair<List<Item>, Boolean> {
     var changed = false

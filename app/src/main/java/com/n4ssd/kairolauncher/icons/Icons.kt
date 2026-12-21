@@ -187,25 +187,6 @@ fun shapePath(shape: String, b: Rect): Path =
 /** Visible part of an icon box that legacy icons are scaled to fill when normalizing. */
 const val NORMAL_FILL = 0.84f
 
-/**
- * Size of the visible content of an [n]×[n] alpha map (row-major) as a fraction of the box: the larger of its width and
- * height. Null when the icon is fully transparent.
- */
-fun visibleExtent(alpha: List<Int>, n: Int): Float? {
-    var l = n
-    var t = n
-    var r = -1
-    var b = -1
-    for (y in 0 until n) for (x in 0 until n) if (alpha[y * n + x] > 24) {
-        if (x < l) l = x
-        if (x > r) r = x
-        if (y < t) t = y
-        if (y > b) b = y
-    }
-    if (r < 0) return null
-    return maxOf(r - l + 1, b - t + 1) / n.toFloat()
-}
-
 /** Zero-boxing [visibleExtent] directly on ARGB pixels. */
 private fun visibleExtentPx(px: IntArray, n: Int): Float? {
     var l = n
