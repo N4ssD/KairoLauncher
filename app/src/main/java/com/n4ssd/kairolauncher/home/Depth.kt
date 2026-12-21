@@ -14,6 +14,7 @@ import com.n4ssd.kairolauncher.ui.housing
 import com.n4ssd.kairolauncher.ui.onColor
 import com.n4ssd.kairolauncher.ui.rounded
 import com.n4ssd.kairolauncher.ui.semBlur
+import com.n4ssd.kairolauncher.ui.canViewBlur
 import com.n4ssd.kairolauncher.ui.viewBlur
 import com.n4ssd.kairolauncher.ui.withAlpha
 import kotlin.math.roundToInt
