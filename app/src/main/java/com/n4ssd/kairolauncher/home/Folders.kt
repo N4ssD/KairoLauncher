@@ -18,6 +18,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
+import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import android.widget.EditText
@@ -1357,7 +1358,21 @@ fun MainActivity.openFolderWindow(
     var exiting = false
     // Dragging an icon out, Back, or a tap outside: the window shrinks back into its folder.
     val exit: ((() -> Unit) -> Unit)? =
-        if (full || anchor == null) null
+        if (full || anchor == null)
+            // No icon to shrink into (full screen, or the icon isn't on screen): the window fades and shrinks away, as
+            // it came in.
+            { done ->
+                exiting = true
+                val v: View = if (full) dim else card
+                v.animate()
+                    .alpha(0f)
+                    .scaleX(if (full) 0.96f else 0.9f)
+                    .scaleY(if (full) 0.96f else 0.9f)
+                    .setDuration(150)
+                    .setInterpolator(AccelerateInterpolator())
+                    .withEndAction { done() }
+                    .start()
+            }
         else
             { done ->
                 cancelOpenReveal?.invoke()
@@ -1412,7 +1427,12 @@ fun MainActivity.openFolderWindow(
                 preview = previewFace,
                 started = { opening = it },
             )
-    } else if (!full) {
+    } else if (full) {
+        dim.scaleX = 0.96f
+        dim.scaleY = 0.96f
+        dim.alpha = 0f
+        dim.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(180).setInterpolator(DecelerateInterpolator()).start()
+    } else {
         card.scaleX = 0.9f
         card.scaleY = 0.9f
         card.alpha = 0f
