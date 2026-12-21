@@ -100,6 +100,7 @@ import com.n4ssd.kairolauncher.settings.homeIndicatorRow
 import com.n4ssd.kairolauncher.settings.homeOrientationRow
 import com.n4ssd.kairolauncher.settings.homePagesRow
 import com.n4ssd.kairolauncher.settings.homeScreenRow
+import com.n4ssd.kairolauncher.settings.nowTitleRow
 import com.n4ssd.kairolauncher.settings.homeSearchBarRow
 import com.n4ssd.kairolauncher.settings.homeStatusBarRow
 import com.n4ssd.kairolauncher.settings.homeTransitionRow
@@ -970,6 +971,7 @@ private fun SettingsActivity.settingsCategory(group: String, list: LinearLayout)
             "iconSize+labels+labelSize+labelColor+labelFont+labelLines+labelShadow" -> homeIconsLabelsRow()
             "searchBar+searchStyle+searchIcons+searchColor" -> homeSearchBarRow()
             "@screen" -> homeScreenRow()
+            "@nowTitle" -> nowTitleRow()
             "@pages" -> homePagesRow().apply { tag = "pages" }
             "@defaultPage" -> homeDefaultPageRow().apply { tag = "defaultPage" }
             "indicator+indicatorColor" -> homeIndicatorRow()

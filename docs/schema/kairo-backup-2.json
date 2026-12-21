@@ -5944,6 +5944,10 @@
           "items": {
             "$ref": "#/$defs/item"
           }
+        },
+        "nowTitle": {
+          "type": "string",
+          "description": "The title at the top of the Now page; empty or missing is a greeting for the time of day."
         }
       }
     },

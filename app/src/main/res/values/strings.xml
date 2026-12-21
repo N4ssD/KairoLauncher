@@ -1409,4 +1409,8 @@
     <string name="nowStyle_cards">Cards</string>
     <string name="set_nowAlpha">Background opacity</string>
     <string name="sec_now_look">Look</string>
+    <string name="set_nowTitle">Page title</string>
+    <string name="greeting_day">Good morning</string>
+    <string name="greeting_evening">Good evening</string>
+    <string name="nowTitle_default">Default: %1$s</string>
 </resources>

@@ -1111,7 +1111,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
         NOW to
             listOf(
                 R.string.sec_general to listOf("nowPage", "@colors"),
-                R.string.sec_now_look to listOf("nowStyle", "nowAlpha"),
+                R.string.sec_now_look to listOf("nowStyle", "nowAlpha", "@nowTitle"),
                 R.string.sec_cards to
                     listOf("nowClock", "nowMedia", "nowCalendar", "nowContacts", "nowApps", "@nowCards"),
             ),

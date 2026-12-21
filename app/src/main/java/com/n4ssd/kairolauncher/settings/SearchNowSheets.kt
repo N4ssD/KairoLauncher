@@ -1,5 +1,7 @@
 package com.n4ssd.kairolauncher.settings
 
+import com.n4ssd.kairolauncher.home.nowTitle
+import com.n4ssd.kairolauncher.home.NOW_TITLE
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -201,5 +203,37 @@ private fun SettingsActivity.hiddenMediaRow(enabled: Boolean): View? {
     return wrappingChipsRow(getString(R.string.now_media_hidden), names, -1, enabled, footer) { i ->
         store.data.edit().putString(NOW_MEDIA_HIDDEN, (hidden - hidden[i]).joinToString(",")).apply()
         refresh()
+    }
+}
+
+/** The title at the top of the Now page: a row showing it, and a window to write another ("Reset" brings the greeting back). */
+fun SettingsActivity.nowTitleRow(): View {
+    val own = store.data.getString(NOW_TITLE, null)?.trim().orEmpty()
+    return listItem(
+        symbol("show", m3.onPrimaryContainer),
+        getString(R.string.set_nowTitle),
+        own.ifEmpty { getString(R.string.nowTitle_default, nowTitle()) },
+        tonalIcon = true,
+    ) {
+        val input = field(own, nowTitle())
+        val box =
+            LinearLayout(this).apply {
+                setPadding((24 * dp).toInt(), (8 * dp).toInt(), (24 * dp).toInt(), 0)
+                addView(input, LinearLayout.LayoutParams(-1, -2))
+            }
+        sheet()
+            .setTitle(R.string.set_nowTitle)
+            .setView(box)
+            .setPositiveButton(R.string.ok) { _, _ ->
+                store.data.edit().putString(NOW_TITLE, input.text.toString().trim()).apply()
+                changed()
+            }
+            .setNeutralButton(R.string.reset) { _, _ ->
+                store.data.edit().remove(NOW_TITLE).apply()
+                changed()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+        input.requestFocus()
     }
 }

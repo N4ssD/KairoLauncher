@@ -1389,4 +1389,8 @@
     <string name="nowStyle_cards">Cartes</string>
     <string name="set_nowAlpha">Opacité du fond</string>
     <string name="sec_now_look">Apparence</string>
+    <string name="set_nowTitle">Titre de la page</string>
+    <string name="greeting_day">Bonjour</string>
+    <string name="greeting_evening">Bonsoir</string>
+    <string name="nowTitle_default">Par défaut : %1$s</string>
 </resources>

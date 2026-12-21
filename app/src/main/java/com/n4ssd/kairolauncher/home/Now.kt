@@ -82,6 +82,17 @@ const val NOW_SEARCH = "search"
 /** data key: the media card shows one line ("on"). */
 const val NOW_MEDIA_COMPACT = "nowMediaCompact"
 
+/** The Now page's title: the user's own text, else "Good morning" or "Good evening" by the hour. */
+fun KairoActivity.nowTitle(): String =
+    store.data.getString(NOW_TITLE, null)?.trim()?.takeIf { it.isNotEmpty() }
+        ?: getString(
+            if (java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) in 5..17) R.string.greeting_day
+            else R.string.greeting_evening,
+        )
+
+/** data key: the title at the top of the Now page, as the user wrote it; empty is a greeting for the time of day. */
+const val NOW_TITLE = "nowTitle"
+
 /** data key: apps whose media the media card doesn't show, as "pkg,pkg". */
 const val NOW_MEDIA_HIDDEN = "nowMediaHidden"
 
@@ -311,7 +322,12 @@ private fun MainActivity.buildNow(): NowPanel {
             LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(pad / 2, pad, 0, pad)
-                addView(text(getString(R.string.now_now), 36f, m3.onSurface, medium = true))
+                addView(
+                    text(nowTitle(), 36f, m3.onSurface, medium = true).apply {
+                        maxLines = 2
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                    },
+                )
                 // The date and the time on one line under the title, as the clock setting gives them.
                 if (looks.on("nowClock"))
                     addView(
