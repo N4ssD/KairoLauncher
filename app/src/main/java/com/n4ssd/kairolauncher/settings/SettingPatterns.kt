@@ -907,7 +907,11 @@ fun SettingsActivity.sheetPreviewStage(
         setPadding(p, p, p, p)
         addView(content, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
         if (onClick != null) setOnClickListener { onClick() }
+        tag = SHEET_STAGE
     }
+
+/** Marks a [sheetPreviewStage], which [compositeSheet] keeps in view while the rest of the sheet scrolls. */
+const val SHEET_STAGE = "sheetStage"
 
 /** Grouped card container for rows inside a bottom sheet, with hairline dividers. */
 fun SettingsActivity.sheetPanel(rows: List<View>): View =
@@ -978,6 +982,9 @@ fun SettingsActivity.compositeSheet(
     staged: Boolean = true,
     onApply: (() -> Unit)? = null,
 ): AlertDialog {
+    // A live preview stage first in the content stays pinned on top: scrolling the choices below it never hides it.
+    val pinned = ((content as? LinearLayout)?.getChildAt(0))?.takeIf { it.tag == SHEET_STAGE }
+    if (pinned != null) (content as LinearLayout).removeView(pinned)
     val scroller =
         ScrollView(this).apply {
             isVerticalScrollBarEnabled = true
@@ -986,7 +993,16 @@ fun SettingsActivity.compositeSheet(
             clipToPadding = false
             addView(content, FrameLayout.LayoutParams(-1, -2))
         }
-    val builder = sheet().setTitle(title).setView(scroller)
+    val body: View =
+        if (pinned == null) scroller
+        else
+            LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                val h = (16 * dp).roundToInt()
+                addView(pinned, LinearLayout.LayoutParams(-1, -2).apply { setMargins(h, (8 * dp).roundToInt(), h, 0) })
+                addView(scroller, LinearLayout.LayoutParams(-1, -2))
+            }
+    val builder = sheet().setTitle(title).setView(body)
     if (staged) {
         builder.setNegativeButton(R.string.cancel, null)
         builder.setPositiveButton(R.string.ok) { _, _ -> onApply?.invoke() }
