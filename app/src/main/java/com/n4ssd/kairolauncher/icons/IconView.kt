@@ -187,6 +187,10 @@ class IconImage(context: Context, icon: Drawable, private val shadow: Boolean, v
 
     private var alphaAnim: android.animation.ObjectAnimator? = null
 
+    /** Set when the icons are in motion (Settings > Icon animations); null leaves the icon exactly as it was. */
+    var motion: com.n4ssd.kairolauncher.home.MotionState? = null
+    private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+
     // Avoid allocating per-icon offscreen GPU saveLayers (and clipping badges outside view bounds) during alpha
     // reveals.
     override fun hasOverlappingRendering(): Boolean = false
@@ -254,6 +258,27 @@ class IconImage(context: Context, icon: Drawable, private val shadow: Boolean, v
         if (s <= 0) return
         val l = (width - s) / 2
         val t = (height - s) / 2
+        val m = motion
+        val moved = m != null && m.active
+        if (moved) {
+            val cx = l + s / 2f
+            val cy = t + s / 2f
+            if (m!!.glow > 0f) {
+                glowPaint.shader =
+                    android.graphics.RadialGradient(
+                        cx,
+                        cy,
+                        s * 0.72f,
+                        intArrayOf((iconColor() and 0xFFFFFF) or ((200 * m.glow.coerceIn(0f, 1f)).toInt() shl 24), 0),
+                        floatArrayOf(0.35f, 1f),
+                        android.graphics.Shader.TileMode.CLAMP,
+                    )
+                canvas.drawCircle(cx, cy, s * 0.72f, glowPaint)
+            }
+            canvas.save()
+            canvas.translate(0f, m.lift * s)
+            canvas.scale(m.scale, m.scale, cx, cy)
+        }
         if (shadow && icon !is ShapePlaceholderDrawable) {
             val entry =
                 shadows[icon]
@@ -273,6 +298,16 @@ class IconImage(context: Context, icon: Drawable, private val shadow: Boolean, v
         }
         icon.setBounds(l, t, l + s, t + s)
         if (swayX == 0f && swayY == 0f) icon.draw(canvas) else drawSwayed(canvas, l, t, s)
+        if (moved) canvas.restore()
+        if (m != null && m.ring > 0f) {
+            // A ripple leaving the icon when it is touched.
+            glowPaint.shader = null
+            glowPaint.style = Paint.Style.STROKE
+            glowPaint.strokeWidth = s * 0.05f * (1f - m.ring)
+            glowPaint.color = (iconColor() and 0xFFFFFF) or ((220 * (1f - m.ring)).toInt() shl 24)
+            canvas.drawCircle(l + s / 2f, t + s / 2f, s * (0.5f + 0.5f * m.ring), glowPaint)
+            glowPaint.style = Paint.Style.FILL
+        }
         if (badgeCount <= 0 || badgeStyle.style == BadgeMode.OFF) return
         val r = s * 0.16f * badgeStyle.scale * (if (badgeStyle.style == BadgeMode.DOTS) 0.8f else 1.25f)
         // Sits half off the icon's corner; IconView lets it draw past the image (#82).

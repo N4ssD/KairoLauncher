@@ -329,11 +329,30 @@ fun MainActivity.folderTint(surfaceFallback: Int = m3.surfaceHigh) =
         runCatching { android.graphics.Color.parseColor(it) }.getOrNull()
     }
 
-fun MainActivity.folderIcon(children: List<Item>) =
-    folderFace(children.take(MAX_FOLDER_PREVIEW).mapNotNull { resolve(it)?.second })
+fun MainActivity.folderIcon(children: List<Item>, name: CharSequence = "", style: String = "") =
+    folderFace(children.take(MAX_FOLDER_PREVIEW).mapNotNull { resolve(it)?.second }, name = name, style = style)
 
-internal fun MainActivity.folderFace(previews: List<Drawable>, surfaceFallback: Int = m3.surfaceHigh) =
-    FolderIcon(
+/**
+ * The face of a folder. [style] is the folder's own bubble style ("bubble:<style>" as its icon, "off" for the usual
+ * look), or empty to follow the Bubble style setting.
+ */
+internal fun MainActivity.folderFace(
+    previews: List<Drawable>,
+    surfaceFallback: Int = m3.surfaceHigh,
+    name: CharSequence = "",
+    style: String = "",
+): Drawable {
+    val bubble = style.ifEmpty { looks.str("bubbleStyle") }
+    if (bubble in BUBBLE_STYLES)
+        return BubbleIcon(
+            previews,
+            bubble,
+            looks.str("shape"),
+            bubblePalette(previews, looks.str("bubbleColors")),
+            bubbleLetter(name),
+            folderPreview(looks.str("folderPreview"), previews.size, looks.on("folderFirstBig")),
+        )
+    return FolderIcon(
         previews,
         looks.str("folderPreview"),
         looks.str("folderBg").let { if (it == "icon" || it == "border") "$it:" + looks.str("shape") else it },
@@ -341,6 +360,7 @@ internal fun MainActivity.folderFace(previews: List<Drawable>, surfaceFallback: 
         looks.on("folderClip"),
         looks.on("folderFirstBig"),
     )
+}
 
 /**
  * Drag feedback for folders: the hover disc while making one, and the settle of a folder icon whose contents changed.

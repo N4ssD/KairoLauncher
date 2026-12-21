@@ -755,42 +755,76 @@ class WidgetFlow(private val a: MainActivity) {
             frame.removeAllViews()
             frame.addView(column, android.widget.FrameLayout.LayoutParams(-1, -1))
         }
-        // Each app's widgets as they look, under its row: made when the row is near the screen, not all at once.
-        val thumbH = (76 * a.dp).toInt()
-        val pending = ArrayList<Triple<View, LinearLayout, List<AppWidgetProviderInfo>>>()
-        fun loadVisible() {
-            val from = scroll.scrollY - scroll.height / 2
-            val to = scroll.scrollY + scroll.height * 3 / 2
-            val it = pending.iterator()
-            while (it.hasNext()) {
-                val (row, strip, infos) = it.next()
-                if (row.bottom < from || row.top > to) continue
-                it.remove()
-                val maxW = (a.resources.displayMetrics.widthPixels * 0.38f).toInt()
-                val gap = (10 * a.dp).toInt()
-                for (info in infos) {
-                    val v = realPreview(info, maxW, thumbH - (10 * a.dp).toInt()) ?: continue
-                    v.clipToOutline = true
-                    v.outlineProvider =
-                        object : android.view.ViewOutlineProvider() {
-                            override fun getOutline(view: View, o: android.graphics.Outline) =
-                                o.setRoundRect(0, 0, view.width, view.height, 12 * a.dp)
-                        }
-                    strip.addView(
-                        v,
-                        (v.layoutParams as? LinearLayout.LayoutParams ?: LinearLayout.LayoutParams(-2, -2)).apply {
-                            marginEnd = gap
-                        },
-                    )
+        // Design C: a row of popular widgets, then the apps in alphabetical order with their letters and an A-Z index.
+        val popularH = (84 * a.dp).toInt()
+        val indexBar =
+            LinearLayout(a).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+            }
+        fun letterOf(name: String): String {
+            val c = java.text.Normalizer.normalize(name.trim(), java.text.Normalizer.Form.NFD).firstOrNull()?.uppercaseChar()
+            return if (c != null && c in 'A'..'Z') c.toString() else "#"
+        }
+        fun popularRow(): View? {
+            if (!a.looks.on("widgetPopular")) return null
+            val counts = a.store.launches()
+            val ranked =
+                groups
+                    .filter { g -> g.third.any { it.first is AppWidgetProviderInfo } }
+                    .sortedByDescending { g -> counts.optInt(ownerOf(g.first)?.key ?: "") }
+                    .take(6)
+            val picks =
+                ranked.mapNotNull { g ->
+                    (g.third.firstOrNull { it.first is AppWidgetProviderInfo })?.let { Triple(g, it.first as AppWidgetProviderInfo, it.second) }
                 }
-                // Nothing of the widgets to show (an app with no preview): the strip is not left empty.
-                if (strip.childCount == 0) strip.visibility = View.GONE
+            if (picks.isEmpty()) return null
+            val row = LinearLayout(a).apply { setPadding((20 * a.dp).toInt(), 0, (12 * a.dp).toInt(), 0) }
+            for ((g, info, name) in picks) {
+                val tile =
+                    LinearLayout(a).apply {
+                        orientation = LinearLayout.VERTICAL
+                        gravity = Gravity.CENTER_HORIZONTAL
+                        background = a.pressable(null)
+                        setPadding((6 * a.dp).toInt(), (4 * a.dp).toInt(), (6 * a.dp).toInt(), (4 * a.dp).toInt())
+                        setOnClickListener { showDetail(g, true) }
+                    }
+                val box =
+                    android.widget.FrameLayout(a).apply {
+                        background = a.rounded(a.m3.surfaceHigh, 14 * a.dp)
+                        setPadding((6 * a.dp).toInt(), (6 * a.dp).toInt(), (6 * a.dp).toInt(), (6 * a.dp).toInt())
+                    }
+                val pv = previewOf(info, (132 * a.dp).toInt(), popularH - (12 * a.dp).toInt())
+                box.addView(
+                    pv,
+                    android.widget.FrameLayout.LayoutParams(pv.layoutParams?.width ?: -2, pv.layoutParams?.height ?: -2, Gravity.CENTER),
+                )
+                tile.addView(box, LinearLayout.LayoutParams(-2, popularH))
+                tile.addView(a.text(name, 12.5f, a.m3.onSurface, medium = true).apply {
+                    maxLines = 1
+                    maxWidth = (132 * a.dp).toInt()
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                })
+                tile.addView(a.text(sizeOf(info), 11.5f, a.m3.onSurfaceVariant))
+                row.addView(tile)
+            }
+            return LinearLayout(a).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(
+                    a.text(a.getString(R.string.widgets_popular).uppercase(), 12f, a.m3.primary, medium = true).apply {
+                        letterSpacing = 0.08f
+                        setPadding((24 * a.dp).toInt(), (4 * a.dp).toInt(), 0, (8 * a.dp).toInt())
+                    },
+                )
+                addView(android.widget.HorizontalScrollView(a).apply {
+                    isHorizontalScrollBarEnabled = false
+                    addView(row)
+                })
             }
         }
-        scroll.setOnScrollChangeListener { _, _, _, _, _ -> loadVisible() }
         fun fill(query: String) {
             list.removeAllViews()
-            pending.clear()
+            indexBar.removeAllViews()
             scroll.scrollTo(0, 0)
             val searching = query.isNotBlank()
             val matched = filterWidgets(groups, query, { it.second }, { it.third }, { it.second })
@@ -804,6 +838,8 @@ class WidgetFlow(private val a: MainActivity) {
                 )
                 return
             }
+            if (!searching) popularRow()?.let { list.addView(it, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = (8 * a.dp).toInt() }) }
+            val headers = LinkedHashMap<String, View>()
             for ((group, widgets) in matched) {
                 val (_, app, _) = group
                 val icon = iconsByGroup[group]
@@ -813,35 +849,37 @@ class WidgetFlow(private val a: MainActivity) {
                     widgets.forEach { list.addView(row(it)) }
                     continue
                 }
+                val letter = letterOf(app)
+                if (letter !in headers) {
+                    val h =
+                        a.text(letter, 14f, a.m3.primary, medium = true).apply {
+                            setPadding((24 * a.dp).toInt(), (12 * a.dp).toInt(), 0, (2 * a.dp).toInt())
+                        }
+                    headers[letter] = h
+                    list.addView(h)
+                }
                 val chevron =
                     ImageView(a).apply {
                         setImageDrawable(a.symbol("right"))
                         if (layoutDirection == View.LAYOUT_DIRECTION_RTL) scaleX = -1f
                     }
-                val head = a.listItem(icon, app, counted(widgets), chevron, appIcon = true) { showDetail(group, true) }
-                val infos = widgets.map { it.first }.filterIsInstance<AppWidgetProviderInfo>().take(4)
-                if (infos.isEmpty()) {
-                    list.addView(head)
-                    continue
-                }
-                // The app's row, then its widgets as they look, loaded when the row comes into view.
-                val strip =
-                    LinearLayout(a).apply {
-                        gravity = Gravity.CENTER_VERTICAL
-                        minimumHeight = thumbH
-                        setPadding((24 * a.dp).toInt(), 0, (24 * a.dp).toInt(), (10 * a.dp).toInt())
-                        background = a.pressable(null)
-                        setOnClickListener { showDetail(group, true) }
-                    }
-                val row = LinearLayout(a).apply {
-                    orientation = LinearLayout.VERTICAL
-                    addView(head)
-                    addView(strip, LinearLayout.LayoutParams(-1, -2))
-                }
-                list.addView(row)
-                pending += Triple(row, strip, infos)
+                list.addView(a.listItem(icon, app, counted(widgets), chevron, appIcon = true) { showDetail(group, true) })
             }
-            scroll.post(::loadVisible)
+            // The A-Z index on the right edge: a touch or a drag along it scrolls to that letter.
+            if (headers.size > 3) {
+                headers.keys.forEach { l ->
+                    indexBar.addView(
+                        a.text(l, 10.5f, a.m3.primary, medium = true).apply { gravity = Gravity.CENTER },
+                        LinearLayout.LayoutParams((18 * a.dp).toInt(), 0, 1f),
+                    )
+                }
+                indexBar.setOnTouchListener { v, e ->
+                    val i = (e.y / v.height * headers.size).toInt().coerceIn(0, headers.size - 1)
+                    headers.values.elementAt(i).let { scroll.scrollTo(0, it.top) }
+                    v.parent.requestDisallowInterceptTouchEvent(true)
+                    true
+                }
+            }
         }
         showList = {
             fill("")
@@ -867,7 +905,19 @@ class WidgetFlow(private val a: MainActivity) {
                             setMargins((24 * a.dp).toInt(), (4 * a.dp).toInt(), (24 * a.dp).toInt(), (8 * a.dp).toInt())
                         },
                     )
-                    addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+                    addView(
+                        android.widget.FrameLayout(a).apply {
+                            addView(scroll, android.widget.FrameLayout.LayoutParams(-1, -1))
+                            addView(
+                                indexBar,
+                                android.widget.FrameLayout.LayoutParams((22 * a.dp).toInt(), -1, Gravity.END).apply {
+                                    topMargin = (8 * a.dp).toInt()
+                                    bottomMargin = (8 * a.dp).toInt()
+                                },
+                            )
+                        },
+                        LinearLayout.LayoutParams(-1, 0, 1f),
+                    )
                 },
                 android.widget.FrameLayout.LayoutParams(-1, -1),
             )

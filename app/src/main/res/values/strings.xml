@@ -1413,4 +1413,39 @@
     <string name="greeting_day">Good morning</string>
     <string name="greeting_evening">Good evening</string>
     <string name="nowTitle_default">Default: %1$s</string>
+
+    <!-- Generated bubbles, icon animations, popular widgets, Now page by time of day -->
+    <string name="widgets_popular">Popular</string>
+    <string name="set_widgetPopular">Popular widgets row</string>
+    <string name="set_widgetPopular_info">Shows the widgets of your most used apps at the top of the widget list</string>
+    <string name="sec_folder_bubbles">Generated bubbles</string>
+    <string name="set_bubbleStyle">Bubble style</string>
+    <string name="bubble_off">Normal</string>
+    <string name="bubble_gradient">Gradient and symbol</string>
+    <string name="bubble_glass">Glass</string>
+    <string name="bubble_neon">Neon</string>
+    <string name="bubble_mosaic">Mosaic</string>
+    <string name="bubble_pearl">3D pearl</string>
+    <string name="set_bubbleColors">Bubble colours</string>
+    <string name="bubbleColors_auto">From the folder\u2019s apps</string>
+    <string name="bubbleColors_wallpaper">From the wallpaper</string>
+    <string name="bubbleColors_accent">Accent colour</string>
+    <string name="bubble_pick">Bubble style</string>
+    <string name="bubble_follow">Same as the settings</string>
+    <string name="sec_icon_anim">Icon animations</string>
+    <string name="set_iconAnim">Icons in motion</string>
+    <string name="iconAnim_breathe">Breathing</string>
+    <string name="iconAnim_float">Floating</string>
+    <string name="iconAnim_glow">Glow</string>
+    <string name="iconAnim_tilt">3D tilt</string>
+    <string name="set_iconAnimTarget">Animated icons</string>
+    <string name="iconAnimTarget_all">Apps and folders</string>
+    <string name="iconAnimTarget_apps">Apps only</string>
+    <string name="iconAnimTarget_folders">Folders only</string>
+    <string name="set_iconAnimPower">Animation strength</string>
+    <string name="set_touchAnim">When touched</string>
+    <string name="touchAnim_bounce">Bounce</string>
+    <string name="touchAnim_ripple">Ripple</string>
+    <string name="set_nowTime">Follow the time of day</string>
+    <string name="set_nowTime_info">The page\u2019s tint changes from morning to night</string>
 </resources>

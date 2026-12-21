@@ -315,6 +315,7 @@ class MainActivity : KairoActivity() {
 
     val widgetFlow = WidgetFlow(this)
     val iconViews = ArrayList<IconView>()
+    val iconMotion = com.n4ssd.kairolauncher.home.IconMotion(this)
     /** Gets the gallery picker's image for the open edit dialog, which a restart closes (see [restarted]). */
     private var onPickedImage: ((Uri) -> Unit)? = null
     /**
@@ -1430,6 +1431,7 @@ class MainActivity : KairoActivity() {
     override fun onResume() {
         super.onResume()
         resumed = true
+        iconMotion.start()
         chrome.backHome()
         endCircle()
         // A copy opened from another launcher before Kairo became the default one.
@@ -1493,6 +1495,7 @@ class MainActivity : KairoActivity() {
     override fun onPause() {
         super.onPause()
         resumed = false
+        iconMotion.stop()
         setClockHidden(false)
         depth.watchWallpaper(false)
         cutTouch()
@@ -2011,6 +2014,7 @@ class MainActivity : KairoActivity() {
         views.clear()
         viewItems.clear()
         iconViews.clear()
+        iconMotion.refresh()
         val home = style("")
         val dockStyle = style("dock")
         val badge = badgeStyle()
@@ -2043,6 +2047,7 @@ class MainActivity : KairoActivity() {
         folderFx.settle()
         refreshOverlay()
         chrome.reconcile()
+        if (resumed) iconMotion.start()
     }
 
     /**
@@ -2058,7 +2063,8 @@ class MainActivity : KairoActivity() {
             item.folder ->
                 item.label to
                     ((if (item.icon == "first") item.children.firstOrNull()?.let { resolve(it)?.second }
-                    else icons.custom(item.icon)) ?: folderIcon(item.children))
+                    else icons.custom(item.icon))
+                        ?: folderIcon(item.children, item.label, item.icon.removePrefix("bubble:").takeIf { item.icon.startsWith("bubble:") } ?: ""))
             // The settings shortcut wears the app icon, so it takes the app's short name; "Launcher settings" didn't
             // fit.
             item.isAction ->
@@ -2114,7 +2120,10 @@ class MainActivity : KairoActivity() {
             else repo.badgeKey(item.pkg, item.user)
         return IconView(this, label, icon, style, badge, key).apply {
             contentDescription = label.ifEmpty { if (item.folder) getString(R.string.folder) else label }
-            setOnClickListener { open(item, it) }
+            setOnClickListener {
+                iconMotion.touched(this)
+                open(item, it)
+            }
             onSwipe =
                 when {
                     item.folder && folderSwipeOpens(item.swipe, looks.on("folderSwipe")) -> {
@@ -2143,6 +2152,7 @@ class MainActivity : KairoActivity() {
                     }
                     else -> null
                 }
+            iconMotion.attach(this, item.folder)
             iconViews += this
         }
     }

@@ -51,6 +51,26 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
 
+/** The page's colour: the theme's surface, tinted by the time of day when "Follow the time of day" is on. */
+fun MainActivity.nowSurface(): Int {
+    if (!looks.on("nowTime")) return m3.surface
+    val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+    val (tone, amount) =
+        when (hour) {
+            in 5..10 -> 0xFFFFB074.toInt() to 0.10f // morning: warm
+            in 11..16 -> 0xFF7FB8FF.toInt() to 0.05f // day: clear
+            in 17..20 -> 0xFFD2689B.toInt() to 0.12f // evening: dusk
+            else -> 0xFF10204A.toInt() to 0.30f // night: deep blue
+        }
+    fun mix(x: Int, y: Int) = (x + (y - x) * amount).toInt()
+    val base = m3.surface
+    return android.graphics.Color.rgb(
+        mix(android.graphics.Color.red(base), android.graphics.Color.red(tone)),
+        mix(android.graphics.Color.green(base), android.graphics.Color.green(tone)),
+        mix(android.graphics.Color.blue(base), android.graphics.Color.blue(tone)),
+    )
+}
+
 // The Now page: feed cards that work offline (date, media controls, calendar, contacts, frequent apps).
 // Weather, news and Google Discover need the network and aren't here.
 
@@ -841,7 +861,7 @@ private fun MainActivity.buildNow(): NowPanel {
 
     return NowPanel(this, m3).apply {
         // As opaque as "Background opacity" says (80% by default): a little of home shows through, like glass.
-        setBackgroundColor(m3.surface and 0xFFFFFF or ((255 * looks.int("nowAlpha") / 100) shl 24))
+        setBackgroundColor(nowSurface() and 0xFFFFFF or ((255 * looks.int("nowAlpha") / 100) shl 24))
         isClickable = true
         // Clipped below the status bar, so the big clock doesn't scroll up under its icons.
         addView(

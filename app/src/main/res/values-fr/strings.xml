@@ -1393,4 +1393,39 @@
     <string name="greeting_day">Bonjour</string>
     <string name="greeting_evening">Bonsoir</string>
     <string name="nowTitle_default">Par défaut : %1$s</string>
+
+    <!-- Bulles générées, animations d’icônes, widgets populaires, page Maintenant selon l’heure -->
+    <string name="widgets_popular">Populaires</string>
+    <string name="set_widgetPopular">Rangée de widgets populaires</string>
+    <string name="set_widgetPopular_info">Affiche en haut de la liste les widgets de tes applis les plus utilisées</string>
+    <string name="sec_folder_bubbles">Bulles générées</string>
+    <string name="set_bubbleStyle">Style des bulles</string>
+    <string name="bubble_off">Normal</string>
+    <string name="bubble_gradient">Dégradé et symbole</string>
+    <string name="bubble_glass">Verre</string>
+    <string name="bubble_neon">Néon</string>
+    <string name="bubble_mosaic">Mosaïque</string>
+    <string name="bubble_pearl">Perle 3D</string>
+    <string name="set_bubbleColors">Couleurs des bulles</string>
+    <string name="bubbleColors_auto">Celles des applis du dossier</string>
+    <string name="bubbleColors_wallpaper">Celles du fond d’écran</string>
+    <string name="bubbleColors_accent">Couleur d’accent</string>
+    <string name="bubble_pick">Style de la bulle</string>
+    <string name="bubble_follow">Comme dans les réglages</string>
+    <string name="sec_icon_anim">Animations des icônes</string>
+    <string name="set_iconAnim">Icônes en mouvement</string>
+    <string name="iconAnim_breathe">Respiration</string>
+    <string name="iconAnim_float">Flottement</string>
+    <string name="iconAnim_glow">Lueur</string>
+    <string name="iconAnim_tilt">Inclinaison 3D</string>
+    <string name="set_iconAnimTarget">Icônes animées</string>
+    <string name="iconAnimTarget_all">Applis et dossiers</string>
+    <string name="iconAnimTarget_apps">Applis seulement</string>
+    <string name="iconAnimTarget_folders">Dossiers seulement</string>
+    <string name="set_iconAnimPower">Intensité de l’animation</string>
+    <string name="set_touchAnim">Au toucher</string>
+    <string name="touchAnim_bounce">Rebond</string>
+    <string name="touchAnim_ripple">Onde</string>
+    <string name="set_nowTime">Suivre l’heure de la journée</string>
+    <string name="set_nowTime_info">La teinte de la page change du matin à la nuit</string>
 </resources>

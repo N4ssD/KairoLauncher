@@ -51,7 +51,8 @@
             "glanceStyle",
             "widgetRadius",
             "widgetPadding",
-            "widgetOverlap"
+            "widgetOverlap",
+            "widgetPopular"
           ],
           "title": "Widgets & clock"
         },
@@ -230,6 +231,13 @@
             "folderLabelColor"
           ],
           "title": "Layout"
+        },
+        {
+          "keys": [
+            "bubbleStyle",
+            "bubbleColors"
+          ],
+          "title": "Generated bubbles"
         }
       ],
       "group": "Folders"
@@ -281,6 +289,15 @@
             "undoBar"
           ],
           "title": "Menus & popups"
+        },
+        {
+          "keys": [
+            "iconAnim",
+            "iconAnimTarget",
+            "iconAnimPower",
+            "touchAnim"
+          ],
+          "title": "Icon animations"
         }
       ],
       "group": "Look & feel"
@@ -313,7 +330,8 @@
             "nowMedia",
             "nowCalendar",
             "nowContacts",
-            "nowApps"
+            "nowApps",
+            "nowTime"
           ],
           "title": ""
         }
@@ -5817,6 +5835,162 @@
             "90",
             "100"
           ]
+        },
+        "bubbleStyle": {
+          "default": "off",
+          "x-names": {
+            "off": "Normal",
+            "gradient": "Gradient and symbol",
+            "glass": "Glass",
+            "neon": "Neon",
+            "mosaic": "Mosaic",
+            "pearl": "3D pearl"
+          },
+          "description": "Folders. Values: off (Normal), gradient (Gradient and symbol), glass (Glass), neon (Neon), mosaic (Mosaic), pearl (3D pearl).",
+          "title": "Bubble style",
+          "enum": [
+            "off",
+            "gradient",
+            "glass",
+            "neon",
+            "mosaic",
+            "pearl"
+          ]
+        },
+        "bubbleColors": {
+          "default": "auto",
+          "x-names": {
+            "auto": "From the folder’s apps",
+            "wallpaper": "From the wallpaper",
+            "accent": "Accent colour"
+          },
+          "description": "Folders. Values: auto (From the folder’s apps), wallpaper (From the wallpaper), accent (Accent colour).",
+          "title": "Bubble colours",
+          "enum": [
+            "auto",
+            "wallpaper",
+            "accent"
+          ]
+        },
+        "iconAnim": {
+          "default": "off",
+          "x-names": {
+            "off": "Off",
+            "breathe": "Breathing",
+            "float": "Floating",
+            "glow": "Glow",
+            "tilt": "3D tilt"
+          },
+          "description": "Look & feel. Values: off (Off), breathe (Breathing), float (Floating), glow (Glow), tilt (3D tilt).",
+          "title": "Icons in motion",
+          "enum": [
+            "off",
+            "breathe",
+            "float",
+            "glow",
+            "tilt"
+          ]
+        },
+        "iconAnimTarget": {
+          "default": "all",
+          "x-names": {
+            "all": "Apps and folders",
+            "apps": "Apps only",
+            "folders": "Folders only"
+          },
+          "description": "Look & feel. Values: all (Apps and folders), apps (Apps only), folders (Folders only).",
+          "title": "Animated icons",
+          "enum": [
+            "all",
+            "apps",
+            "folders"
+          ]
+        },
+        "iconAnimPower": {
+          "default": "50",
+          "x-names": {
+            "0": "0%",
+            "10": "10%",
+            "20": "20%",
+            "30": "30%",
+            "40": "40%",
+            "50": "50%",
+            "60": "60%",
+            "70": "70%",
+            "80": "80%",
+            "90": "90%",
+            "100": "100%"
+          },
+          "description": "Look & feel.",
+          "title": "Animation strength",
+          "enum": [
+            "0",
+            "10",
+            "20",
+            "30",
+            "40",
+            "50",
+            "60",
+            "70",
+            "80",
+            "90",
+            "100"
+          ]
+        },
+        "touchAnim": {
+          "default": "off",
+          "x-names": {
+            "off": "Off",
+            "bounce": "Bounce",
+            "ripple": "Ripple"
+          },
+          "description": "Look & feel. Values: off (Off), bounce (Bounce), ripple (Ripple).",
+          "title": "When touched",
+          "enum": [
+            "off",
+            "bounce",
+            "ripple"
+          ]
+        },
+        "nowTime": {
+          "default": "off",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Now page. Values: on (On), off (Off).",
+          "title": "Follow the time of day"
+        },
+        "widgetPopular": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Home screen. Values: on (On), off (Off).",
+          "title": "Popular widgets row"
         }
       }
     },
@@ -6030,7 +6204,7 @@
           }
         },
         "settings": {
-          "description": "The settings the inner screen has its own value of (cols, rows, subgrid, iconSize, pageMargin, labelSize, dockCols, dockPages, dockIconSize, dockPos).",
+          "description": "The settings the inner screen has its own value of (cols, rows, subgrid, iconSize, pageMargin, labelSize, dockCols, dockPages, dockIconSize, dockPos, shape, iconShadow, labelShadow, folderBg, bubbleStyle, bubbleColors, iconAnim, iconAnimTarget, iconAnimPower, touchAnim).",
           "type": "object",
           "additionalProperties": {
             "type": "string"

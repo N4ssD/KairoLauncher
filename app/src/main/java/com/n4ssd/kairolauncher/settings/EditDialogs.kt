@@ -10,6 +10,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.n4ssd.kairolauncher.IconGridActivity
 import com.n4ssd.kairolauncher.MainActivity
+import com.n4ssd.kairolauncher.home.BUBBLE_STYLES
 import com.n4ssd.kairolauncher.R
 import com.n4ssd.kairolauncher.icons.iconPacks
 import com.n4ssd.kairolauncher.icons.imageIcon
@@ -351,10 +352,15 @@ fun MainActivity.pickIcon(
     onPicked: (String) -> Unit,
 ) {
     val packs = iconPacks(this)
-    val firstApp = if (folder) 1 else 0
+    val firstApp = if (folder) 2 else 0
     val rows =
         listOf(symbol("refresh") to default) +
-            (if (folder) listOf(symbol("folder") to getString(R.string.icon_first_app)) else emptyList()) +
+            (if (folder)
+                listOf(
+                    symbol("folder") to getString(R.string.icon_first_app),
+                    symbol("palette") to getString(R.string.bubble_pick),
+                )
+            else emptyList()) +
             packs.map { (pkg, name) ->
                 runCatching { packageManager.getApplicationIcon(pkg) }.getOrNull() to
                     getString(R.string.icon_from_pack, name)
@@ -365,11 +371,30 @@ fun MainActivity.pickIcon(
         when {
             i == 0 -> onPicked("")
             folder && i == 1 -> onPicked("first")
+            folder && i == 2 -> pickBubbleStyle(onPicked)
             i <= packs.size + firstApp -> pickPackIcon(packs[i - 1 - firstApp].first, onPicked)
             i == packs.size + 1 + firstApp ->
                 pickApp(getString(R.string.icon_from_app)) { onPicked("app:${it.pkg}/${it.cls}") }
             else -> pickImage { onPicked("uri:$it") }
         }
+    }
+}
+
+/** A folder's own bubble style: the settings' one, the usual folder icon, or one of the generated bubbles. */
+private fun MainActivity.pickBubbleStyle(onPicked: (String) -> Unit) {
+    val values = listOf("") + listOf("off") + BUBBLE_STYLES
+    val names =
+        listOf(
+            getString(R.string.bubble_follow),
+            getString(R.string.bubble_off),
+            getString(R.string.bubble_gradient),
+            getString(R.string.bubble_glass),
+            getString(R.string.bubble_neon),
+            getString(R.string.bubble_mosaic),
+            getString(R.string.bubble_pearl),
+        )
+    pickList(getString(R.string.bubble_pick), names.map { null to it }) { i ->
+        onPicked(if (values[i].isEmpty()) "" else "bubble:${values[i]}")
     }
 }
 

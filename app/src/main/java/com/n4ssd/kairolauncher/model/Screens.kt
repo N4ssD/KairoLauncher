@@ -45,6 +45,17 @@ val SCREEN_KEYS =
         "dockCols",
         "dockPages",
         "dockIconSize",
+        // The look too, so the cover can stay plain and the inner screen lively: each starts from the cover's value.
+        "shape",
+        "iconShadow",
+        "labelShadow",
+        "folderBg",
+        "bubbleStyle",
+        "bubbleColors",
+        "iconAnim",
+        "iconAnimTarget",
+        "iconAnimPower",
+        "touchAnim",
     )
 
 /**

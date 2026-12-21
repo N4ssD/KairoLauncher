@@ -422,6 +422,7 @@ val LOOKS =
             listOf(R.string.labelLines_1, R.string.labelLines_2),
         ),
         onOff(HOME, "labelShadow", R.string.set_labelShadow, true),
+        onOff(HOME, "widgetPopular", R.string.set_widgetPopular, true, R.string.set_widgetPopular_info),
         Choice(HOME, "scrollEffect", R.string.set_scrollEffect, "simple", EFFECTS, EFFECT_NAMES),
         Choice(
             HOME,
@@ -728,6 +729,30 @@ val LOOKS =
         onOff(SEARCH_GROUP, "hiddenSearch", R.string.set_hiddenSearch, false, R.string.set_hiddenSearch_info),
         Choice(FOLDERS, "folderPreview", R.string.set_folderPreview, "grid", PREVIEWS, PREVIEW_NAMES),
         Choice(FOLDERS, "folderBg", R.string.set_folderBg, "icon", FOLDER_BGS, FOLDER_BG_NAMES),
+        // Folder bubbles drawn by Kairo from the folder's apps (home/BubbleArt.kt); a folder's own picture still wins.
+        Choice(
+            FOLDERS,
+            "bubbleStyle",
+            R.string.set_bubbleStyle,
+            "off",
+            listOf("off", "gradient", "glass", "neon", "mosaic", "pearl"),
+            listOf(
+                R.string.bubble_off,
+                R.string.bubble_gradient,
+                R.string.bubble_glass,
+                R.string.bubble_neon,
+                R.string.bubble_mosaic,
+                R.string.bubble_pearl,
+            ),
+        ),
+        Choice(
+            FOLDERS,
+            "bubbleColors",
+            R.string.set_bubbleColors,
+            "auto",
+            listOf("auto", "wallpaper", "accent"),
+            listOf(R.string.bubbleColors_auto, R.string.bubbleColors_wallpaper, R.string.bubbleColors_accent),
+        ),
         Choice(
             FOLDERS,
             "folderIconColor",
@@ -848,6 +873,38 @@ val LOOKS =
             listOf("off", "held", "on"),
             listOf(R.string.off, R.string.wiggle_held, R.string.wiggle_all),
         ),
+        // Optional life in the icons, all off by default (home/IconMotion.kt).
+        Choice(
+            LOOK,
+            "iconAnim",
+            R.string.set_iconAnim,
+            "off",
+            listOf("off", "breathe", "float", "glow", "tilt"),
+            listOf(
+                R.string.off,
+                R.string.iconAnim_breathe,
+                R.string.iconAnim_float,
+                R.string.iconAnim_glow,
+                R.string.iconAnim_tilt,
+            ),
+        ),
+        Choice(
+            LOOK,
+            "iconAnimTarget",
+            R.string.set_iconAnimTarget,
+            "all",
+            listOf("all", "apps", "folders"),
+            listOf(R.string.iconAnimTarget_all, R.string.iconAnimTarget_apps, R.string.iconAnimTarget_folders),
+        ),
+        percent(LOOK, "iconAnimPower", R.string.set_iconAnimPower, "50"),
+        Choice(
+            LOOK,
+            "touchAnim",
+            R.string.set_touchAnim,
+            "off",
+            listOf("off", "bounce", "ripple"),
+            listOf(R.string.off, R.string.touchAnim_bounce, R.string.touchAnim_ripple),
+        ),
         Choice(
             LOOK,
             "launchAnim",
@@ -963,6 +1020,7 @@ val LOOKS =
             listOf(R.string.nowStyle_plain, R.string.nowStyle_cards),
         ),
         percent(NOW, "nowAlpha", R.string.set_nowAlpha, "80"),
+        onOff(NOW, "nowTime", R.string.set_nowTime, false, R.string.set_nowTime_info),
         onOff(NOW, "nowClock", R.string.set_nowClock, true),
         onOff(NOW, "nowMedia", R.string.set_nowMedia, true, R.string.set_nowMedia_info),
         onOff(NOW, "nowCalendar", R.string.set_nowCalendar, false, R.string.set_nowCalendar_info),
@@ -1040,6 +1098,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                 R.string.sec_widgets_status to
                     listOf(
                         "widgetRadius+widgetPadding+widgetOverlap",
+                        "widgetPopular",
                         "glanceStyle",
                         "statusBar+darkStatusIcons+hideClock",
                     ),
@@ -1085,6 +1144,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                         "folderIconSize+folderNames+folderLabelSize+folderLabelFont+folderLabelColor",
                     ),
                 R.string.sec_folder_interaction to listOf("folderSwipe"),
+                R.string.sec_folder_bubbles to listOf("bubbleStyle", "bubbleColors"),
             ),
         SEARCH_GROUP to
             listOf(
@@ -1105,13 +1165,14 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                     listOf("iconPack+themedIcons+autogen", "shape+reshape+normalize+iconShadow+legacyIcons"),
                 R.string.sec_colors_night to listOf("accent", "@colors", "nightMode+nightStart+nightEnd"),
                 R.string.sec_motion_blur to listOf("launchAnim", "wiggle", "blur"),
+                R.string.sec_icon_anim to listOf("iconAnim", "iconAnimTarget", "iconAnimPower", "touchAnim"),
                 R.string.sec_popups to
                     listOf("popupShortcuts", "popupNotifications", "popupStyle", "popupItems", "dragZoom", "undoBar"),
             ),
         NOW to
             listOf(
                 R.string.sec_general to listOf("nowPage", "@colors"),
-                R.string.sec_now_look to listOf("nowStyle", "nowAlpha", "@nowTitle"),
+                R.string.sec_now_look to listOf("nowStyle", "nowAlpha", "nowTime", "@nowTitle"),
                 R.string.sec_cards to
                     listOf("nowClock", "nowMedia", "nowCalendar", "nowContacts", "nowApps", "@nowCards"),
             ),
