@@ -89,6 +89,7 @@ import com.n4ssd.kairolauncher.settings.folderGridRow
 import com.n4ssd.kairolauncher.settings.folderIconRow
 import com.n4ssd.kairolauncher.settings.folderLabelsRow
 import com.n4ssd.kairolauncher.settings.pickColor
+import com.n4ssd.kairolauncher.ui.attachStickyStage
 import com.n4ssd.kairolauncher.ui.rounded
 import com.n4ssd.kairolauncher.settings.folderWindowRow
 import com.n4ssd.kairolauncher.settings.foldersLink
@@ -530,6 +531,8 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
         ScrollView(this).apply {
             isVerticalScrollBarEnabled = false
             addView(container, android.widget.FrameLayout.LayoutParams(-1, -2, Gravity.CENTER_HORIZONTAL))
+            // A page's live preview (the badges') has the pin button too: it stays under the bar, or scrolls with the page.
+            attachStickyStage(this)
         }
     val title =
         text(

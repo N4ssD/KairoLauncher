@@ -5,6 +5,10 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.4.1
+- Le bouton d'épingle de l'aperçu de la page « Badges » fonctionne : épinglé, l'aperçu reste sous la barre du haut
+  pendant que la page défile.
+
 ## 1.4.0
 - Bouton d'épingle en haut à droite de chaque aperçu en direct (fenêtres de réglages, menu « Icône », éditeur de couleur
   en portrait) : épinglé, l'aperçu reste en haut pendant que les choix défilent ; sinon il défile avec eux, en
