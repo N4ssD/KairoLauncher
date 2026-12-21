@@ -30,6 +30,8 @@ import com.n4ssd.kairolauncher.ui.pressable
 import com.n4ssd.kairolauncher.ui.readAsSwitch
 import com.n4ssd.kairolauncher.ui.rounded
 import com.n4ssd.kairolauncher.ui.symbol
+import com.n4ssd.kairolauncher.ui.text
+import com.n4ssd.kairolauncher.ui.tonalButton
 import org.json.JSONObject
 
 // Editing one item or app: its label, icon, swipe actions, night icon and badge, and the icon pickers.
@@ -101,7 +103,7 @@ fun MainActivity.editDialog(
         show()
         reshapeRow()
     }
-    iconView.setOnClickListener { pickIcon(folder, onPicked = onIconPicked) }
+    iconView.setOnClickListener { pickIcon(folder, preview = preview, current = iconV, onPicked = onIconPicked) }
     box.addView(
         LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
@@ -161,7 +163,7 @@ fun MainActivity.editDialog(
                                 }
                             },
                 ) {
-                    pickIcon(folder, getString(R.string.night_icon_same_option), onNightPicked)
+                    pickIcon(folder, getString(R.string.night_icon_same_option), preview, nightV, onNightPicked)
                 },
             )
         // Only while badges are on, as there is nothing to hide otherwise.
@@ -361,57 +363,165 @@ fun MainActivity.updateAppCustom(app: App, label: String? = null, icon: String? 
     render()
 }
 
-/** [default] names the first choice, which picks "". */
+/**
+ * The icon picker, one sheet: a live [preview] of what is picked up top (when the caller can draw one), tabs (the
+ * bubble styles for a folder, the installed icon packs, your own images), the default icon, and Done. [current] is the
+ * value now. [default] names the first choice, which picks "". A pack, an app or an image opens its own picker and
+ * ends this sheet there.
+ */
 fun MainActivity.pickIcon(
     folder: Boolean = false,
     default: String = getString(R.string.icon_default_option),
+    preview: ((String) -> Drawable?)? = null,
+    current: String = "",
     onPicked: (String) -> Unit,
 ) {
     val packs = iconPacks(this)
-    val firstApp = if (folder) 2 else 0
-    val rows =
-        listOf(symbol("refresh") to default) +
-            (if (folder)
-                listOf(
-                    symbol("folder") to getString(R.string.icon_first_app),
-                    symbol("palette") to getString(R.string.bubble_pick),
-                )
-            else emptyList()) +
-            packs.map { (pkg, name) ->
-                runCatching { packageManager.getApplicationIcon(pkg) }.getOrNull() to
-                    getString(R.string.icon_from_pack, name)
-            } +
-            (symbol("apps") to getString(R.string.icon_from_app)) +
-            (symbol("image") to getString(R.string.icon_from_gallery))
-    pickList(getString(R.string.icon), rows) { i ->
-        when {
-            i == 0 -> onPicked("")
-            folder && i == 1 -> onPicked("first")
-            folder && i == 2 -> pickBubbleStyle(onPicked)
-            i <= packs.size + firstApp -> pickPackIcon(packs[i - 1 - firstApp].first, onPicked)
-            i == packs.size + 1 + firstApp ->
-                pickApp(getString(R.string.icon_from_app)) { onPicked("app:${it.pkg}/${it.cls}") }
-            else -> pickImage { onPicked("uri:$it") }
+    var pending = current
+    val dialogRef = arrayOfNulls<android.app.Dialog>(1)
+    val pad = (20 * dp).toInt()
+    val root = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(pad, (8 * dp).toInt(), pad, (8 * dp).toInt())
+    }
+    // Header: the live preview and the title.
+    val big =
+        ImageView(this).apply {
+            val p = (10 * dp).toInt()
+            setPadding(p, p, p, p)
+            background = rounded(m3.surfaceHighest, 26 * dp)
         }
+    fun showPreview() {
+        preview?.let { big.setImageDrawable(it(pending)) }
     }
-}
-
-/** A folder's own bubble style: the settings' one, the usual folder icon, or one of the generated bubbles. */
-private fun MainActivity.pickBubbleStyle(onPicked: (String) -> Unit) {
-    val values = listOf("") + listOf("off") + BUBBLE_STYLES
-    val names =
-        listOf(
-            getString(R.string.bubble_follow),
-            getString(R.string.bubble_off),
-            getString(R.string.bubble_gradient),
-            getString(R.string.bubble_glass),
-            getString(R.string.bubble_neon),
-            getString(R.string.bubble_mosaic),
-            getString(R.string.bubble_pearl),
+    showPreview()
+    root.addView(
+        LinearLayout(this).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            if (preview != null)
+                addView(big, LinearLayout.LayoutParams((88 * dp).toInt(), (88 * dp).toInt()).apply { marginEnd = (16 * dp).toInt() })
+            addView(
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(text(getString(R.string.icon), 24f))
+                    if (preview != null) addView(text(getString(R.string.icon_picker_hint), 14f, m3.onSurfaceVariant))
+                },
+            )
+        },
+    )
+    val body = android.widget.FrameLayout(this)
+    val tabNames = (if (folder) listOf(getString(R.string.icon_tab_bubbles)) else emptyList()) + listOf(getString(R.string.icon_tab_packs), getString(R.string.icon_tab_mine))
+    val tabRow = LinearLayout(this).apply {
+        background = rounded(m3.well, 14 * dp)
+        val q = (4 * dp).toInt()
+        setPadding(q, q, q, q)
+    }
+    fun endAnd(then: () -> Unit) {
+        dialogRef[0]?.dismiss()
+        then()
+    }
+    fun tile(label: String, value: String?, drawable: Drawable?, selected: Boolean, click: () -> Unit): View =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            val q = (8 * dp).toInt()
+            setPadding(q, q, q, q)
+            background = pressable(rounded(if (selected) m3.primaryContainer else m3.surfaceHighest, 18 * dp), 18 * dp)
+            addView(ImageView(context).apply { setImageDrawable(drawable) }, LinearLayout.LayoutParams((56 * dp).toInt(), (56 * dp).toInt()))
+            addView(text(label, 11f, if (selected) m3.onPrimaryContainer else m3.onSurface).apply { gravity = Gravity.CENTER; maxLines = 2 })
+            setOnClickListener { click() }
+        }
+    fun grid(tiles: List<View>): View =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            tiles.chunked(4).forEach { line ->
+                addView(
+                    LinearLayout(context).apply {
+                        line.forEach { addView(it, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins((4 * dp).toInt(), (4 * dp).toInt(), (4 * dp).toInt(), (4 * dp).toInt()) }) }
+                        repeat(4 - line.size) { addView(View(context), LinearLayout.LayoutParams(0, 0, 1f)) }
+                    },
+                )
+            }
+        }
+    lateinit var showTab: (Int) -> Unit
+    fun bubbles(): View {
+        val styleNames =
+            listOf(R.string.bubble_gradient, R.string.bubble_glass, R.string.bubble_neon, R.string.bubble_mosaic, R.string.bubble_pearl)
+        val entries =
+            listOf("first" to getString(R.string.icon_first_app), "" to getString(R.string.bubble_follow), "bubble:off" to getString(R.string.bubble_off)) +
+                BUBBLE_STYLES.mapIndexed { i, st -> "bubble:$st" to getString(styleNames[i]) }
+        return grid(
+            entries.map { (v, label) ->
+                tile(label, v, preview?.invoke(v), pending == v) {
+                    pending = v
+                    showPreview()
+                    showTab(0)
+                }
+            },
         )
-    pickList(getString(R.string.bubble_pick), names.map { null to it }) { i ->
-        onPicked(if (values[i].isEmpty()) "" else "bubble:${values[i]}")
     }
+    fun packsView(): View =
+        if (packs.isEmpty()) text(getString(R.string.icon_no_packs), 14f, m3.onSurfaceVariant).apply { setPadding(0, pad / 2, 0, pad / 2) }
+        else
+            grid(
+                packs.map { (pkg, name) ->
+                    tile(name, null, runCatching { packageManager.getApplicationIcon(pkg) }.getOrNull(), false) {
+                        endAnd { pickPackIcon(pkg, onPicked) }
+                    }
+                },
+            )
+    fun mine(): View =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(listItem(symbol("apps"), getString(R.string.icon_from_app), null) {
+                endAnd { pickApp(getString(R.string.icon_from_app)) { onPicked("app:${it.pkg}/${it.cls}") } }
+            })
+            addView(listItem(symbol("image"), getString(R.string.icon_from_gallery), null) {
+                endAnd { pickImage { onPicked("uri:$it") } }
+            })
+        }
+    showTab = { i ->
+        tabRow.removeAllViews()
+        tabNames.forEachIndexed { k, label ->
+            tabRow.addView(
+                text(label, 14f, if (k == i) m3.onSurface else m3.onSurfaceVariant, medium = k == i).apply {
+                    gravity = Gravity.CENTER
+                    minimumHeight = (44 * dp).toInt()
+                    background = pressable(if (k == i) rounded(m3.raised, 11 * dp) else null, 11 * dp)
+                    setOnClickListener { showTab(k) }
+                },
+                LinearLayout.LayoutParams(0, -2, 1f),
+            )
+        }
+        body.removeAllViews()
+        val which = if (folder) i else i + 1
+        body.addView(
+            when (which) {
+                0 -> bubbles()
+                1 -> packsView()
+                else -> mine()
+            },
+        )
+    }
+    showTab(0)
+    root.addView(tabRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (16 * dp).toInt(); bottomMargin = (8 * dp).toInt() })
+    root.addView(body)
+    root.addView(
+        listItem(symbol("refresh"), default, null) {
+            pending = ""
+            showPreview()
+            showTab(0)
+        },
+    )
+    root.addView(
+        LinearLayout(this).apply {
+            gravity = Gravity.END
+            addView(tonalButton(getString(R.string.done)) {
+                endAnd { if (pending != current) onPicked(pending) }
+            })
+        },
+    )
+    dialogRef[0] = sheet().setView(ScrollView(this).apply { addView(root) }).show()
 }
 
 /** Opens [pkg]'s icon grid; [onPicked] gets the icon chosen there. */

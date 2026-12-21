@@ -1511,4 +1511,9 @@
     <string name="popupAppear_reveal">Classic reveal</string>
     <string name="set_popupEdit">Editor in the menu</string>
     <string name="set_popupEdit_info">Edit unfolds the name and icon inside the menu, without another window</string>
+    <string name="icon_tab_bubbles">Bubbles</string>
+    <string name="icon_tab_packs">Packs</string>
+    <string name="icon_tab_mine">My images</string>
+    <string name="icon_picker_hint">The preview changes as you choose</string>
+    <string name="icon_no_packs">No icon pack installed</string>
 </resources>

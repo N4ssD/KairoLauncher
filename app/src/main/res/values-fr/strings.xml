@@ -1491,4 +1491,9 @@
     <string name="popupAppear_reveal">Révélation classique</string>
     <string name="set_popupEdit">Éditeur dans le menu</string>
     <string name="set_popupEdit_info">« Modifier » déplie le nom et l’icône dans le menu, sans changer de fenêtre</string>
+    <string name="icon_tab_bubbles">Bulles</string>
+    <string name="icon_tab_packs">Packs</string>
+    <string name="icon_tab_mine">Mes images</string>
+    <string name="icon_picker_hint">L’aperçu change quand tu choisis</string>
+    <string name="icon_no_packs">Aucun pack d’icônes installé</string>
 </resources>
