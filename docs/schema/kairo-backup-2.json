@@ -211,6 +211,7 @@
         {
           "keys": [
             "folderPreview",
+            "folderGlass",
             "folderBg",
             "folderIconColor",
             "folderClip",
