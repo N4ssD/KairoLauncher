@@ -45,7 +45,6 @@ import com.n4ssd.kairolauncher.ui.iconButton
 import com.n4ssd.kairolauncher.ui.luminance
 import com.n4ssd.kairolauncher.ui.onHold
 import com.n4ssd.kairolauncher.ui.rounded
-import com.n4ssd.kairolauncher.ui.semBlur
 import com.n4ssd.kairolauncher.ui.softInk
 import com.n4ssd.kairolauncher.ui.tick
 import com.n4ssd.kairolauncher.ui.withAlpha
@@ -1614,8 +1613,8 @@ fun MainActivity.openFolderWindow(
             refresh,
             coversTop = full,
             // Samsung's blur can't follow the window into the root's overlay layer and takes the whole glass with it
-            // (the card vanished at once): it is taken off here, in the window, and the plain veil fades at the end.
-            prepareExit = { if (!full) card.semBlur(0, 0, 0f) },
+            // (the card vanished at once): the window closes where it is, and its glass goes with it at the end.
+            exitInRoot = !full,
         ) {
             stay()
             stopShuffle()
