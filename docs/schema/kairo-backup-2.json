@@ -296,7 +296,8 @@
             "dragZoom",
             "dropSettle",
             "wiggle",
-            "blur"
+            "blur",
+            "smoothHz"
           ],
           "title": "Visual effects"
         },
@@ -3202,7 +3203,7 @@
               "type": "boolean"
             }
           ],
-          "description": "Visual effects. Values: on (On), off (Off).",
+          "description": "Look & feel. Values: on (On), off (Off).",
           "title": "Icons settle with a small bounce"
         },
         "smoothHz": {
@@ -3222,7 +3223,7 @@
               "type": "boolean"
             }
           ],
-          "description": "Visual effects. Values: on (On), off (Off).",
+          "description": "Look & feel. Values: on (On), off (Off).",
           "title": "Maximum smoothness"
         },
         "g_rotateCw": {
