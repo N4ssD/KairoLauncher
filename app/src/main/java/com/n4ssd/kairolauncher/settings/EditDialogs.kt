@@ -12,7 +12,6 @@ import android.widget.TextView
 import com.n4ssd.kairolauncher.IconGridActivity
 import com.n4ssd.kairolauncher.MainActivity
 import com.n4ssd.kairolauncher.home.BUBBLE_STYLES
-import com.n4ssd.kairolauncher.home.APP_EFFECTS
 import com.n4ssd.kairolauncher.home.bubbleSpec
 import com.n4ssd.kairolauncher.model.choiceOf
 import com.n4ssd.kairolauncher.R
@@ -51,8 +50,7 @@ data class ItemEdit(
     val swipeDown: String? = null,
     val nightIcon: String? = null,
     val badge: Boolean? = null,
-    /** An app's own icon animation ("" follows the setting) and opening animation; null: no row, not an app. */
-    val anim: String? = null,
+    /** An app's own opening animation ("" follows the setting); null: no row, not an app. */
     val openAnim: String? = null,
 )
 
@@ -126,7 +124,6 @@ fun MainActivity.editBody(
     var swipeDownV = edit.swipeDown ?: ""
     var nightV = edit.nightIcon ?: ""
     var badgeV = edit.badge ?: true
-    var animV = edit.anim ?: ""
     var openV = edit.openAnim ?: ""
     val head = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     val name = field(edit.label, defaultLabel.ifEmpty { getString(R.string.label) })
@@ -176,9 +173,6 @@ fun MainActivity.editBody(
     head.addView(reshapeBox)
     val rows = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     lateinit var onNightPicked: (String) -> Unit
-    fun effectNames() =
-        listOf(getString(R.string.app_anim_follow), getString(R.string.app_anim_off)) +
-            APP_EFFECTS.map { v -> choiceOf("iconAnim")!!.let { c -> getString(c.names[c.values.indexOf(v)]) } }
     fun fillRows() {
         rows.removeAllViews()
         if (edit.swipe != null) {
@@ -252,24 +246,7 @@ fun MainActivity.editBody(
                     },
                 )
         }
-        // An app's own effects: its icon's animation, and how it opens.
-        if (edit.anim != null) {
-            val values = listOf("", "off") + APP_EFFECTS
-            val names = effectNames()
-            rows.addView(
-                listItem(symbol("sparkle"), getString(R.string.app_icon_anim), names[if (animV == "on") 0 else values.indexOf(animV).coerceAtLeast(0)]) {
-                    sheet()
-                        .setTitle(R.string.app_icon_anim)
-                        .setSingleChoiceItems(names.toTypedArray(), if (animV == "on") 0 else values.indexOf(animV).coerceAtLeast(0)) { d, j ->
-                            d.dismiss()
-                            animV = values[j]
-                            fillRows()
-                        }
-                        .setNegativeButton(R.string.cancel, null)
-                        .show()
-                },
-            )
-        }
+        // An app's own opening animation.
         if (edit.openAnim != null) {
             val c = choiceOf("launchAnim")!!
             val values = listOf("") + c.values
@@ -306,7 +283,6 @@ fun MainActivity.editBody(
                 swipeDownV.takeIf { edit.swipeDown != null },
                 nightV.takeIf { edit.nightIcon != null },
                 badgeV.takeIf { edit.badge != null },
-                animV.takeIf { edit.anim != null },
                 openV.takeIf { edit.openAnim != null },
             )
         },
@@ -314,7 +290,6 @@ fun MainActivity.editBody(
             name.setText("")
             iconV = defaultIcon
             nightV = ""
-            animV = if (edit.anim != null) "" else animV
             openV = if (edit.openAnim != null) "" else openV
             show()
             reshapeRow()
@@ -343,21 +318,15 @@ private fun MainActivity.iconSource(icon: String): String =
 private fun MainActivity.badgeOn(key: String) =
     synchronized(repo.customs) { repo.customs.optJSONObject(key)?.optBoolean("badge", true) != false }
 
-private fun MainActivity.appAnimValue(key: String): String =
-    synchronized(repo.customs) { repo.customs.optJSONObject(key)?.optString("anim").orEmpty() }
-
 private fun MainActivity.appOpenValue(key: String): String =
     synchronized(repo.customs) { repo.customs.optJSONObject(key)?.optString("open").orEmpty() }
 
-/** Sets [key]'s own icon animation and opening animation (an empty value follows the settings; "on" is kept as is). */
-private fun MainActivity.setAppEffects(key: String, pkg: String, anim: String?, open: String?) {
-    if (anim == null && open == null) return
+/** Sets [key]'s own opening animation (an empty value follows the setting). */
+private fun MainActivity.setAppOpen(key: String, pkg: String, open: String?) {
+    if (open == null) return
     synchronized(repo.customs) {
         val c = repo.customs.optJSONObject(key) ?: JSONObject().also { repo.customs.put(key, it) }
-        fun put(name: String, v: String) = if (v.isEmpty()) c.remove(name) else c.put(name, v)
-        // A chosen app ("on", from the list in Settings) that keeps following the setting stays chosen.
-        if (anim != null) put("anim", if (anim.isEmpty() && c.optString("anim") == "on") "on" else anim)
-        if (open != null) put("open", open)
+        if (open.isEmpty()) c.remove("open") else c.put("open", open)
         store.putObj("custom", repo.customs)
     }
     repo.loadApps(listOf(pkg))
@@ -407,7 +376,6 @@ fun MainActivity.editItem(
             item.swipeDown.takeIf { swipes },
             item.nightIcon,
             badgeOn(item.appKey).takeIf { item.isApp },
-            appAnimValue(item.appKey).takeIf { item.isApp },
             appOpenValue(item.appKey).takeIf { item.isApp },
         ),
         default,
@@ -433,7 +401,7 @@ fun MainActivity.editItem(
                     drawerOrNull?.let { d -> if (d.visible) d.refresh() else d.invalidate() }
                 }
         e.badge?.let { setBadge(item.appKey, item.pkg, it) }
-        if (item.isApp) setAppEffects(item.appKey, item.pkg, e.anim, e.openAnim)
+        if (item.isApp) setAppOpen(item.appKey, item.pkg, e.openAnim)
         replace(
             item.copy(
                 label = e.label,
@@ -464,7 +432,6 @@ fun MainActivity.editApp(app: App, into: ((EditBody, () -> Unit) -> Unit)? = nul
             c?.optString("icon") ?: "",
             nightIcon = c?.optString("night") ?: "",
             badge = badgeOn(app.key),
-            anim = appAnimValue(app.key),
             openAnim = appOpenValue(app.key),
         ),
         app.info.label.toString(),
@@ -472,7 +439,7 @@ fun MainActivity.editApp(app: App, into: ((EditBody, () -> Unit) -> Unit)? = nul
         pkg = app.pkg,
         into = into,
     ) { e ->
-        setAppEffects(app.key, app.pkg, e.anim, e.openAnim)
+        setAppOpen(app.key, app.pkg, e.openAnim)
         synchronized(repo.customs) {
             val entry = repo.customs.optJSONObject(app.key) ?: JSONObject().also { repo.customs.put(app.key, it) }
             entry.put("label", e.label).put("icon", e.icon)

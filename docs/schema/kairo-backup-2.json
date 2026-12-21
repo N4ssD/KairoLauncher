@@ -6105,16 +6105,14 @@
           "x-names": {
             "all": "Apps and folders",
             "apps": "Apps only",
-            "folders": "Folders only",
-            "chosen": "Only the chosen apps"
+            "folders": "Folders only"
           },
-          "description": "Look & feel. Values: all (Apps and folders), apps (Apps only), folders (Folders only), chosen (Only the chosen apps).",
+          "description": "Look & feel. Values: all (Apps and folders), apps (Apps only), folders (Folders only).",
           "title": "Animated icons",
           "enum": [
             "all",
             "apps",
-            "folders",
-            "chosen"
+            "folders"
           ]
         },
         "iconAnimPower": {

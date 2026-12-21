@@ -957,8 +957,8 @@ val LOOKS =
             "iconAnimTarget",
             R.string.set_iconAnimTarget,
             "all",
-            listOf("all", "apps", "folders", "chosen"),
-            listOf(R.string.iconAnimTarget_all, R.string.iconAnimTarget_apps, R.string.iconAnimTarget_folders, R.string.iconAnimTarget_chosen),
+            listOf("all", "apps", "folders"),
+            listOf(R.string.iconAnimTarget_all, R.string.iconAnimTarget_apps, R.string.iconAnimTarget_folders),
         ),
         percent(LOOK, "iconAnimPower", R.string.set_iconAnimPower, "50"),
         // The settings' top bar: see-through, the page scrolls under it and fades out of view (SettingsUi.kt).
@@ -1268,7 +1268,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                     listOf("iconPack+themedIcons+autogen", "shape+reshape+normalize+iconShadow+legacyIcons"),
                 R.string.sec_colors_night to listOf("accent", "@colors", "nightMode+nightStart+nightEnd"),
                 R.string.sec_motion_blur to listOf("launchAnim", "launchSpeed", "launchHomeBack", "wiggle", "blur"),
-                R.string.sec_icon_anim to listOf("iconAnim", "iconAnimTarget", "@animApps", "iconAnimPower", "touchAnim"),
+                R.string.sec_icon_anim to listOf("iconAnim", "iconAnimTarget", "iconAnimPower", "touchAnim"),
                 R.string.sec_bar to listOf("barFade", "barFadeAlpha", "homeGroups", "titleExpand", "titleExpandSpeed"),
                 R.string.sec_popups to
                     listOf("popupShortcuts", "popupNotifications", "popupNotifMax", "popupStyle", "popupItems", "dragZoom", "undoBar"),

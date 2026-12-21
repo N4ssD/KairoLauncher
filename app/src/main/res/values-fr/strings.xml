@@ -1495,15 +1495,8 @@
     <string name="bubble_tint_auto">Auto</string>
     <string name="pin_on">Aperçu épinglé : touche pour le laisser défiler</string>
     <string name="pin_off">Aperçu qui défile : touche pour l\'épingler</string>
-    <string name="iconAnimTarget_chosen">Seulement les apps choisies</string>
-    <string name="anim_apps_title">Apps animées</string>
-    <string name="anim_apps_summary_none">Aucune appli choisie</string>
-    <string name="anim_apps_summary">%1$d appli(s) animée(s) à part</string>
-    <string name="anim_apps_hint">Un interrupteur par appli. Une appli choisie bouge même si l’animation est limitée aux apps choisies ; son effet à elle se règle dans « Modifier ».</string>
-    <string name="app_icon_anim">Animation de l’icône</string>
     <string name="app_open_anim">Animation d’ouverture</string>
     <string name="app_anim_follow">Suivre le réglage</string>
-    <string name="app_anim_off">Aucune</string>
     <string name="menu_more">Plus</string>
     <string name="menu_pin_favourite">Épingler en haut du tiroir</string>
     <string name="menu_unpin_favourite">Retirer des favoris du tiroir</string>

@@ -2154,7 +2154,7 @@ class MainActivity : KairoActivity() {
                     }
                     else -> null
                 }
-            iconMotion.attach(this, item.folder, if (item.isApp) item.appKey else "")
+            iconMotion.attach(this, item.folder)
             iconViews += this
         }
     }

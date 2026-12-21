@@ -5,6 +5,10 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.5.2
+- L'animation d'icône par appli (« Seulement les apps choisies », « Apps animées », animation d'icône dans « Modifier »)
+  est retirée.
+
 ## 1.5.1
 - Menu « Modifier » d'une appli : les boutons Réinitialiser et Enregistrer sont alignés (même hauteur, une ligne) et le
   bas du menu n'est plus coupé quand la police est grande.
@@ -17,8 +21,7 @@ les mêmes correctifs.
   dans ce menu par défaut (le réglage existe toujours).
 - « Modifier » se déplie dans le menu : icône, nom et « Plus d'options » (icône de nuit, balayages, badge,
   animations).
-- Animations des icônes seulement sur les apps choisies : nouvelle valeur « Seulement les apps choisies » et liste
-  « Apps animées ». Chaque app peut aussi avoir sa propre animation d'icône et d'ouverture dans « Modifier ».
+- Chaque app peut avoir sa propre animation d'ouverture dans « Modifier ».
 - Animation au toucher : repère coloré qui grandit sur le bord gauche des lignes de réglage.
 
 ## 1.4.1

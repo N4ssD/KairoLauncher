@@ -16,8 +16,6 @@ import kotlin.math.sin
 
 /** What an icon is drawn with on top of its normal look: grown or shrunk, lifted, lit, or ringed by a ripple. */
 class MotionState {
-    /** This icon's own effect (breathe, float, glow or tilt), which an app can set apart from the others. */
-    var mode = "off"
     var scale = 1f
     /** Lift, as a fraction of the icon's size (negative is up). */
     var lift = 0f
@@ -55,32 +53,17 @@ class IconMotion(private val a: MainActivity) : SensorEventListener {
         power = a.looks.int("iconAnimPower") / 50f
     }
 
-    /**
-     * Puts [view]'s icon in motion if the settings ask for it for this kind of icon. An app ([key]) can have its own
-     * effect, or "off", or "on" (the setting's effect even when it is limited to the chosen apps).
-     */
-    fun attach(view: IconView, folder: Boolean, key: String = "") {
+    /** Puts [view]'s icon in motion if the settings ask for it for this kind of icon. */
+    fun attach(view: IconView, folder: Boolean) {
         val target = a.looks.str("iconAnimTarget")
-        val own = if (key.isEmpty()) "" else appAnim(a, key)
-        if (own == "off" || power <= 0f) return
-        val effect =
-            when {
-                own in APP_EFFECTS -> own
-                own == "on" -> mode
-                target == "chosen" || (target == "apps" && folder) || (target == "folders" && !folder) -> return
-                else -> mode
-            }
-        if (effect == "off") return
-        view.image.motion = MotionState().also { it.mode = effect }
+        if (mode == "off" || power <= 0f || (target == "apps" && folder) || (target == "folders" && !folder)) return
+        view.image.motion = MotionState()
         shown += java.lang.ref.WeakReference(view.image)
     }
 
-    private var leanTimer: ValueAnimator? = null
-
     fun start() {
-        val modes = shown.mapNotNull { it.get()?.motion?.mode }
-        if (modes.isEmpty() || (timer != null || leanTimer != null) || !enabledSystem()) return
-        if ("tilt" in modes) {
+        if (mode == "off" || shown.isEmpty() || timer != null || !enabledSystem()) return
+        if (mode == "tilt") {
             sensors =
                 (a.getSystemService(android.content.Context.SENSOR_SERVICE) as? SensorManager)?.also {
                     it.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { s ->
@@ -89,7 +72,7 @@ class IconMotion(private val a: MainActivity) : SensorEventListener {
                 }
             // The sensor only says where to lean; every frame the icons move a part of the way there, so the tilt
             // glides at the screen's rate instead of stepping at the sensor's.
-            leanTimer =
+            timer =
                 ValueAnimator.ofFloat(0f, 1f).apply {
                     duration = 1000L
                     repeatCount = ValueAnimator.INFINITE
@@ -97,23 +80,21 @@ class IconMotion(private val a: MainActivity) : SensorEventListener {
                     addUpdateListener { leanTick() }
                     start()
                 }
+            return
         }
-        if (modes.any { it != "tilt" })
-            timer =
-                ValueAnimator.ofFloat(0f, 1f).apply {
-                    duration = (3200 / (0.6f + 0.4f * power)).toLong()
-                    repeatCount = ValueAnimator.INFINITE
-                    interpolator = LinearInterpolator()
-                    addUpdateListener { tick(it.animatedFraction) }
-                    start()
-                }
+        timer =
+            ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = (3200 / (0.6f + 0.4f * power)).toLong()
+                repeatCount = ValueAnimator.INFINITE
+                interpolator = LinearInterpolator()
+                addUpdateListener { tick(it.animatedFraction) }
+                start()
+            }
     }
 
     fun stop() {
         timer?.cancel()
         timer = null
-        leanTimer?.cancel()
-        leanTimer = null
         sensors?.unregisterListener(this)
         sensors = null
         shown.forEach { it.get()?.let(::rest) }
@@ -140,11 +121,10 @@ class IconMotion(private val a: MainActivity) : SensorEventListener {
             }
             if (!image.isShown || !image.isLaidOut) continue
             val m = image.motion ?: continue
-            if (m.mode == "tilt") continue
             // A wave across the page: each icon a little behind its neighbour on the left and above.
             if (m.phase < 0f) m.phase = phaseOf(image)
             val w = sin(2 * PI * (t - m.phase)).toFloat()
-            when (m.mode) {
+            when (mode) {
                 "breathe" -> m.scale = 1f + 0.05f * power * w
                 "float" -> m.lift = -0.05f * power * (0.5f + 0.5f * w)
                 "glow" -> m.glow = power.coerceAtMost(2f) * (0.5f + 0.5f * w) / 2f
@@ -170,7 +150,7 @@ class IconMotion(private val a: MainActivity) : SensorEventListener {
         val max = 22f * power
         for (ref in shown) {
             val image = ref.get() ?: continue
-            if (!image.isShown || image.motion?.mode != "tilt") continue
+            if (!image.isShown) continue
             image.rotationY = (leanX * max).coerceIn(-max, max)
             image.rotationX = (leanY * max).coerceIn(-max, max)
         }
@@ -235,10 +215,3 @@ class IconMotion(private val a: MainActivity) : SensorEventListener {
         }
     }
 }
-
-/** The effects an icon can have on its own. */
-val APP_EFFECTS = listOf("breathe", "float", "glow", "tilt")
-
-/** [key]'s own icon animation: "" (follows the setting), "on", "off", or one of [APP_EFFECTS]. */
-fun appAnim(a: MainActivity, key: String): String =
-    synchronized(a.repo.customs) { a.repo.customs.optJSONObject(key)?.optString("anim").orEmpty() }
