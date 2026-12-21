@@ -196,6 +196,7 @@ fun MainActivity.showSettings(
     )
 }
 
+@Suppress("DEPRECATION")
 class SettingsActivity : KairoActivity() {
     // ponytail: reads the launcher's live state (apps, drawer, widgets) from the activity under it. Brought back alone
     // after the process died, settings just closes (onCreate); a store-backed app model would let it stand alone.
@@ -212,6 +213,10 @@ class SettingsActivity : KairoActivity() {
     private var userLeft = false
     internal var pendingBackup: Pair<String, String>? = null
 
+    /** The system bars' sizes, from the last time the window told us: pages pad themselves by them (see showPage). */
+    internal var insetTop = 0
+    internal var insetBottom = 0
+
     override fun onCreate(state: android.os.Bundle?) {
         super.onCreate(state)
         val h = MainActivity.running?.get()
@@ -226,7 +231,16 @@ class SettingsActivity : KairoActivity() {
         recolor()
         // The system bars and the keyboard pad the pages; the window's surface colour runs on under them. Dialogs dim
         // the whole window (root), bars included.
-        pages = android.widget.FrameLayout(this).apply { fitsSystemWindows = true }
+        pages =
+            android.widget.FrameLayout(this).apply {
+                // Pages pad themselves by the bars (showPage): the page can then run on under the navigation bar and
+                // fade out there, as it does under the top bar.
+                setOnApplyWindowInsetsListener { _, ins ->
+                    insetTop = ins.systemWindowInsetTop
+                    insetBottom = ins.systemWindowInsetBottom
+                    ins
+                }
+            }
         root =
             android.widget.FrameLayout(this).apply {
                 addView(pages)
@@ -238,6 +252,12 @@ class SettingsActivity : KairoActivity() {
             }
         setContentView(root)
         bars()
+        if (android.os.Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
+        else
+            window.decorView.systemUiVisibility =
+                window.decorView.systemUiVisibility or
+                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                    View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
         showPage(
             state?.getString("page") ?: intent.getStringExtra("page").orEmpty(),
             state?.getInt("scroll") ?: 0,
@@ -464,6 +484,7 @@ private fun SettingsActivity.screenBadge(): View {
 /** The row tag a page is being opened on, so a folded section holding it opens (see [foldablePanel]). */
 private var focusing: String? = null
 
+@Suppress("DEPRECATION")
 fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean = false, focus: String? = null) {
     focusing = focus?.let { FOCUS_TARGET[it] ?: it }
     // Page to page, the old page stays until the new one covers it.
@@ -606,6 +627,8 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
             }
         }
     val fade = looks.on("barFade")
+    // Under the navigation bar the page fades out too, to the surface, instead of ending on a black bar.
+    val footer = View(this)
     val panel: android.view.ViewGroup =
         if (!fade)
             LinearLayout(this).apply {
@@ -626,11 +649,30 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
                     )
                 scrollView.clipToPadding = false
                 header.addOnLayoutChangeListener { _, _, t, _, b, _, _, _, _ ->
-                    if (scrollView.paddingTop != b - t) scrollView.setPadding(0, b - t, 0, 0)
+                    if (scrollView.paddingTop != b - t) scrollView.setPadding(0, b - t, 0, scrollView.paddingBottom)
                 }
                 addView(scrollView, android.widget.FrameLayout.LayoutParams(-1, -1))
                 addView(header, android.widget.FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
+                footer.background =
+                    android.graphics.drawable.GradientDrawable(
+                        android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                        intArrayOf(rgb, rgb or ((a * 0.7f).toInt() shl 24), rgb or (a shl 24)),
+                    )
+                addView(footer, android.widget.FrameLayout.LayoutParams(-1, (36 * dp).toInt(), Gravity.BOTTOM))
             }
+    fun place(top: Int, bottom: Int) {
+        panel.setPadding(0, top, 0, if (fade) 0 else bottom)
+        if (fade) {
+            scrollView.setPadding(0, scrollView.paddingTop, 0, bottom)
+            footer.layoutParams = footer.layoutParams.apply { height = bottom + (36 * dp).toInt() }
+        }
+    }
+    place(insetTop, insetBottom)
+    panel.setOnApplyWindowInsetsListener { _, ins ->
+        place(ins.systemWindowInsetTop, ins.systemWindowInsetBottom)
+        ins
+    }
+    window.navigationBarColor = if (fade) android.graphics.Color.TRANSPARENT else m3.surface
     panel.setBackgroundColor(m3.surface)
     panel.isClickable = true
     panel.tag = back
