@@ -435,8 +435,8 @@ private fun SettingsActivity.screenBadge(): View {
     val c = screenColor(store.screen)
     return LinearLayout(this).apply {
         gravity = Gravity.CENTER_VERTICAL
-        val h = (10 * dp).toInt()
-        setPadding(h, (5 * dp).toInt(), h, (5 * dp).toInt())
+        val h = (8 * dp).toInt()
+        setPadding(h, (4 * dp).toInt(), h, (4 * dp).toInt())
         background =
             android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = 40 * dp
@@ -447,13 +447,13 @@ private fun SettingsActivity.screenBadge(): View {
             View(context).apply {
                 background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(c) }
             },
-            LinearLayout.LayoutParams((9 * dp).toInt(), (9 * dp).toInt()).apply { marginEnd = (8 * dp).toInt() },
+            LinearLayout.LayoutParams((8 * dp).toInt(), (8 * dp).toInt()).apply { marginEnd = (6 * dp).toInt() },
         )
         addView(
             TextView(context).apply {
                 text = getString(if (inner) R.string.screen_inner else R.string.screen_cover).replaceFirstChar { it.uppercase() }
                 maxLines = 1
-                textSize = 12f
+                textSize = 11.5f
                 typeface = android.graphics.Typeface.DEFAULT_BOLD
                 setTextColor(c)
             },
@@ -522,7 +522,7 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
                 22f,
             )
             .apply {
-                gravity = Gravity.CENTER
+                setPaddingRelative((8 * dp).toInt(), 0, 0, 0)
                 maxLines = 1
                 ellipsize = android.text.TextUtils.TruncateAt.END
             }
@@ -555,19 +555,12 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
     }
     // Which screen these settings are for, beside the title; out of the way while the search field is open.
     val screenTag = screenBadge()
-    // The title with the screen badge under it, centred in the bar.
-    val titleBox =
-        LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            addView(title, LinearLayout.LayoutParams(-2, -2))
-            addView(screenTag, LinearLayout.LayoutParams(-2, -2).apply { topMargin = (4 * dp).toInt() })
-        }
     val ime = getSystemService(android.view.inputmethod.InputMethodManager::class.java)
     val searchButton = field?.let { f ->
         iconButton("search", getString(R.string.settings_search), m3.onSurface) { v ->
             v.visibility = View.GONE
-            titleBox.visibility = View.GONE
+            title.visibility = View.GONE
+            screenTag.visibility = View.GONE
             f.visibility = View.VISIBLE
             f.requestFocus()
             ime.showSoftInput(f, 0)
@@ -579,20 +572,38 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
             ime.hideSoftInputFromWindow(field.windowToken, 0)
             field.setText("")
             field.visibility = View.GONE
-            titleBox.visibility = View.VISIBLE
+            title.visibility = View.VISIBLE
+            screenTag.visibility = View.VISIBLE
             searchButton?.visibility = View.VISIBLE
         } else if (page == "") finish() else PARENT[page].orEmpty().let { showPage(it, leftAt[it] ?: 0) }
     }
+    // "Settings" stays at the left; the screen badge sits on the same line, in the middle of the bar.
     val header =
-        LinearLayout(this).apply {
-            gravity = Gravity.CENTER_VERTICAL
+        android.widget.FrameLayout(this).apply {
             minimumHeight = (64 * dp).toInt() // not a fixed height: a large font scale would cut the title off
-            setPadding((4 * dp).toInt(), 0, (4 * dp).toInt(), 0)
-            addView(iconButton("back", getString(R.string.back), m3.onSurface) { back.run() })
-            addView(titleBox, LinearLayout.LayoutParams(0, -2, 1f))
-            field?.let { addView(it, LinearLayout.LayoutParams(0, -1, 1f)) }
-            // Where there is no search button, a blank one's width keeps the title centred.
-            addView(searchButton ?: View(context), LinearLayout.LayoutParams((48 * dp).toInt(), (48 * dp).toInt()))
+            val left =
+                LinearLayout(context).apply {
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding((4 * dp).toInt(), 0, 0, 0)
+                    addView(iconButton("back", getString(R.string.back), m3.onSurface) { back.run() })
+                    addView(title, LinearLayout.LayoutParams(-2, -2))
+                    field?.let { addView(it, LinearLayout.LayoutParams(0, -1, 1f)) }
+                }
+            addView(left, android.widget.FrameLayout.LayoutParams(-1, -1, Gravity.START or Gravity.CENTER_VERTICAL))
+            addView(
+                screenTag,
+                android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.CENTER),
+            )
+            searchButton?.let {
+                addView(it, android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.END or Gravity.CENTER_VERTICAL).apply { marginEnd = (4 * dp).toInt() })
+            }
+            // The title gives way (and shortens with an ellipsis) rather than run under the badge in the middle.
+            addOnLayoutChangeListener { _, l, _, r, _, _, _, _, _ ->
+                if (field?.visibility == View.VISIBLE) return@addOnLayoutChangeListener
+                val room = (r - l) / 2 - screenTag.width / 2 - (8 * dp).toInt() - (56 * dp).toInt()
+                val max = maxOf(room, (48 * dp).toInt())
+                if (title.maxWidth != max) title.maxWidth = max
+            }
         }
     val fade = looks.on("barFade")
     val panel: android.view.ViewGroup =

@@ -24,6 +24,7 @@ import android.widget.TextClock
 import android.widget.TextView
 import com.n4ssd.kairolauncher.BadgeService
 import com.n4ssd.kairolauncher.MainActivity
+import com.n4ssd.kairolauncher.badgeCount
 import com.n4ssd.kairolauncher.R
 import com.n4ssd.kairolauncher.KairoActivity
 import com.n4ssd.kairolauncher.drawer.EASE
