@@ -562,6 +562,11 @@ class Drawer(private val a: MainActivity) {
     internal val glass = style == DrawerStyle.GLASS
     /** Appliance housing: an opaque warm-grey body, a recessed search slot at the bottom and a letter index. */
     internal val housing = style == DrawerStyle.HOUSING
+    /** A see-through panel with the frosted effect on: Samsung blurs the wallpaper behind it, as Glass does. */
+    internal val frosted = a.looks.on("drawerFrost") && !housing && !glass && a.looks.int("drawerAlpha") < 100
+    /** The panel's own colour at its opacity: what the frosted blur carries as its tint. */
+    internal val frostColor
+        get() = m3.surface and 0xFFFFFF or ((a.looks.int("drawerAlpha") * 255 / 100) shl 24)
     /**
      * Our own letter index over the grid's end edge, as Nova's and Launcher3's: the grid keeps its full width, centred.
      * Android's fast scroller took taps on a 48 dp strip over the last column, visible or not, so the right edge of

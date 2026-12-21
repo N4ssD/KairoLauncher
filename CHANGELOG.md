@@ -5,6 +5,12 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.9.0
+- Tiroir : nouvelle option « Effet dépoli » dans « Style & opacité du tiroir », en plus de la transparence. Sur
+  Samsung, elle floute le fond d'écran derrière un tiroir transparent.
+- Fermeture d'un dossier (Aimant, Aspiration) : le fond, le nom et le ⋮ restent jusqu'à l'arrivée de la dernière
+  appli, puis s'effacent.
+
 ## 1.8.6
 - Fermeture d'un dossier ou d'un menu sur Samsung, deuxième essai : le flou est retiré avant que la fenêtre quitte
   l'écran (et non pendant), pour que le voile de couleur reste affiché jusqu'à la fin au lieu de disparaître d'un coup.

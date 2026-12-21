@@ -47,6 +47,7 @@ fun SettingsActivity.drawerStyleOpacityRow(): View {
     val styleChoice = choiceOf("drawerStyle")!!
     val alphaChoice = choiceOf("drawerAlpha")!!
     val themeChoice = choiceOf("drawerTheme")!!
+    val frostChoice = choiceOf("drawerFrost")!!
 
     val currentStyle = looks.drawerStyle()
     val currentAlpha = looks.int("drawerAlpha")
@@ -76,6 +77,7 @@ fun SettingsActivity.drawerStyleOpacityRow(): View {
         var style = currentStyle
         var alphaIdx = alphaChoice.values.indexOf(looks[alphaChoice]).coerceAtLeast(0)
         var themeIdx = themeIdxNow
+        var frostOn = looks.on("drawerFrost")
 
         val preview =
             DrawerStylePreviewView(this) {
@@ -107,6 +109,16 @@ fun SettingsActivity.drawerStyleOpacityRow(): View {
                     preview.invalidate()
                 }
 
+            val frostRow =
+                sheetToggle(
+                    title = getString(R.string.set_drawerFrost),
+                    summary = getString(if (fixedOpacity || style == DrawerStyle.GLASS) R.string.drawer_frost_unused else R.string.set_drawerFrost_info),
+                    checked = frostOn,
+                    enabled = !fixedOpacity && style != DrawerStyle.GLASS,
+                ) { on ->
+                    frostOn = on
+                }
+
             val themeRow: View =
                 if (isAmoled) {
                     wrappingChipsRow(
@@ -129,7 +141,7 @@ fun SettingsActivity.drawerStyleOpacityRow(): View {
                     }
                 }
 
-            controlsSlot.addView(sheetPanel(listOf(opacitySlider, themeRow)), FrameLayout.LayoutParams(-1, -2))
+            controlsSlot.addView(sheetPanel(listOf(opacitySlider, frostRow, themeRow)), FrameLayout.LayoutParams(-1, -2))
         }
 
         fun rebuildStyleGrid() {
@@ -189,6 +201,7 @@ fun SettingsActivity.drawerStyleOpacityRow(): View {
         compositeSheet(R.string.sheet_drawer_style, body, staged = true) {
             applyChoice(styleChoice, style.key)
             applyChoice(alphaChoice, alphaChoice.values[alphaIdx])
+            applyChoice(frostChoice, if (frostOn) "on" else "off")
             if (!isAmoled) {
                 applyChoice(themeChoice, themeChoice.values[themeIdx])
             }

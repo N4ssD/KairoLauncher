@@ -1499,4 +1499,7 @@
     <string name="folderGlass_light">Verre léger</string>
     <string name="folderGlass_frosted">Verre dépoli</string>
     <string name="folderGlass_off">Opaque</string>
+    <string name="set_drawerFrost">Effet dépoli</string>
+    <string name="set_drawerFrost_info">Floute le fond d’écran derrière un tiroir transparent (téléphones Samsung)</string>
+    <string name="drawer_frost_unused">Sans effet avec le style Verre ou une opacité de 100 %</string>
 </resources>

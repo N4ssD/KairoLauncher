@@ -5,6 +5,7 @@ import com.n4ssd.kairolauncher.MainActivity
 import com.n4ssd.kairolauncher.home.SCROLL
 import com.n4ssd.kairolauncher.home.drawerHomeProgress
 import com.n4ssd.kairolauncher.home.glassTint
+import com.n4ssd.kairolauncher.ui.canViewBlur
 import com.n4ssd.kairolauncher.ui.semBlur
 import com.n4ssd.kairolauncher.ui.tick
 import com.n4ssd.kairolauncher.ui.viewBlur
@@ -122,6 +123,12 @@ internal class DrawerMotion(private val a: MainActivity, private val d: Drawer) 
             if (r != lastBlur) {
                 lastBlur = r
                 d.root.semBlur(r, a.glassTint(true, d.m3.dark, d.ownBg), 0f)
+            }
+        } else if (d.frosted && a.canViewBlur) {
+            val r = (28 * a.dp * home).toInt()
+            if (r != lastBlur) {
+                lastBlur = r
+                d.root.semBlur(r, d.frostColor, 0f)
             }
         }
         a.chrome.reconcile()

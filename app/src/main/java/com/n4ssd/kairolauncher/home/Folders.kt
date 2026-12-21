@@ -789,8 +789,10 @@ private fun MainActivity.pullIntoIcon(card: View, grid: ViewGroup, anchor: Rect,
                 .start()
             longest = maxOf(longest, delay + dur)
         }
-        card.animate().alpha(0f).setStartDelay(longest - (200 * k).toLong()).setDuration((200 * k).toLong()).start()
-        finishAfter((longest / k).toLong())
+        // The window, its name and its menu button stay until the last app has landed, then go.
+        val fade = (180 * k).toLong()
+        card.animate().alpha(0f).setStartDelay(longest).setDuration(fade).start()
+        finishAfter(((longest + fade) / k).toLong())
     } else if (style == "ripple") {
         // The window dissolves while a ring spreads out from the icon.
         val host = card.parent as? ViewGroup
@@ -864,8 +866,10 @@ private fun MainActivity.pullIntoIcon(card: View, grid: ViewGroup, anchor: Rect,
                 .start()
             longest = maxOf(longest, delay + (260 * k).toLong())
         }
-        card.animate().alpha(0f).setStartDelay(longest - (200 * k).toLong()).setDuration((200 * k).toLong()).start()
-        finishAfter((longest / k).toLong())
+        // The window, its name and its menu button stay until the last app has landed, then go.
+        val fade = (180 * k).toLong()
+        card.animate().alpha(0f).setStartDelay(longest).setDuration(fade).start()
+        finishAfter(((longest + fade) / k).toLong())
     }
 }
 

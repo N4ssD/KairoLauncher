@@ -165,6 +165,7 @@
           "keys": [
             "drawerTheme",
             "drawerAlpha",
+            "drawerFrost",
             "drawerAnim"
           ],
           "title": "Colors"
@@ -1496,6 +1497,26 @@
             "90",
             "100"
           ]
+        },
+        "drawerFrost": {
+          "default": "off",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "App drawer. Values: on (On), off (Off).",
+          "title": "Frosted effect"
         },
         "drawerAnim": {
           "default": "slide",

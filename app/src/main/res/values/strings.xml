@@ -1519,4 +1519,7 @@
     <string name="folderGlass_light">Light glass</string>
     <string name="folderGlass_frosted">Frosted glass</string>
     <string name="folderGlass_off">Opaque</string>
+    <string name="set_drawerFrost">Frosted effect</string>
+    <string name="set_drawerFrost_info">Blurs the wallpaper behind a see-through drawer (Samsung phones)</string>
+    <string name="drawer_frost_unused">No effect with the Glass style or at 100% opacity</string>
 </resources>

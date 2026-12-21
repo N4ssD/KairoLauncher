@@ -1180,7 +1180,7 @@ internal fun SettingsActivity.settingsCategory(group: String, list: LinearLayout
             "dockBg+dockColor+dockAlpha+dockShadow" -> dockBackgroundRow()
             "dockAfterLaunch" -> dockAfterLaunchRow()
             // Consolidated App drawer rows (DrawerSheets.kt)
-            "drawerStyle+drawerAlpha+drawerTheme" -> drawerStyleOpacityRow()
+            "drawerStyle+drawerAlpha+drawerTheme+drawerFrost" -> drawerStyleOpacityRow()
             "drawerCols+drawerRows+drawerGridLand+drawerIconSize+drawerLabels+drawerLabelSize" -> drawerGridIconsRow()
             "drawerSearch+pullToSearch+showKeyboard" -> drawerSearchRow()
             "drawerAnim" -> drawerAnimRow()

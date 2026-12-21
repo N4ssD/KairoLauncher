@@ -265,7 +265,9 @@ class LooksTest {
         // 179 for the mosaic bubble's background (glass merged into it): the owner's "Ok vasy et rajoute les autre effet", 2026-12-21.
         // 180 for the open folder's glass (light or frosted): the owner's "le A et B , rajoute dans les parametre le choix",
         // 2026-12-21.
-        const val SETTINGS_BUDGET = 180
+        // 181 for the drawer's frosted effect: the owner's "Rajoute une option dans ce menu effet depolie en plus que la
+        // transparense", 2026-12-21.
+        const val SETTINGS_BUDGET = 181
         // 9 rows for "Effets visuels", which now holds the icon animations too: the owner's "on part sur le A", 2026-12-21.
         const val MAX_SECTION_ROWS = 9
     }
