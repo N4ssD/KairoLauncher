@@ -361,7 +361,7 @@
           "title": ""
         }
       ],
-      "group": "Radar"
+      "group": "Now page"
     },
     {
       "title": "Gestures & inputs",
@@ -985,7 +985,7 @@
               "type": "boolean"
             }
           ],
-          "description": "Radar. Asks for calendar permission Values: on (On), off (Off).",
+          "description": "Now page. Asks for calendar permission Values: on (On), off (Off).",
           "title": "Upcoming events"
         },
         "normalize": {
@@ -2129,7 +2129,7 @@
               "type": "boolean"
             }
           ],
-          "description": "Radar. Values: on (On), off (Off).",
+          "description": "Now page. Values: on (On), off (Off).",
           "title": "Date and time"
         },
         "nightStart": {
@@ -2532,7 +2532,7 @@
               "type": "boolean"
             }
           ],
-          "description": "Radar. Values: on (On), off (Off).",
+          "description": "Now page. Values: on (On), off (Off).",
           "title": "Frequently used apps"
         },
         "popupShortcuts": {
@@ -3215,7 +3215,7 @@
               "type": "boolean"
             }
           ],
-          "description": "Radar. Off: Radar action does nothing Values: on (On), off (Off).",
+          "description": "Now page. Off: Radar action does nothing Values: on (On), off (Off).",
           "title": "Radar"
         },
         "homeButton": {
@@ -3908,7 +3908,7 @@
               "type": "boolean"
             }
           ],
-          "description": "Radar. Uses notification access Values: on (On), off (Off).",
+          "description": "Now page. Uses notification access Values: on (On), off (Off).",
           "title": "Media controls"
         },
         "nowContacts": {
@@ -3928,7 +3928,7 @@
               "type": "boolean"
             }
           ],
-          "description": "Radar. Asks for contacts permission Values: on (On), off (Off).",
+          "description": "Now page. Asks for contacts permission Values: on (On), off (Off).",
           "title": "Favourite contacts"
         },
         "widgetOverlap": {
@@ -5823,7 +5823,7 @@
             "plain": "Plain",
             "cards": "Cards"
           },
-          "description": "Radar. Values: plain (Plain), cards (Cards).",
+          "description": "Now page. Values: plain (Plain), cards (Cards).",
           "title": "Page style",
           "enum": [
             "plain",
@@ -5845,7 +5845,7 @@
             "90": "90%",
             "100": "100%"
           },
-          "description": "Radar.",
+          "description": "Now page.",
           "title": "Background opacity",
           "enum": [
             "0",
@@ -5994,7 +5994,7 @@
               "type": "boolean"
             }
           ],
-          "description": "Radar. Values: on (On), off (Off).",
+          "description": "Now page. Values: on (On), off (Off).",
           "title": "Follow the time of day"
         },
         "widgetPopular": {
@@ -6034,7 +6034,7 @@
               "type": "boolean"
             }
           ],
-          "description": "Radar. Values: on (On), off (Off).",
+          "description": "Now page. Values: on (On), off (Off).",
           "title": "Day summary"
         },
         "nowBriefSentence": {
@@ -6054,7 +6054,7 @@
               "type": "boolean"
             }
           ],
-          "description": "Radar. Values: on (On), off (Off).",
+          "description": "Now page. Values: on (On), off (Off).",
           "title": "Summary sentence"
         },
         "nowBriefEvents": {
@@ -6074,7 +6074,7 @@
               "type": "boolean"
             }
           ],
-          "description": "Radar. Values: on (On), off (Off).",
+          "description": "Now page. Values: on (On), off (Off).",
           "title": "Calendar events"
         },
         "nowBriefAlarm": {
@@ -6094,7 +6094,7 @@
               "type": "boolean"
             }
           ],
-          "description": "Radar. Values: on (On), off (Off).",
+          "description": "Now page. Values: on (On), off (Off).",
           "title": "Next alarm"
         },
         "nowBriefNotifs": {
@@ -6114,7 +6114,7 @@
               "type": "boolean"
             }
           ],
-          "description": "Radar. Values: on (On), off (Off).",
+          "description": "Now page. Values: on (On), off (Off).",
           "title": "Unread notifications"
         },
         "nowBriefBattery": {
@@ -6134,7 +6134,7 @@
               "type": "boolean"
             }
           ],
-          "description": "Radar. Values: on (On), off (Off).",
+          "description": "Now page. Values: on (On), off (Off).",
           "title": "Battery"
         },
         "barFade": {
@@ -6449,7 +6449,7 @@
         },
         "nowTitle": {
           "type": "string",
-          "description": "The title at the top of the Radar; empty or missing is a greeting for the time of day."
+          "description": "The title at the top of the Now page; empty or missing is a greeting for the time of day."
         }
       }
     },
