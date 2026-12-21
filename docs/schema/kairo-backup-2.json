@@ -226,7 +226,9 @@
             "folderAlpha",
             "folderRadius",
             "folderNames",
-            "folderSwipe"
+            "folderSwipe",
+            "folderClose",
+            "folderKeepIcon"
           ],
           "title": "Folder window"
         },
@@ -6261,6 +6263,41 @@
             "fade",
             "off"
           ]
+        },
+        "folderClose": {
+          "default": "spring",
+          "x-names": {
+            "spring": "Spring",
+            "suck": "Pull in",
+            "morph": "Back into the icon"
+          },
+          "description": "Folders. Values: spring (Spring), suck (Pull in), morph (Back into the icon).",
+          "title": "Closing animation",
+          "enum": [
+            "spring",
+            "suck",
+            "morph"
+          ]
+        },
+        "folderKeepIcon": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Folders. Values: on (On), off (Off).",
+          "title": "Keep the icon in view"
         }
       }
     },

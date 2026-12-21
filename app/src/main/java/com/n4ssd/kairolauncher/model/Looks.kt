@@ -778,6 +778,17 @@ val LOOKS =
         percent(FOLDERS, "folderAlpha", R.string.set_drawerAlpha, "100"),
         onOff(FOLDERS, "folderClip", R.string.set_folderClip, false),
         onOff(FOLDERS, "folderFirstBig", R.string.set_folderFirstBig, false),
+        // How an open folder closes: the window shrinks onto its icon with a rebound, the apps are pulled in one by one, or
+        // the window morphs back into the icon as it always did.
+        Choice(
+            FOLDERS,
+            "folderClose",
+            R.string.set_folderClose,
+            "spring",
+            listOf("spring", "suck", "morph"),
+            listOf(R.string.folderClose_spring, R.string.folderClose_suck, R.string.folderClose_morph),
+        ),
+        onOff(FOLDERS, "folderKeepIcon", R.string.set_folderKeepIcon, true, R.string.set_folderKeepIcon_info),
         Choice(
             FOLDERS,
             "folderRadius",
@@ -1165,7 +1176,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                         "folderCols+folderRows",
                         "folderIconSize+folderNames+folderLabelSize+folderLabelFont+folderLabelColor",
                     ),
-                R.string.sec_folder_interaction to listOf("folderSwipe"),
+                R.string.sec_folder_interaction to listOf("folderSwipe", "folderClose", "folderKeepIcon"),
                 R.string.sec_folder_bubbles to listOf("bubbleStyle", "bubbleColors"),
             ),
         SEARCH_GROUP to

@@ -1449,4 +1449,11 @@
     <string name="searchAnim_slide">Slide</string>
     <string name="searchAnim_grow">Grow</string>
     <string name="searchAnim_fade">Fade</string>
+
+    <string name="set_folderClose">Closing animation</string>
+    <string name="folderClose_spring">Spring</string>
+    <string name="folderClose_suck">Pull in</string>
+    <string name="folderClose_morph">Back into the icon</string>
+    <string name="set_folderKeepIcon">Keep the icon in view</string>
+    <string name="set_folderKeepIcon_info">The icon stays on the home screen while the folder is open (not with Back into the icon)</string>
 </resources>

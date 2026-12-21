@@ -252,7 +252,9 @@ class LooksTest {
         // 2026-12-21.
         // 166 for the search opening animation, which the owner chose ("Pour animation choisi glissement"),
         // 2026-12-21.
-        const val SETTINGS_BUDGET = 166
+        // 168 for how a folder closes (Spring, Pull in, Morph) and keeping its icon in view: the owner's "Jaime bien le
+        // 1 et 2, rajoute une option pour choisir", 2026-12-21.
+        const val SETTINGS_BUDGET = 168
         const val MAX_SECTION_ROWS = 8
     }
 

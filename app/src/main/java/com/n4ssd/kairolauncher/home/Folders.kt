@@ -697,6 +697,88 @@ private fun MainActivity.reveal(
     }
 }
 
+/**
+ * The folder window closing into its icon without morphing: "spring" shrinks the whole window onto the icon with a
+ * little rebound, "suck" sends the apps into the icon one after the other before the window fades. The icon stays
+ * where it is and pulses once at the end. [done] runs when the window is gone.
+ */
+private fun MainActivity.pullIntoIcon(card: View, grid: ViewGroup, anchor: Rect, style: String, tile: View?, done: () -> Unit) {
+    val ax = anchor.exactCenterX()
+    val ay = anchor.exactCenterY()
+    fun pulse() {
+        val t = tile ?: return
+        t.animate().cancel()
+        t.animate()
+            .scaleX(1.14f)
+            .scaleY(1.14f)
+            .setDuration(110)
+            .withEndAction {
+                t.animate().scaleX(1f).scaleY(1f).setDuration(240).setInterpolator(OvershootInterpolator(3f)).start()
+            }
+            .start()
+    }
+    if (!ValueAnimator.areAnimatorsEnabled()) {
+        done()
+        return
+    }
+    fun finishAfter(ms: Long, run: (Float) -> Unit = {}) =
+        ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = ms
+            addUpdateListener { run(it.animatedFraction) }
+            addListener(
+                object : AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(animation: Animator) {
+                        pulse()
+                        done()
+                    }
+                },
+            )
+            start()
+        }
+    if (style == "spring") {
+        val r = homeMenus.screenRect(card)
+        val dx = ax - r.exactCenterX()
+        val dy = ay - r.exactCenterY()
+        card.pivotX = card.width / 2f
+        card.pivotY = card.height / 2f
+        val ease = android.view.animation.PathInterpolator(0.4f, 0f, 0.2f, 1f)
+        finishAfter(400) { p ->
+            val a = ease.getInterpolation((p / 0.72f).coerceAtMost(1f))
+            val tail = ((p - 0.72f) / 0.28f).coerceIn(0f, 1f)
+            card.translationX = dx * a
+            card.translationY = dy * a
+            // Down to a tenth of its size, a small rebound, then it is gone into the icon.
+            card.scaleX = 1f - 0.9f * a + 0.07f * Math.sin(Math.PI * tail).toFloat()
+            card.scaleY = card.scaleX
+            card.alpha = if (tail < 0.5f) 1f else 1f - (tail - 0.5f) * 2f
+        }
+    } else {
+        var longest = 300L
+        var n = 0
+        for (i in 0 until grid.childCount) {
+            val v = grid.getChildAt(i) as? IconView ?: continue
+            val r = homeMenus.screenRect(v.image)
+            v.pivotX = v.image.left + v.image.width / 2f
+            v.pivotY = v.image.top + v.image.height / 2f
+            val delay = 35L * n.coerceAtMost(8)
+            n++
+            v.animate()
+                .translationXBy(ax - r.exactCenterX())
+                .translationYBy(ay - r.exactCenterY())
+                .scaleX(0.2f)
+                .scaleY(0.2f)
+                .alpha(0f)
+                .setStartDelay(delay)
+                .setDuration(260)
+                .setInterpolator(AccelerateInterpolator(1.3f))
+                .start()
+            longest = maxOf(longest, delay + 260)
+        }
+        card.animate().alpha(0f).setStartDelay(longest - 200).setDuration(200).start()
+        finishAfter(longest)
+    }
+}
+
 /** Opens a home-screen folder; its name is editable in the window. */
 fun MainActivity.openFolder(item: Item) {
     drawerOrNull?.hide()
@@ -1410,10 +1492,17 @@ fun MainActivity.openFolderWindow(
                             it.animatedValue as Float
                         } ?: 1f
                 val closeSlots = if (pager == null || pager.current == 0) slots else emptyList()
-                reveal(card, activeCell(), footer, anchor, closeSlots, iconCorner, corner, open = false, at = at, preview = previewFace) {
-                    showTile()
-                    done()
-                }
+                val style = looks.str("folderClose")
+                if (style == "spring" || style == "suck")
+                    pullIntoIcon(card, activeCell(), anchor, style, tile) {
+                        showTile()
+                        done()
+                    }
+                else
+                    reveal(card, activeCell(), footer, anchor, closeSlots, iconCorner, corner, open = false, at = at, preview = previewFace) {
+                        showTile()
+                        done()
+                    }
             }
     // A folder that's gone (or became a single app) closes; the grid keeps its size, so the last slots stay empty.
     // ponytail: not while an icon is being dragged in here (the rebuild would lose the gap); the drop refills it.
@@ -1437,7 +1526,9 @@ fun MainActivity.openFolderWindow(
         },
     )
     if (!full && anchor != null) {
-        hideTile()
+        // The icon stays in view when the window closes into it without morphing (Settings > Folders).
+        val keep = looks.on("folderKeepIcon") && looks.str("folderClose") != "morph"
+        if (!keep) hideTile()
         cancelOpenReveal =
             reveal(
                 card,

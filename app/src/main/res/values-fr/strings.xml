@@ -1429,4 +1429,11 @@
     <string name="searchAnim_slide">Glissement</string>
     <string name="searchAnim_grow">Agrandissement</string>
     <string name="searchAnim_fade">Fondu</string>
+
+    <string name="set_folderClose">Animation de fermeture</string>
+    <string name="folderClose_spring">Ressort</string>
+    <string name="folderClose_suck">Aspiration</string>
+    <string name="folderClose_morph">Retour dans l’icône (comme avant)</string>
+    <string name="set_folderKeepIcon">Garder l’icône visible</string>
+    <string name="set_folderKeepIcon_info">L’icône reste sur l’accueil pendant que le dossier est ouvert (pas avec « Retour dans l’icône »)</string>
 </resources>
