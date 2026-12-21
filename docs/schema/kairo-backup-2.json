@@ -311,6 +311,7 @@
           "keys": [
             "popupHeader",
             "popupPills",
+            "popupEdit",
             "popupNotifMax",
             "popupAppear"
           ],
@@ -3143,6 +3144,26 @@
           ],
           "description": "Look & feel. Values: on (On), off (Off).",
           "title": "Round action buttons"
+        },
+        "popupEdit": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Look & feel. Values: on (On), off (Off).",
+          "title": "Editor in the menu"
         },
         "popupNotifMax": {
           "default": "3",

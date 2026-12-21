@@ -1043,6 +1043,7 @@ val LOOKS =
         // The app's long-press menu card: a header, round action buttons, several notifications, how it appears.
         onOff(LOOK, "popupHeader", R.string.set_popupHeader, true, R.string.set_popupHeader_info),
         onOff(LOOK, "popupPills", R.string.set_popupPills, true, R.string.set_popupPills_info),
+        onOff(LOOK, "popupEdit", R.string.set_popupEdit, true, R.string.set_popupEdit_info),
         Choice(LOOK, "popupNotifMax", R.string.set_popupNotifMax, "3", listOf("1", "2", "3")),
         Choice(
             LOOK,
@@ -1273,7 +1274,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                 R.string.sec_bar to listOf("barFade", "barFadeAlpha", "homeGroups", "titleExpand", "titleExpandSpeed"),
                 R.string.sec_popups to
                     listOf("popupShortcuts", "popupNotifications", "popupStyle", "popupItems", "dragZoom", "undoBar"),
-                R.string.sec_popup_card to listOf("popupHeader", "popupPills", "popupNotifMax", "popupAppear"),
+                R.string.sec_popup_card to listOf("popupHeader", "popupPills", "popupEdit", "popupNotifMax", "popupAppear"),
             ),
         NOW to
             listOf(

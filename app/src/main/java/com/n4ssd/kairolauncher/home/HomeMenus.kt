@@ -41,9 +41,14 @@ import com.n4ssd.kairolauncher.model.urlAction
 import com.n4ssd.kairolauncher.settings.addToGroup
 import com.n4ssd.kairolauncher.settings.appSwitches
 import com.n4ssd.kairolauncher.settings.editApp
+import com.n4ssd.kairolauncher.settings.pickIcon
+import com.n4ssd.kairolauncher.settings.updateAppCustom
 import com.n4ssd.kairolauncher.settings.editGroup
 import com.n4ssd.kairolauncher.settings.editItem
 import com.n4ssd.kairolauncher.showSettings
+import com.n4ssd.kairolauncher.ui.field
+import com.n4ssd.kairolauncher.ui.tonalButton
+import com.n4ssd.kairolauncher.ui.rounded
 import com.n4ssd.kairolauncher.ui.legend
 import com.n4ssd.kairolauncher.ui.listItem
 import com.n4ssd.kairolauncher.ui.onHold
@@ -139,7 +144,12 @@ class HomeMenus(private val a: MainActivity) {
         when {
             app != null && (payload is App || payload is GroupChild) -> {
                 if (!a.locked) tile("add", a.getString(R.string.menu_add)) { a.addToHome(app) }
-                tile("edit", a.getString(R.string.edit)) { a.editApp(app) }
+                if (a.looks.on("popupEdit")) {
+                    // The editor unfolds inside this menu (popupEdit); "More options" opens the full dialog.
+                    val toggleEdit: () -> Unit = { toggleEditor(app) }
+                    stayOpen += toggleEdit
+                    tile("edit", a.getString(R.string.edit), toggleEdit)
+                } else tile("edit", a.getString(R.string.edit)) { a.editApp(app) }
                 val hidden = app.key in a.repo.spaces.hidden
                 if (hidden || shown("hide"))
                     tile(if (hidden) "show" else "hide", a.getString(if (hidden) R.string.unhide else R.string.hide)) {
@@ -294,7 +304,7 @@ class HomeMenus(private val a: MainActivity) {
             }
         // An app's menu is always tiles, so it has the same shape for every app and the hand learns where each one is.
         // Others (folders, widgets) are rarer and vary: four or fewer read as rows (addActions).
-        showMenu(at, narrow = app == null && tiles.size <= 4, anchorView = (anchor as? IconView)?.image ?: anchor) {
+        val grow = showMenu(at, narrow = app == null && tiles.size <= 4, anchorView = (anchor as? IconView)?.image ?: anchor) {
             // popupHeader: the app's icon, name, version and size on top, as a card.
             if (app != null && payload !is FolderChild && a.looks.on("popupHeader")) {
                 addView(appHeader(app))
@@ -307,8 +317,69 @@ class HomeMenus(private val a: MainActivity) {
             }
             if (rows.isNotEmpty() && tiles.isNotEmpty()) addView(hairline())
             if (app != null) addTiles(tiles, 4) else addActions(tiles, 4, lead = emptySet())
+            editorBox = null
+            if (app != null && a.looks.on("popupEdit") && (payload is App || payload is GroupChild)) {
+                editorBox = editorFor(app).also { addView(it) }
+            }
         }
+        growMenu = grow
     }
+
+    /** Tiles that keep the menu open when tapped (the inline editor's toggle). */
+    private val stayOpen = HashSet<() -> Unit>()
+
+    /** The inline editor under the tiles of the open app menu, and the way to make the menu fit it. */
+    private var editorBox: View? = null
+    private var growMenu: () -> Unit = {}
+
+    private fun toggleEditor(app: App) {
+        val box = editorBox ?: return a.editApp(app).also { closeMenu() }
+        box.visibility = if (box.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        growMenu()
+    }
+
+    /** A name field, an icon button and Save, hidden until "Edit" is tapped. */
+    private fun editorFor(app: App): View =
+        LinearLayout(a).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+            val pad = (14 * a.dp).toInt()
+            setPadding(pad, (4 * a.dp).toInt(), pad, pad)
+            addView(hairline().apply { (layoutParams as LinearLayout.LayoutParams).setMargins(-pad, 0, -pad, (10 * a.dp).toInt()) })
+            val name = a.field(a.repo.label(app), app.info.label.toString())
+            addView(name)
+            val buttons =
+                LinearLayout(a).apply {
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(0, (10 * a.dp).toInt(), 0, 0)
+                }
+            buttons.addView(
+                a.text(a.getString(R.string.icon), 14f, a.m3.primary, medium = true).apply {
+                    setPadding(0, (10 * a.dp).toInt(), (16 * a.dp).toInt(), (10 * a.dp).toInt())
+                    setOnClickListener {
+                        closeMenu()
+                        a.pickIcon { icon -> a.updateAppCustom(app, icon = icon) }
+                    }
+                },
+            )
+            buttons.addView(
+                a.text(a.getString(R.string.more_options), 14f, a.m3.primary, medium = true).apply {
+                    setPadding(0, (10 * a.dp).toInt(), 0, (10 * a.dp).toInt())
+                    setOnClickListener {
+                        closeMenu()
+                        a.editApp(app)
+                    }
+                },
+                LinearLayout.LayoutParams(0, -2, 1f),
+            )
+            buttons.addView(
+                a.tonalButton(a.getString(R.string.save)) {
+                    closeMenu()
+                    a.updateAppCustom(app, label = name.text.toString().trim())
+                },
+            )
+            addView(buttons)
+        }
 
     /** The open long-press or home menu, an overlay inside this window. */
     val menu
@@ -331,7 +402,7 @@ class HomeMenus(private val a: MainActivity) {
      * legends. As Nova's: it lines up with the anchor's left edge (its right edge when that doesn't fit), and an arrow
      * points at it.
      */
-    fun showMenu(anchor: Rect, narrow: Boolean = false, anchorView: View? = null, build: LinearLayout.() -> Unit) {
+    fun showMenu(anchor: Rect, narrow: Boolean = false, anchorView: View? = null, build: LinearLayout.() -> Unit): () -> Unit {
         // Wider with a larger system font size, so the tracked tile legends don't clip.
         val margin = (8 * a.dp).toInt()
         val w =
@@ -503,6 +574,27 @@ class HomeMenus(private val a: MainActivity) {
                 }
                 .start()
         }
+        // Makes the card fit its content again (the inline editor opening): it grows towards the free side.
+        return {
+            content.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED)
+            val room = if (up) a.root.height - a.insets.bottom - margin - y else y + h - a.insets.top
+            val to = minOf(content.measuredHeight, room)
+            val lp = card.layoutParams as FrameLayout.LayoutParams
+            val from = lp.height
+            val top = lp.topMargin
+            android.animation.ValueAnimator.ofInt(from, to).apply {
+                duration = if (android.animation.ValueAnimator.areAnimatorsEnabled()) 220 else 0
+                interpolator = EASE
+                addUpdateListener {
+                    val v = it.animatedValue as Int
+                    card.layoutParams = (card.layoutParams as FrameLayout.LayoutParams).apply {
+                        height = v
+                        if (!up) topMargin = top + from - v
+                    }
+                }
+                start()
+            }
+        }
     }
 
     /** Width of the menu being built by [showMenu]. */
@@ -583,7 +675,7 @@ class HomeMenus(private val a: MainActivity) {
                 setPadding(0, (12 * a.dp).toInt(), 0, (10 * a.dp).toInt())
                 background = a.pressable(null, 16 * a.dp)
                 setOnClickListener {
-                    closeMenu()
+                    if (click !in stayOpen) closeMenu()
                     click()
                 }
             }
@@ -639,7 +731,7 @@ class HomeMenus(private val a: MainActivity) {
             background = a.pressable(null, 16 * a.dp)
             contentDescription = title
             setOnClickListener {
-                closeMenu()
+                if (click !in stayOpen) closeMenu()
                 click()
             }
         }

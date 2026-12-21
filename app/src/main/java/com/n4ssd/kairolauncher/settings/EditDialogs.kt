@@ -345,6 +345,22 @@ fun MainActivity.editApp(app: App) {
     }
 }
 
+/**
+ * Sets [app]'s own [label] and/or [icon] everywhere (the menu's inline editor); what is left null stays. An empty label
+ * brings the app's own back.
+ */
+fun MainActivity.updateAppCustom(app: App, label: String? = null, icon: String? = null) {
+    synchronized(repo.customs) {
+        val entry = repo.customs.optJSONObject(app.key) ?: JSONObject().also { repo.customs.put(app.key, it) }
+        if (label != null) entry.put("label", if (label == app.info.label.toString()) "" else label)
+        if (icon != null) entry.put("icon", icon)
+        store.putObj("custom", repo.customs)
+    }
+    repo.loadApps(listOf(app.pkg))
+    drawerOrNull?.let { d -> if (d.visible) d.refresh() else d.invalidate() }
+    render()
+}
+
 /** [default] names the first choice, which picks "". */
 fun MainActivity.pickIcon(
     folder: Boolean = false,

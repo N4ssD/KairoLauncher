@@ -1509,4 +1509,6 @@
     <string name="set_popupAppear">How the menu appears</string>
     <string name="popupAppear_lift">Icon lifts</string>
     <string name="popupAppear_reveal">Classic reveal</string>
+    <string name="set_popupEdit">Editor in the menu</string>
+    <string name="set_popupEdit_info">Edit unfolds the name and icon inside the menu, without another window</string>
 </resources>

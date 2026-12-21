@@ -1489,4 +1489,6 @@
     <string name="set_popupAppear">Apparition du menu</string>
     <string name="popupAppear_lift">Icône qui se soulève</string>
     <string name="popupAppear_reveal">Révélation classique</string>
+    <string name="set_popupEdit">Éditeur dans le menu</string>
+    <string name="set_popupEdit_info">« Modifier » déplie le nom et l’icône dans le menu, sans changer de fenêtre</string>
 </resources>
