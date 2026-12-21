@@ -5,6 +5,10 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.9.2
+- Menus d'appui long et de l'aperçu des écrans : fermeture à leur place, comme les dossiers, pour que le verre flouté
+  ne disparaisse pas avant la fin.
+
 ## 1.9.1
 - Fermeture d'un dossier : la fenêtre se ferme à sa place, sans passer par la couche d'overlay de l'accueil, où le
   flou Samsung emportait tout le verre d'un coup (fond, nom et ⋮ disparaissaient avant les applis). Cette perte date

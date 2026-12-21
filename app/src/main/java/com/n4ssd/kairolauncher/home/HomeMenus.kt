@@ -57,7 +57,6 @@ import com.n4ssd.kairolauncher.ui.listItem
 import com.n4ssd.kairolauncher.ui.onHold
 import com.n4ssd.kairolauncher.ui.pickList
 import com.n4ssd.kairolauncher.ui.pressable
-import com.n4ssd.kairolauncher.ui.semBlur
 import com.n4ssd.kairolauncher.ui.snackbar
 import com.n4ssd.kairolauncher.ui.symbol
 import com.n4ssd.kairolauncher.ui.text
@@ -697,9 +696,8 @@ class HomeMenus(private val a: MainActivity) {
                     if (lift) anchorView?.animate()?.scaleX(1f)?.scaleY(1f)?.setDuration(160)?.start()
                     shade.animate().alpha(0f).setDuration(120).withEndAction(done).start()
                 },
-                // Samsung's blur can't follow the card into the root's overlay layer and takes the whole glass with it:
-                // it is taken off here, in the window, and the plain veil fades with the shade.
-                prepareExit = { card.semBlur(0, 0, 0f) },
+                // Closes where it is: Samsung's blur can't follow the card into the root's overlay layer.
+                exitInRoot = true,
             ) {
                 if (lift) anchorView?.apply { scaleX = 1f; scaleY = 1f }
                 if (a.drag.homeState == HomeState.OVERVIEW) a.drag.setHomeState(HomeState.NORMAL)
@@ -1111,6 +1109,7 @@ class HomeMenus(private val a: MainActivity) {
                 OverlayKind.MENU,
                 shade,
                 exit = { done -> shade.animate().alpha(0f).setDuration(120).withEndAction(done).start() },
+                exitInRoot = true,
             ) {
                 if (a.drag.homeState == HomeState.OVERVIEW) a.drag.setHomeState(HomeState.NORMAL)
             },
