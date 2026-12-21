@@ -183,8 +183,8 @@
     <string name="badgeSize_medium">Media</string>
     <string name="badgeSize_large">Grande</string>
     <string name="set_badgeColor">Colore</string>
-    <string name="set_nowPage">Pagina Now</string>
-    <string name="set_nowPage_info">Disattivata: l’azione Pagina Now non ha effetto</string>
+    <string name="set_nowPage">Radar</string>
+    <string name="set_nowPage_info">Disattivata: l’azione Radar non ha effetto</string>
     <string name="set_nowClock">Data e ora</string>
     <string name="set_nowMedia">Controlli multimediali</string>
     <string name="set_nowMedia_info">Utilizza l’accesso alle notifiche</string>
@@ -278,7 +278,7 @@
     <string name="shape_octagon">Ottagono</string>
     <string name="action_none">Nessuna</string>
     <string name="action_drawer">Drawer delle app</string>
-    <string name="action_now">Pagina Now</string>
+    <string name="action_now">Radar</string>
     <string name="action_notifications">Espandi le notifiche</string>
     <string name="action_quicksettings">Espandi le impostazioni rapide</string>
     <string name="action_togglebar">Mostra o nascondi la barra delle notifiche</string>
@@ -329,7 +329,7 @@
     <string name="group_look">Aspetto</string>
     <string name="group_badges">Badge di notifica</string>
     <string name="group_gestures">Gestures e input</string>
-    <string name="group_now">Pagina Now</string>
+    <string name="group_now">Radar</string>
     <string name="action_jump_to_page">Vai alla pagina %1$d</string>
     <string name="action_open_app">Apri %1$s</string>
     <string name="action_app_fallback">app</string>
@@ -345,7 +345,7 @@
     <string name="cat_look">Icone, colori, modalità notturna e animazioni</string>
     <string name="cat_badges">Punti e conteggi delle notifiche</string>
     <string name="cat_gestures">Scorrimenti, tocchi, pizzichi e pulsante Home</string>
-    <string name="cat_now">Schede nella pagina Now</string>
+    <string name="cat_now">Schede su Radar</string>
     <string name="group_search">Ricerca</string>
     <string name="cat_search">Web, contatti, scorciatoie e risposte rapide</string>
     <string name="sec_layout">Layout</string>
@@ -522,7 +522,7 @@
     <string name="move_apps_keep">Mantieni in entrambi</string>
     <string name="sec_cards">Schede</string>
     <string name="sec_general">Generale</string>
-    <string name="now_cards_info">Le schede senza contenuti da mostrare restano nascoste. Tieni premuta una scheda nella pagina Now per spostarla.</string>
+    <string name="now_cards_info">Le schede senza contenuti da mostrare restano nascoste. Tieni premuta una scheda su Radar per spostarla.</string>
     <string name="tab_work">Profilo di lavoro</string>
     <string name="tab_private">Privato</string>
     <string name="private_space">Spazio privato</string>
@@ -938,7 +938,7 @@
     <string name="sec_web_search">Ricerca sul web</string>
     <string name="search_engine_unused">Attiva la ricerca sul web per scegliere un motore di ricerca</string>
     <string name="now_page_on_info">Scorri verso destra dalla prima pagina, oppure assegna questa funzione a una gesture</string>
-    <string name="now_cards_unused">Attiva la pagina Now per scegliere le schede</string>
+    <string name="now_cards_unused">Attiva Radar per scegliere le schede</string>
     <string name="sec_swipes">Scorrimenti</string>
     <string name="sec_taps">Tocchi</string>
     <string name="sec_pinch_rotate">Pizzica e ruota</string>

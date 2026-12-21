@@ -168,8 +168,8 @@
     <string name="badgeSize_medium">Mediano</string>
     <string name="badgeSize_large">Grande</string>
     <string name="set_badgeColor">Color</string>
-    <string name="set_nowPage">Página Ahora</string>
-    <string name="set_nowPage_info">Desactivada: la acción Página Ahora no hace nada</string>
+    <string name="set_nowPage">Radar</string>
+    <string name="set_nowPage_info">Desactivada: la acción Radar no hace nada</string>
     <string name="set_nowClock">Fecha y hora</string>
     <string name="set_nowMedia">Controles multimedia</string>
     <string name="set_nowMedia_info">Usa el acceso a las notificaciones</string>
@@ -255,7 +255,7 @@
     <string name="shape_octagon">Octágono</string>
     <string name="action_none">Nada</string>
     <string name="action_drawer">Cajón de aplicaciones</string>
-    <string name="action_now">Página Ahora</string>
+    <string name="action_now">Radar</string>
     <string name="action_notifications">Desplegar las notificaciones</string>
     <string name="action_quicksettings">Desplegar los ajustes rápidos</string>
     <string name="action_togglebar">Mostrar u ocultar la barra de notificaciones</string>
@@ -306,7 +306,7 @@
     <string name="group_look">Aspecto</string>
     <string name="group_badges">Insignias de notificación</string>
     <string name="group_gestures">Gestos y botones</string>
-    <string name="group_now">Página Ahora</string>
+    <string name="group_now">Radar</string>
     <string name="action_jump_to_page">Ir a la página %1$d</string>
     <string name="action_open_app">Abrir %1$s</string>
     <string name="action_app_fallback">aplicación</string>
@@ -322,7 +322,7 @@
     <string name="cat_look">Iconos, colores, modo nocturno y animación</string>
     <string name="cat_badges">Puntos y contadores de notificaciones</string>
     <string name="cat_gestures">Deslizamientos, toques, pellizcos y el botón de inicio</string>
-    <string name="cat_now">Tarjetas de la página Ahora</string>
+    <string name="cat_now">Tarjetas de Radar</string>
     <string name="group_search">Búsqueda</string>
     <string name="cat_search">Aspecto de la barra de búsqueda, resultados web y de contactos</string>
     <string name="sec_layout">Diseño</string>
@@ -497,7 +497,7 @@
     <string name="move_apps_keep">Mantener en ambos</string>
     <string name="sec_cards">Tarjetas</string>
     <string name="sec_general">General</string>
-    <string name="now_cards_info">Las tarjetas que no tienen nada que mostrar permanecen ocultas. Mantén pulsada una tarjeta en la página Ahora para moverla.</string>
+    <string name="now_cards_info">Las tarjetas que no tienen nada que mostrar permanecen ocultas. Mantén pulsada una tarjeta en Radar para moverla.</string>
     <string name="tab_work">Perfil de trabajo</string>
     <string name="tab_private">Privado</string>
     <string name="private_space">Espacio privado</string>

@@ -237,8 +237,8 @@
     <string name="badgeSize_medium">Medium</string>
     <string name="badgeSize_large">Large</string>
     <string name="set_badgeColor">Color</string>
-    <string name="set_nowPage">Now page</string>
-    <string name="set_nowPage_info">Off: the Now page action does nothing</string>
+    <string name="set_nowPage">Radar</string>
+    <string name="set_nowPage_info">Off: Radar action does nothing</string>
     <string name="set_nowClock">Date and time</string>
     <string name="set_nowMedia">Media controls</string>
     <string name="set_nowMedia_info">Uses notification access</string>
@@ -358,7 +358,7 @@
     <string name="percent">%1$d%%</string>
     <string name="action_none">Nothing</string>
     <string name="action_drawer">App drawer</string>
-    <string name="action_now">Now page</string>
+    <string name="action_now">Radar</string>
     <string name="action_notifications">Expand notifications</string>
     <string name="action_quicksettings">Expand quick settings</string>
     <string name="action_togglebar">Toggle notification bar</string>
@@ -409,7 +409,7 @@
     <string name="group_look">Look &amp; feel</string>
     <string name="group_badges">Notification badges</string>
     <string name="group_gestures">Gestures &amp; inputs</string>
-    <string name="group_now">Now page</string>
+    <string name="group_now">Radar</string>
     <string name="action_jump_to_page">Jump to page %1$d</string>
     <string name="action_open_app">Open %1$s</string>
     <string name="action_app_fallback">app</string>
@@ -425,7 +425,7 @@
     <string name="cat_look">Icons, colors, night mode and animation</string>
     <string name="cat_badges">Notification dots and counts</string>
     <string name="cat_gestures">Swipes, taps, pinches and the home button</string>
-    <string name="cat_now">Cards on the Now page</string>
+    <string name="cat_now">Cards on Radar</string>
     <string name="group_search">Search</string>
     <string name="cat_search">Web, contacts, shortcuts and quick answers</string>
     <string name="sec_layout">Layout</string>
@@ -645,7 +645,7 @@
     <string name="move_apps_keep">Keep in both</string>
     <string name="sec_cards">Cards</string>
     <string name="sec_general">General</string>
-    <string name="now_cards_info">Cards with nothing to show stay hidden. Hold a card on the Now page to move it. Add a search bar from Add a card.</string>
+    <string name="now_cards_info">Cards with nothing to show stay hidden. Hold a card on Radar to move it. Add a search bar from Add a card.</string>
     <string name="tab_work">Work profile</string>
     <string name="tab_private">Private</string>
     <string name="private_space">Private Space</string>
@@ -761,7 +761,7 @@
     <string name="colors_parts">Parts · same day and night</string>
     <string name="role_drawer">Drawer background</string>
     <string name="role_drawerAccent">Drawer accent</string>
-    <string name="role_now">Now page background</string>
+    <string name="role_now">Radar background</string>
     <string name="same_as_accent">Same as the accent</string>
     <string name="color_on_dark">%1$s · dark</string>
     <string name="color_on_light">%1$s · light</string>
@@ -771,7 +771,7 @@
     <string name="custom_colors_day_night">%1$d day · %2$d night</string>
     <string name="set_indicatorColor">Indicator color</string>
     <string name="indicatorColor_labels">Same as labels</string>
-    <string name="night_surface_hint">To keep the drawer or the Now page light at night, give it a night color in Custom colors.</string>
+    <string name="night_surface_hint">To keep the drawer or Radar light at night, give it a night color in Custom colors.</string>
     <string name="set_drawerSearch">Search bar</string>
     <string name="drawerSearch_style">Follows the drawer style</string>
     <string name="labelSize_home">Same as home screen</string>
@@ -1238,7 +1238,7 @@
     <string name="sec_web_search">Web search</string>
     <string name="search_engine_unused">Turn on web search to choose an engine</string>
     <string name="now_page_on_info">Swipe right from the first page, or assign to a gesture</string>
-    <string name="now_cards_unused">Turn on Now page to choose cards</string>
+    <string name="now_cards_unused">Turn on Radar to choose cards</string>
     <string name="sec_swipes">Swipes</string>
     <string name="sec_taps">Taps</string>
     <string name="sec_pinch_rotate">Pinch &amp; rotate</string>

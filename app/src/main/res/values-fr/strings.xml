@@ -989,7 +989,7 @@
     <string name="colors_parts">Éléments · identiques jour et nuit</string>
     <string name="role_drawer">Arrière-plan du tiroir</string>
     <string name="role_drawerAccent">Accent du tiroir</string>
-    <string name="role_now">Arrière-plan de la page Now</string>
+    <string name="role_now">Arrière-plan de Radar</string>
     <string name="same_as_accent">Identique à l’accent</string>
     <string name="color_on_dark">%1$s · sombre</string>
     <string name="color_on_light">%1$s · clair</string>
@@ -999,7 +999,7 @@
     <string name="custom_colors_day_night">%1$d jour · %2$d nuit</string>
     <string name="set_indicatorColor">Couleur de l’indicateur</string>
     <string name="indicatorColor_labels">Identique aux libellés</string>
-    <string name="night_surface_hint">Pour garder le tiroir ou la page Now clairs la nuit, leur attribuer une couleur de nuit dans Couleurs personnalisées.</string>
+    <string name="night_surface_hint">Pour garder le tiroir ou Radar clairs la nuit, leur attribuer une couleur de nuit dans Couleurs personnalisées.</string>
     <string name="action_first_in_folder">Premier élément du dossier</string>
     <string name="widget_padding">Marge intérieure</string>
     <string name="widget_pad_same">Identique aux autres widgets (%1$s)</string>
@@ -1232,7 +1232,7 @@
     <string name="sec_web_search">Recherche web</string>
     <string name="search_engine_unused">Activer la recherche web pour choisir un moteur</string>
     <string name="now_page_on_info">Balayer vers la droite depuis la première page, ou l’assigner à un geste</string>
-    <string name="now_cards_unused">Activer la page Now pour choisir les cartes</string>
+    <string name="now_cards_unused">Activer Radar pour choisir les cartes</string>
     <string name="sec_swipes">Balayages</string>
     <string name="sec_taps">Appuis</string>
     <string name="sec_pinch_rotate">Pincement &amp; rotation</string>

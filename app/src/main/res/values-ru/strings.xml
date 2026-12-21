@@ -14,7 +14,7 @@
     <string name="action_lock">Блокировка экрана</string>
     <string name="action_none">Ничего</string>
     <string name="action_notifications">Развернуть уведомления</string>
-    <string name="action_now">Страница «Сейчас»</string>
+    <string name="action_now">Radar</string>
     <string name="action_open_app">Открыть %1$s</string>
     <string name="action_power">Меню питания</string>
     <string name="action_previews">Обзор рабочих столов</string>
@@ -63,7 +63,7 @@
     <string name="cat_gestures">Свайпы, касания, сведение и разведение пальцев, кнопка «Домой»</string>
     <string name="cat_home">Сетка, док, подписи, прокрутка и виджеты</string>
     <string name="cat_look">Набор значков, формы, цвета и анимация</string>
-    <string name="cat_now">Карточки на странице «Сейчас»</string>
+    <string name="cat_now">Карточки на Radar</string>
     <string name="charged">Заряжено</string>
     <string name="charging">Зарядка · %1$d%%</string>
     <string name="choose_apps">Выбрать приложения</string>
@@ -154,7 +154,7 @@
     <string name="group_gestures">Жесты и ввод</string>
     <string name="group_home">Главный экран</string>
     <string name="group_look">Внешний вид</string>
-    <string name="group_now">Страница «Сейчас»</string>
+    <string name="group_now">Radar</string>
     <string name="hidden_apps">Скрытые приложения</string>
     <string name="hidden_apps_info">Скрывать приложения из меню</string>
     <string name="hidden_hide">"Не показывать скрытые приложения"</string>
@@ -384,8 +384,8 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS
     <string name="set_nowContacts_info">Запрашивает разрешение на доступ к контактам</string>
     <string name="set_nowMedia">Управление медиа</string>
     <string name="set_nowMedia_info">Использует доступ к уведомлениям</string>
-    <string name="set_nowPage">Страница «Сейчас»</string>
-    <string name="set_nowPage_info">Выкл.: действие «Сейчас» ничего не делает</string>
+    <string name="set_nowPage">Radar</string>
+    <string name="set_nowPage_info">Выкл.: действие Radar ничего не делает</string>
     <string name="set_orientation">Ориентация экрана</string>
     <string name="set_pages">Страницы</string>
     <string name="set_popupNotifications">Уведомления в меню долгого нажатия</string>
@@ -700,7 +700,7 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS
     <string name="move_apps_keep">Оставить в обеих группах</string>
     <string name="sec_cards">Карточки</string>
     <string name="sec_general">Общие</string>
-    <string name="now_cards_info">Карточки, которым нечего показать, остаются скрытыми. Удерживайте карточку на странице «Сейчас», чтобы переместить её.</string>
+    <string name="now_cards_info">Карточки, которым нечего показать, остаются скрытыми. Удерживайте карточку на Radar, чтобы переместить её.</string>
     <plurals name="move_apps_message">
         <item quantity="one">%1$d из этих приложений уже есть в других группах.</item>
         <item quantity="few">%1$d из этих приложений уже есть в других группах.</item>
@@ -1007,7 +1007,7 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS
     <string name="sample_app_web">Браузер</string>
     <string name="sample_clock_date">Пн, 7 дек.</string>
     <string name="now_page_on_info">Смахните вправо с первой страницы или назначьте жест для открытия страницы «Сейчас»</string>
-    <string name="now_cards_unused">Включите страницу «Сейчас», чтобы выбрать карточки</string>
+    <string name="now_cards_unused">Включите Radar, чтобы выбрать карточки</string>
     <string name="set_rememberPosition_info">При повторном открытии меню приложений показывать последнюю вкладку и сохранять позицию прокрутки</string>
     <string name="set_closeAfterLaunch_info">После открытия приложения возвращаться на главный экран</string>
     <string name="labels_off_unused">Не используется, когда подписи отключены</string>
@@ -1162,7 +1162,7 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS
     <string name="reset_day_colors">Сбросить дневные цвета</string>
     <string name="reset_night_colors">Сбросить ночные цвета</string>
     <string name="custom_colors_day_night">День: %1$d · ночь: %2$d</string>
-    <string name="night_surface_hint">Чтобы меню приложений или страница «Сейчас» оставались светлыми в ночном режиме, назначь им ночной цвет в настройках цветов.</string>
+    <string name="night_surface_hint">Чтобы меню приложений или Radar оставались светлыми в ночном режиме, назначь им ночной цвет в настройках цветов.</string>
     <string name="widget_padding">Внутренние отступы</string>
     <string name="widget_pad_same">Как у других виджетов (%1$s)</string>
     <string name="menu_color">Цвет</string>
@@ -1227,7 +1227,7 @@ adb shell pm grant %1$s android.permission.WRITE_SECURE_SETTINGS
     <string name="now_media_hidden_info">Нажми на приложение, чтобы снова показывать его медиакарточку</string>
     <string name="now_pin">Закрепить</string>
     <string name="now_unpin">Открепить</string>
-    <string name="role_now">Фон страницы «Сейчас»</string>
+    <string name="role_now">Фон Radar</string>
     <string name="wiggle_off_info">Значки остаются неподвижными</string>
     <string name="wiggle_held">Перетаскиваемый значок</string>
     <string name="wiggle_held_info">При перетаскивании изображение значка покачивается внутри его контура</string>

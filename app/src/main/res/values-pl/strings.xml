@@ -228,8 +228,8 @@
     <string name="badgeSize_medium">Średni</string>
     <string name="badgeSize_large">Duży</string>
     <string name="set_badgeColor">Kolor</string>
-    <string name="set_nowPage">Strona Teraz</string>
-    <string name="set_nowPage_info">Wyłączone: strona Teraz nie wywołuje żadnej akcji</string>
+    <string name="set_nowPage">Radar</string>
+    <string name="set_nowPage_info">Wyłączone: Radar nie wywołuje żadnej akcji</string>
     <string name="set_nowClock">Data i godzina</string>
     <string name="set_nowMedia">Sterowanie multimediami</string>
     <string name="set_nowMedia_info">Wymaga dostępu do powiadomień</string>
@@ -346,7 +346,7 @@
     <string name="percent">%1$d%%</string>
     <string name="action_none">Nic</string>
     <string name="action_drawer">Szuflada aplikacji</string>
-    <string name="action_now">Strona Teraz</string>
+    <string name="action_now">Radar</string>
     <string name="action_notifications">Rozwiń powiadomienia</string>
     <string name="action_quicksettings">Rozwiń szybkie ustawienia</string>
     <string name="action_togglebar">Przełącz pasek powiadomień</string>
@@ -397,7 +397,7 @@
     <string name="group_look">Wygląd i styl</string>
     <string name="group_badges">Plakietki powiadomień</string>
     <string name="group_gestures">Gesty i wprowadzanie</string>
-    <string name="group_now">Strona Teraz</string>
+    <string name="group_now">Radar</string>
     <string name="action_jump_to_page">Przejdź do strony %1$d</string>
     <string name="action_open_app">Otwórz: %1$s</string>
     <string name="action_app_fallback">aplikacja</string>
@@ -413,7 +413,7 @@
     <string name="cat_look">Paczka ikon, kształty, kolory i animacje</string>
     <string name="cat_badges">Kropki i liczniki powiadomień</string>
     <string name="cat_gestures">Przesunięcia, dotknięcia, uszczypnięcia i przycisk główny</string>
-    <string name="cat_now">Karty na stronie Teraz</string>
+    <string name="cat_now">Karty na Radarze</string>
     <string name="group_search">Wyszukiwanie</string>
     <string name="cat_search">Internet, kontakty, skróty i szybkie odpowiedzi</string>
     <string name="sec_layout">Układ</string>
@@ -629,7 +629,7 @@
     <string name="move_apps_keep">Zostaw w obu</string>
     <string name="sec_cards">Karty</string>
     <string name="sec_general">Ogólne</string>
-    <string name="now_cards_info">Karty, które nie mają nic do wyświetlenia, pozostają ukryte. Przytrzymaj kartę na stronie Teraz, aby ją przenieść. Dodaj pasek wyszukiwania za pomocą opcji Dodaj kartę.</string>
+    <string name="now_cards_info">Karty, które nie mają nic do wyświetlenia, pozostają ukryte. Przytrzymaj kartę na Radarze, aby ją przenieść. Dodaj pasek wyszukiwania za pomocą opcji Dodaj kartę.</string>
     <string name="tab_work">Praca</string>
     <string name="tab_private">Prywatne</string>
     <string name="private_space">Przestrzeń prywatna</string>
@@ -1191,7 +1191,7 @@
     <string name="sec_web_search">Wyszukiwanie w internecie</string>
     <string name="search_engine_unused">Włącz wyszukiwanie w internecie, aby wybrać wyszukiwarkę</string>
     <string name="now_page_on_info">Przesuń w prawo na pierwszej stronie lub przypisz do gestu</string>
-    <string name="now_cards_unused">Włącz stronę Teraz, aby wybrać karty</string>
+    <string name="now_cards_unused">Włącz Radar, aby wybrać karty</string>
     <string name="sec_swipes">Przesunięcia</string>
     <string name="sec_taps">Dotknięcia</string>
     <string name="sec_pinch_rotate">Uszczypnięcie i obrót</string>

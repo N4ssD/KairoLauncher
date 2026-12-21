@@ -14,7 +14,7 @@
     <string name="action_lock">Bildschirmsperre</string>
     <string name="action_none">Nichts</string>
     <string name="action_notifications">Benachrichtigungen ausklappen</string>
-    <string name="action_now">Jetzt-Seite</string>
+    <string name="action_now">Radar</string>
     <string name="action_open_app">%1$s öffnen</string>
     <string name="action_power">Ein/Aus-Menü</string>
     <string name="action_previews">Startbildschirm-Vorschauen</string>
@@ -63,7 +63,7 @@
     <string name="cat_gestures">Wischgesten, Tippen, Zoomgesten und Home-Taste</string>
     <string name="cat_home">Raster, Dock, Beschriftungen, Scrollen und Widgets</string>
     <string name="cat_look">Symbolpaket, Formen, Farben und Animation</string>
-    <string name="cat_now">Karten auf der Jetzt-Seite</string>
+    <string name="cat_now">Karten auf Radar</string>
     <string name="charged">Geladen</string>
     <string name="charging">Wird geladen · %1$d%%</string>
     <string name="choose_apps">Apps auswählen</string>
@@ -154,7 +154,7 @@
     <string name="group_gestures">Gesten &amp; Eingaben</string>
     <string name="group_home">Startbildschirm</string>
     <string name="group_look">Aussehen &amp; Bedienung</string>
-    <string name="group_now">Jetzt-Seite</string>
+    <string name="group_now">Radar</string>
     <string name="hidden_apps">Versteckte Apps</string>
     <string name="hidden_apps_info">Blendet Apps aus der Übersicht aus</string>
     <string name="hidden_hide">"Versteckte Apps nicht anzeigen"</string>
@@ -384,8 +384,8 @@ Einmal ausführen, dann den Launcher neu öffnen."</string>
     <string name="set_nowContacts_info">Fragt nach Kontaktberechtigung</string>
     <string name="set_nowMedia">Mediensteuerung</string>
     <string name="set_nowMedia_info">Nutzt Benachrichtigungszugriff</string>
-    <string name="set_nowPage">Jetzt-Seite</string>
-    <string name="set_nowPage_info">Aus: die Aktion „Jetzt-Seite“ bewirkt nichts</string>
+    <string name="set_nowPage">Radar</string>
+    <string name="set_nowPage_info">Aus: die Aktion „Radar“ bewirkt nichts</string>
     <string name="set_orientation">Bildschirmausrichtung</string>
     <string name="set_pages">Seiten</string>
     <string name="set_popupNotifications">Benachrichtigungen im Menü bei langem Drücken</string>
@@ -675,7 +675,7 @@ Einmal ausführen, dann den Launcher neu öffnen."</string>
     <string name="move_apps_keep">In beiden Gruppen behalten</string>
     <string name="sec_cards">Karten</string>
     <string name="sec_general">Allgemein</string>
-    <string name="now_cards_info">Karten ohne Inhalt bleiben ausgeblendet. Halte eine Karte auf der Seite „Jetzt“ gedrückt, um sie zu verschieben.</string>
+    <string name="now_cards_info">Karten ohne Inhalt bleiben ausgeblendet. Halte eine Karte auf Radar gedrückt, um sie zu verschieben.</string>
     <plurals name="move_apps_message">
         <item quantity="one">%1$d dieser Apps ist auch in anderen Gruppen.</item>
         <item quantity="other">%1$d dieser Apps sind auch in anderen Gruppen.</item>
@@ -960,7 +960,7 @@ Einmal ausführen, dann den Launcher neu öffnen."</string>
     <string name="sample_app_web">Browser</string>
     <string name="sample_clock_date">Mo., 7. Dez.</string>
     <string name="now_page_on_info">Wische auf der ersten Seite nach rechts oder weise einer Geste das Öffnen der Jetzt-Seite zu</string>
-    <string name="now_cards_unused">Aktiviere die Jetzt-Seite, um Karten auszuwählen</string>
+    <string name="now_cards_unused">Aktiviere Radar, um Karten auszuwählen</string>
     <string name="set_rememberPosition_info">Die App-Übersicht beim erneuten Öffnen mit dem zuletzt verwendeten Tab und der vorherigen Scrollposition öffnen</string>
     <string name="set_closeAfterLaunch_info">Nach dem Öffnen einer App zum Startbildschirm zurückkehren</string>
     <string name="labels_off_unused">Wird nicht verwendet, wenn Beschriftungen deaktiviert sind</string>
@@ -1113,7 +1113,7 @@ Einmal ausführen, dann den Launcher neu öffnen."</string>
     <string name="reset_day_colors">Tagesfarben zurücksetzen</string>
     <string name="reset_night_colors">Nachtfarben zurücksetzen</string>
     <string name="custom_colors_day_night">Tag: %1$d · Nacht: %2$d</string>
-    <string name="night_surface_hint">Damit die App-Übersicht oder die Seite „Jetzt“ im Nachtmodus hell bleibt, weise der jeweiligen Ansicht in den Farbeinstellungen eine Nachtfarbe zu.</string>
+    <string name="night_surface_hint">Damit die App-Übersicht oder Radar im Nachtmodus hell bleibt, weise der jeweiligen Ansicht in den Farbeinstellungen eine Nachtfarbe zu.</string>
     <string name="widget_padding">Innenabstand</string>
     <string name="widget_pad_same">Wie bei anderen Widgets (%1$s)</string>
     <string name="menu_color">Farbe</string>
@@ -1174,7 +1174,7 @@ Einmal ausführen, dann den Launcher neu öffnen."</string>
     <string name="now_media_hidden_info">Tippe auf eine App, um ihre Medienkarte wieder anzuzeigen</string>
     <string name="now_pin">Anheften</string>
     <string name="now_unpin">Lösen</string>
-    <string name="role_now">Hintergrund der Seite „Jetzt“</string>
+    <string name="role_now">Hintergrund Radar</string>
     <string name="wiggle_off_info">Die Symbole bleiben unbewegt</string>
     <string name="wiggle_held">Gezogenes Symbol</string>
     <string name="wiggle_held_info">Beim Ziehen bewegt sich das Symbolbild innerhalb seiner Kontur</string>

@@ -183,8 +183,8 @@
     <string name="badgeSize_medium">中</string>
     <string name="badgeSize_large">大</string>
     <string name="set_badgeColor">颜色</string>
-    <string name="set_nowPage">即时页</string>
-    <string name="set_nowPage_info">关闭后，“即时页”操作将不生效</string>
+    <string name="set_nowPage">Radar</string>
+    <string name="set_nowPage_info">关闭后，“Radar”操作将不生效</string>
     <string name="set_nowClock">日期和时间</string>
     <string name="set_nowMedia">媒体控制</string>
     <string name="set_nowMedia_info">需要通知使用权</string>
@@ -278,7 +278,7 @@
     <string name="shape_octagon">八边形</string>
     <string name="action_none">无操作</string>
     <string name="action_drawer">应用抽屉</string>
-    <string name="action_now">即时页</string>
+    <string name="action_now">Radar</string>
     <string name="action_notifications">展开通知栏</string>
     <string name="action_quicksettings">展开快捷设置</string>
     <string name="action_togglebar">显示或隐藏状态栏</string>
@@ -329,7 +329,7 @@
     <string name="group_look">外观与风格</string>
     <string name="group_badges">通知角标</string>
     <string name="group_gestures">手势与输入</string>
-    <string name="group_now">即时页</string>
+    <string name="group_now">Radar</string>
     <string name="action_jump_to_page">跳转至第 %1$d 页</string>
     <string name="action_open_app">打开 %1$s</string>
     <string name="action_app_fallback">应用</string>
@@ -345,7 +345,7 @@
     <string name="cat_look">图标、颜色、夜间模式和动画</string>
     <string name="cat_badges">通知圆点和数字角标</string>
     <string name="cat_gestures">滑动、点按、捏合和主屏幕按钮</string>
-    <string name="cat_now">即时页上的卡片</string>
+    <string name="cat_now">Radar上的卡片</string>
     <string name="group_search">搜索</string>
     <string name="cat_search">网页、联系人、快捷方式和即时答案</string>
     <string name="sec_layout">布局</string>
@@ -524,7 +524,7 @@
     <string name="move_apps_keep">在两处保留</string>
     <string name="sec_cards">卡片</string>
     <string name="sec_general">常规</string>
-    <string name="now_cards_info">没有内容可显示的卡片会自动隐藏。在即时页中长按卡片可移动位置。</string>
+    <string name="now_cards_info">没有内容可显示的卡片会自动隐藏。在Radar中长按卡片可移动位置。</string>
     <string name="tab_work">工作资料</string>
     <string name="tab_private">私密</string>
     <string name="private_space">私密空间</string>
@@ -922,7 +922,7 @@
     <string name="sec_web_search">网页搜索</string>
     <string name="search_engine_unused">开启网页搜索以选择搜索引擎</string>
     <string name="now_page_on_info">从第一页右滑，或将其设为手势操作</string>
-    <string name="now_cards_unused">开启即时页以选择卡片</string>
+    <string name="now_cards_unused">开启Radar以选择卡片</string>
     <string name="sec_swipes">滑动</string>
     <string name="sec_taps">点按</string>
     <string name="sec_pinch_rotate">捏合与旋转</string>

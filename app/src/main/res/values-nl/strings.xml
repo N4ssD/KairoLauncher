@@ -234,8 +234,8 @@
     <string name="badgeSize_medium">Gemiddeld</string>
     <string name="badgeSize_large">Groot</string>
     <string name="set_badgeColor">Kleur</string>
-    <string name="set_nowPage">Nu-pagina</string>
-    <string name="set_nowPage_info">Uit: de actie Nu-pagina doet niets</string>
+    <string name="set_nowPage">Radar</string>
+    <string name="set_nowPage_info">Uit: de actie Radar doet niets</string>
     <string name="set_nowClock">Datum en tijd</string>
     <string name="set_nowMedia">Mediabediening</string>
     <string name="set_nowMedia_info">Maakt gebruik van toegang tot meldingen</string>
@@ -354,7 +354,7 @@
     <string name="percent">%1$d%%</string>
     <string name="action_none">Niets</string>
     <string name="action_drawer">App-overzicht</string>
-    <string name="action_now">Nu-pagina</string>
+    <string name="action_now">Radar</string>
     <string name="action_notifications">Vouw meldingen uit</string>
     <string name="action_quicksettings">Vouw snelle instellingen uit</string>
     <string name="action_togglebar">Schakel de meldingsbalk in</string>
@@ -405,7 +405,7 @@
     <string name="group_look">Kijk &amp; voel</string>
     <string name="group_badges">Meldingsbadges</string>
     <string name="group_gestures">Gebaren en invoer</string>
-    <string name="group_now">Nu-pagina</string>
+    <string name="group_now">Radar</string>
     <string name="action_jump_to_page">Ga naar pagina %1$d</string>
     <string name="action_open_app">Open %1$s</string>
     <string name="action_app_fallback">app</string>
@@ -421,7 +421,7 @@
     <string name="cat_look">Iconen, kleuren, nachtmodus en animatie</string>
     <string name="cat_badges">Meldingsstippen en -aantallen</string>
     <string name="cat_gestures">Swipes, tikken, knijpen en de homeknop</string>
-    <string name="cat_now">Kaarten op de Nu-pagina</string>
+    <string name="cat_now">Kaarten op Radar</string>
     <string name="group_search">Zoeken</string>
     <string name="cat_search">Web, contacten, snelkoppelingen en snelle antwoorden</string>
     <string name="sec_layout">Indeling</string>
@@ -638,7 +638,7 @@
     <string name="move_apps_keep">Bewaar beide</string>
     <string name="sec_cards">Kaarten</string>
     <string name="sec_general">Algemeen</string>
-    <string name="now_cards_info">Kaarten waarop niets te zien is, blijven verborgen. Houd een kaart op de Nu-pagina vast om deze te verplaatsen.</string>
+    <string name="now_cards_info">Kaarten waarop niets te zien is, blijven verborgen. Houd een kaart op Radar vast om deze te verplaatsen.</string>
     <string name="tab_work">Werk profiel</string>
     <string name="tab_private">Privé</string>
     <string name="private_space">Privéruimte</string>
@@ -753,7 +753,7 @@
     <string name="colors_parts">Delen · gelijk voor dag en nacht</string>
     <string name="role_drawer">Achtergrond app-overzicht</string>
     <string name="role_drawerAccent">Accent app-overzicht</string>
-    <string name="role_now">Achtergrond Nu-pagina</string>
+    <string name="role_now">Achtergrond Radar</string>
     <string name="same_as_accent">Gelijk aan accent</string>
     <string name="color_on_dark">%1$s · donker</string>
     <string name="color_on_light">%1$s · licht</string>
@@ -763,7 +763,7 @@
     <string name="custom_colors_day_night">%1$d dag · %2$d nacht</string>
     <string name="set_indicatorColor">Kleur indicator</string>
     <string name="indicatorColor_labels">Gelijk aan labels</string>
-    <string name="night_surface_hint">Stel een nachtkleur in bij Aangepaste kleuren om het app-overzicht of de Nu-pagina \'s nachts licht te houden.</string>
+    <string name="night_surface_hint">Stel een nachtkleur in bij Aangepaste kleuren om het app-overzicht of Radar \'s nachts licht te houden.</string>
     <string name="set_drawerSearch">Zoekbalk</string>
     <string name="drawerSearch_style">Volgt de stijl van het app-overzicht</string>
     <string name="labelSize_home">Hetzelfde als het startscherm</string>
@@ -1155,7 +1155,7 @@
     <string name="sec_web_search">Zoeken op internet</string>
     <string name="search_engine_unused">Schakel zoeken op internet in om een ​​engine te kiezen</string>
     <string name="now_page_on_info">Veeg vanaf de eerste pagina naar rechts of wijs een gebaar toe</string>
-    <string name="now_cards_unused">Schakel de Nu-pagina in om kaarten te kiezen</string>
+    <string name="now_cards_unused">Schakel Radar in om kaarten te kiezen</string>
     <string name="sec_swipes">Veegt</string>
     <string name="sec_taps">Kranen</string>
     <string name="sec_pinch_rotate">Knijpen en draaien</string>
