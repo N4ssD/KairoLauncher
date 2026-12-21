@@ -27,6 +27,10 @@ jobs:
       - name: Renommer l'APK
         run: cp app/build/outputs/apk/debug/app-debug.apk KairoLauncher.apk
 
+      - name: Lire la version
+        id: version
+        run: echo "name=$(grep -m1 versionName app/build.gradle.kts | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
+
       # Les tests ne bloquent pas l'APK : ils servent à repérer une régression sans empêcher l'installation.
       - name: Tests unitaires
         continue-on-error: true
@@ -36,6 +40,7 @@ jobs:
         with:
           name: KairoLauncher-apk
           path: KairoLauncher.apk
+          retention-days: 1
 
       # La version « latest » est recréée à chaque fois : son étiquette suit le dernier commit et sa date est celle
       # du dernier build (sinon la page afficherait l'ancienne date et l'ancien code).
@@ -51,6 +56,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Kairo Launcher (dernière version)
+          name: Kairo Launcher ${{ steps.version.outputs.name }} (dernière version)
           body: "Dernière version, compilée le ${{ github.event.head_commit.timestamp || 'à la demande' }}. Désinstalle l'ancienne version avant d'installer, et fais une sauvegarde dans l'appli avant."
           files: KairoLauncher.apk

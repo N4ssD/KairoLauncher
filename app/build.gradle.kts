@@ -116,7 +116,7 @@ abstract class FilterL10nResTask : DefaultTask() {
         }
 
         // Generate res/xml/locales_config.xml from the same values-* scan as assets/l10n/index so Android 13+
-        // per-app language settings stay automatically in sync with every bundled translation (#213).
+        // per-app language settings stay automatically in sync with every bundled translation.
         val xmlDir = File(out, "xml").apply { mkdirs() }
         val localeConfig = buildString {
             append("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n")
@@ -333,7 +333,7 @@ android {
     compileSdk = 36
 
     sourceSets {
-        // Non-English strings.xml stay in src/main/res/ for translators, but AGP compiles the filtered copy below
+        // Non-English strings.xml stay in src/main/res/, but AGP compiles the filtered copy below
         // (English + manifest service labels only) while CompileL10nAssetsTask packs full translations into assets/.
         getByName("main").res.setSrcDirs(emptyList<Any>())
     }
@@ -342,21 +342,16 @@ android {
         applicationId = "com.n4ssd.kairolauncher"
         minSdk = 26
         targetSdk = 36
-        versionCode = 41
-        versionName = "0.37.1"
+        versionCode = 42
+        versionName = "1.0.0"
         // On-device gesture check (app/src/androidTest); a plain Instrumentation, no test libraries.
         testInstrumentationRunner = "com.n4ssd.kairolauncher.DeviceCheck"
     }
 
-    // F-Droid rejects AGP's encrypted dependency metadata in the APK signing block.
+    // No encrypted dependency metadata in the APK signing block: nothing in it is needed, and the APK stays plain.
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false
-    }
-
-    // Keep all locales in Play App Bundles so the in-app and per-app language picker can switch to any language.
-    bundle {
-        language { enableSplit = false }
     }
 
     // Release signing comes from keystore.properties (git-ignored, outside the repo's history). Without it,

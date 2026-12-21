@@ -91,7 +91,7 @@ class ReviewCheck(private val test: Instrumentation) {
 
     /** A full restore (and a reset) keeps this phone's own language and search widget; neither is in a backup. */
     private fun restoreKeepsDeviceState() {
-        if (Build.VERSION.SDK_INT < 33) L10n.setLanguage(a, "de")
+        if (Build.VERSION.SDK_INT < 33) L10n.setLanguage(a, "fr")
         val sid = widget("com.android.chrome")
         ui { a.widgetFlow.setSearchBarWidget(sid) }
         a = current()
@@ -102,7 +102,7 @@ class ReviewCheck(private val test: Instrumentation) {
         if (Build.VERSION.SDK_INT < 33)
             expect(
                 "restore keeps the language (${data.getString(L10n.PREF_LANGUAGE, null)})",
-                data.getString(L10n.PREF_LANGUAGE, null) == "de",
+                data.getString(L10n.PREF_LANGUAGE, null) == "fr",
             )
         expect(
             "restore keeps the search widget (${a.widgetFlow.searchBarWidgetId})",
@@ -110,7 +110,7 @@ class ReviewCheck(private val test: Instrumentation) {
         )
         if (Build.VERSION.SDK_INT < 33) {
             a.store.reset()
-            expect("reset keeps the language", data.getString(L10n.PREF_LANGUAGE, null) == "de")
+            expect("reset keeps the language", data.getString(L10n.PREF_LANGUAGE, null) == "fr")
             a.store.import(json, a.repo::mainActivity)
             ui { a.recreate() }
             a = current(a)
@@ -296,7 +296,7 @@ class ReviewCheck(private val test: Instrumentation) {
     /** The pin dialog speaks the language chosen in Kairo (Android 12 and older keep it in data). */
     private fun pinDialogLanguage() {
         if (Build.VERSION.SDK_INT >= 33) return
-        L10n.setLanguage(a, "de")
+        L10n.setLanguage(a, "fr")
         ui { a.recreate() }
         a = current(a)
         val german = a.getString(R.string.undo)

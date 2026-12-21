@@ -2,7 +2,6 @@ package com.n4ssd.kairolauncher.settings
 
 import android.app.AlertDialog
 import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Color
@@ -10,17 +9,14 @@ import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
-import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.provider.OpenableColumns
-import android.text.InputType
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowManager
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -33,8 +29,6 @@ import com.n4ssd.kairolauncher.SettingsActivity
 import com.n4ssd.kairolauncher.home.nowCards
 import com.n4ssd.kairolauncher.home.showQuickStart
 import com.n4ssd.kairolauncher.importer.importLaunchers
-import com.n4ssd.kairolauncher.model.choiceName
-import com.n4ssd.kairolauncher.model.choiceOf
 import com.n4ssd.kairolauncher.panel
 import com.n4ssd.kairolauncher.importer.readAtMost
 import com.n4ssd.kairolauncher.model.INNER_LAYOUT
@@ -43,7 +37,6 @@ import com.n4ssd.kairolauncher.model.RestoreParts
 import com.n4ssd.kairolauncher.model.decodeBackup
 import com.n4ssd.kairolauncher.restoreBackup
 import com.n4ssd.kairolauncher.toastMissing
-import com.n4ssd.kairolauncher.ui.field
 import com.n4ssd.kairolauncher.ui.housingFace
 import com.n4ssd.kairolauncher.ui.pressable
 import com.n4ssd.kairolauncher.ui.rounded
