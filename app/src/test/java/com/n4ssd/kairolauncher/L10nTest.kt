@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION") // it tests the old language codes (iw, in, ji), which only the old constructor makes
+
 package com.n4ssd.kairolauncher
 
 import java.io.ByteArrayInputStream

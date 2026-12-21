@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION") // announceForAccessibility, still the way to speak a page change on every version
+
 package com.n4ssd.kairolauncher.home
 
 import android.animation.Animator

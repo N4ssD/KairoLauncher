@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION") // MODE_BACKGROUND_ACTIVITY_START_ALLOWED is the value Android 14 to 15 read
+
 package com.n4ssd.kairolauncher.home
 
 import android.animation.Animator

@@ -325,11 +325,11 @@ class ParityTest {
         val ru = listOf("Yahoo", "Электричка", "Catima", "Ёлка", "Банк", "Organic", "Контакт")
         assertEquals(
             listOf("Банк", "Ёлка", "Контакт", "Электричка", "Catima", "Organic", "Yahoo"),
-            ru.sortedWith(labelOrder(java.util.Locale("ru"))),
+            ru.sortedWith(labelOrder(java.util.Locale.forLanguageTag("ru"))),
         )
         val german = java.util.Locale.GERMAN
         assertEquals(listOf("A", "O", "#"), listOf("Äpfel", "Öffi", "1Password").map { indexLetter(it, german) })
-        assertEquals("Е", indexLetter("Ёлка", java.util.Locale("ru")))
+        assertEquals("Е", indexLetter("Ёлка", java.util.Locale.forLanguageTag("ru")))
     }
 
     @Test

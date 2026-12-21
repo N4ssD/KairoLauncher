@@ -5,6 +5,11 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.8.4
+- Compilation sans avertissement : les anciennes langues des tests passent par la méthode actuelle, et les quelques
+  fonctions Android obsolètes qu'il faut encore pour les anciens téléphones sont marquées, avec la raison, au lieu de
+  rester signalées à chaque compilation. Rien ne change à l'écran.
+
 ## 1.8.3
 - Nettoyage du code : quatre fonctions qui ne servaient plus qu'aux tests sortent de l'application (les tests gardent
   leurs propres copies).

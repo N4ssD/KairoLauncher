@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION") // setDecorFitsSystemWindows and navigationBarColor, as before API 35
+
 package com.n4ssd.kairolauncher.ui
 
 import android.app.AlertDialog

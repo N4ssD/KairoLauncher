@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION", "OVERRIDE_DEPRECATION") // a Resources stand-in: it must mirror the deprecated members too
+
 package com.n4ssd.kairolauncher
 
 import android.app.LocaleManager

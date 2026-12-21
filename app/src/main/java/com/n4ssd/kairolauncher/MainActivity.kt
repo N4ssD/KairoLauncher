@@ -443,11 +443,11 @@ class MainActivity : KairoActivity() {
     private fun restarted() = toast(R.string.picker_restarted)
 
     @Suppress("DEPRECATION")
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        pickingDocument = savedInstanceState?.getString("pickingDocument")
-        layoutLock.restore(savedInstanceState)
-        homeMenus.restore(savedInstanceState)
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        pickingDocument = state?.getString("pickingDocument")
+        layoutLock.restore(state)
+        homeMenus.restore(state)
         if (handOffToHome()) return
         if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) {
             // Debug builds only: log main-thread disk and network access, and leaked activities and registrations.
@@ -498,16 +498,16 @@ class MainActivity : KairoActivity() {
         }
         // Folding or unfolding recreates home on the other screen, whose layout has its own pages: the page that was
         // showing only means something on the screen it was saved on; the other one opens on its default page.
-        val sameScreen = savedInstanceState?.getString("screen") == store.screen.name
+        val sameScreen = state?.getString("screen") == store.screen.name
         build(
-            savedInstanceState?.takeIf { sameScreen }?.getInt("page", -1)?.takeIf { it >= 0 },
+            state?.takeIf { sameScreen }?.getInt("page", -1)?.takeIf { it >= 0 },
             prefetchedApps,
             deferOffscreen = true,
         )
         // Folding or unfolding: the icons glide from where the other screen had them.
-        if (savedInstanceState != null && !sameScreen) com.n4ssd.kairolauncher.home.FoldMotion.play(this)
+        if (state != null && !sameScreen) com.n4ssd.kairolauncher.home.FoldMotion.play(this)
         // A recreate (a rotation, a dark-mode switch) puts back the drawer that was open.
-        savedInstanceState?.getBundle("drawer")?.let { if (!welcoming) drawer.restore(it) }
+        state?.getBundle("drawer")?.let { if (!welcoming) drawer.restore(it) }
         // On the window, once: it outlives every root a rebuild puts in it, and coverDock reads the current views.
         window.decorView.viewTreeObserver.addOnGlobalLayoutListener(coverDockListener)
         store.data
@@ -530,7 +530,7 @@ class MainActivity : KairoActivity() {
             }
         // A fresh start gets no result for a setup begun before it (a reboot or crash mid-setup): let that widget go,
         // or its spot would catch the next widget added and an import's restore would never resume.
-        if (savedInstanceState == null && widgetFlow.pendingWidget != null) {
+        if (state == null && widgetFlow.pendingWidget != null) {
             widgetFlow.pendingWidget?.let { host.deleteAppWidgetId(it.first) }
             widgetFlow.pendingWidget = null
             widgetFlow.pendingSlot = null

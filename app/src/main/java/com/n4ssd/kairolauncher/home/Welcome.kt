@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION") // systemWindowInset*: getInsets needs API 30, the app starts at 26
+
 package com.n4ssd.kairolauncher.home
 
 import android.animation.ValueAnimator

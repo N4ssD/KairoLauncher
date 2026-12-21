@@ -109,7 +109,7 @@ class DrawerOrderTest {
             "123",
             "Ψ",
         )
-    private val locales = listOf(Locale.ENGLISH, Locale.GERMAN, Locale("ru"), Locale("sv"), Locale("cs"), Locale("tr"))
+    private val locales = listOf(Locale.ENGLISH, Locale.GERMAN, Locale.forLanguageTag("ru"), Locale.forLanguageTag("sv"), Locale.forLanguageTag("cs"), Locale.forLanguageTag("tr"))
 
     private fun randomDrawer(r: Random): Pair<List<Pair<E, SortKey>>, List<Pair<E, SortKey>>> {
         fun key(n: String) =
@@ -195,16 +195,16 @@ class DrawerOrderTest {
     @Test
     fun indexLettersFollowTheLanguage() {
         assertEquals("A", indexLetter("Äpfel", Locale.GERMAN))
-        assertEquals("Ö", indexLetter("Öffi", Locale("sv"))) // a letter of its own, after Z
+        assertEquals("Ö", indexLetter("Öffi", Locale.forLanguageTag("sv"))) // a letter of its own, after Z
         assertEquals("O", indexLetter("Öffi", Locale.GERMAN))
-        assertEquals("Е", indexLetter("Ёлка", Locale("ru")))
+        assertEquals("Е", indexLetter("Ёлка", Locale.forLanguageTag("ru")))
         assertEquals("#", indexLetter("1Password", Locale.ENGLISH))
-        assertEquals("İ", indexLetter("iyi", Locale("tr"))) // dotted and dotless i are two letters in Turkish
-        assertEquals("I", indexLetter("ılık", Locale("tr")))
+        assertEquals("İ", indexLetter("iyi", Locale.forLanguageTag("tr"))) // dotted and dotless i are two letters in Turkish
+        assertEquals("I", indexLetter("ılık", Locale.forLanguageTag("tr")))
         assertEquals("I", indexLetter("instagram", Locale.ENGLISH))
-        val sv = listOf("Zebra", "Öffi", "Oslo").sortedWith(labelOrder(Locale("sv")))
+        val sv = listOf("Zebra", "Öffi", "Oslo").sortedWith(labelOrder(Locale.forLanguageTag("sv")))
         val o = DrawerOrdering(DrawerSort.AZ, FolderPlace.WITH_APPS)
-        assertEquals(listOf("O", "Z", "Ö"), drawerSections(sv, { it }, { false }, o, Locale("sv")).map { it.letter })
+        assertEquals(listOf("O", "Z", "Ö"), drawerSections(sv, { it }, { false }, o, Locale.forLanguageTag("sv")).map { it.letter })
     }
 
     // ---- Manual order and folder places ----
