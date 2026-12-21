@@ -428,14 +428,14 @@ class SettingsActivity : KairoActivity() {
 /** The colour that stands for a screen of a foldable: blue for the cover, green for the inner one. */
 fun screenColor(screen: Screen) = if (screen == Screen.INNER) 0xFF4FD1B5.toInt() else 0xFF7B8CFF.toInt()
 
-/** "You are editing: cover screen", in the screen's colour, under the title of every settings page. */
+/** The screen these settings are for ("Cover screen", "Inner screen"), in its colour, in the bar beside the title. */
 private fun SettingsActivity.screenBadge(): View {
     val inner = store.screen == Screen.INNER
     val c = screenColor(store.screen)
     return LinearLayout(this).apply {
         gravity = Gravity.CENTER_VERTICAL
-        val h = (14 * dp).toInt()
-        setPadding(h, (7 * dp).toInt(), h, (7 * dp).toInt())
+        val h = (10 * dp).toInt()
+        setPadding(h, (5 * dp).toInt(), h, (5 * dp).toInt())
         background =
             android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = 40 * dp
@@ -450,8 +450,9 @@ private fun SettingsActivity.screenBadge(): View {
         )
         addView(
             TextView(context).apply {
-                text = getString(R.string.screen_you_edit, getString(if (inner) R.string.screen_inner else R.string.screen_cover))
-                textSize = 13f
+                text = getString(if (inner) R.string.screen_inner else R.string.screen_cover).replaceFirstChar { it.uppercase() }
+                maxLines = 1
+                textSize = 12f
                 typeface = android.graphics.Typeface.DEFAULT_BOLD
                 setTextColor(c)
             },
@@ -551,11 +552,14 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
             )
         }
     }
+    // Which screen these settings are for, beside the title; out of the way while the search field is open.
+    val screenTag = screenBadge()
     val ime = getSystemService(android.view.inputmethod.InputMethodManager::class.java)
     val searchButton = field?.let { f ->
         iconButton("search", getString(R.string.settings_search), m3.onSurface) { v ->
             v.visibility = View.GONE
             title.visibility = View.GONE
+            screenTag.visibility = View.GONE
             f.visibility = View.VISIBLE
             f.requestFocus()
             ime.showSoftInput(f, 0)
@@ -568,6 +572,7 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
             field.setText("")
             field.visibility = View.GONE
             title.visibility = View.VISIBLE
+            screenTag.visibility = View.VISIBLE
             searchButton?.visibility = View.VISIBLE
         } else if (page == "") finish() else PARENT[page].orEmpty().let { showPage(it, leftAt[it] ?: 0) }
     }
@@ -583,12 +588,12 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
                     setPadding((4 * dp).toInt(), 0, (4 * dp).toInt(), 0)
                     addView(iconButton("back", getString(R.string.back), m3.onSurface) { back.run() })
                     addView(title, LinearLayout.LayoutParams(0, -2, 1f))
+                    addView(screenTag, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = (4 * dp).toInt() })
                     field?.let { addView(it, LinearLayout.LayoutParams(0, -1, 1f)) }
                     searchButton?.let { addView(it) }
                 },
                 LinearLayout.LayoutParams(-1, -2),
             )
-            addView(screenBadge(), LinearLayout.LayoutParams(-2, -2).apply { marginStart = (16 * dp).toInt(); bottomMargin = (6 * dp).toInt() })
             addView(scrollView, LinearLayout.LayoutParams(-1, 0, 1f))
             tag = back
         }

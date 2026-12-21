@@ -447,7 +447,7 @@ class WidgetFlow(private val a: MainActivity) {
          */
         // Widgets bound only to be looked at: freed when the window closes.
         val liveIds = ArrayList<Int>()
-        fun previewOf(info: AppWidgetProviderInfo, maxW: Int, maxH: Int): View {
+        fun realPreview(info: AppWidgetProviderInfo, maxW: Int, maxH: Int): View? {
             val (w, h) =
                 widgetSpan(
                     info.targetCells(),
@@ -526,24 +526,26 @@ class WidgetFlow(private val a: MainActivity) {
                         a.host.createView(a.applicationContext, id, info)
                     }
                     .getOrNull()
-            if (live != null) return framed(live)
-            return ImageView(a).apply {
-                adjustViewBounds = true
-                scaleType = ImageView.ScaleType.FIT_CENTER
-                maxHeight = maxH
-                setImageDrawable(info.loadIcon(a, 0))
-            }
+            return live?.let(::framed)
         }
+        /** [realPreview], or the widget's app icon when there is nothing of the widget to show. */
+        fun previewOf(info: AppWidgetProviderInfo, maxW: Int, maxH: Int): View =
+            realPreview(info, maxW, maxH)
+                ?: ImageView(a).apply {
+                    adjustViewBounds = true
+                    scaleType = ImageView.ScaleType.FIT_CENTER
+                    maxHeight = maxH
+                    setImageDrawable(info.loadIcon(a, 0))
+                }
         fun widgetRow(info: AppWidgetProviderInfo, label: String) =
             LinearLayout(a).apply {
                 orientation = LinearLayout.VERTICAL
                 val pad = (16 * a.dp).toInt()
                 setPadding(pad * 3 / 2, pad / 2, pad * 3 / 2, pad / 2)
                 background = a.pressable(null)
-                addView(
-                    previewOf(info, (a.resources.displayMetrics.widthPixels * 0.7f).toInt(), previewH),
-                    LinearLayout.LayoutParams(-2, -2),
-                )
+                previewOf(info, (a.resources.displayMetrics.widthPixels * 0.7f).toInt(), previewH).let {
+                    addView(it, it.layoutParams ?: LinearLayout.LayoutParams(-2, -2))
+                }
                 val (w, h) =
                     widgetSpan(
                         info.targetCells(),
@@ -667,10 +669,9 @@ class WidgetFlow(private val a: MainActivity) {
                         gravity = Gravity.CENTER
                         setPadding(pad, 0, pad, 0)
                         if (e is AppWidgetProviderInfo)
-                            addView(
-                                previewOf(e, (a.resources.displayMetrics.widthPixels * 0.72f).toInt(), (sheetH * 0.4f).toInt()),
-                                LinearLayout.LayoutParams(-2, -2),
-                            )
+                            previewOf(e, (a.resources.displayMetrics.widthPixels * 0.72f).toInt(), (sheetH * 0.4f).toInt()).let {
+                                addView(it, it.layoutParams ?: LinearLayout.LayoutParams(-2, -2))
+                            }
                         else
                             addView(
                                 ImageView(a).apply {
@@ -754,8 +755,42 @@ class WidgetFlow(private val a: MainActivity) {
             frame.removeAllViews()
             frame.addView(column, android.widget.FrameLayout.LayoutParams(-1, -1))
         }
+        // Each app's widgets as they look, under its row: made when the row is near the screen, not all at once.
+        val thumbH = (76 * a.dp).toInt()
+        val pending = ArrayList<Triple<View, LinearLayout, List<AppWidgetProviderInfo>>>()
+        fun loadVisible() {
+            val from = scroll.scrollY - scroll.height / 2
+            val to = scroll.scrollY + scroll.height * 3 / 2
+            val it = pending.iterator()
+            while (it.hasNext()) {
+                val (row, strip, infos) = it.next()
+                if (row.bottom < from || row.top > to) continue
+                it.remove()
+                val maxW = (a.resources.displayMetrics.widthPixels * 0.38f).toInt()
+                val gap = (10 * a.dp).toInt()
+                for (info in infos) {
+                    val v = realPreview(info, maxW, thumbH - (10 * a.dp).toInt()) ?: continue
+                    v.clipToOutline = true
+                    v.outlineProvider =
+                        object : android.view.ViewOutlineProvider() {
+                            override fun getOutline(view: View, o: android.graphics.Outline) =
+                                o.setRoundRect(0, 0, view.width, view.height, 12 * a.dp)
+                        }
+                    strip.addView(
+                        v,
+                        (v.layoutParams as? LinearLayout.LayoutParams ?: LinearLayout.LayoutParams(-2, -2)).apply {
+                            marginEnd = gap
+                        },
+                    )
+                }
+                // Nothing of the widgets to show (an app with no preview): the strip is not left empty.
+                if (strip.childCount == 0) strip.visibility = View.GONE
+            }
+        }
+        scroll.setOnScrollChangeListener { _, _, _, _, _ -> loadVisible() }
         fun fill(query: String) {
             list.removeAllViews()
+            pending.clear()
             scroll.scrollTo(0, 0)
             val searching = query.isNotBlank()
             val matched = filterWidgets(groups, query, { it.second }, { it.third }, { it.second })
@@ -783,10 +818,30 @@ class WidgetFlow(private val a: MainActivity) {
                         setImageDrawable(a.symbol("right"))
                         if (layoutDirection == View.LAYOUT_DIRECTION_RTL) scaleX = -1f
                     }
-                list.addView(
-                    a.listItem(icon, app, counted(widgets), chevron, appIcon = true) { showDetail(group, true) },
-                )
+                val head = a.listItem(icon, app, counted(widgets), chevron, appIcon = true) { showDetail(group, true) }
+                val infos = widgets.map { it.first }.filterIsInstance<AppWidgetProviderInfo>().take(4)
+                if (infos.isEmpty()) {
+                    list.addView(head)
+                    continue
+                }
+                // The app's row, then its widgets as they look, loaded when the row comes into view.
+                val strip =
+                    LinearLayout(a).apply {
+                        gravity = Gravity.CENTER_VERTICAL
+                        minimumHeight = thumbH
+                        setPadding((24 * a.dp).toInt(), 0, (24 * a.dp).toInt(), (10 * a.dp).toInt())
+                        background = a.pressable(null)
+                        setOnClickListener { showDetail(group, true) }
+                    }
+                val row = LinearLayout(a).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(head)
+                    addView(strip, LinearLayout.LayoutParams(-1, -2))
+                }
+                list.addView(row)
+                pending += Triple(row, strip, infos)
             }
+            scroll.post(::loadVisible)
         }
         showList = {
             fill("")
