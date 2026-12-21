@@ -12,6 +12,7 @@ import android.widget.TextView
 import com.n4ssd.kairolauncher.IconGridActivity
 import com.n4ssd.kairolauncher.MainActivity
 import com.n4ssd.kairolauncher.home.BUBBLE_STYLES
+import com.n4ssd.kairolauncher.home.bubbleSpec
 import com.n4ssd.kairolauncher.R
 import com.n4ssd.kairolauncher.icons.iconPacks
 import com.n4ssd.kairolauncher.icons.imageIcon
@@ -455,19 +456,82 @@ fun MainActivity.pickIcon(
     lateinit var showTab: (Int) -> Unit
     fun bubbles(): View {
         val styleNames =
-            listOf(R.string.bubble_gradient, R.string.bubble_glass, R.string.bubble_neon, R.string.bubble_mosaic, R.string.bubble_pearl)
+            mapOf(
+                "gradient" to R.string.bubble_gradient, "neon" to R.string.bubble_neon, "mosaic" to R.string.bubble_mosaic,
+                "pile" to R.string.bubble_pile, "orbit" to R.string.bubble_orbit, "halo" to R.string.bubble_halo, "ring" to R.string.bubble_ring,
+            )
         val entries =
-            listOf("first" to getString(R.string.icon_first_app), "" to getString(R.string.bubble_follow), "bubble:off" to getString(R.string.bubble_off)) +
-                BUBBLE_STYLES.mapIndexed { i, st -> "bubble:$st" to getString(styleNames[i]) }
-        return grid(
-            entries.map { (v, label) ->
-                tile(label, v, preview?.invoke(v), pending == v) {
-                    pending = v
-                    showPreview()
-                    showTab(0)
-                }
-            },
+            listOf("first" to getString(R.string.icon_first_app), "bubble:off" to getString(R.string.bubble_off)) +
+                BUBBLE_STYLES.map { st -> "bubble:$st" to getString(styleNames.getValue(st)) }
+        // The style now picked, and its option (a colour, or the mosaic's background).
+        val (curStyle, curOpt) = if (pending.startsWith("bubble:")) bubbleSpec(pending.removePrefix("bubble:")) else ("" to "")
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        box.addView(
+            grid(
+                entries.map { (v, label) ->
+                    tile(label, v, preview?.invoke(v), if (v.startsWith("bubble:")) curStyle == v.removePrefix("bubble:") else pending == v) {
+                        pending = v
+                        showPreview()
+                        showTab(0)
+                    }
+                },
+            ),
         )
+        fun chips(options: List<Pair<String, String>>, chosen: String, make: (String) -> String): View =
+            LinearLayout(this).apply {
+                setPadding(0, (8 * dp).toInt(), 0, (4 * dp).toInt())
+                options.forEachIndexed { i, (value, label) ->
+                    val on = value == chosen
+                    addView(
+                        text(label, 13f, if (on) m3.onPrimaryContainer else m3.onSurface).apply {
+                            gravity = Gravity.CENTER
+                            minimumHeight = (40 * dp).toInt()
+                            background = rounded(if (on) m3.primaryContainer else m3.surfaceHighest, 12 * dp)
+                            setOnClickListener {
+                                pending = make(value)
+                                showPreview()
+                                showTab(0)
+                            }
+                        },
+                        LinearLayout.LayoutParams(0, -2, 1f).apply { if (i > 0) marginStart = (6 * dp).toInt() },
+                    )
+                }
+            }
+        if (curStyle == "mosaic") {
+            box.addView(
+                chips(
+                    listOf("dark" to getString(R.string.mosaicBg_dark), "glass" to getString(R.string.mosaicBg_glass), "color" to getString(R.string.mosaicBg_color), "clear" to getString(R.string.mosaicBg_clear)),
+                    curOpt.ifEmpty { "dark" },
+                ) { v -> "bubble:mosaic" + if (v == "dark") "" else ":$v" },
+            )
+        } else if (curStyle in listOf("gradient", "neon", "orbit", "halo", "ring")) {
+            val tints = listOf("#E8545F", "#F2B632", "#2FA36B", "#3BB3C4", "#1E88E5", "#9B6BFF", "#C2185B", "#FFFFFF")
+            val rowView = LinearLayout(this).apply { setPadding(0, (8 * dp).toInt(), 0, (4 * dp).toInt()); gravity = Gravity.CENTER_VERTICAL }
+            rowView.addView(
+                text(getString(R.string.bubble_tint_auto), 13f, if (curOpt.isEmpty()) m3.onPrimaryContainer else m3.onSurface).apply {
+                    gravity = Gravity.CENTER
+                    minimumHeight = (40 * dp).toInt()
+                    setPadding((14 * dp).toInt(), 0, (14 * dp).toInt(), 0)
+                    background = rounded(if (curOpt.isEmpty()) m3.primaryContainer else m3.surfaceHighest, 12 * dp)
+                    setOnClickListener { pending = "bubble:$curStyle"; showPreview(); showTab(0) }
+                },
+            )
+            tints.forEach { hexColor ->
+                rowView.addView(
+                    View(this).apply {
+                        background = android.graphics.drawable.GradientDrawable().apply {
+                            shape = android.graphics.drawable.GradientDrawable.OVAL
+                            setColor(android.graphics.Color.parseColor(hexColor))
+                            setStroke(((if (curOpt.equals(hexColor, true)) 3 else 1) * dp).toInt(), if (curOpt.equals(hexColor, true)) m3.primary else m3.onSurfaceVariant)
+                        }
+                        setOnClickListener { pending = "bubble:$curStyle:$hexColor"; showPreview(); showTab(0) }
+                    },
+                    LinearLayout.LayoutParams((28 * dp).toInt(), (28 * dp).toInt()).apply { marginStart = (8 * dp).toInt() },
+                )
+            }
+            box.addView(android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(rowView) })
+        }
+        return box
     }
     fun packsView(): View =
         if (packs.isEmpty()) text(getString(R.string.icon_no_packs), 14f, m3.onSurfaceVariant).apply { setPadding(0, pad / 2, 0, pad / 2) }

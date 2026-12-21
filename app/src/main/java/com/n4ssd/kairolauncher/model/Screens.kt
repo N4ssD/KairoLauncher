@@ -58,6 +58,7 @@ val SCREEN_KEYS =
         "bubbleColor",
         "bubbleGlow",
         "bubbleMosaic",
+        "bubbleMosaicBg",
         "iconAnim",
         "iconAnimTarget",
         "iconAnimPower",

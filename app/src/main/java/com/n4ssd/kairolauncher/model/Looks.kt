@@ -747,15 +747,18 @@ val LOOKS =
             "bubbleStyle",
             R.string.set_bubbleStyle,
             "off",
-            listOf("off", "gradient", "glass", "neon", "mosaic", "pearl"),
+            listOf("off", "gradient", "neon", "mosaic", "pile", "orbit", "halo", "ring"),
             listOf(
                 R.string.bubble_off,
                 R.string.bubble_gradient,
-                R.string.bubble_glass,
                 R.string.bubble_neon,
                 R.string.bubble_mosaic,
-                R.string.bubble_pearl,
+                R.string.bubble_pile,
+                R.string.bubble_orbit,
+                R.string.bubble_halo,
+                R.string.bubble_ring,
             ),
+        ),
         ),
         Choice(
             FOLDERS,
@@ -780,6 +783,14 @@ val LOOKS =
             "auto",
             listOf("auto", "2", "3"),
             listOf(R.string.bubbleMosaic_auto, R.string.bubbleMosaic_2, R.string.bubbleMosaic_3),
+        ),
+        Choice(
+            FOLDERS,
+            "bubbleMosaicBg",
+            R.string.set_bubbleMosaicBg,
+            "dark",
+            listOf("dark", "glass", "color", "clear"),
+            listOf(R.string.mosaicBg_dark, R.string.mosaicBg_glass, R.string.mosaicBg_color, R.string.mosaicBg_clear),
         ),
         Choice(
             FOLDERS,
@@ -1236,7 +1247,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                         "folderIconSize+folderNames+folderLabelSize+folderLabelFont+folderLabelColor",
                     ),
                 R.string.sec_folder_interaction to listOf("folderSwipe", "folderClose", "folderCloseSpeed", "folderKeepIcon"),
-                R.string.sec_folder_bubbles to listOf("bubbleStyle", "bubbleColors", "bubbleColor", "bubbleGlow", "bubbleMosaic"),
+                R.string.sec_folder_bubbles to listOf("bubbleStyle", "bubbleColors", "bubbleColor", "bubbleGlow", "bubbleMosaic", "bubbleMosaicBg"),
             ),
         SEARCH_GROUP to
             listOf(

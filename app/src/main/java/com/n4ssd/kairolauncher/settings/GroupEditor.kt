@@ -220,7 +220,7 @@ private fun KairoActivity.groupIconPreview(g: Group, v: String): Drawable? {
         v.isEmpty() -> drawerFolderIcon(g)
         v == "first" -> apps.firstOrNull()?.let(::face)
         v.startsWith("bubble:") ->
-            home.folderFace(apps.take(MAX_FOLDER_PREVIEW).map(::face), m3.surfaceHigh, g.name, v.removePrefix("bubble:"))
+            home.folderFace(apps.take(MAX_FOLDER_PREVIEW).map(::face), m3.surfaceHigh, g.name, v.removePrefix("bubble:"), apps.size)
         else -> home.icons.custom(v)
     }
 }

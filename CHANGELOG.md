@@ -5,6 +5,16 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.3.0
+- Nouveaux styles de bulles : Pile (apps en cartes), Orbite (une app au centre, les autres autour), Halo (lueur de la
+  couleur du dossier) et Anneau (cercle coloré avec le nombre d'apps).
+- Couleur propre à chaque dossier pour Dégradé, Néon, Orbite, Halo et Anneau, choisie dans le menu « Icône » avec aperçu
+  en direct (« Auto » suit le réglage global).
+- Mosaïque : Verre fusionné dedans, avec un fond au choix (Sombre, Verre, Couleur, Transparent), par dossier et dans les
+  réglages.
+- Retrait de « Perle 3D » et de la tuile « Comme dans les réglages » (la ligne « Icône par défaut » fait la même chose).
+  Les dossiers qui portaient Verre ou Perle passent en Mosaïque verre ou Dégradé.
+
 ## 1.2.1
 - Un seul style de menu : les interrupteurs « ancien / nouveau » de l'appui long sont retirés (en-tête, pastilles,
   éditeur dans le menu et apparition avec l'icône qui se soulève sont toujours là).

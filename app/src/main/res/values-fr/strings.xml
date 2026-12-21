@@ -1353,16 +1353,13 @@
     <string name="set_bubbleStyle">Style des bulles</string>
     <string name="bubble_off">Normal</string>
     <string name="bubble_gradient">Dégradé et symbole</string>
-    <string name="bubble_glass">Verre</string>
     <string name="bubble_neon">Néon</string>
     <string name="bubble_mosaic">Mosaïque</string>
-    <string name="bubble_pearl">Perle 3D</string>
     <string name="set_bubbleColors">Couleurs des bulles</string>
     <string name="bubbleColors_auto">Celles des applis du dossier</string>
     <string name="bubbleColors_wallpaper">Celles du fond d’écran</string>
     <string name="bubbleColors_accent">Couleur d’accent</string>
     <string name="bubble_pick">Style de la bulle</string>
-    <string name="bubble_follow">Comme dans les réglages</string>
     <string name="sec_icon_anim">Animations des icônes</string>
     <string name="set_iconAnim">Icônes en mouvement</string>
     <string name="iconAnim_breathe">Respiration</string>
@@ -1486,4 +1483,14 @@
     <string name="icon_tab_mine">Mes images</string>
     <string name="icon_picker_hint">L’aperçu change quand tu choisis</string>
     <string name="icon_no_packs">Aucun pack d’icônes installé</string>
+    <string name="bubble_pile">Pile</string>
+    <string name="bubble_orbit">Orbite</string>
+    <string name="bubble_halo">Halo</string>
+    <string name="bubble_ring">Anneau</string>
+    <string name="set_bubbleMosaicBg">Fond de la mosaïque</string>
+    <string name="mosaicBg_dark">Sombre</string>
+    <string name="mosaicBg_glass">Verre</string>
+    <string name="mosaicBg_color">Couleur</string>
+    <string name="mosaicBg_clear">Transparent</string>
+    <string name="bubble_tint_auto">Auto</string>
 </resources>

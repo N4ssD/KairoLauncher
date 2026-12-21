@@ -330,7 +330,7 @@ fun MainActivity.folderTint(surfaceFallback: Int = m3.surfaceHigh) =
     }
 
 fun MainActivity.folderIcon(children: List<Item>, name: CharSequence = "", style: String = "") =
-    folderFace(children.take(MAX_FOLDER_PREVIEW).mapNotNull { resolve(it)?.second }, name = name, style = style)
+    folderFace(children.take(MAX_FOLDER_PREVIEW).mapNotNull { resolve(it)?.second }, name = name, style = style, total = children.size)
 
 /**
  * The face of a folder. [style] is the folder's own bubble style ("bubble:<style>" as its icon, "off" for the usual
@@ -341,19 +341,24 @@ internal fun MainActivity.folderFace(
     surfaceFallback: Int = m3.surfaceHigh,
     name: CharSequence = "",
     style: String = "",
+    total: Int = previews.size,
 ): Drawable {
-    val bubble = style.ifEmpty { looks.str("bubbleStyle") }
-    if (bubble in BUBBLE_STYLES)
+    val (bubble, opt) = bubbleSpec(style.ifEmpty { looks.str("bubbleStyle") })
+    if (bubble in BUBBLE_STYLES) {
+        val own = opt.takeIf { it.startsWith("#") }?.let { runCatching { android.graphics.Color.parseColor(it) }.getOrNull() }
         return BubbleIcon(
             previews,
             bubble,
             looks.str("shape"),
-            bubblePalette(previews, looks.str("bubbleColors")),
+            bubblePalette(previews, looks.str("bubbleColors"), own),
             bubbleLetter(name),
             folderPreview(looks.str("folderPreview"), previews.size, looks.on("folderFirstBig")),
             looks.int("bubbleGlow") / 100f,
             looks.str("bubbleMosaic").toIntOrNull() ?: 0,
+            opt.takeIf { it in MOSAIC_BACKGROUNDS } ?: looks.str("bubbleMosaicBg"),
+            total,
         )
+    }
     return FolderIcon(
         previews,
         looks.str("folderPreview"),

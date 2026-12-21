@@ -24,7 +24,25 @@ import com.n4ssd.kairolauncher.icons.shapePath
 // a folder can wear its own style ("bubble:<style>" as its icon). A picture picked for a folder still wins.
 
 /** The styles a bubble can be drawn in ("off" is the usual folder icon). */
-val BUBBLE_STYLES = listOf("gradient", "glass", "neon", "mosaic", "pearl")
+val BUBBLE_STYLES = listOf("gradient", "neon", "mosaic", "pile", "orbit", "halo", "ring")
+
+/** The backgrounds of the mosaic bubble. */
+val MOSAIC_BACKGROUNDS = listOf("dark", "glass", "color", "clear")
+
+/**
+ * A bubble's style and its option from the text kept for it: "neon", "neon:#FF8800" (its own colour), "mosaic:glass"
+ * (its background). Styles that no longer exist read as what they became: glass is the mosaic on glass, the pearl a
+ * gradient.
+ */
+fun bubbleSpec(raw: String): Pair<String, String> {
+    val style = raw.substringBefore(':')
+    val opt = raw.substringAfter(':', "")
+    return when (style) {
+        "glass" -> "mosaic" to "glass"
+        "pearl" -> "gradient" to opt
+        else -> style to opt
+    }
+}
 
 private fun hsv(c: Int, dh: Float = 0f, s: Float = -1f, v: Float = -1f): Int {
     val a = FloatArray(3)
@@ -68,10 +86,10 @@ private fun averageColor(d: Drawable): Int? {
 }
 
 /** Up to four colours for a bubble: the folder's apps ("auto"), the wallpaper's, or the accent colour's. */
-fun MainActivity.bubblePalette(icons: List<Drawable>, mode: String): List<Int> {
-    // Your own colour: kept as it is (neon only lifts it to a vivid, bright version of itself).
-    if (mode == "custom") {
-        val own = looks.color("bubbleColor")
+fun MainActivity.bubblePalette(icons: List<Drawable>, mode: String, ownColor: Int? = null): List<Int> {
+    // Your own colour (the setting's, or this folder's): kept as it is (neon only lifts it to a vivid, bright version of itself).
+    if (mode == "custom" || ownColor != null) {
+        val own = ownColor ?: looks.color("bubbleColor")
         val lit = FloatArray(3).also { Color.colorToHSV(own, it) }.let { Color.HSVToColor(floatArrayOf(it[0], it[1].coerceAtLeast(0.55f), 1f)) }
         return listOf(lit, hsv(lit, 24f), hsv(lit, -24f), hsv(lit, 48f))
     }
@@ -114,6 +132,8 @@ class BubbleIcon(
     private val slots: List<Slot>,
     private val glowPower: Float = 0.7f,
     private val mosaicGrid: Int = 0,
+    private val mosaicBg: String = "dark",
+    private val total: Int = icons.size,
 ) : Drawable() {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -125,8 +145,7 @@ class BubbleIcon(
         builtFor = Rect(b)
         f.set(b)
         path.rewind()
-        if (style == "pearl") path.addCircle(f.centerX(), f.centerY(), f.width() / 2, Path.Direction.CW)
-        else path.set(shapePath(shape, b))
+        path.set(shapePath(shape, b))
     }
 
     private fun letterAt(canvas: Canvas, color: Int, glowing: Boolean) {
@@ -180,28 +199,6 @@ class BubbleIcon(
                 paint.shader = null
                 letterAt(canvas, 0xFFFFFFFF.toInt(), false)
             }
-            "glass" -> {
-                paint.shader =
-                    LinearGradient(
-                        f.left,
-                        f.top,
-                        f.right,
-                        f.bottom,
-                        (c0 and 0xFFFFFF) or 0xAA000000.toInt(),
-                        (c1 and 0xFFFFFF) or 0x88000000.toInt(),
-                        Shader.TileMode.CLAMP,
-                    )
-                canvas.drawPath(path, paint)
-                paint.shader =
-                    LinearGradient(0f, f.top, 0f, f.centerY(), 0x66FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP)
-                canvas.drawPath(path, paint)
-                paint.shader = null
-                paint.style = Paint.Style.STROKE
-                paint.strokeWidth = maxOf(1.5f, w / 40f)
-                paint.color = 0x8CFFFFFF.toInt()
-                canvas.drawPath(path, paint)
-                miniIcons(canvas)
-            }
             "neon" -> {
                 paint.style = Paint.Style.FILL
                 paint.color = 0xFF0C0D12.toInt()
@@ -225,13 +222,32 @@ class BubbleIcon(
                 letterAt(canvas, c0, true)
             }
             "mosaic" -> {
-                // The apps themselves, tiled in a grid on a dark glass face tinted by the folder's colours.
-                paint.shader = LinearGradient(f.left, f.top, f.right, f.bottom, hsv(c0, 0f, 0.5f, 0.32f), hsv(c1, 0f, 0.5f, 0.2f), Shader.TileMode.CLAMP)
-                canvas.drawPath(path, paint)
-                paint.shader = null
+                // The apps themselves, tiled in a grid, on the background mosaicBg says.
+                when (mosaicBg) {
+                    "glass" -> {
+                        paint.shader = LinearGradient(f.left, f.top, f.right, f.bottom, (c0 and 0xFFFFFF) or 0xAA000000.toInt(), (c1 and 0xFFFFFF) or 0x88000000.toInt(), Shader.TileMode.CLAMP)
+                        canvas.drawPath(path, paint)
+                        paint.shader = LinearGradient(0f, f.top, 0f, f.centerY(), 0x66FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP)
+                        canvas.drawPath(path, paint)
+                        paint.shader = null
+                    }
+                    "color" -> {
+                        paint.shader = LinearGradient(f.left, f.top, f.right, f.bottom, c0, hsv(c2, 0f, -1f, 0.7f), Shader.TileMode.CLAMP)
+                        canvas.drawPath(path, paint)
+                        paint.shader = null
+                    }
+                    "clear" -> {}
+                    else -> {
+                        paint.shader = LinearGradient(f.left, f.top, f.right, f.bottom, hsv(c0, 0f, 0.5f, 0.32f), hsv(c1, 0f, 0.5f, 0.2f), Shader.TileMode.CLAMP)
+                        canvas.drawPath(path, paint)
+                        paint.shader = null
+                    }
+                }
                 paint.style = Paint.Style.STROKE
                 paint.strokeWidth = maxOf(1.5f, w / 45f)
-                paint.color = 0x33FFFFFF
+                paint.color = if (mosaicBg == "clear") 0x00FFFFFF else if (mosaicBg == "glass") 0x8CFFFFFF.toInt() else 0x33FFFFFF
+                if (mosaicBg != "clear") canvas.drawPath(path, paint)
+                paint.style = Paint.Style.FILL
                 canvas.drawPath(path, paint)
                 val shown = icons.take(9)
                 val n = if (mosaicGrid in 2..3) mosaicGrid else if (shown.size <= 4) 2 else 3
@@ -245,17 +261,83 @@ class BubbleIcon(
                     d.draw(canvas)
                 }
             }
-            else -> { // pearl
-                val cx = f.left + w * 0.34f
-                val cy = f.top + f.height() * 0.28f
-                paint.shader =
-                    RadialGradient(cx, cy, w * 0.85f, intArrayOf(hsv(c0, 0f, 0.25f, 1f), c0, hsv(c2, 0f, -1f, 0.55f)), floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP)
-                canvas.drawPath(path, paint)
+            "pile" -> {
+                // Up to three apps as cards fanned out, the first in front.
+                val cards = icons.take(3)
+                val size = w * 0.62f
+                for (i in cards.indices.reversed()) {
+                    val (dx, rot) = when (i) { 1 -> -0.09f to -13f; 2 -> 0.09f to 13f; else -> 0f to 0f }
+                    val cx = f.centerX() + dx * w
+                    val cy = f.centerY() + w * (if (i == 0) 0.03f else 0f)
+                    canvas.save()
+                    canvas.rotate(rot, cx, f.bottom - w * 0.1f)
+                    paint.style = Paint.Style.FILL
+                    paint.color = 0x33000000
+                    canvas.drawRoundRect(RectF(cx - size / 2, cy - size / 2 + w * 0.03f, cx + size / 2, cy + size / 2 + w * 0.03f), size * 0.24f, size * 0.24f, paint)
+                    cards[i].setBounds((cx - size / 2).toInt(), (cy - size / 2).toInt(), (cx + size / 2).toInt(), (cy + size / 2).toInt())
+                    cards[i].draw(canvas)
+                    canvas.restore()
+                }
+            }
+            "orbit" -> {
+                // An app at the centre, the others on a dashed ring around it.
+                val r = w * 0.4f
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = maxOf(1.5f, w / 45f)
+                paint.color = (c0 and 0xFFFFFF) or 0xAA000000.toInt()
+                paint.pathEffect = android.graphics.DashPathEffect(floatArrayOf(w * 0.05f, w * 0.045f), 0f)
+                canvas.drawCircle(f.centerX(), f.centerY(), r, paint)
+                paint.pathEffect = null
+                icons.firstOrNull()?.let {
+                    val h = w * 0.17f
+                    it.setBounds((f.centerX() - h).toInt(), (f.centerY() - h).toInt(), (f.centerX() + h).toInt(), (f.centerY() + h).toInt())
+                    it.draw(canvas)
+                }
+                val others = icons.drop(1).take(5)
+                for ((i, d) in others.withIndex()) {
+                    val ang = Math.toRadians(-90.0 + 360.0 * i / maxOf(1, others.size) + 20.0)
+                    val cx = f.centerX() + (r * Math.cos(ang)).toFloat()
+                    val cy = f.centerY() + (r * Math.sin(ang)).toFloat()
+                    val h = w * 0.1f
+                    d.setBounds((cx - h).toInt(), (cy - h).toInt(), (cx + h).toInt(), (cy + h).toInt())
+                    d.draw(canvas)
+                }
+            }
+            "halo" -> {
+                // The first app with a soft glow of the folder's colour behind it.
+                val power = glowPower.coerceIn(0.1f, 1f)
+                paint.style = Paint.Style.FILL
+                paint.shader = RadialGradient(f.centerX(), f.centerY(), w * 0.5f, intArrayOf((c0 and 0xFFFFFF) or ((255 * power).toInt() shl 24), (c0 and 0xFFFFFF) or ((90 * power).toInt() shl 24), (c0 and 0xFFFFFF)), floatArrayOf(0.25f, 0.65f, 1f), Shader.TileMode.CLAMP)
+                canvas.drawCircle(f.centerX(), f.centerY(), w * 0.5f, paint)
                 paint.shader = null
-                // The shine on the pearl.
-                paint.color = 0x55FFFFFF
-                canvas.drawOval(RectF(f.left + w * 0.2f, f.top + w * 0.1f, f.left + w * 0.58f, f.top + w * 0.3f), paint)
-                letterAt(canvas, 0xFFFFFFFF.toInt(), false)
+                icons.firstOrNull()?.let {
+                    val h = w * 0.3f
+                    it.setBounds((f.centerX() - h).toInt(), (f.centerY() - h).toInt(), (f.centerX() + h).toInt(), (f.centerY() + h).toInt())
+                    it.draw(canvas)
+                }
+            }
+            "ring" -> {
+                // A ring of the folder's colour round its first app, and how many apps are inside.
+                val r = w * 0.42f
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = maxOf(2f, w / 16f)
+                paint.color = c0
+                canvas.drawCircle(f.centerX(), f.centerY(), r, paint)
+                icons.firstOrNull()?.let {
+                    val h = w * 0.24f
+                    it.setBounds((f.centerX() - h).toInt(), (f.centerY() - h).toInt(), (f.centerX() + h).toInt(), (f.centerY() + h).toInt())
+                    it.draw(canvas)
+                }
+                val bx = f.centerX() + r * 0.72f
+                val by = f.centerY() + r * 0.72f
+                paint.style = Paint.Style.FILL
+                paint.color = c0
+                canvas.drawCircle(bx, by, w * 0.15f, paint)
+                paint.color = hsv(c0, 0f, -1f, 0.2f)
+                paint.typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                paint.textAlign = Paint.Align.CENTER
+                paint.textSize = w * 0.19f
+                canvas.drawText(total.toString(), bx, by - (paint.ascent() + paint.descent()) / 2, paint)
             }
         }
     }

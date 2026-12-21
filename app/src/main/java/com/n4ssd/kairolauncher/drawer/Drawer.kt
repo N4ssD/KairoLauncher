@@ -2400,7 +2400,7 @@ class Drawer(private val a: MainActivity) {
             }
         }
         val icons = MutableList(minOf(previewLimit, apps.size)) { a.repo.cachedIcon(apps[it]) ?: placeholder }
-        val view = IconView(a, group.name, a.folderFace(icons, m3.surfaceHigh, group.name, group.icon.removePrefix("bubble:").takeIf { group.icon.startsWith("bubble:") } ?: ""), iconStyle, badgeStyle, keys)
+        val view = IconView(a, group.name, a.folderFace(icons, m3.surfaceHigh, group.name, group.icon.removePrefix("bubble:").takeIf { group.icon.startsWith("bubble:") } ?: "", apps.size), iconStyle, badgeStyle, keys)
         if (showBadges) a.badges.show(view.image, keys)
         accessibleActions(view, { a.homeMenus.showPopup(view, group) })
         if (icons.none { it === placeholder }) return view
@@ -2416,7 +2416,7 @@ class Drawer(private val a: MainActivity) {
                     val image = ref.get() ?: return@iconLater
                     icons[i] = icon
                     // Refresh the drawable identity on completion so its cached shadow includes the actual icons.
-                    if (icons.none { it === placeholder }) image.icon = a.folderFace(icons, m3.surfaceHigh, group.name, group.icon.removePrefix("bubble:").takeIf { group.icon.startsWith("bubble:") } ?: "")
+                    if (icons.none { it === placeholder }) image.icon = a.folderFace(icons, m3.surfaceHigh, group.name, group.icon.removePrefix("bubble:").takeIf { group.icon.startsWith("bubble:") } ?: "", apps.size)
                     else image.invalidate()
                 }
             if (hit != null) icons[i] = hit

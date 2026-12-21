@@ -250,7 +250,8 @@
             "bubbleColors",
             "bubbleColor",
             "bubbleGlow",
-            "bubbleMosaic"
+            "bubbleMosaic",
+            "bubbleMosaicBg"
           ],
           "title": "Generated bubbles"
         }
@@ -5937,20 +5938,24 @@
           "x-names": {
             "off": "Normal",
             "gradient": "Gradient and symbol",
-            "glass": "Glass",
             "neon": "Neon",
             "mosaic": "Mosaic",
-            "pearl": "3D pearl"
+            "pile": "Stack",
+            "orbit": "Orbit",
+            "halo": "Halo",
+            "ring": "Ring"
           },
-          "description": "Folders. Values: off (Normal), gradient (Gradient and symbol), glass (Glass), neon (Neon), mosaic (Mosaic), pearl (3D pearl).",
+          "description": "Folders. Values: off (Normal), gradient (Gradient and symbol), neon (Neon), mosaic (Mosaic), pile (Stack), orbit (Orbit), halo (Halo), ring (Ring).",
           "title": "Bubble style",
           "enum": [
             "off",
             "gradient",
-            "glass",
             "neon",
             "mosaic",
-            "pearl"
+            "pile",
+            "orbit",
+            "halo",
+            "ring"
           ]
         },
         "bubbleColors": {
@@ -6057,6 +6062,23 @@
             "auto",
             "2",
             "3"
+          ]
+        },
+        "bubbleMosaicBg": {
+          "default": "dark",
+          "x-names": {
+            "dark": "Dark",
+            "glass": "Glass",
+            "color": "Colour",
+            "clear": "Clear"
+          },
+          "description": "Folders. Values: dark (Dark), glass (Glass), color (Colour), clear (Clear).",
+          "title": "Mosaic background",
+          "enum": [
+            "dark",
+            "glass",
+            "color",
+            "clear"
           ]
         },
         "iconAnim": {
