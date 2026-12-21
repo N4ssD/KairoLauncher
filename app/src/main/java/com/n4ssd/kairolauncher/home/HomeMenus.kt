@@ -1072,15 +1072,7 @@ class HomeMenus(private val a: MainActivity) {
                     "assistant" -> startAny(Intent(Intent.ACTION_ASSIST), Intent(Intent.ACTION_VOICE_COMMAND))
                     "settings" -> a.showSettings()
                     "widgets" -> a.widgetFlow.pickWidget()
-                    "wallpaper" -> runCatching {
-                            a.startActivity(
-                                Intent.createChooser(
-                                    Intent(Intent.ACTION_SET_WALLPAPER),
-                                    a.getString(R.string.wallpaper),
-                                ),
-                            )
-                        }
-                            .onFailure { a.toast(R.string.no_app_handles) }
+                    "wallpaper" -> openWallpaperPicker()
                     "torch" -> toggleTorch()
                     // Locking is one tap; unlocking asks, as Nova's lock sheet, with the choice to lock again.
                     "locklayout" ->
@@ -1093,6 +1085,30 @@ class HomeMenus(private val a: MainActivity) {
                     "homesettings" -> startAny(*homeSettingsIntents())
                 }
         }
+    }
+
+    /**
+     * The phone's own wallpaper picker (Samsung's "Fond d'écran et style", Pixel's, AOSP's), straight to its images,
+     * rather than Android's app chooser, which lists live-wallpaper apps first. Without one of them, the chooser.
+     */
+    private fun openWallpaperPicker() {
+        val own =
+            WALLPAPER_PICKERS.firstNotNullOfOrNull { pkg ->
+                runCatching {
+                        a.startActivity(
+                            Intent(Intent.ACTION_SET_WALLPAPER).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    }
+                    .isSuccess
+                    .takeIf { it }
+            }
+        if (own == null)
+            runCatching {
+                    a.startActivity(
+                        Intent.createChooser(Intent(Intent.ACTION_SET_WALLPAPER), a.getString(R.string.wallpaper))
+                    )
+                }
+                .onFailure { a.toast(R.string.no_app_handles) }
     }
 
     /**
@@ -1243,3 +1259,13 @@ fun android.content.Context.startFirst(vararg intents: Intent): Boolean {
 
 /** Tags [HomeMenus.hairline]'s section breaks, where a Separate menu splits into panels. */
 private val HAIRLINE = Any()
+
+/** The system wallpaper pickers, tried in this order: Samsung, Pixel, AOSP and its variants. */
+private val WALLPAPER_PICKERS =
+    listOf(
+        "com.samsung.android.app.dressroom",
+        "com.google.android.apps.wallpaper",
+        "com.android.wallpaper",
+        "com.android.wallpaper.picker",
+        "com.android.wallpaperpicker",
+    )
