@@ -759,7 +759,6 @@ val LOOKS =
                 R.string.bubble_ring,
             ),
         ),
-        ),
         Choice(
             FOLDERS,
             "bubbleColors",
