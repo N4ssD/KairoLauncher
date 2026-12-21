@@ -193,14 +193,16 @@ fun SettingsActivity.homeGridPaddingRow(): View {
                     c.drawCircle(gl + cw * (col + 0.5f), gt + ch * (row + 0.5f), dot, p)
                 }
             }
-            if (curSub) {
+            if (curSub > 1) {
                 p.style = Paint.Style.STROKE
                 p.strokeWidth = 0.8f * dp
                 p.color = withAlpha(m3.signal, 0x99)
-                val midX = (gl + gr) / 2f
-                val midY = (gt + gb) / 2f
-                c.drawLine(midX, gt, midX, gb, p)
-                c.drawLine(gl, midY, gr, midY, p)
+                for (k in 1 until curSub) {
+                    val x = gl + (gr - gl) * k / curSub
+                    val y = gt + (gb - gt) * k / curSub
+                    c.drawLine(x, gt, x, gb, p)
+                    c.drawLine(gl, y, gr, y, p)
+                }
             }
             p.style = Paint.Style.STROKE
             p.strokeWidth = dp
