@@ -953,6 +953,16 @@ val LOOKS =
             listOf(R.string.badgeColor_icon) + COLOR_NAMES,
         ),
         onOff(NOW, "nowPage", R.string.set_nowPage, true, R.string.set_nowPage_info),
+        // The page's look: plain sections on a see-through background, or the filled cards it had.
+        Choice(
+            NOW,
+            "nowStyle",
+            R.string.set_nowStyle,
+            "plain",
+            listOf("plain", "cards"),
+            listOf(R.string.nowStyle_plain, R.string.nowStyle_cards),
+        ),
+        percent(NOW, "nowAlpha", R.string.set_nowAlpha, "80"),
         onOff(NOW, "nowClock", R.string.set_nowClock, true),
         onOff(NOW, "nowMedia", R.string.set_nowMedia, true, R.string.set_nowMedia_info),
         onOff(NOW, "nowCalendar", R.string.set_nowCalendar, false, R.string.set_nowCalendar_info),
@@ -1101,6 +1111,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
         NOW to
             listOf(
                 R.string.sec_general to listOf("nowPage", "@colors"),
+                R.string.sec_now_look to listOf("nowStyle", "nowAlpha"),
                 R.string.sec_cards to
                     listOf("nowClock", "nowMedia", "nowCalendar", "nowContacts", "nowApps", "@nowCards"),
             ),

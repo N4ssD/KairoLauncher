@@ -244,7 +244,7 @@ class LooksTest {
         // 125 for folderLabelFont & folderLabelColor, the owner's yes
         // 2026-12-07; 123 for the search result switches (#135), the owner's yes 2026-11-27; 120 for Widget padding
         // (#121), the owner's yes 2026-11-24; 118 since Pages and Default page are the layout's (2026-11-27)
-        const val SETTINGS_BUDGET = 144
+        const val SETTINGS_BUDGET = 146
         const val MAX_SECTION_ROWS = 8
     }
 

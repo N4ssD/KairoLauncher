@@ -264,17 +264,32 @@ private fun MainActivity.buildNow(): NowPanel {
      */
     val holdsToo = HashSet<View>()
     fun entry(symbol: String, label: String, run: () -> Unit) = Triple(symbol, label, run)
+    // Plain (the default): sections with a small title and no card behind them; "cards": the filled cards.
+    val plain = looks.str("nowStyle") == "plain"
     fun card(title: String?, body: View, menu: List<Triple<String, String, () -> Unit>> = emptyList()): View =
         LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = rounded(m3.surfaceContainer, 24 * dp)
-            if (title == null) setPadding(pad, pad / 2, pad, pad / 2)
-            else {
-                setPadding(pad + pad / 4, pad, pad + pad / 4, pad + pad / 4)
-                addView(text(title, 14f, m3.primary, medium = true).apply { setPadding(0, 0, 0, pad * 3 / 4) })
+            if (plain) {
+                if (title == null) setPadding(pad / 2, pad / 4, pad / 2, pad / 4)
+                else {
+                    setPadding(pad / 2, pad / 2, pad / 2, pad / 4)
+                    addView(
+                        text(title.uppercase(), 13f, m3.primary, medium = true).apply {
+                            letterSpacing = 0.06f
+                            setPadding(0, 0, 0, pad * 3 / 4)
+                        },
+                    )
+                }
+            } else {
+                background = rounded(m3.surfaceContainer, 24 * dp)
+                if (title == null) setPadding(pad, pad / 2, pad, pad / 2)
+                else {
+                    setPadding(pad + pad / 4, pad, pad + pad / 4, pad + pad / 4)
+                    addView(text(title, 14f, m3.primary, medium = true).apply { setPadding(0, 0, 0, pad * 3 / 4) })
+                }
             }
             addView(body)
-            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = pad * 3 / 4 }
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = if (plain) pad else pad * 3 / 4 }
             if (menu.isNotEmpty()) menus[this] = menu
         }
     // At the finger, as home's hold menu: a card is as wide as the page, so its own rect put the menu at the left edge.
@@ -291,7 +306,25 @@ private fun MainActivity.buildNow(): NowPanel {
     fun ask(permission: String, why: String) =
         action(why) { requestPermissions(arrayOf(permission), MainActivity.REQ_PERMISSION) }
 
-    if (looks.on("nowClock"))
+    if (plain)
+        list.addView(
+            LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(pad / 2, pad, 0, pad)
+                addView(text(getString(R.string.now_now), 36f, m3.onSurface, medium = true))
+                // The date and the time on one line under the title, as the clock setting gives them.
+                if (looks.on("nowClock"))
+                    addView(
+                        TextClock(context).apply {
+                            format12Hour = datePattern("EEEEdMMMM") + " · h:mm a"
+                            format24Hour = datePattern("EEEEdMMMM") + " · HH:mm"
+                            textSize = 15f
+                            setTextColor(m3.onSurfaceVariant)
+                        },
+                    )
+            },
+        )
+    else if (looks.on("nowClock"))
         list.addView(
             LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -791,8 +824,8 @@ private fun MainActivity.buildNow(): NowPanel {
     }
 
     return NowPanel(this, m3).apply {
-        // Nearly opaque: home's icons showing through made the cards hard to read.
-        setBackgroundColor(m3.surface and 0xFFFFFF or 0xF5000000.toInt())
+        // As opaque as "Background opacity" says (80% by default): a little of home shows through, like glass.
+        setBackgroundColor(m3.surface and 0xFFFFFF or ((255 * looks.int("nowAlpha") / 100) shl 24))
         isClickable = true
         // Clipped below the status bar, so the big clock doesn't scroll up under its icons.
         addView(

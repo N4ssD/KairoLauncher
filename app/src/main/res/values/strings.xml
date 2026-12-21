@@ -1404,4 +1404,9 @@
     <string name="wallpaper_apply">Set</string>
     <string name="wallpaper_unreadable">This picture can’t be read</string>
     <string name="wallpaper_phone">Phone’s wallpapers (animated…)</string>
+    <string name="set_nowStyle">Page style</string>
+    <string name="nowStyle_plain">Plain</string>
+    <string name="nowStyle_cards">Cards</string>
+    <string name="set_nowAlpha">Background opacity</string>
+    <string name="sec_now_look">Look</string>
 </resources>

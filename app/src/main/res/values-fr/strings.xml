@@ -1384,4 +1384,9 @@
     <string name="wallpaper_apply">Appliquer</string>
     <string name="wallpaper_unreadable">Impossible de lire cette image</string>
     <string name="wallpaper_phone">Fonds du téléphone (animés…)</string>
+    <string name="set_nowStyle">Style de la page</string>
+    <string name="nowStyle_plain">Épuré</string>
+    <string name="nowStyle_cards">Cartes</string>
+    <string name="set_nowAlpha">Opacité du fond</string>
+    <string name="sec_now_look">Apparence</string>
 </resources>
