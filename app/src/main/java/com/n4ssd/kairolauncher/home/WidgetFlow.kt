@@ -440,15 +440,45 @@ class WidgetFlow(private val a: MainActivity) {
         }
         val previewH = (120 * a.dp).toInt()
         lateinit var d: android.app.AlertDialog
-        // ponytail: a widget with only a previewLayout (Android 12+, no preview image) shows its app icon; inflating
-        // the
-        // layout through an AppWidgetHostView would show the real thing.
         /**
          * What a widget looks like in the picker, as Launcher3 shows it: the preview the system or the widget's app
          * generates (Android 15), the widget's preview layout (Android 12), its preview image, or its app's icon. The
          * first two are the real widget, drawn at the size it takes on this grid and shrunk to fit [maxW] x [maxH].
          */
+        // Widgets bound only to be looked at: freed when the window closes.
+        val liveIds = ArrayList<Int>()
         fun previewOf(info: AppWidgetProviderInfo, maxW: Int, maxH: Int): View {
+            val (w, h) =
+                widgetSpan(
+                    info.targetCells(),
+                    info.minWidth,
+                    info.minHeight,
+                    page.cellW.toFloat(),
+                    page.cellH.toFloat(),
+                    page.cols,
+                    page.rows,
+                    a.sub,
+                )
+            val pw = (w * page.cellW).coerceAtLeast(1)
+            val ph = (h * page.cellH).coerceAtLeast(1)
+            /** [content] drawn at the widget's size on this grid, shrunk to fit; only a look, never a target of taps. */
+            fun framed(content: View): View {
+                val k = minOf(maxW.toFloat() / pw, maxH.toFloat() / ph, 1f)
+                val inner = android.widget.FrameLayout(a)
+                inner.addView(content, android.widget.FrameLayout.LayoutParams(-1, -1))
+                inner.pivotX = 0f
+                inner.pivotY = 0f
+                inner.scaleX = k
+                inner.scaleY = k
+                inner.isClickable = false
+                inner.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                return android.widget.FrameLayout(a).apply {
+                    addView(inner, android.widget.FrameLayout.LayoutParams(pw, ph))
+                    layoutParams = LinearLayout.LayoutParams((pw * k).toInt(), (ph * k).toInt())
+                }
+            }
+            // The preview the system or the widget's app generates (Android 15), then its preview layout (Android 12),
+            // drawn through a widget host view as Launcher3 does: the app's own resources and the widget's padding.
             val remote =
                 (if (Build.VERSION.SDK_INT >= 35)
                     runCatching {
@@ -464,42 +494,44 @@ class WidgetFlow(private val a: MainActivity) {
                         android.widget.RemoteViews(info.provider.packageName, info.previewLayout)
                     else null)
             if (remote != null) {
-                val (w, h) =
-                    widgetSpan(
-                        info.targetCells(),
-                        info.minWidth,
-                        info.minHeight,
-                        page.cellW.toFloat(),
-                        page.cellH.toFloat(),
-                        page.cols,
-                        page.rows,
-                        a.sub,
-                    )
-                val pw = (w * page.cellW).coerceAtLeast(1)
-                val ph = (h * page.cellH).coerceAtLeast(1)
-                val inner = android.widget.FrameLayout(a)
-                val drawn = runCatching { remote.apply(a, inner) }.getOrNull()
-                if (drawn != null) {
-                    inner.addView(drawn, android.widget.FrameLayout.LayoutParams(-1, -1))
-                    val k = minOf(maxW.toFloat() / pw, maxH.toFloat() / ph, 1f)
-                    inner.pivotX = 0f
-                    inner.pivotY = 0f
-                    inner.scaleX = k
-                    inner.scaleY = k
-                    // Only a look: a tap on it is the row's or the Add button's, not the widget's.
-                    inner.isClickable = false
-                    inner.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-                    return android.widget.FrameLayout(a).apply {
-                        addView(inner, android.widget.FrameLayout.LayoutParams(pw, ph))
-                        layoutParams = LinearLayout.LayoutParams((pw * k).toInt(), (ph * k).toInt())
-                    }
+                val hv =
+                    runCatching {
+                            AppWidgetHostView(a).apply {
+                                setAppWidget(-1, info)
+                                updateAppWidget(remote)
+                            }
+                        }
+                        .getOrNull()
+                if (hv != null) return framed(hv)
+            }
+            // Its preview image, when it has one.
+            info.loadPreviewImage(a, 0)?.let { img ->
+                return ImageView(a).apply {
+                    adjustViewBounds = true
+                    scaleType = ImageView.ScaleType.FIT_CENTER
+                    maxHeight = maxH
+                    setImageDrawable(img)
                 }
             }
+            // None of those (Samsung's own widgets): the widget itself, bound for the look of it where Android lets
+            // Kairo bind without asking ("Always allow"), as Samsung's picker does.
+            val live =
+                runCatching {
+                        val id = a.host.allocateAppWidgetId()
+                        if (!a.awm.bindAppWidgetIdIfAllowed(id, info.profile, info.provider, null)) {
+                            a.host.deleteAppWidgetId(id)
+                            return@runCatching null
+                        }
+                        liveIds += id
+                        a.host.createView(a.applicationContext, id, info)
+                    }
+                    .getOrNull()
+            if (live != null) return framed(live)
             return ImageView(a).apply {
                 adjustViewBounds = true
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 maxHeight = maxH
-                setImageDrawable(info.loadPreviewImage(a, 0) ?: info.loadIcon(a, 0))
+                setImageDrawable(info.loadIcon(a, 0))
             }
         }
         fun widgetRow(info: AppWidgetProviderInfo, label: String) =
@@ -788,7 +820,11 @@ class WidgetFlow(private val a: MainActivity) {
         // One app (or none): straight to its widgets, no list to go through.
         if (groups.size == 1) showDetail(groups[0], false) else showList()
         frame.minimumHeight = sheetH
-        d = a.sheet().setTitle(R.string.widgets).setView(frame).create().also { it.show() }
+        d =
+            a.sheet().setTitle(R.string.widgets).setView(frame).create().also {
+                it.setOnDismissListener { liveIds.forEach(a.host::deleteAppWidgetId) }
+                it.show()
+            }
     }
 
     /** Runs an app's own "add a shortcut" screen; the pin request it answers with comes back as REQ_SHORTCUT. */
