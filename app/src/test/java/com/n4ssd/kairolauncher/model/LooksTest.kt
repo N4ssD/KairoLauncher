@@ -258,7 +258,9 @@ class LooksTest {
         // 2026-12-21.
         // 173 for the neon colour and glow, the mosaic grid and the closing speed: the owner's "3 4 5 et met a jour
         // lapplication", 2026-12-21.
-        const val SETTINGS_BUDGET = 173
+        // 175 for the opening speed and "Home steps back" of the new opening animations: the owner's "pour les animation
+        // oui jaime sauf la 5 ... rend possible de desactiver", 2026-12-21.
+        const val SETTINGS_BUDGET = 175
         const val MAX_SECTION_ROWS = 8
     }
 

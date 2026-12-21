@@ -110,6 +110,12 @@ private val LAUNCH_ANIM_INFO =
         "fade" to R.string.launchAnim_fade_info,
         "slideUp" to R.string.launchAnim_slideup_info,
         "slideLeft" to R.string.launchAnim_slideleft_info,
+        "spring" to R.string.launchAnim_spring_info,
+        "door" to R.string.launchAnim_door_info,
+        "book" to R.string.launchAnim_book_info,
+        "depth" to R.string.launchAnim_depth_info,
+        "glow" to R.string.launchAnim_glow_info,
+        "lift" to R.string.launchAnim_lift_info,
         "none" to R.string.launchAnim_none_info,
     )
 
@@ -1785,6 +1791,54 @@ private fun SettingsActivity.launchAnimGlyph(anim: String, tint: Int): Drawable 
                 canvas.drawLine(pad * 3.6f, cy - 3.5f * dp, pad * 2.6f, cy, p)
                 canvas.drawLine(pad * 3.6f, cy + 3.5f * dp, pad * 2.6f, cy, p)
             }
+            "spring" -> {
+                p.alpha = 0x42
+                canvas.drawRoundRect(w * 0.4f, h * 0.36f, w * 0.6f, h * 0.64f, 2f * dp, 2f * dp, p)
+                p.alpha = 0xFF
+                canvas.drawRoundRect(pad * 1.2f, pad * 0.6f, w - pad * 1.2f, h - pad * 0.6f, 3.5f * dp, 3.5f * dp, p)
+                canvas.drawArc(w * 0.3f, h * 0.15f, w * 0.7f, h * 0.55f, 200f, 140f, false, p)
+            }
+            "door" -> {
+                canvas.drawLine(pad * 1.6f, pad, pad * 1.6f, h - pad, p)
+                p.alpha = 0x66
+                canvas.drawRoundRect(pad * 1.6f, pad, w * 0.62f, h - pad, 2.5f * dp, 2.5f * dp, p)
+                p.alpha = 0xFF
+                canvas.drawLine(w * 0.62f, pad, w - pad * 1.2f, pad * 1.8f, p)
+                canvas.drawLine(w - pad * 1.2f, pad * 1.8f, w - pad * 1.2f, h - pad * 1.8f, p)
+                canvas.drawLine(w - pad * 1.2f, h - pad * 1.8f, w * 0.62f, h - pad, p)
+            }
+            "book" -> {
+                canvas.drawLine(cx, pad, cx, h - pad, p)
+                canvas.drawLine(cx, pad, pad * 1.6f, pad * 1.6f, p)
+                canvas.drawLine(pad * 1.6f, pad * 1.6f, pad * 1.6f, h - pad * 1.6f, p)
+                canvas.drawLine(pad * 1.6f, h - pad * 1.6f, cx, h - pad, p)
+                canvas.drawLine(cx, pad, w - pad * 1.6f, pad * 1.6f, p)
+                canvas.drawLine(w - pad * 1.6f, pad * 1.6f, w - pad * 1.6f, h - pad * 1.6f, p)
+                canvas.drawLine(w - pad * 1.6f, h - pad * 1.6f, cx, h - pad, p)
+            }
+            "depth" -> {
+                p.alpha = 0x45
+                canvas.drawRoundRect(pad * 1.8f, pad * 0.5f, w - pad * 1.8f, h - pad * 0.5f, 2.5f * dp, 2.5f * dp, p)
+                p.alpha = 0xFF
+                canvas.drawRoundRect(pad * 0.9f, pad * 1.2f, w - pad * 0.9f, h - pad * 1.2f, 3.5f * dp, 3.5f * dp, p)
+            }
+            "glow" -> {
+                p.style = Paint.Style.FILL
+                p.alpha = 0x30
+                canvas.drawCircle(cx, cy, 11f * dp, p)
+                p.alpha = 0x70
+                canvas.drawCircle(cx, cy, 7f * dp, p)
+                p.alpha = 0xFF
+                canvas.drawCircle(cx, cy, 3f * dp, p)
+            }
+            "lift" -> {
+                p.alpha = 0x45
+                canvas.drawRoundRect(pad * 1.8f, pad, w - pad * 1.8f, h - pad * 0.4f, 3f * dp, 3f * dp, p)
+                p.alpha = 0xFF
+                canvas.drawRoundRect(pad * 1.4f, pad * 0.6f, w - pad * 1.4f, h - pad * 1.6f, 3.5f * dp, 3.5f * dp, p)
+                canvas.drawLine(cx - 3f * dp, h - pad * 0.9f, cx, h - pad * 1.5f, p)
+                canvas.drawLine(cx + 3f * dp, h - pad * 0.9f, cx, h - pad * 1.5f, p)
+            }
             else -> {
                 canvas.drawRoundRect(pad * 1.6f, pad * 1.2f, w - pad * 1.6f, h - pad * 1.2f, 3f * dp, 3f * dp, p)
                 p.alpha = 0x80
@@ -1889,6 +1943,36 @@ private fun SettingsActivity.showAppAnimSheet() {
                 appCard.translationX = 88 * dp
                 appCard.alpha = 0.2f
                 appCard.animate().translationX(0f).alpha(1f).setDuration(300).start()
+            }
+            "spring" -> {
+                appCard.scaleX = 0.25f
+                appCard.scaleY = 0.25f
+                appCard.alpha = 0f
+                appCard.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(400)
+                    .setInterpolator(android.view.animation.OvershootInterpolator()).start()
+            }
+            "door", "book" -> {
+                appCard.pivotX = if (kind == "door") 0f else appCard.width / 2f
+                appCard.scaleX = 0.02f
+                appCard.alpha = 0.3f
+                appCard.animate().scaleX(1f).alpha(1f).setDuration(320)
+                    .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+            }
+            "depth", "glow" -> {
+                val from = if (kind == "depth") 0.85f else 1.12f
+                appCard.scaleX = from
+                appCard.scaleY = from
+                appCard.alpha = 0f
+                appCard.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(320)
+                    .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+            }
+            "lift" -> {
+                appCard.translationY = 12 * dp
+                appCard.scaleX = 0.93f
+                appCard.scaleY = 0.93f
+                appCard.alpha = 0f
+                appCard.animate().translationY(0f).scaleX(1f).scaleY(1f).alpha(1f).setDuration(320)
+                    .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
             }
             else -> {
                 appCard.scaleX = 0.78f

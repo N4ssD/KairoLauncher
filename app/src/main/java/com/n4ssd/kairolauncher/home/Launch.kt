@@ -128,7 +128,28 @@ fun MainActivity.startShortcut(pkg: String, id: String, user: UserHandle, v: Vie
         }
 }
 
+/** The new opening animations, by name: [fast, normal, slow] enter resources; the home window stays or steps back. */
+private val OPEN_IN =
+    mapOf(
+        "spring" to intArrayOf(R.anim.launch_spring_fast_in, R.anim.launch_spring_normal_in, R.anim.launch_spring_slow_in),
+        "door" to intArrayOf(R.anim.launch_door_fast_in, R.anim.launch_door_normal_in, R.anim.launch_door_slow_in),
+        "book" to intArrayOf(R.anim.launch_book_fast_in, R.anim.launch_book_normal_in, R.anim.launch_book_slow_in),
+        "depth" to intArrayOf(R.anim.launch_depth_fast_in, R.anim.launch_depth_normal_in, R.anim.launch_depth_slow_in),
+        "glow" to intArrayOf(R.anim.launch_glow_fast_in, R.anim.launch_glow_normal_in, R.anim.launch_glow_slow_in),
+        "lift" to intArrayOf(R.anim.launch_lift_fast_in, R.anim.launch_lift_normal_in, R.anim.launch_lift_slow_in),
+    )
+private val OPEN_STAY = intArrayOf(R.anim.launch_stay_fast, R.anim.launch_stay_normal, R.anim.launch_stay_slow)
+private val OPEN_BACK = intArrayOf(R.anim.launch_back_fast, R.anim.launch_back_normal, R.anim.launch_back_slow)
+
 fun MainActivity.launchOptions(v: View?): Bundle? =
+    OPEN_IN[looks.str("launchAnim")]?.let { ins ->
+        val speed = when (looks.str("launchSpeed")) { "fast" -> 0; "slow" -> 2; else -> 1 }
+        // Depth always steps home back; the others do when "Home steps back" is on.
+        val back = looks.str("launchAnim") == "depth" || looks.on("launchHomeBack")
+        ActivityOptions.makeCustomAnimation(this, ins[speed], (if (back) OPEN_BACK else OPEN_STAY)[speed]).toBundle()
+    } ?: oldLaunchOptions(v)
+
+private fun MainActivity.oldLaunchOptions(v: View?): Bundle? =
     when (looks.str("launchAnim")) {
         "zoom" -> v?.let { ActivityOptions.makeScaleUpAnimation(it, 0, 0, it.width, it.height).toBundle() }
         "reveal" -> v?.let { ActivityOptions.makeClipRevealAnimation(it, 0, 0, it.width, it.height).toBundle() }

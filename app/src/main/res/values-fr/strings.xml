@@ -1455,4 +1455,19 @@
     <string name="speed_fast">Rapide</string>
     <string name="speed_normal">Normale</string>
     <string name="speed_slow">Lente</string>
+    <string name="launchAnim_spring">Ressort</string>
+    <string name="launchAnim_door">Porte</string>
+    <string name="launchAnim_book">Livre</string>
+    <string name="launchAnim_depth">Profondeur</string>
+    <string name="launchAnim_glow">Lueur</string>
+    <string name="launchAnim_lift">Remontée</string>
+    <string name="launchAnim_spring_info">Sort avec un petit rebond</string>
+    <string name="launchAnim_door_info">S’ouvre comme une porte, charnière à gauche</string>
+    <string name="launchAnim_book_info">S’ouvre par le milieu, comme un livre ou ton Fold</string>
+    <string name="launchAnim_depth_info">L’accueil recule pendant que l’appli arrive</string>
+    <string name="launchAnim_glow_info">Apparaît en douceur en se posant</string>
+    <string name="launchAnim_lift_info">Monte du bas avec un léger zoom</string>
+    <string name="set_launchSpeed">Vitesse d’ouverture</string>
+    <string name="set_launchHomeBack">L’accueil recule à l’ouverture</string>
+    <string name="set_launchHomeBack_info">Pour Ressort, Porte, Livre, Lueur et Remontée (Profondeur le fait toujours)</string>
 </resources>
