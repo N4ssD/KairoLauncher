@@ -1493,4 +1493,6 @@
     <string name="mosaicBg_color">Couleur</string>
     <string name="mosaicBg_clear">Transparent</string>
     <string name="bubble_tint_auto">Auto</string>
+    <string name="pin_on">Aperçu épinglé : touche pour le laisser défiler</string>
+    <string name="pin_off">Aperçu qui défile : touche pour l\'épingler</string>
 </resources>

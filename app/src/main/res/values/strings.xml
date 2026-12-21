@@ -1513,4 +1513,6 @@
     <string name="mosaicBg_color">Colour</string>
     <string name="mosaicBg_clear">Clear</string>
     <string name="bubble_tint_auto">Auto</string>
+    <string name="pin_on">Preview pinned: tap to let it scroll</string>
+    <string name="pin_off">Preview scrolls: tap to pin it</string>
 </resources>

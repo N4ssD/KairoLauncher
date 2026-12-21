@@ -18,6 +18,8 @@ import com.n4ssd.kairolauncher.model.choiceOf
 import com.n4ssd.kairolauncher.model.takesAlpha
 import com.n4ssd.kairolauncher.panel
 import com.n4ssd.kairolauncher.showPage
+import com.n4ssd.kairolauncher.ui.pinnedStage
+import com.n4ssd.kairolauncher.ui.attachStickyStage
 import com.n4ssd.kairolauncher.ui.COLOR_ROLES
 import com.n4ssd.kairolauncher.ui.Palette
 import com.n4ssd.kairolauncher.ui.SURFACE_ROLES
@@ -1011,7 +1013,20 @@ private fun KairoActivity.colorSheet(
                         ),
                     )
             }
-            .apply { addView(controls) }
+            .apply {
+                // Portrait: the sample is the stage at the top of what scrolls, with the pin button (stays in view, or scrolls).
+                if (wide) addView(controls)
+                else {
+                    addView(
+                        LinearLayout(context).apply {
+                            orientation = LinearLayout.VERTICAL
+                            addView(pinnedStage(sample), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = pad / 2 })
+                            addView(controls)
+                        },
+                    )
+                    attachStickyStage(this)
+                }
+            }
     val box =
         LinearLayout(this).apply {
             orientation = if (wide) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
@@ -1020,7 +1035,6 @@ private fun KairoActivity.colorSheet(
                 addView(sample, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = pad })
                 addView(scroll, LinearLayout.LayoutParams(0, -2, 1f))
             } else {
-                addView(sample, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = pad / 2 })
                 addView(scroll)
             }
         }

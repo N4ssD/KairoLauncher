@@ -25,6 +25,9 @@ import com.n4ssd.kairolauncher.SettingsActivity
 import com.n4ssd.kairolauncher.KairoActivity
 import com.n4ssd.kairolauncher.model.Choice
 import com.n4ssd.kairolauncher.model.choiceName
+import com.n4ssd.kairolauncher.ui.attachStickyStage
+import com.n4ssd.kairolauncher.ui.stagePinButton
+import com.n4ssd.kairolauncher.ui.SHEET_STAGE
 import com.n4ssd.kairolauncher.ui.Toggle
 import com.n4ssd.kairolauncher.ui.housingFace
 import com.n4ssd.kairolauncher.ui.listItem
@@ -873,7 +876,10 @@ fun SettingsActivity.colorLinkRow(
     )
 }
 
-/** Rounded preview stage inside a composite sheet (either recessed well or dusk wallpaper gradient). */
+/**
+ * Rounded preview stage inside a composite sheet (either recessed well or dusk wallpaper gradient), with the pin button
+ * at its top right: pinned, the stage stays in view while the choices below it scroll; see [stickStage].
+ */
 fun SettingsActivity.sheetPreviewStage(
     content: View,
     wallpaper: Boolean = false,
@@ -892,14 +898,21 @@ fun SettingsActivity.sheetPreviewStage(
             }
         background = if (onClick != null) pressable(bg, 18 * dp, Color.WHITE) else bg
         val p = (12 * dp).roundToInt()
-        setPadding(p, p, p, p)
-        addView(content, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
+        setPadding(p, p / 2, p, p)
+        // The pin sits in its own row above the preview, so it never covers it.
+        val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        column.addView(
+            LinearLayout(context).apply {
+                gravity = Gravity.END
+                addView(stagePinButton(), LinearLayout.LayoutParams((28 * dp).roundToInt(), (28 * dp).roundToInt()))
+            },
+            LinearLayout.LayoutParams(-1, -2),
+        )
+        column.addView(content, LinearLayout.LayoutParams(-1, -2))
+        addView(column, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
         if (onClick != null) setOnClickListener { onClick() }
         tag = SHEET_STAGE
     }
-
-/** Marks a [sheetPreviewStage], which [compositeSheet] keeps in view while the rest of the sheet scrolls. */
-const val SHEET_STAGE = "sheetStage"
 
 /** Grouped card container for rows inside a bottom sheet, with hairline dividers. */
 fun SettingsActivity.sheetPanel(rows: List<View>): View =
@@ -970,9 +983,6 @@ fun SettingsActivity.compositeSheet(
     staged: Boolean = true,
     onApply: (() -> Unit)? = null,
 ): AlertDialog {
-    // A live preview stage first in the content stays pinned on top: scrolling the choices below it never hides it.
-    val pinned = ((content as? LinearLayout)?.getChildAt(0))?.takeIf { it.tag == SHEET_STAGE }
-    if (pinned != null) (content as LinearLayout).removeView(pinned)
     val scroller =
         ScrollView(this).apply {
             isVerticalScrollBarEnabled = true
@@ -981,15 +991,9 @@ fun SettingsActivity.compositeSheet(
             clipToPadding = false
             addView(content, FrameLayout.LayoutParams(-1, -2))
         }
-    val body: View =
-        if (pinned == null) scroller
-        else
-            LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                val h = (16 * dp).roundToInt()
-                addView(pinned, LinearLayout.LayoutParams(-1, -2).apply { setMargins(h, (8 * dp).roundToInt(), h, 0) })
-                addView(scroller, LinearLayout.LayoutParams(-1, -2))
-            }
+    // The live preview stage, if any, stays in view while the choices scroll (or scrolls with them: its pin button).
+    attachStickyStage(scroller)
+    val body: View = scroller
     val builder = sheet().setTitle(title).setView(body)
     if (staged) {
         builder.setNegativeButton(R.string.cancel, null)

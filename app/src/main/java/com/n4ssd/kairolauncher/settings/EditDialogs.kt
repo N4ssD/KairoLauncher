@@ -31,6 +31,9 @@ import com.n4ssd.kairolauncher.ui.pickList
 import com.n4ssd.kairolauncher.ui.pressable
 import com.n4ssd.kairolauncher.ui.readAsSwitch
 import com.n4ssd.kairolauncher.ui.rounded
+import com.n4ssd.kairolauncher.ui.SHEET_STAGE
+import com.n4ssd.kairolauncher.ui.attachStickyStage
+import com.n4ssd.kairolauncher.ui.stagePinButton
 import com.n4ssd.kairolauncher.ui.symbol
 import com.n4ssd.kairolauncher.ui.text
 import com.n4ssd.kairolauncher.ui.tonalButton
@@ -405,17 +408,30 @@ fun MainActivity.pickIcon(
         preview?.let { big.setImageDrawable(it(pending)) }
     }
     showPreview()
+    // The header (live preview and title) is this sheet's stage: pinned, it stays in view while the choices scroll.
     root.addView(
-        LinearLayout(this).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            if (preview != null)
-                addView(big, LinearLayout.LayoutParams((88 * dp).toInt(), (88 * dp).toInt()).apply { marginEnd = (16 * dp).toInt() })
+        android.widget.FrameLayout(this).apply {
+            tag = SHEET_STAGE
+            background = rounded(m3.surfaceHigh, 20 * dp)
             addView(
                 LinearLayout(context).apply {
-                    orientation = LinearLayout.VERTICAL
-                    addView(text(getString(R.string.icon), 24f))
-                    if (preview != null) addView(text(getString(R.string.icon_picker_hint), 14f, m3.onSurfaceVariant))
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(0, 0, (36 * dp).toInt(), 0)
+                    if (preview != null)
+                        addView(big, LinearLayout.LayoutParams((88 * dp).toInt(), (88 * dp).toInt()).apply { marginEnd = (16 * dp).toInt() })
+                    addView(
+                        LinearLayout(context).apply {
+                            orientation = LinearLayout.VERTICAL
+                            addView(text(getString(R.string.icon), 24f))
+                            if (preview != null) addView(text(getString(R.string.icon_picker_hint), 14f, m3.onSurfaceVariant))
+                        },
+                    )
                 },
+                android.widget.FrameLayout.LayoutParams(-1, -2),
+            )
+            addView(
+                stagePinButton(),
+                android.widget.FrameLayout.LayoutParams((28 * dp).toInt(), (28 * dp).toInt(), Gravity.TOP or Gravity.END),
             )
         },
     )
@@ -594,7 +610,9 @@ fun MainActivity.pickIcon(
             })
         },
     )
-    dialogRef[0] = sheet().setView(ScrollView(this).apply { addView(root) }).show()
+    val scroller = ScrollView(this).apply { addView(root) }
+    attachStickyStage(scroller)
+    dialogRef[0] = sheet().setView(scroller).show()
 }
 
 /** Opens [pkg]'s icon grid; [onPicked] gets the icon chosen there. */

@@ -5,6 +5,13 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.4.0
+- Bouton d'épingle en haut à droite de chaque aperçu en direct (fenêtres de réglages, menu « Icône », éditeur de couleur
+  en portrait) : épinglé, l'aperçu reste en haut pendant que les choix défilent ; sinon il défile avec eux, en
+  coulissant. Le choix est le même pour toutes les fenêtres.
+- Plus de doublon d'aperçu après un changement d'onglet (ex. « Forme & style des icônes » → « Ancien style & ombre ») :
+  l'aperçu est unique et se déplace, il n'est plus copié.
+
 ## 1.3.0
 - Nouveaux styles de bulles : Pile (apps en cartes), Orbite (une app au centre, les autres autour), Halo (lueur de la
   couleur du dossier) et Anneau (cercle coloré avec le nombre d'apps).
