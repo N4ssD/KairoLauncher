@@ -580,22 +580,10 @@ fun SettingsActivity.visualRadioList(
 ): View {
     val rows = items.mapIndexed { i, item ->
         val selected = i == chosen
+        // The same marking as the menus that unfold in place: the chosen one on a tinted row with a check, no empty circles.
         val dot =
-            View(this).apply {
-                background =
-                    canvasDrawable(20f, 20f) { c, w, h ->
-                        val p = Paint(Paint.ANTI_ALIAS_FLAG)
-                        val r = minOf(w, h) / 2f - 1.5f * dp
-                        p.style = Paint.Style.STROKE
-                        p.strokeWidth = 2f * dp
-                        p.color = if (selected) m3.on else m3.outline
-                        c.drawCircle(w / 2f, h / 2f, r, p)
-                        if (selected) {
-                            p.style = Paint.Style.FILL
-                            p.color = m3.on
-                            c.drawCircle(w / 2f, h / 2f, r * 0.52f, p)
-                        }
-                    }
+            ImageView(this).apply {
+                if (selected) setImageDrawable(symbol("check", m3.onPrimaryContainer))
             }
         val graphic =
             FrameLayout(this).apply {
@@ -620,7 +608,7 @@ fun SettingsActivity.visualRadioList(
                 (14 * dp).roundToInt(),
                 (8 * dp).roundToInt(),
             )
-            val rowBg = if (selected) rounded(m3.raised, 12 * dp) else null
+            val rowBg = if (selected) rounded(m3.primaryContainer, 12 * dp) else null
             background = pressable(rowBg, 12 * dp)
             addView(
                 dot,
@@ -631,9 +619,9 @@ fun SettingsActivity.visualRadioList(
             addView(
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
-                    addView(text(item.title, 15f, m3.onSurface, medium = selected))
+                    addView(text(item.title, 15f, if (selected) m3.onPrimaryContainer else m3.onSurface, medium = selected))
                     if (!item.summary.isNullOrEmpty()) {
-                        addView(text(item.summary, 13f, m3.onSurfaceVariant))
+                        addView(text(item.summary, 13f, if (selected) m3.onPrimaryContainer else m3.onSurfaceVariant))
                     }
                 },
                 LinearLayout.LayoutParams(0, -2, 1f),
