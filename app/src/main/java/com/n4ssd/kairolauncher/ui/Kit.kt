@@ -573,3 +573,7 @@ fun KairoActivity.snackbar(message: String, millis: Long = 2500, onTimeout: () -
         timeout,
     )
 }
+
+/** One sp in pixels at the phone's font size: what `scaledDensity` gave, without the deprecated field. */
+val android.content.res.Resources.spPx: Float
+    get() = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, 1f, displayMetrics)

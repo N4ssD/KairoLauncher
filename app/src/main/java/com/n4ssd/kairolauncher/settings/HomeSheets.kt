@@ -1,5 +1,6 @@
 package com.n4ssd.kairolauncher.settings
 
+import com.n4ssd.kairolauncher.ui.spPx
 import android.animation.ValueAnimator
 import android.app.AlertDialog
 import android.graphics.Canvas
@@ -378,7 +379,7 @@ private class GridPaddingPreview(
         }
     private val type =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            textSize = 11 * a.resources.displayMetrics.scaledDensity
+            textSize = 11 * a.resources.spPx
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         }
     private val r = RectF()
@@ -960,7 +961,7 @@ fun SettingsActivity.homeSearchBarRow(): View {
                 private val p = Paint(Paint.ANTI_ALIAS_FLAG)
                 private val txt =
                     Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                        textSize = 11.5f * resources.displayMetrics.scaledDensity
+                        textSize = 11.5f * resources.spPx
                         typeface = Typeface.create("sans-serif", Typeface.NORMAL)
                     }
                 private val rect = RectF()
@@ -1847,12 +1848,12 @@ fun SettingsActivity.homeWidgetFrameRow(): View {
                     }
                 private val clockPaint =
                     Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                        textSize = 24f * resources.displayMetrics.scaledDensity
+                        textSize = 24f * resources.spPx
                         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                     }
                 private val subPaint =
                     Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                        textSize = 11.5f * resources.displayMetrics.scaledDensity
+                        textSize = 11.5f * resources.spPx
                     }
                 private val rect = RectF()
                 private val cell = RectF()
@@ -2082,12 +2083,12 @@ fun SettingsActivity.homeStatusBarRow(): View {
                 private val p = Paint(Paint.ANTI_ALIAS_FLAG)
                 private val smallText =
                     Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                        textSize = 11.5f * resources.displayMetrics.scaledDensity
+                        textSize = 11.5f * resources.spPx
                         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                     }
                 private val bigClock =
                     Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                        textSize = 30f * resources.displayMetrics.scaledDensity
+                        textSize = 30f * resources.spPx
                         typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
                         textAlign = Paint.Align.CENTER
                     }
@@ -2615,7 +2616,7 @@ fun SettingsActivity.dockIconsLayoutRow(): View {
                             private val innerRect = RectF()
                             private val labelPaint =
                                 Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                                    textSize = 9.5f * resources.displayMetrics.scaledDensity
+                                    textSize = 9.5f * resources.spPx
                                     textAlign = Paint.Align.CENTER
                                 }
                             private val sampleLabels =
@@ -2640,7 +2641,7 @@ fun SettingsActivity.dockIconsLayoutRow(): View {
                                 val h = height.toFloat()
                                 val dockLabels = labelsVal != "off"
                                 val labelSp = labelsVal.toIntOrNull() ?: looks.int("labelSize")
-                                labelPaint.textSize = 9.5f * labelSp / 12 * resources.displayMetrics.scaledDensity
+                                labelPaint.textSize = 9.5f * labelSp / 12 * resources.spPx
                                 val sidePad = if (bg.floats) 10 * dp else 0f
                                 val extraY = (padY / 16f) * 14 * dp
                                 val labelH = if (dockLabels) labelPaint.textSize + 2.5f * dp else 0f

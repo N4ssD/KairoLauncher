@@ -1,5 +1,6 @@
 package com.n4ssd.kairolauncher
 
+import com.n4ssd.kairolauncher.ui.spPx
 import android.annotation.SuppressLint
 import android.app.WallpaperManager
 import android.appwidget.AppWidgetHost
@@ -1072,7 +1073,7 @@ class MainActivity : KairoActivity() {
         val compactPadEnd = (10 * dp).toInt()
         val compactGap = (4 * dp).toInt()
         val minTextPx = 11f * dp
-        val normalTextPx = 14f * resources.displayMetrics.scaledDensity
+        val normalTextPx = 14f * resources.spPx
         val pillH = (48 * dp).toInt()
         return object : LinearLayout(this) {
                 override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

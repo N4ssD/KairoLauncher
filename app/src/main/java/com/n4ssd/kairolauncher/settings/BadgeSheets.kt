@@ -1,5 +1,6 @@
 package com.n4ssd.kairolauncher.settings
 
+import com.n4ssd.kairolauncher.ui.spPx
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Color
@@ -499,7 +500,7 @@ fun SettingsActivity.badgesPage(list: LinearLayout) {
         // longest word against a 4-column card's inner text width and wrap to 2x2 whenever it wouldn't fit whole.
         val labelPaint =
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                textSize = 12.5f * resources.displayMetrics.scaledDensity
+                textSize = 12.5f * resources.spPx
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             }
         val longestWordPx =

@@ -1,5 +1,6 @@
 package com.n4ssd.kairolauncher.drawer
 
+import com.n4ssd.kairolauncher.ui.spPx
 import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
@@ -2599,7 +2600,7 @@ class Drawer(private val a: MainActivity) {
         private val paint =
             android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
                 textAlign = android.graphics.Paint.Align.CENTER
-                textSize = 11 * a.resources.displayMetrics.scaledDensity
+                textSize = 11 * a.resources.spPx
                 typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
             }
         private val fill = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)

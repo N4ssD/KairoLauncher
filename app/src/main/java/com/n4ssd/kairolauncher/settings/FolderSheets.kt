@@ -1,5 +1,6 @@
 package com.n4ssd.kairolauncher.settings
 
+import com.n4ssd.kairolauncher.ui.spPx
 import android.graphics.Color
 import android.graphics.DashPathEffect
 import android.graphics.Paint
@@ -321,7 +322,7 @@ private fun SettingsActivity.folderWindowPreviewDrawable(
                 canvas.drawRoundRect(r, th / 2f, th / 2f, p)
             } else {
                 p.color = ink
-                p.textSize = (if (full) 12.5f else 11.5f) * resources.displayMetrics.scaledDensity
+                p.textSize = (if (full) 12.5f else 11.5f) * resources.spPx
                 p.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                 p.textAlign = Paint.Align.CENTER
                 canvas.drawText(getString(R.string.folder_sample_name), w / 2f, boxT + topChrome + 15 * dp, p)
@@ -1039,7 +1040,7 @@ fun SettingsActivity.folderGridRow(): View {
 
                     // Sample title
                     p.color = ink
-                    p.textSize = 11f * resources.displayMetrics.scaledDensity
+                    p.textSize = 11f * resources.spPx
                     p.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                     p.textAlign = Paint.Align.CENTER
                     canvas.drawText(getString(R.string.folder_sample_name), w / 2f, boxT + 15 * dp, p)
@@ -1209,7 +1210,7 @@ fun SettingsActivity.folderLabelsRow(): View {
             val p =
                 Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     color = if (curColor == "system") m3.onSurface else resolveFolderInk(curColor)
-                    textSize = 14f * resources.displayMetrics.scaledDensity
+                    textSize = 14f * resources.spPx
                     typeface = Typeface.create(resolveTypeface(curFont), Typeface.BOLD)
                     textAlign = Paint.Align.CENTER
                 }
@@ -1281,7 +1282,7 @@ fun SettingsActivity.folderLabelsRow(): View {
                         canvas.drawRoundRect(r, iconSz * 0.28f, iconSz * 0.28f, p)
                         if (showAppLabels) {
                             p.color = ink
-                            p.textSize = (sp * 0.85f).coerceIn(8.5f, 14.5f) * resources.displayMetrics.scaledDensity
+                            p.textSize = (sp * 0.85f).coerceIn(8.5f, 14.5f) * resources.spPx
                             p.typeface = tf
                             p.textAlign = Paint.Align.CENTER
                             canvas.drawText(sampleNames[i], cx, iconsTop + iconSz + 13 * dp, p)
@@ -1290,7 +1291,7 @@ fun SettingsActivity.folderLabelsRow(): View {
 
                     if (titlePos != "off") {
                         p.color = ink
-                        p.textSize = 13f * resources.displayMetrics.scaledDensity
+                        p.textSize = 13f * resources.spPx
                         p.typeface = Typeface.create(tf, Typeface.BOLD)
                         p.textAlign = Paint.Align.CENTER
                         val titleY = if (titlePos == "top") boxT + 18 * dp else boxB - 8 * dp
