@@ -263,7 +263,9 @@ class LooksTest {
         // 177 for the unfoldable settings title and its speed: the owner's "le A", 2026-12-21.
         // 178 for the app long-press menu's notification count: the owner's "ok vasy" to A + B + D, 2026-12-21.
         // 179 for the mosaic bubble's background (glass merged into it): the owner's "Ok vasy et rajoute les autre effet", 2026-12-21.
-        const val SETTINGS_BUDGET = 179
+        // 180 for the open folder's glass (light or frosted): the owner's "le A et B , rajoute dans les parametre le choix",
+        // 2026-12-21.
+        const val SETTINGS_BUDGET = 180
         const val MAX_SECTION_ROWS = 8
     }
 

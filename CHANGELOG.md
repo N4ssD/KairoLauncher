@@ -5,6 +5,12 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.6.0
+- Le fond du dossier ouvert est en verre transparent : « Verre léger » (voile sombre, flou léger, par défaut) ou
+  « Verre dépoli » (plus transparent, plus flou). « Opaque » rend l'ancienne fenêtre. Le flou du verre fonctionne sur
+  Samsung, même quand « Flouter l'écran d'accueil derrière les panneaux » est désactivé ; ailleurs le voile est plus
+  dense pour garder les noms lisibles. Le choix est dans Dossiers, Apparence.
+
 ## 1.5.2
 - L'animation d'icône par appli (« Seulement les apps choisies », « Apps animées », animation d'icône dans « Modifier »)
   est retirée.

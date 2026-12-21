@@ -838,6 +838,15 @@ val LOOKS =
             range(0, 48, 4),
             shown = range(0, 48, 4).map { "$it dp" },
         ),
+        // The open folder's window as see-through glass: lightly or heavily frosted, or the plain opaque window.
+        Choice(
+            FOLDERS,
+            "folderGlass",
+            R.string.set_folderGlass,
+            "light",
+            listOf("light", "frosted", "off"),
+            listOf(R.string.folderGlass_light, R.string.folderGlass_frosted, R.string.folderGlass_off),
+        ),
         Choice(
             FOLDERS,
             "folderWindow",
@@ -1241,6 +1250,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                 R.string.sec_folder_appearance to
                     listOf(
                         "folderPreview+folderBg+folderClip+folderFirstBig+folderIconColor",
+                        "folderGlass",
                         "folderWindow+folderScroll+folderColor+folderAlpha+folderRadius",
                         "folderCols+folderRows",
                         "folderIconSize+folderNames+folderLabelSize+folderLabelFont+folderLabelColor",

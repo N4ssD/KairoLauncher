@@ -2816,6 +2816,21 @@
           "description": "Dock. Values: on (On), off (Off).",
           "title": "Swipe indicator arrow above the dock"
         },
+        "folderGlass": {
+          "default": "light",
+          "x-names": {
+            "light": "Light glass",
+            "frosted": "Frosted glass",
+            "off": "Opaque"
+          },
+          "description": "Folders. Values: light (Light glass), frosted (Frosted glass), off (Opaque).",
+          "title": "Folder window glass",
+          "enum": [
+            "light",
+            "frosted",
+            "off"
+          ]
+        },
         "folderWindow": {
           "default": "popup",
           "x-names": {

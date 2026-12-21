@@ -1379,8 +1379,11 @@ fun MainActivity.openFolderWindow(
             // hairline: a
             // see-through stroke leaves the background's outline transparent, and so no shadow. See-through, it stays
             // flat, since a shadow would show through.
-            val casts = tinted && !full && alpha >= 100
-            if (tinted)
+            val glass = looks.str("folderGlass").takeIf { !full && it != "off" }
+            val casts = glass == null && tinted && !full && alpha >= 100
+            if (glass != null)
+                folderGlass(this, looks.int("folderRadius") * dp, glass, if (tinted) windowColor else null)
+            else if (tinted)
                 background =
                     when {
                         full -> panelBg(alpha, 0f, windowColor)

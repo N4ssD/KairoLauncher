@@ -1521,4 +1521,8 @@
     <string name="menu_pin_favourite">Pin to the top of the drawer</string>
     <string name="menu_unpin_favourite">Remove from drawer favourites</string>
     <string name="menu_less_options">Fewer options</string>
+    <string name="set_folderGlass">Folder window glass</string>
+    <string name="folderGlass_light">Light glass</string>
+    <string name="folderGlass_frosted">Frosted glass</string>
+    <string name="folderGlass_off">Opaque</string>
 </resources>

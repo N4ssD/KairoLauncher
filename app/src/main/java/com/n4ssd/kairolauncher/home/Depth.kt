@@ -234,3 +234,24 @@ fun MainActivity.frost(v: View, radius: Float, alphaPercent: Int = 100) {
     // Samsung's blur draws instead of the background, so it carries the tint itself.
     v.semBlur((32 * dp).toInt(), tint, radius)
 }
+
+/**
+ * The open folder's window as glass ([kind]: "light", a dark veil with a light blur, or "frosted", a thin veil with a
+ * strong blur), over the colour the folder's window has when it was given one. Where the phone can't blur a view, the
+ * veil is denser so the names stay readable over a sharp wallpaper.
+ */
+fun MainActivity.folderGlass(v: View, radius: Float, kind: String, own: Int?) {
+    val frosted = kind == "frosted"
+    val real = canViewBlur
+    val veil =
+        when {
+            frosted -> if (real) 0x59 else 0x99
+            else -> if (real) 0x99 else 0xD0
+        }
+    val base = own?.let { it and 0xFFFFFF } ?: if (m3.dark) 0x14161C else 0xF5F5F7
+    val tint = (veil shl 24) or base
+    val edge = if (frosted) (if (m3.dark) 0x40FFFFFF else 0x33000000) else frostEdge()
+    v.background = rounded(tint, radius, edge, dp / 2)
+    // Samsung's blur draws instead of the background, so it carries the tint itself.
+    if (real) v.semBlur(((if (frosted) 26 else 14) * dp).toInt(), tint, radius)
+}

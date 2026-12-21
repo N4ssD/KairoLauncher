@@ -58,10 +58,10 @@ fun View.semBlur(radius: Int, tint: Int, corner: Float) {
         .onFailure { semFailed = true }
 }
 
+/** Whether this phone can blur what's behind a single view at all (Samsung's view blur), the Blur setting aside. */
+val MainActivity.canViewBlur
+    get() = SEM_BLUR != null && !semFailed && !getSystemService(android.os.PowerManager::class.java).isPowerSaveMode
+
 /** True when a single view (a menu card, the dock) can blur what's behind it: Samsung's view blur. */
 val MainActivity.viewBlur
-    get() =
-        looks.on("blur") &&
-            SEM_BLUR != null &&
-            !semFailed &&
-            !getSystemService(android.os.PowerManager::class.java).isPowerSaveMode
+    get() = looks.on("blur") && canViewBlur
