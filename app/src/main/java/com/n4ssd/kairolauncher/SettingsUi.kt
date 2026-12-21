@@ -365,6 +365,25 @@ class SettingsActivity : KairoActivity() {
         (panel?.tag as? Runnable)?.run() ?: finish()
     }
 
+    /** The page slides a little towards the side it will leave by, as it does when it closes. */
+    override fun backPreview(progress: Float) {
+        val p = panel ?: return
+        p.animate().cancel()
+        val dir = if (resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) -1 else 1
+        p.translationX = 24 * dp * progress * dir
+        p.alpha = 1f - 0.3f * progress
+    }
+
+    override fun backPreviewEnd(animated: Boolean) {
+        val p = panel ?: return
+        p.animate().cancel()
+        if (animated) p.animate().translationX(0f).alpha(1f).setDuration(150).start()
+        else {
+            p.translationX = 0f
+            p.alpha = 1f
+        }
+    }
+
     /**
      * A permission a setting needs was refused. Once Android stops asking (after the second refusal), the request
      * returns at once with nothing shown, so the switch looked dead: offer Kairo's App info, where it can be allowed.

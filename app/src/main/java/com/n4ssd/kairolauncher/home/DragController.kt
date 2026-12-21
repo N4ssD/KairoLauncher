@@ -587,8 +587,26 @@ class DragController(private val a: MainActivity) {
             } else {
                 a.render()
                 settleDragPages()
+                settle(justPlaced)
             }
+            justPlaced = null
         }
+    }
+
+    /** As One UI: a dropped icon lands with a small rebound; a widget, a lighter one. */
+    private fun settle(item: Item?) {
+        if (item == null || !a.looks.on("dropSettle") || !android.animation.ValueAnimator.areAnimatorsEnabled()) return
+        val v = a.views[item] ?: return
+        val from = if (item.isBlock) 1.04f else 1.18f
+        v.animate().cancel()
+        v.scaleX = from
+        v.scaleY = from
+        v.animate()
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(340)
+            .setInterpolator(android.view.animation.OvershootInterpolator(2.4f))
+            .start()
     }
 
     /** Home's one state; [setHomeState] changes it. */
@@ -780,6 +798,9 @@ class DragController(private val a: MainActivity) {
     private var dragFrom: Int? = null
     private var dropped = false
 
+    /** The item the last drop placed: it settles into its place once home is drawn again (see [dragEnded]). */
+    private var justPlaced: Item? = null
+
     /**
      * As Launcher3: while dragging, an empty page waits after the last one (up to the Pages setting's 9), unless the
      * last one is empty already. [settleDragPages] keeps it if something lands on it.
@@ -970,6 +991,7 @@ class DragController(private val a: MainActivity) {
         // make a second one.
         val rest = a.detached(a.items, payload) ?: return false
         dropped = true
+        justPlaced = placed
         // Where it was in the drawing order, so a widget sent to back stays behind what it overlaps; a new one goes on
         // top.
         val at = (payload as? Item)?.let(a.items::indexOf) ?: -1

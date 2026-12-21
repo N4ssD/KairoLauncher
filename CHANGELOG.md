@@ -5,6 +5,13 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.10.0
+- Fluidité maximale (nouveau réglage, activé) : demande le taux de rafraîchissement le plus haut de l'écran, 120 Hz
+  sur le Fold, pendant les animations.
+- Retour prédictif : avec le geste Retour, le dossier, le menu, le tiroir ou la page de réglages se réduit en suivant
+  le doigt, puis se ferme ou revient si tu relâches avant la fin.
+- Pose des icônes (nouveau réglage, activé) : une icône ou un widget lâché se pose avec un petit rebond.
+
 ## 1.9.3
 - Fermeture d'un dossier (Aimant, Aspiration) : la fenêtre ne reste plus vide et immobile. Elle se resserre vers
   l'icône en même temps que les applis y entrent, puis s'efface sur la dernière moitié.

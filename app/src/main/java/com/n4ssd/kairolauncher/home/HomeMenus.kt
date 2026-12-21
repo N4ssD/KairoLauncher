@@ -698,6 +698,7 @@ class HomeMenus(private val a: MainActivity) {
                 },
                 // Closes where it is: Samsung's blur can't follow the card into the root's overlay layer.
                 exitInRoot = true,
+                previewView = card,
             ) {
                 if (lift) anchorView?.apply { scaleX = 1f; scaleY = 1f }
                 if (a.drag.homeState == HomeState.OVERVIEW) a.drag.setHomeState(HomeState.NORMAL)

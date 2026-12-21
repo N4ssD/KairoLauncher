@@ -1684,6 +1684,33 @@ class MainActivity : KairoActivity() {
         if (cancelDrag && drag.dragging && viewsReady) root.cancelDragAndDrop()
     }
 
+    /** What Back would close, to show it give way: the open menu or window, else the drawer. */
+    private fun backTarget(): View? =
+        overlays.menu?.previewView ?: overlay?.previewView ?: drawerOrNull?.takeIf { it.visible }?.root
+
+    private var previewed: View? = null
+
+    override fun backPreview(progress: Float) {
+        val v = previewed ?: backTarget()?.also { previewed = it } ?: return
+        val s = 1f - 0.08f * progress
+        v.animate().cancel()
+        v.scaleX = s
+        v.scaleY = s
+        v.alpha = 1f - 0.25f * progress
+    }
+
+    override fun backPreviewEnd(animated: Boolean) {
+        val v = previewed ?: return
+        previewed = null
+        v.animate().cancel()
+        if (animated) v.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(150).start()
+        else {
+            v.scaleX = 1f
+            v.scaleY = 1f
+            v.alpha = 1f
+        }
+    }
+
     override fun handleBack() {
         cutTouch()
         when {

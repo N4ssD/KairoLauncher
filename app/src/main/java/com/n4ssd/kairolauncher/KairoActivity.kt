@@ -55,6 +55,7 @@ abstract class KairoActivity : Activity() {
     override fun onResume() {
         super.onResume()
         activeCount++
+        askSmoothFrames()
     }
 
     override fun onPause() {
@@ -67,12 +68,55 @@ abstract class KairoActivity : Activity() {
         if (android.os.Build.VERSION.SDK_INT >= 27)
             WallpaperManager.getInstance(this).addOnColorsChangedListener(wallpaperColors!!, Handler(mainLooper))
         // Android 16 no longer dispatches onBackPressed for apps targeting API 36.
-        if (android.os.Build.VERSION.SDK_INT >= 33) {
+        if (android.os.Build.VERSION.SDK_INT >= 34) registerProgressBack()
+        else if (android.os.Build.VERSION.SDK_INT >= 33) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(
                 android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
             ) {
                 handleBack()
             }
+        }
+    }
+
+    /** Back with a preview: the thing that Back would close follows the gesture ([backPreview]), then goes or returns. */
+    @android.annotation.TargetApi(34)
+    private fun registerProgressBack() {
+        onBackInvokedDispatcher.registerOnBackInvokedCallback(
+            android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+            object : android.window.OnBackAnimationCallback {
+                override fun onBackProgressed(backEvent: android.window.BackEvent) = backPreview(backEvent.progress)
+
+                override fun onBackCancelled() = backPreviewEnd(animated = true)
+
+                override fun onBackInvoked() {
+                    backPreviewEnd(animated = false)
+                    handleBack()
+                }
+            },
+        )
+    }
+
+    /** The gesture is [progress] (0..1) of the way: shows what Back would close giving way. Nothing by default. */
+    protected open fun backPreview(progress: Float) {}
+
+    /** The gesture ended: puts the preview back, gently when it was [animated] (cancelled), at once when Back went through. */
+    protected open fun backPreviewEnd(animated: Boolean) {}
+
+    /**
+     * Maximum smoothness: asks for the screen's highest refresh rate while this window animates (Samsung's adaptive
+     * rate can stay at 60 Hz through hand-made animations), or lets the system choose again when it is off.
+     */
+    private fun askSmoothFrames() {
+        if (!::looks.isInitialized) return
+        val on = looks.on("smoothHz")
+        if (android.os.Build.VERSION.SDK_INT >= 35) {
+            window.decorView.requestedFrameRate =
+                if (on) View.REQUESTED_FRAME_RATE_CATEGORY_HIGH else View.REQUESTED_FRAME_RATE_CATEGORY_DEFAULT
+        } else if (android.os.Build.VERSION.SDK_INT >= 30) {
+            val modes = display?.supportedModes.orEmpty()
+            val now = display?.mode
+            val best = modes.filter { m -> now != null && m.physicalWidth == now.physicalWidth && m.physicalHeight == now.physicalHeight }.maxOfOrNull { it.refreshRate }
+            window.attributes = window.attributes.apply { preferredRefreshRate = if (on && best != null) best else 0f }
         }
     }
 

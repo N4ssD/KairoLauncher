@@ -1627,6 +1627,7 @@ fun MainActivity.openFolderWindow(
             // Samsung's blur can't follow the window into the root's overlay layer and takes the whole glass with it
             // (the card vanished at once): the window closes where it is, and its glass goes with it at the end.
             exitInRoot = !full,
+            previewView = if (full) dim else card,
         ) {
             stay()
             stopShuffle()

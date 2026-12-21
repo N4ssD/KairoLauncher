@@ -294,6 +294,7 @@
             "launchAnim",
             "launchSpeed",
             "dragZoom",
+            "dropSettle",
             "wiggle",
             "blur"
           ],
@@ -3183,6 +3184,46 @@
           ],
           "description": "Look & feel. Values: on (On), off (Off).",
           "title": "Zoom out while dragging"
+        },
+        "dropSettle": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Visual effects. Values: on (On), off (Off).",
+          "title": "Icons settle with a small bounce"
+        },
+        "smoothHz": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Visual effects. Values: on (On), off (Off).",
+          "title": "Maximum smoothness"
         },
         "g_rotateCw": {
           "default": "none",

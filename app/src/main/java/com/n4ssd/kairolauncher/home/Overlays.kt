@@ -37,6 +37,8 @@ class Overlay(
      * a view there and takes its glass with it. It blocks touches until it has gone.
      */
     val exitInRoot: Boolean = false,
+    /** What the Back gesture's preview shrinks while the finger moves: the window or card Back would close. */
+    val previewView: View? = null,
     val closed: () -> Unit = {},
 ) {
     internal var host: OverlayHost? = null

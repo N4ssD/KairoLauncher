@@ -267,9 +267,12 @@ class LooksTest {
         // 2026-12-21.
         // 181 for the drawer's frosted effect: the owner's "Rajoute une option dans ce menu effet depolie en plus que la
         // transparense", 2026-12-21.
-        const val SETTINGS_BUDGET = 181
+        // 183 for the icons' settle bounce and the maximum refresh rate: the owner's "le 1 le 2 , 4 , 5 , 6 , 7"
+        // (smoothness ideas), 2026-12-22.
+        const val SETTINGS_BUDGET = 183
         // 9 rows for "Effets visuels", which now holds the icon animations too: the owner's "on part sur le A", 2026-12-21.
-        const val MAX_SECTION_ROWS = 9
+        // 11 for the two new effects rows, same message.
+        const val MAX_SECTION_ROWS = 11
     }
 
     /**

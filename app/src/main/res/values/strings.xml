@@ -1522,4 +1522,8 @@
     <string name="set_drawerFrost">Frosted effect</string>
     <string name="set_drawerFrost_info">Blurs the wallpaper behind a see-through drawer (Samsung phones)</string>
     <string name="drawer_frost_unused">No effect with the Glass style or at 100% opacity</string>
+    <string name="set_dropSettle">Icons settle with a small bounce</string>
+    <string name="set_dropSettle_info">When you drop an icon or widget it settles with a slight bounce</string>
+    <string name="set_smoothHz">Maximum smoothness</string>
+    <string name="set_smoothHz_info">Asks for the screen's highest refresh rate (120 Hz) while animating. Uses a little more battery</string>
 </resources>

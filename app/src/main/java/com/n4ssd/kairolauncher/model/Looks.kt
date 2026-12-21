@@ -1056,6 +1056,8 @@ val LOOKS =
         // Any list of POPUP_ITEMS tokens (Choice.accepts): the one value here is the default.
         Choice(LOOK, "popupItems", R.string.set_popupItems, POPUP_ITEMS_DEFAULT, listOf(POPUP_ITEMS_DEFAULT)),
         onOff(LOOK, "dragZoom", R.string.set_dragZoom, false, R.string.set_dragZoom_info),
+        onOff(LOOK, "dropSettle", R.string.set_dropSettle, true, R.string.set_dropSettle_info),
+        onOff(LOOK, "smoothHz", R.string.set_smoothHz, true, R.string.set_smoothHz_info),
         onOff(LOOK, "undoBar", R.string.set_undoBar, true),
         Choice(LOOK, "nightMode", R.string.set_nightMode, "system", NIGHT_MODES, NIGHT_MODE_NAMES),
         Choice(LOOK, "nightStart", R.string.set_nightStart, "20", range(0, 23), shown = range(0, 23).map { "$it:00" }),
@@ -1272,8 +1274,8 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                 R.string.sec_colors_night to listOf("accent", "@colors", "nightMode+nightStart+nightEnd"),
                 R.string.sec_effects to
                     listOf(
-                        "launchAnim", "launchSpeed", "dragZoom", "wiggle", "blur",
-                        "iconAnim", "iconAnimTarget", "iconAnimPower", "touchAnim",
+                        "launchAnim", "launchSpeed", "dragZoom", "dropSettle", "wiggle", "blur",
+                        "iconAnim", "iconAnimTarget", "iconAnimPower", "touchAnim", "smoothHz",
                     ),
                 R.string.sec_bar to listOf("barFade", "barFadeAlpha", "homeGroups", "titleExpand", "titleExpandSpeed"),
                 R.string.sec_popups to
