@@ -309,6 +309,15 @@
         },
         {
           "keys": [
+            "popupHeader",
+            "popupPills",
+            "popupNotifMax",
+            "popupAppear"
+          ],
+          "title": "App long-press menu"
+        },
+        {
+          "keys": [
             "iconAnim",
             "iconAnimTarget",
             "iconAnimPower",
@@ -3094,6 +3103,74 @@
             "separate",
             "square"
           ]
+        },
+        "popupHeader": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Look & feel. Values: on (On), off (Off).",
+          "title": "App header"
+        },
+        "popupPills": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Look & feel. Values: on (On), off (Off).",
+          "title": "Round action buttons"
+        },
+        "popupNotifMax": {
+          "default": "3",
+          "x-names": {
+            "1": "1",
+            "2": "2",
+            "3": "3"
+          },
+          "enum": [
+            "1",
+            "2",
+            "3"
+          ],
+          "description": "Look & feel. Values: 1 (1), 2 (2), 3 (3).",
+          "title": "Notifications shown"
+        },
+        "popupAppear": {
+          "default": "lift",
+          "x-names": {
+            "lift": "Icon lifts",
+            "reveal": "Classic reveal"
+          },
+          "enum": [
+            "lift",
+            "reveal"
+          ],
+          "description": "Look & feel. Values: lift (Icon lifts), reveal (Classic reveal).",
+          "title": "How the menu appears"
         },
         "popupItems": {
           "default": "uninstall.home,uninstall.drawer,store.home,store.drawer,hide.drawer,widgets.home,widgets.drawer",

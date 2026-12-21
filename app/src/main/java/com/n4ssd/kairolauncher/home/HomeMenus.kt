@@ -118,10 +118,10 @@ class HomeMenus(private val a: MainActivity) {
                 }
             }
         if (owner != null && a.looks.on("popupNotifications")) {
-            // The newest only, as Launcher3 shows one notification at a time.
+            // The newest ones, as many as popupNotifMax says (Launcher3 shows one).
             BadgeService.byPackage[a.repo.badgeKey(owner.pkg, owner.serial)].orEmpty()
                 .sortedByDescending { it.postTime }
-                .take(1)
+                .take(a.looks.int("popupNotifMax").coerceIn(1, 3))
                 .forEach { n ->
                     val extras = n.notification.extras
                     val title = runCatching { extras?.getCharSequence("android.title") }.getOrNull() ?: ""
@@ -294,7 +294,12 @@ class HomeMenus(private val a: MainActivity) {
             }
         // An app's menu is always tiles, so it has the same shape for every app and the hand learns where each one is.
         // Others (folders, widgets) are rarer and vary: four or fewer read as rows (addActions).
-        showMenu(at, narrow = app == null && tiles.size <= 4) {
+        showMenu(at, narrow = app == null && tiles.size <= 4, anchorView = (anchor as? IconView)?.image ?: anchor) {
+            // popupHeader: the app's icon, name, version and size on top, as a card.
+            if (app != null && payload !is FolderChild && a.looks.on("popupHeader")) {
+                addView(appHeader(app))
+                addView(hairline())
+            }
             rows.forEachIndexed { i, r ->
                 // Separate (popupStyle): each shortcut and the notification are panels of their own.
                 if (i > 0 && a.looks.str("popupStyle") == "separate") addView(hairline())
@@ -326,7 +331,7 @@ class HomeMenus(private val a: MainActivity) {
      * legends. As Nova's: it lines up with the anchor's left edge (its right edge when that doesn't fit), and an arrow
      * points at it.
      */
-    fun showMenu(anchor: Rect, narrow: Boolean = false, build: LinearLayout.() -> Unit) {
+    fun showMenu(anchor: Rect, narrow: Boolean = false, anchorView: View? = null, build: LinearLayout.() -> Unit) {
         // Wider with a larger system font size, so the tracked tile legends don't clip.
         val margin = (8 * a.dp).toInt()
         val w =
@@ -439,12 +444,28 @@ class HomeMenus(private val a: MainActivity) {
                     },
                 )
             }
+        // popupAppear "lift": home dims, the icon lifts with a spring, and the menu springs out of it.
+        val lift = a.looks.str("popupAppear") == "lift" && android.animation.ValueAnimator.areAnimatorsEnabled()
+        val spring = android.view.animation.OvershootInterpolator(1.4f)
+        if (lift) {
+            shade.setBackgroundColor(0)
+            android.animation.ValueAnimator.ofInt(0, 0x66).apply {
+                duration = 220
+                addUpdateListener { shade.setBackgroundColor((it.animatedValue as Int shl 24) or 0x0A0C12) }
+                start()
+            }
+            anchorView?.animate()?.scaleX(1.12f)?.scaleY(1.12f)?.setDuration(260)?.setInterpolator(spring)?.start()
+        }
         a.showOverlay(
             Overlay(
                 OverlayKind.MENU,
                 shade,
-                exit = { done -> shade.animate().alpha(0f).setDuration(120).withEndAction(done).start() },
+                exit = { done ->
+                    if (lift) anchorView?.animate()?.scaleX(1f)?.scaleY(1f)?.setDuration(160)?.start()
+                    shade.animate().alpha(0f).setDuration(120).withEndAction(done).start()
+                },
             ) {
+                if (lift) anchorView?.apply { scaleX = 1f; scaleY = 1f }
                 if (a.drag.homeState == HomeState.OVERVIEW) a.drag.setHomeState(HomeState.NORMAL)
             },
         )
@@ -460,6 +481,15 @@ class HomeMenus(private val a: MainActivity) {
         a.afterLayout(card) {
             if (!card.isAttachedToWindow) return@afterLayout
             card.visibility = View.VISIBLE
+            if (lift) {
+                card.pivotX = (ax - x + aw / 2).toFloat()
+                card.pivotY = if (up) 0f else card.height.toFloat()
+                card.scaleX = 0.4f
+                card.scaleY = 0.4f
+                card.alpha = 0f
+                card.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(300).setInterpolator(spring).start()
+                return@afterLayout
+            }
             android.view.ViewAnimationUtils.createCircularReveal(
                     card,
                     ax - x + aw / 2,
@@ -536,7 +566,9 @@ class HomeMenus(private val a: MainActivity) {
     private fun LinearLayout.addTiles(tiles: List<Triple<String, String, () -> Unit>>, maxCols: Int) {
         if (tiles.isEmpty()) return
         val pad = (6 * a.dp).toInt()
+        val pills = a.looks.on("popupPills")
         val views = tiles.map { (sym, title, click) ->
+            if (pills) return@map pill(sym, title, click)
             (if (a.m3.housing) a.legend(title, 10f) else a.text(title, 11f, a.m3.onSurfaceVariant)).apply {
                 gravity = Gravity.CENTER
                 maxLines = 1
@@ -576,6 +608,78 @@ class HomeMenus(private val a: MainActivity) {
             )
         }
     }
+
+    /** popupPills: an action as a round tonal button with its name under it. */
+    private fun pill(sym: String, title: String, click: () -> Unit): View =
+        LinearLayout(a).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(0, (8 * a.dp).toInt(), 0, (6 * a.dp).toInt())
+            val destructive = sym == "close" || sym == "delete"
+            addView(
+                ImageView(a).apply {
+                    setImageDrawable(a.symbol(sym, actionInk(sym, a.m3.onSurface), 22f))
+                    scaleType = ImageView.ScaleType.CENTER
+                    background =
+                        android.graphics.drawable.GradientDrawable().apply {
+                            shape = android.graphics.drawable.GradientDrawable.OVAL
+                            setColor(if (destructive) a.m3.error and 0xFFFFFF or 0x26000000 else a.m3.surfaceHigh)
+                        }
+                },
+                LinearLayout.LayoutParams((46 * a.dp).toInt(), (46 * a.dp).toInt()),
+            )
+            addView(
+                a.text(title, 11f, a.m3.onSurfaceVariant).apply {
+                    gravity = Gravity.CENTER
+                    maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    setPadding(0, (4 * a.dp).toInt(), 0, 0)
+                },
+            )
+            background = a.pressable(null, 16 * a.dp)
+            contentDescription = title
+            setOnClickListener {
+                closeMenu()
+                click()
+            }
+        }
+
+    /** popupHeader: [app]'s icon, name, and "version · size" (when the system gives them). */
+    private fun appHeader(app: App): View =
+        LinearLayout(a).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            val h = (16 * a.dp).toInt()
+            setPadding(h, (6 * a.dp).toInt(), h, (6 * a.dp).toInt())
+            addView(
+                ImageView(a).apply { setImageDrawable(a.repo.icon(app)) },
+                LinearLayout.LayoutParams((40 * a.dp).toInt(), (40 * a.dp).toInt()).apply {
+                    marginEnd = (12 * a.dp).toInt()
+                },
+            )
+            val version = runCatching { a.packageManager.getPackageInfo(app.pkg, 0).versionName }.getOrNull()
+            val size =
+                runCatching {
+                        android.text.format.Formatter.formatShortFileSize(
+                            a,
+                            java.io.File(app.info.applicationInfo.sourceDir).length(),
+                        )
+                    }
+                    .getOrNull()
+            val detail = listOfNotNull(version?.takeIf { it.isNotBlank() }?.let { "v$it" }, size).joinToString(" · ")
+            addView(
+                LinearLayout(a).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(
+                        a.text(a.repo.label(app), 16f, a.m3.onSurface, medium = true).apply {
+                            maxLines = 1
+                            ellipsize = android.text.TextUtils.TruncateAt.END
+                        },
+                    )
+                    if (detail.isNotEmpty()) addView(a.text(detail, 12f, a.m3.onSurfaceVariant))
+                },
+                LinearLayout.LayoutParams(0, -2, 1f),
+            )
+        }
 
     /** A hairline between menu sections. */
     private fun hairline() =
