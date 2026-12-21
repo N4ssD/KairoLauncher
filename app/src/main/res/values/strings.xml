@@ -1500,6 +1500,4 @@
     <string name="perm_calendar_info">Radar Calendar card, the daily summary\u2019s events line, calendar search</string>
     <string name="perm_location">Approximate location</string>
     <string name="perm_location_info">Night mode at sunrise and sunset</string>
-    <string name="set_inlineMenus">Menus that unfold in place</string>
-    <string name="set_inlineMenus_info">Short lists of choices open under their row instead of a dialog</string>
 </resources>

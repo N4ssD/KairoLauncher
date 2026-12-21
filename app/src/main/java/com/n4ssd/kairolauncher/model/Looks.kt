@@ -956,8 +956,6 @@ val LOOKS =
         percent(LOOK, "barFadeAlpha", R.string.set_barFadeAlpha, "90"),
         onOff(LOOK, "homeGroups", R.string.set_homeGroups, true, R.string.set_homeGroups_info),
         // A page title cut short unfolds when tapped, the badge beside it gliding out of the way.
-        // A short list of choices unfolds under its row instead of opening a sheet.
-        onOff(LOOK, "inlineMenus", R.string.set_inlineMenus, true, R.string.set_inlineMenus_info),
         onOff(LOOK, "titleExpand", R.string.set_titleExpand, true, R.string.set_titleExpand_info),
         Choice(
             LOOK,
@@ -1260,7 +1258,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                 R.string.sec_colors_night to listOf("accent", "@colors", "nightMode+nightStart+nightEnd"),
                 R.string.sec_motion_blur to listOf("launchAnim", "launchSpeed", "launchHomeBack", "wiggle", "blur"),
                 R.string.sec_icon_anim to listOf("iconAnim", "iconAnimTarget", "iconAnimPower", "touchAnim"),
-                R.string.sec_bar to listOf("barFade", "barFadeAlpha", "homeGroups", "inlineMenus", "titleExpand", "titleExpandSpeed"),
+                R.string.sec_bar to listOf("barFade", "barFadeAlpha", "homeGroups", "titleExpand", "titleExpandSpeed"),
                 R.string.sec_popups to
                     listOf("popupShortcuts", "popupNotifications", "popupStyle", "popupItems", "dragZoom", "undoBar"),
             ),

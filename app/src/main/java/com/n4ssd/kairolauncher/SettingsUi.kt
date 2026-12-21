@@ -1143,7 +1143,7 @@ internal fun SettingsActivity.settingsCategory(group: String, list: LinearLayout
                 }
             }
             c.action -> gestureActionRow(c)
-            looks.on("inlineMenus") && inlineChoice(c) -> inlineMenuRow(c)
+            inlineChoice(c) -> inlineMenuRow(c)
             else -> listItem(null, getString(c.title), valueName(c), trailing = swatch(c)) { pick(c) }
         }.apply { tag = c.key }
     val byKey = choices.associateBy { it.key }
@@ -1223,7 +1223,7 @@ internal fun SettingsActivity.settingsCategory(group: String, list: LinearLayout
 
 /** Whether [c] is a short plain list of named choices, which unfolds in place (the rest keep their sheet). */
 private fun inlineChoice(c: Choice) =
-    c.values.size in 2..8 &&
+    c.values.size in 2..40 &&
         !c.action &&
         !c.isSchedule &&
         c.values.none { it.startsWith("#") } &&
@@ -1231,8 +1231,8 @@ private fun inlineChoice(c: Choice) =
 
 /**
  * A choice that unfolds in place: the row, then its options sliding out under it (the rows below move down), the
- * chosen one marked. A pick closes it again and saves; the Settings "Menus unfold in place" turns it off for the old
- * sheet.
+ * chosen one marked. A pick closes it again and saves. Shown as cards (with live previews for the folder closing
+ * animations), chips (a few short names) or a list.
  */
 private fun SettingsActivity.inlineMenuRow(c: Choice): View {
     val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -1245,8 +1245,11 @@ private fun SettingsActivity.inlineMenuRow(c: Choice): View {
     wrap.visibility = View.GONE
     var open = false
     var anim: android.animation.ValueAnimator? = null
+    var fill: () -> Unit = {}
+    val previews = mutableListOf<android.animation.Animator>()
     fun run(to: Boolean, then: (() -> Unit)? = null) {
         open = to
+        if (to) previews.forEach { if (!it.isStarted) it.start() } else previews.forEach { it.cancel() }
         anim?.cancel()
         val width = (box.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels)
         body.measure(
@@ -1288,24 +1291,25 @@ private fun SettingsActivity.inlineMenuRow(c: Choice): View {
                 start()
             }
     }
-    fun fill() {
-        body.removeAllViews()
+    fun stopPreviews() {
+        previews.forEach { it.cancel() }
+        previews.clear()
+    }
+    fun pickValue(v: String) {
+        if (v == looks[c]) return run(false)
+        applyChoice(c, v)
+        summary.text = valueName(c)
+        fill()
+        run(false) { changed(c.reload) }
+    }
+    fun check(tint: Int) = ImageView(this).apply { setImageDrawable(symbol("check", tint)) }
+    fun fillList() {
         val now = looks[c]
         c.values.forEachIndexed { i, v ->
             val chosen = v == now
             val item =
-                listItem(
-                    null,
-                    choiceName(c, i),
-                    null,
-                    trailing = if (chosen) ImageView(this).apply { setImageDrawable(symbol("check", m3.onPrimaryContainer)) } else null,
-                    dense = true,
-                ) {
-                    if (v == looks[c]) return@listItem run(false)
-                    applyChoice(c, v)
-                    summary.text = valueName(c)
-                    fill()
-                    run(false) { changed(c.reload) }
+                listItem(null, choiceName(c, i), null, trailing = if (chosen) check(m3.onPrimaryContainer) else null, dense = true) {
+                    pickValue(v)
                 }
             if (chosen) item.background = rounded(m3.primaryContainer, 12 * dp)
             body.addView(
@@ -1317,7 +1321,83 @@ private fun SettingsActivity.inlineMenuRow(c: Choice): View {
             )
         }
     }
-    fill()
+    fun fillChips() {
+        val now = looks[c]
+        val rowView = LinearLayout(this).apply { setPadding((12 * dp).toInt(), 0, (12 * dp).toInt(), (12 * dp).toInt()) }
+        c.values.forEachIndexed { i, v ->
+            val chosen = v == now
+            rowView.addView(
+                text(choiceName(c, i), 14f, if (chosen) m3.onPrimaryContainer else m3.onSurface).apply {
+                    gravity = Gravity.CENTER
+                    minHeight = (44 * dp).toInt()
+                    background = rounded(if (chosen) m3.primaryContainer else m3.surfaceHigh, 14 * dp)
+                    setOnClickListener { pickValue(v) }
+                },
+                LinearLayout.LayoutParams(0, -2, 1f).apply { if (i > 0) marginStart = (8 * dp).toInt() },
+            )
+        }
+        body.addView(rowView)
+    }
+    fun fillCards() {
+        val now = looks[c]
+        val cols = 3
+        val pad = (12 * dp).toInt()
+        c.values.chunked(cols).forEachIndexed { r, line ->
+            val rowView = LinearLayout(this).apply { setPadding(pad, 0, pad, if (r == (c.values.size - 1) / cols) pad else (8 * dp).toInt()) }
+            for (k in 0 until cols) {
+                val v = line.getOrNull(k)
+                val lp = LinearLayout.LayoutParams(0, -2, 1f).apply { if (k > 0) marginStart = (8 * dp).toInt() }
+                if (v == null) {
+                    rowView.addView(View(this), lp)
+                    continue
+                }
+                val i = c.values.indexOf(v)
+                val chosen = v == now
+                val dot = View(this).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (chosen) m3.primary else m3.onSurfaceVariant) } }
+                val stage = FrameLayout(this).apply { addView(dot, FrameLayout.LayoutParams((20 * dp).toInt(), (20 * dp).toInt(), Gravity.CENTER)) }
+                if (c.key == "folderClose" && android.animation.ValueAnimator.areAnimatorsEnabled()) {
+                    val d = dp
+                    val an =
+                        when (v) {
+                            "spring" -> android.animation.ObjectAnimator.ofPropertyValuesHolder(dot, android.animation.PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.4f, 1f), android.animation.PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.4f, 1f)).apply { interpolator = android.view.animation.OvershootInterpolator() }
+                            "suck" -> android.animation.ObjectAnimator.ofPropertyValuesHolder(dot, android.animation.PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 0.2f), android.animation.PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 0.2f), android.animation.PropertyValuesHolder.ofFloat(View.ALPHA, 1f, 0.2f))
+                            "drop" -> android.animation.ObjectAnimator.ofFloat(dot, View.TRANSLATION_Y, -14 * d, 0f).apply { interpolator = android.view.animation.BounceInterpolator() }
+                            "magnet" -> android.animation.ObjectAnimator.ofFloat(dot, View.TRANSLATION_X, -14 * d, 14 * d).apply { interpolator = android.view.animation.AnticipateInterpolator() }
+                            "ripple" -> android.animation.ObjectAnimator.ofPropertyValuesHolder(dot, android.animation.PropertyValuesHolder.ofFloat(View.SCALE_X, 0.5f, 1.8f), android.animation.PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.5f, 1.8f), android.animation.PropertyValuesHolder.ofFloat(View.ALPHA, 1f, 0f))
+                            else -> android.animation.ObjectAnimator.ofFloat(dot, View.ROTATION, 0f, 180f)
+                        }
+                    an.duration = 900
+                    (an as android.animation.ValueAnimator).repeatCount = android.animation.ValueAnimator.INFINITE
+                    an.repeatMode = if (v == "ripple" || v == "drop") android.animation.ValueAnimator.RESTART else android.animation.ValueAnimator.REVERSE
+                    previews += an
+                }
+                val card =
+                    LinearLayout(this).apply {
+                        orientation = LinearLayout.VERTICAL
+                        gravity = Gravity.CENTER_HORIZONTAL
+                        setPadding(0, (8 * dp).toInt(), 0, (10 * dp).toInt())
+                        background = rounded(if (chosen) m3.primaryContainer else m3.surfaceHigh, 16 * dp)
+                        addView(stage, LinearLayout.LayoutParams(-1, (40 * dp).toInt()))
+                        addView(text(choiceName(c, i), 12.5f, if (chosen) m3.onPrimaryContainer else m3.onSurface).apply { gravity = Gravity.CENTER; maxLines = 2 })
+                        setOnClickListener { pickValue(v) }
+                    }
+                rowView.addView(card, lp)
+            }
+            body.addView(rowView)
+        }
+    }
+    fun fill2() {
+        stopPreviews()
+        body.removeAllViews()
+        when {
+            c.key in listOf("folderClose", "bubbleStyle", "bubbleColors", "bubbleMosaic") -> fillCards()
+            c.values.size <= 4 && c.values.indices.all { choiceName(c, it).length <= 12 } -> fillChips()
+            else -> fillList()
+        }
+        if (open) previews.forEach { it.start() }
+    }
+    fill = ::fill2
+    fill2()
     head.setOnClickListener { run(!open) }
     head.contentDescription = getString(c.title) + ", " + valueName(c)
     box.addView(head)
