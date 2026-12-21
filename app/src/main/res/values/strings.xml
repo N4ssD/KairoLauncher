@@ -1379,7 +1379,6 @@
     <string name="bubbleColors_auto">From the folder\u2019s apps</string>
     <string name="bubbleColors_wallpaper">From the wallpaper</string>
     <string name="bubbleColors_accent">Accent colour</string>
-    <string name="sec_icon_anim">Icon animations</string>
     <string name="set_iconAnim">Icons in motion</string>
     <string name="iconAnim_breathe">Breathing</string>
     <string name="iconAnim_float">Floating</string>

@@ -265,14 +265,20 @@ class HomeMenus(private val a: MainActivity) {
             }
         // An app's menu is always tiles, so it has the same shape for every app and the hand learns where each one is.
         // Others (folders, widgets) are rarer and vary: four or fewer read as rows (addActions).
-        val grow = showMenu(at, narrow = tiles.size <= 4, anchorView = (anchor as? IconView)?.image ?: anchor) {
+        val head = menuHead(payload, owner)
+        val grow = showMenu(at, narrow = false, anchorView = (anchor as? IconView)?.image ?: anchor) {
             rows.forEachIndexed { i, r ->
                 // Separate (popupStyle): each shortcut and the notification are panels of their own.
                 if (i > 0 && a.looks.str("popupStyle") == "separate") addView(hairline())
                 addView(r)
             }
             if (rows.isNotEmpty() && tiles.isNotEmpty()) addView(hairline())
-            addActions(tiles, 4, lead = emptySet())
+            // The same shape as an app's menu: what it is on top, then round buttons.
+            if (head != null) {
+                addView(head, 0)
+                addView(hairline(), 1)
+            }
+            addTiles(tiles, 4)
         }
         growMenu = grow
     }
@@ -881,6 +887,40 @@ class HomeMenus(private val a: MainActivity) {
                 if (click !in stayOpen) closeMenu()
                 click()
             }
+        }
+
+    /** What a widget, the clock, a pinned shortcut or a drawer group is, on top of its menu; null when it has no name. */
+    private fun menuHead(payload: Any?, owner: App?): View? {
+        val item = (payload as? Item) ?: (payload as? FolderChild)?.child
+        return when {
+            item != null && item.isWidget -> {
+                val label = a.awm.getAppWidgetInfo(a.widgetFlow.shownWidget(item))?.loadLabel(a.packageManager)?.toString()
+                headRow(a.symbol("widgets", a.m3.onSurface, 24f), label ?: a.getString(R.string.widgets))
+            }
+            item != null && item.isClock -> headRow(a.symbol("clock", a.m3.onSurface, 24f), a.getString(R.string.clock))
+            item != null && item.isShortcut ->
+                headRow(owner?.let { a.repo.icon(it) } ?: a.symbol("star", a.m3.onSurface, 24f), item.label)
+            payload is Group -> headRow(a.symbol("tabs", a.m3.onSurface, 24f), payload.name)
+            else -> null
+        }
+    }
+
+    private fun headRow(icon: Drawable, title: String): View =
+        LinearLayout(a).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            val h = (16 * a.dp).toInt()
+            setPadding(h, (6 * a.dp).toInt(), h, (6 * a.dp).toInt())
+            addView(
+                ImageView(a).apply { setImageDrawable(icon); scaleType = ImageView.ScaleType.CENTER_INSIDE },
+                LinearLayout.LayoutParams((40 * a.dp).toInt(), (40 * a.dp).toInt()).apply { marginEnd = (12 * a.dp).toInt() },
+            )
+            addView(
+                a.text(title, 16f, a.m3.onSurface, medium = true).apply {
+                    maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                },
+                LinearLayout.LayoutParams(0, -2, 1f),
+            )
         }
 
     /** [app]'s icon and name on top of its menu. */

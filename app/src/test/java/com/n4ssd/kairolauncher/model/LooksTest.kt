@@ -266,7 +266,8 @@ class LooksTest {
         // 180 for the open folder's glass (light or frosted): the owner's "le A et B , rajoute dans les parametre le choix",
         // 2026-12-21.
         const val SETTINGS_BUDGET = 180
-        const val MAX_SECTION_ROWS = 8
+        // 9 rows for "Effets visuels", which now holds the icon animations too: the owner's "on part sur le A", 2026-12-21.
+        const val MAX_SECTION_ROWS = 9
     }
 
     /**

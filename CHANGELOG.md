@@ -5,6 +5,12 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.8.0
+- Les menus d'appui long du widget, de l'horloge, du raccourci épinglé et du dossier du tiroir ont la même forme que
+  celui d'une appli : leur nom en haut, puis des boutons ronds.
+- Les animations des icônes (icônes en mouvement, cible, puissance, animation au toucher) rejoignent « Effets visuels » :
+  une seule section pour tout ce qui bouge.
+
 ## 1.7.1
 - Menu d'appui long, panneau « Modifier » : quand « Plus d'options » est déplié, la carte coulisse pour tenir à l'écran
   et « Réinitialiser » / « Enregistrer » restent visibles, sans défilement.

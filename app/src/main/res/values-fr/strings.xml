@@ -1359,7 +1359,6 @@
     <string name="bubbleColors_auto">Celles des applis du dossier</string>
     <string name="bubbleColors_wallpaper">Celles du fond d’écran</string>
     <string name="bubbleColors_accent">Couleur d’accent</string>
-    <string name="sec_icon_anim">Animations des icônes</string>
     <string name="set_iconAnim">Icônes en mouvement</string>
     <string name="iconAnim_breathe">Respiration</string>
     <string name="iconAnim_float">Flottement</string>
