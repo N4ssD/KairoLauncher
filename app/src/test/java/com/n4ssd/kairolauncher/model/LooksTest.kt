@@ -269,10 +269,12 @@ class LooksTest {
         // transparense", 2026-12-21.
         // 183 for the icons' settle bounce and the maximum refresh rate: the owner's "le 1 le 2 , 4 , 5 , 6 , 7"
         // (smoothness ideas), 2026-12-22.
-        const val SETTINGS_BUDGET = 183
+        // 184 for the liquid effect: the owner's "le A tres bien" (liquid finger effect), 2026-12-22.
+        const val SETTINGS_BUDGET = 184
         // 9 rows for "Effets visuels", which now holds the icon animations too: the owner's "on part sur le A", 2026-12-21.
         // 11 for the two new effects rows, same message.
-        const val MAX_SECTION_ROWS = 11
+        // 12 for the liquid effect row, same message.
+        const val MAX_SECTION_ROWS = 12
     }
 
     /**

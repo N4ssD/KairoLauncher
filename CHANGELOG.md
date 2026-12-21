@@ -5,6 +5,11 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.11.0
+- Effet liquide (nouveau réglage, désactivé par défaut) : quand ton doigt se balade sur l'accueil, le tiroir ou un
+  dossier, le contour des icônes proches se tend vers lui comme une membrane, puis revient en vibrant. Il ne tourne que
+  pendant que tu touches l'écran, ne coûte rien au repos et se coupe en économie d'énergie.
+
 ## 1.10.0
 - Fluidité maximale (nouveau réglage, activé) : demande le taux de rafraîchissement le plus haut de l'écran, 120 Hz
   sur le Fold, pendant les animations.

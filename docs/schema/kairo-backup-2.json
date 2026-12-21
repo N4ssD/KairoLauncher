@@ -297,7 +297,8 @@
             "dropSettle",
             "wiggle",
             "blur",
-            "smoothHz"
+            "smoothHz",
+            "liquid"
           ],
           "title": "Visual effects"
         },
@@ -3225,6 +3226,26 @@
           ],
           "description": "Look & feel. Values: on (On), off (Off).",
           "title": "Maximum smoothness"
+        },
+        "liquid": {
+          "default": "off",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Look & feel. Values: on (On), off (Off).",
+          "title": "Liquid effect"
         },
         "g_rotateCw": {
           "default": "none",

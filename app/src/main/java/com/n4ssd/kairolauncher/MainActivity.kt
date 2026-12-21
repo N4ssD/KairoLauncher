@@ -1261,6 +1261,13 @@ class MainActivity : KairoActivity() {
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
         // Before lastDown moves: a new DOWN must drop a pending drag measured from the old one.
         drag.onTouch(ev)
+        com.n4ssd.kairolauncher.icons.LiquidFx.touch(
+            ev,
+            free = drag.homeState == HomeState.NORMAL,
+            canRun =
+                android.animation.ValueAnimator.areAnimatorsEnabled() &&
+                    !getSystemService(android.os.PowerManager::class.java).isPowerSaveMode,
+        )
         if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) lastDown.set(ev.x, ev.y)
         return super.dispatchTouchEvent(ev)
     }
@@ -1434,6 +1441,7 @@ class MainActivity : KairoActivity() {
     override fun onResume() {
         super.onResume()
         resumed = true
+        com.n4ssd.kairolauncher.icons.LiquidFx.enabled = looks.on("liquid")
         iconMotion.start()
         chrome.backHome()
         endCircle()

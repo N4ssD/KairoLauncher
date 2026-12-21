@@ -256,6 +256,48 @@ class IconImage(context: Context, icon: Drawable, private val shadow: Boolean, v
     var roomLeft = Int.MAX_VALUE / 2
     var roomRight = Int.MAX_VALUE / 2
 
+    /** The liquid effect's mesh while a finger stretches this icon (see [LiquidFx]); null at rest. */
+    var liquid: LiquidMesh? = null
+        set(v) {
+            field = v
+            if (v == null) {
+                liquidBmp = null
+                liquidIcon = null
+            }
+        }
+    private var liquidBmp: android.graphics.Bitmap? = null
+    private var liquidIcon: Drawable? = null
+    private val liquidPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        LiquidFx.register(this)
+    }
+
+    override fun onDetachedFromWindow() {
+        LiquidFx.unregister(this)
+        super.onDetachedFromWindow()
+    }
+
+    /** The icon through its mesh: its picture, drawn once to a bitmap, laid over the points as the springs moved them. */
+    private fun drawLiquid(canvas: Canvas, l: Int, t: Int, s: Int, m: LiquidMesh) {
+        var bmp = liquidBmp
+        if (bmp == null || bmp.width != s || liquidIcon !== icon) {
+            bmp = android.graphics.Bitmap.createBitmap(s, s, android.graphics.Bitmap.Config.ARGB_8888)
+            icon.setBounds(0, 0, s, s)
+            icon.draw(Canvas(bmp))
+            liquidBmp = bmp
+            liquidIcon = icon
+        }
+        val n = LiquidMesh.N
+        for (i in 0..n) for (j in 0..n) {
+            val p = i * (n + 1) + j
+            m.verts[2 * p] = l + j * s / n.toFloat() + m.ox[p]
+            m.verts[2 * p + 1] = t + i * s / n.toFloat() + m.oy[p]
+        }
+        canvas.drawBitmapMesh(bmp, n, n, m.verts, 0, null, 0, liquidPaint)
+    }
+
     override fun onDraw(canvas: Canvas) {
         val s = minOf(width, height)
         if (s <= 0) return
@@ -312,8 +354,12 @@ class IconImage(context: Context, icon: Drawable, private val shadow: Boolean, v
                 canvas.drawBitmap(entry.bmp, null, shadowDst, shadowPaint)
             }
         }
-        icon.setBounds(l, t, l + s, t + s)
-        if (swayX == 0f && swayY == 0f) icon.draw(canvas) else drawSwayed(canvas, l, t, s)
+        val mesh = liquid
+        if (mesh != null) drawLiquid(canvas, l, t, s, mesh)
+        else {
+            icon.setBounds(l, t, l + s, t + s)
+            if (swayX == 0f && swayY == 0f) icon.draw(canvas) else drawSwayed(canvas, l, t, s)
+        }
         if (moved) canvas.restore()
         if (m != null && m.ring > 0f) {
             // A ripple leaving the icon when it is touched.

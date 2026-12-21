@@ -1058,6 +1058,7 @@ val LOOKS =
         onOff(LOOK, "dragZoom", R.string.set_dragZoom, false, R.string.set_dragZoom_info),
         onOff(LOOK, "dropSettle", R.string.set_dropSettle, true, R.string.set_dropSettle_info),
         onOff(LOOK, "smoothHz", R.string.set_smoothHz, true, R.string.set_smoothHz_info),
+        onOff(LOOK, "liquid", R.string.set_liquid, false, R.string.set_liquid_info),
         onOff(LOOK, "undoBar", R.string.set_undoBar, true),
         Choice(LOOK, "nightMode", R.string.set_nightMode, "system", NIGHT_MODES, NIGHT_MODE_NAMES),
         Choice(LOOK, "nightStart", R.string.set_nightStart, "20", range(0, 23), shown = range(0, 23).map { "$it:00" }),
@@ -1275,7 +1276,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                 R.string.sec_effects to
                     listOf(
                         "launchAnim", "launchSpeed", "dragZoom", "dropSettle", "wiggle", "blur",
-                        "iconAnim", "iconAnimTarget", "iconAnimPower", "touchAnim", "smoothHz",
+                        "iconAnim", "iconAnimTarget", "iconAnimPower", "touchAnim", "liquid", "smoothHz",
                     ),
                 R.string.sec_bar to listOf("barFade", "barFadeAlpha", "homeGroups", "titleExpand", "titleExpandSpeed"),
                 R.string.sec_popups to

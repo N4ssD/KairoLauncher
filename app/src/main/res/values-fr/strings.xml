@@ -1506,4 +1506,6 @@
     <string name="set_dropSettle_info">Quand tu lâches une icône ou un widget, il se pose en rebondissant légèrement</string>
     <string name="set_smoothHz">Fluidité maximale</string>
     <string name="set_smoothHz_info">Demande le taux de rafraîchissement le plus haut de l’écran (120 Hz) pendant les animations. Consomme un peu plus de batterie</string>
+    <string name="set_liquid">Effet liquide</string>
+    <string name="set_liquid_info">Les icônes se tendent vers ton doigt comme un liquide, puis reviennent. Un peu de batterie pendant que tu touches l’écran, rien au repos</string>
 </resources>
