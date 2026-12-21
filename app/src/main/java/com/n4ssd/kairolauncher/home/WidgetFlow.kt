@@ -475,8 +475,8 @@ class WidgetFlow(private val a: MainActivity) {
                         page.rows,
                         a.sub,
                     )
-                val pw = (cellCount(w, a.sub) * page.cellW).coerceAtLeast(1)
-                val ph = (cellCount(h, a.sub) * page.cellH).coerceAtLeast(1)
+                val pw = (w * page.cellW).coerceAtLeast(1)
+                val ph = (h * page.cellH).coerceAtLeast(1)
                 val inner = android.widget.FrameLayout(a)
                 val drawn = runCatching { remote.apply(a, inner) }.getOrNull()
                 if (drawn != null) {
