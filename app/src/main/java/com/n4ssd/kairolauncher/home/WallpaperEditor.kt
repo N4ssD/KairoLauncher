@@ -250,6 +250,13 @@ fun MainActivity.editWallpaper(uri: Uri) {
         FrameLayout(this).apply {
             addView(crop, ViewGroup.LayoutParams(-1, -1))
             addView(hint, FrameLayout.LayoutParams(-1, -2, Gravity.TOP).apply { topMargin = (56 * dp).toInt() })
+            addView(
+                pill(getString(R.string.wallpaper_phone), false) {
+                    dialog.dismiss()
+                    homeMenus.openWallpaperPicker()
+                },
+                FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = (96 * dp).toInt() },
+            )
             addView(bar, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = (56 * dp).toInt() })
         }
     dialog.setContentView(root)

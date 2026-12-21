@@ -1094,7 +1094,7 @@ class HomeMenus(private val a: MainActivity) {
      * The phone's own wallpaper picker (Samsung's "Fond d'écran et style", Pixel's, AOSP's), straight to its images,
      * rather than Android's app chooser, which lists live-wallpaper apps first. Without one of them, the chooser.
      */
-    private fun openWallpaperPicker() {
+    fun openWallpaperPicker() {
         val own =
             WALLPAPER_PICKERS.firstNotNullOfOrNull { pkg ->
                 runCatching {
