@@ -5,6 +5,14 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.2.1
+- Un seul style de menu : les interrupteurs « ancien / nouveau » de l'appui long sont retirés (en-tête, pastilles,
+  éditeur dans le menu et apparition avec l'icône qui se soulève sont toujours là).
+- L'aperçu en direct et les onglets du menu « Icône » marchent aussi depuis l'éditeur du menu d'appui long et pour les
+  dossiers du tiroir.
+- Les listes de choix des feuilles (par exemple « Animation des applis ») marquent le choix comme les menus déroulés :
+  ligne teintée et coche, plus de ronds vides.
+
 ## 1.2.0
 - Les choix courts se déroulent sur place dans les réglages : cartes animées pour les effets visuels, puces ou liste
   pour le reste, plus de boîte de dialogue.
