@@ -1175,7 +1175,7 @@
 
     <!-- Look & feel consolidated sheets -->
     <string name="sec_colors_night">Colors &amp; night mode</string>
-    <string name="sec_motion_blur">Motion &amp; blur</string>
+    <string name="sec_effects">Visual effects</string>
     <string name="sheet_icon_shape_style">Icon shape &amp; style</string>
     <string name="reset_icons">Undo custom icons</string>
     <plurals name="reset_icons_info">
@@ -1485,8 +1485,6 @@
     <string name="launchAnim_glow_info">Settles in softly</string>
     <string name="launchAnim_lift_info">Rises from the bottom with a slight zoom</string>
     <string name="set_launchSpeed">Opening speed</string>
-    <string name="set_launchHomeBack">Home steps back when opening</string>
-    <string name="set_launchHomeBack_info">For Spring, Door, Book, Glow and Lift (Depth always does)</string>
     <string name="set_titleExpand">Unfoldable title</string>
     <string name="set_titleExpand_info">A cut-off title unfolds with a tap, the screen badge moves aside</string>
     <string name="set_titleExpandSpeed">Unfolding speed</string>

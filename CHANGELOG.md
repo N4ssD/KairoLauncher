@@ -5,6 +5,13 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.7.0
+- La section « Mouvement & flou » devient « Effets visuels » : animation et vitesse d'ouverture, dézoom pendant le
+  glissement, icônes qui bougent pendant le glisser-déposer, flou de l'accueil derrière les panneaux. « Dézoomer
+  pendant le glissement » quitte « Menus & fenêtres » pour s'y ranger avec les autres effets de glissement.
+- Le réglage « L'accueil recule à l'ouverture » est supprimé : il ne se voyait presque jamais. « Profondeur » fait
+  toujours reculer l'accueil.
+
 ## 1.6.0
 - Le fond du dossier ouvert est en verre transparent : « Verre léger » (voile sombre, flou léger, par défaut) ou
   « Verre dépoli » (plus transparent, plus flou). « Opaque » rend l'ancienne fenêtre. Le flou du verre fonctionne sur

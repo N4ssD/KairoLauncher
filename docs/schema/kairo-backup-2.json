@@ -292,11 +292,11 @@
           "keys": [
             "launchAnim",
             "launchSpeed",
-            "launchHomeBack",
+            "dragZoom",
             "wiggle",
             "blur"
           ],
-          "title": "Animation"
+          "title": "Visual effects"
         },
         {
           "keys": [
@@ -305,7 +305,6 @@
             "popupNotifMax",
             "popupStyle",
             "popupItems",
-            "dragZoom",
             "undoBar"
           ],
           "title": "Menus & popups"
@@ -5626,26 +5625,6 @@
             "normal",
             "slow"
           ]
-        },
-        "launchHomeBack": {
-          "default": "off",
-          "x-names": {
-            "off": "Off",
-            "on": "On"
-          },
-          "anyOf": [
-            {
-              "enum": [
-                "on",
-                "off"
-              ]
-            },
-            {
-              "type": "boolean"
-            }
-          ],
-          "description": "Look & feel. For Spring, Door, Book, Glow and Lift (Depth always does) Values: on (On), off (Off).",
-          "title": "Home steps back when opening"
         },
         "accent": {
           "default": "appliance",

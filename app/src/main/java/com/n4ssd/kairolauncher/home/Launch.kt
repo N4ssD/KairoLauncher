@@ -152,8 +152,8 @@ fun MainActivity.launchOptions(v: View?, key: String = ""): Bundle? {
     val anim = openAnimOf(key)
     return OPEN_IN[anim]?.let { ins ->
         val speed = when (looks.str("launchSpeed")) { "fast" -> 0; "slow" -> 2; else -> 1 }
-        // Depth always steps home back; the others do when "Home steps back" is on.
-        val back = anim == "depth" || looks.on("launchHomeBack")
+        // Depth steps home back; the others leave it where it is.
+        val back = anim == "depth"
         ActivityOptions.makeCustomAnimation(this, ins[speed], (if (back) OPEN_BACK else OPEN_STAY)[speed]).toBundle()
     } ?: oldLaunchOptions(v, anim)
 }

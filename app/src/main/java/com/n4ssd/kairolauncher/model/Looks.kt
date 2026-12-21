@@ -1024,7 +1024,6 @@ val LOOKS =
             listOf("fast", "normal", "slow"),
             listOf(R.string.speed_fast, R.string.speed_normal, R.string.speed_slow),
         ),
-        onOff(LOOK, "launchHomeBack", R.string.set_launchHomeBack, false, R.string.set_launchHomeBack_info),
         Choice(
             LOOK,
             "accent",
@@ -1277,11 +1276,11 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                 R.string.sec_icons to
                     listOf("iconPack+themedIcons+autogen", "shape+reshape+normalize+iconShadow+legacyIcons"),
                 R.string.sec_colors_night to listOf("accent", "@colors", "nightMode+nightStart+nightEnd"),
-                R.string.sec_motion_blur to listOf("launchAnim", "launchSpeed", "launchHomeBack", "wiggle", "blur"),
+                R.string.sec_effects to listOf("launchAnim", "launchSpeed", "dragZoom", "wiggle", "blur"),
                 R.string.sec_icon_anim to listOf("iconAnim", "iconAnimTarget", "iconAnimPower", "touchAnim"),
                 R.string.sec_bar to listOf("barFade", "barFadeAlpha", "homeGroups", "titleExpand", "titleExpandSpeed"),
                 R.string.sec_popups to
-                    listOf("popupShortcuts", "popupNotifications", "popupNotifMax", "popupStyle", "popupItems", "dragZoom", "undoBar"),
+                    listOf("popupShortcuts", "popupNotifications", "popupNotifMax", "popupStyle", "popupItems", "undoBar"),
             ),
         NOW to
             listOf(

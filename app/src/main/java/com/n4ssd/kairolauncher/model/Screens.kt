@@ -54,7 +54,6 @@ val SCREEN_KEYS =
         "bubbleColors",
         "launchAnim",
         "launchSpeed",
-        "launchHomeBack",
         "bubbleColor",
         "bubbleGlow",
         "bubbleMosaic",
