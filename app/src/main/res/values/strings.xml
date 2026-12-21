@@ -1404,4 +1404,5 @@
     <string name="wallpaper_apply">Set</string>
     <string name="wallpaper_unreadable">This picture can’t be read</string>
     <string name="wallpaper_phone">Phone’s wallpapers (animated…)</string>
+    <string name="screen_you_edit">Editing: %1$s</string>
 </resources>

@@ -1354,7 +1354,7 @@
     <string name="isolate_tabs_bar_hidden">Désactivé tant que la barre d’onglets est masquée : le balayage est le seul moyen de changer d’onglet</string>
     <string name="set_isolateTabs">Isoler les onglets</string>
     <string name="set_isolateTabs_info">Changer d’onglet uniquement en touchant la barre d’onglets, pas en balayant sur le côté</string>
-    <string name="screen_cover">écran externe</string>
+    <string name="screen_cover">écran extérieur</string>
     <string name="screen_inner">écran intérieur</string>
     <string name="screen_editing">Réglages de l’%1$s</string>
     <string name="screen_copy_from">Copier la disposition de l’%1$s</string>
@@ -1384,4 +1384,5 @@
     <string name="wallpaper_apply">Appliquer</string>
     <string name="wallpaper_unreadable">Impossible de lire cette image</string>
     <string name="wallpaper_phone">Fonds du téléphone (animés…)</string>
+    <string name="screen_you_edit">Tu modifies : %1$s</string>
 </resources>

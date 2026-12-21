@@ -26,6 +26,7 @@ import com.n4ssd.kairolauncher.importer.MAX_BACKUP_BYTES
 import com.n4ssd.kairolauncher.importer.RESTORING_WIDGETS
 import com.n4ssd.kairolauncher.importer.isJsonText
 import com.n4ssd.kairolauncher.importer.readAtMost
+import com.n4ssd.kairolauncher.model.Screen
 import com.n4ssd.kairolauncher.model.BADGES
 import com.n4ssd.kairolauncher.model.Choice
 import com.n4ssd.kairolauncher.model.DEFAULT_PAGE_CHOICE
@@ -225,7 +226,15 @@ class SettingsActivity : KairoActivity() {
         // The system bars and the keyboard pad the pages; the window's surface colour runs on under them. Dialogs dim
         // the whole window (root), bars included.
         pages = android.widget.FrameLayout(this).apply { fitsSystemWindows = true }
-        root = android.widget.FrameLayout(this).apply { addView(pages) }
+        root =
+            android.widget.FrameLayout(this).apply {
+                addView(pages)
+                // The screen's own colour runs down the edge of every page: which screen these settings are for.
+                addView(
+                    View(context).apply { setBackgroundColor(screenColor(store.screen)) },
+                    android.widget.FrameLayout.LayoutParams((6 * dp).toInt(), -1, Gravity.START),
+                )
+            }
         setContentView(root)
         bars()
         showPage(
@@ -416,6 +425,40 @@ class SettingsActivity : KairoActivity() {
 }
 
 /** [focus]: a setting's key (from a search); the page opens with that row centred and briefly highlighted. */
+/** The colour that stands for a screen of a foldable: blue for the cover, green for the inner one. */
+fun screenColor(screen: Screen) = if (screen == Screen.INNER) 0xFF4FD1B5.toInt() else 0xFF7B8CFF.toInt()
+
+/** "You are editing: cover screen", in the screen's colour, under the title of every settings page. */
+private fun SettingsActivity.screenBadge(): View {
+    val inner = store.screen == Screen.INNER
+    val c = screenColor(store.screen)
+    return LinearLayout(this).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        val h = (14 * dp).toInt()
+        setPadding(h, (7 * dp).toInt(), h, (7 * dp).toInt())
+        background =
+            android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = 40 * dp
+                setColor(c and 0xFFFFFF or 0x22000000)
+                setStroke((1.5f * dp).toInt(), c)
+            }
+        addView(
+            View(context).apply {
+                background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(c) }
+            },
+            LinearLayout.LayoutParams((9 * dp).toInt(), (9 * dp).toInt()).apply { marginEnd = (8 * dp).toInt() },
+        )
+        addView(
+            TextView(context).apply {
+                text = getString(R.string.screen_you_edit, getString(if (inner) R.string.screen_inner else R.string.screen_cover))
+                textSize = 13f
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+                setTextColor(c)
+            },
+        )
+    }
+}
+
 /** The row tag a page is being opened on, so a folded section holding it opens (see [foldablePanel]). */
 private var focusing: String? = null
 
@@ -545,6 +588,7 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
                 },
                 LinearLayout.LayoutParams(-1, -2),
             )
+            addView(screenBadge(), LinearLayout.LayoutParams(-2, -2).apply { marginStart = (16 * dp).toInt(); bottomMargin = (6 * dp).toInt() })
             addView(scrollView, LinearLayout.LayoutParams(-1, 0, 1f))
             tag = back
         }
