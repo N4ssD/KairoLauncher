@@ -1531,4 +1531,12 @@
     <string name="crash_title">Kairo stopped last time</string>
     <string name="crash_copy">Copy</string>
     <string name="crash_close">Close</string>
+    <string name="set_toastGlass">Glass pill messages</string>
+    <string name="set_toastGlass_info">Kairo’s short messages rise as glass at the bottom; swipe one away</string>
+    <string name="set_dialogMorph">Dialogs grow from the button</string>
+    <string name="set_dialogMorph_info">A confirmation unfolds from the button you tapped, then folds back into it</string>
+    <string name="set_successCheck">Animated check</string>
+    <string name="set_successCheck_info">A check draws itself after a successful backup or restore</string>
+    <string name="set_spotlight">Light under the finger</string>
+    <string name="set_spotlight_info">A soft light follows your finger on an open folder</string>
 </resources>

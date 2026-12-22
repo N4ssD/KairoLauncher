@@ -1511,4 +1511,12 @@
     <string name="crash_title">Kairo s\'est arrêté la dernière fois</string>
     <string name="crash_copy">Copier</string>
     <string name="crash_close">Fermer</string>
+    <string name="set_toastGlass">Messages en pastille de verre</string>
+    <string name="set_toastGlass_info">Les petits messages de Kairo montent en verre en bas de l’écran ; on les chasse d’un glissement</string>
+    <string name="set_dialogMorph">Fenêtres qui sortent du bouton</string>
+    <string name="set_dialogMorph_info">Une confirmation se déplie depuis le bouton touché, puis s’y replie</string>
+    <string name="set_successCheck">Coche animée</string>
+    <string name="set_successCheck_info">Une coche se dessine après une sauvegarde ou une restauration réussie</string>
+    <string name="set_spotlight">Reflet sous le doigt</string>
+    <string name="set_spotlight_info">Une lumière douce suit le doigt sur le verre d’un dossier ouvert</string>
 </resources>

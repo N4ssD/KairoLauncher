@@ -42,6 +42,7 @@ import com.n4ssd.kairolauncher.model.labelOrder
 import com.n4ssd.kairolauncher.model.takeFromFolder
 import com.n4ssd.kairolauncher.settings.appSwitches
 import com.n4ssd.kairolauncher.ui.BlurPane
+import com.n4ssd.kairolauncher.ui.Spotlight
 import com.n4ssd.kairolauncher.ui.confirm
 import com.n4ssd.kairolauncher.ui.iconButton
 import com.n4ssd.kairolauncher.ui.luminance
@@ -1506,8 +1507,15 @@ fun MainActivity.openFolderWindow(
             )
         }
     // No scrim, as in Launcher3: home stays as it is behind the folder; a tap outside still closes it.
+    // The light under the finger on the folder's glass (off in the settings: null).
+    val light = Spotlight.on(this, card, if (full) 0f else looks.int("folderRadius") * dp)
     val dim =
-        FrameLayout(this).apply {
+        object : FrameLayout(this) {
+            override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+                light?.touch(ev)
+                return super.dispatchTouchEvent(ev)
+            }
+        }.apply {
             setOnClickListener { closeOverlay() }
             // Off the folder (off the grid when full screen) for a moment, a reorderable icon leaves it for the home
             // screen.

@@ -13,6 +13,8 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.Toast
+import com.n4ssd.kairolauncher.ui.DialogMorph
+import com.n4ssd.kairolauncher.ui.Messages
 import com.n4ssd.kairolauncher.model.ACTIONS
 import com.n4ssd.kairolauncher.model.ACTION_NAMES
 import com.n4ssd.kairolauncher.model.ACTION_SYMBOLS
@@ -56,6 +58,7 @@ abstract class KairoActivity : Activity() {
         super.onResume()
         CrashReport.show(this)
         SecretMode.attach(this)
+        Messages.resume(this)
         activeCount++
         askSmoothFrames()
     }
@@ -168,6 +171,7 @@ abstract class KairoActivity : Activity() {
         // A fallen thing under the finger is the secret's to carry (see [SecretMode]).
         if (SecretMode.touch(this, ev)) return true
         if (::looks.isInitialized) com.n4ssd.kairolauncher.ui.PressSpring.touch(window.decorView, ev, looks)
+        DialogMorph.touch(this, ev)
         return super.dispatchTouchEvent(ev)
     }
     lateinit var root: FrameLayout
@@ -293,6 +297,7 @@ abstract class KairoActivity : Activity() {
                 super.create().also { d ->
                     d.create()
                     styleDialog(d, sheet)
+                    if (!sheet) DialogMorph.attach(this@KairoActivity, d)
                     // The dim is this window's, not each dialog's: a dialog opened from another (a menu item, a
                     // picker's next
                     // step) then takes its place over a steady dim. With their own, the dim faded out and back in
@@ -366,7 +371,15 @@ abstract class KairoActivity : Activity() {
         v.animate().alpha(if (on) 1f else 0f).setDuration(150).withEndAction { if (!on) root.removeView(v) }.start()
     }
 
-    fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
+    /** A message: Kairo's glass pill, or Android's toast where the pill can't show (see [Messages]). */
+    fun toast(s: String) {
+        if (!Messages.show(this, s)) Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
+    }
+
+    /** As [toast], for something that succeeded: the card with the drawn check. */
+    fun success(id: Int) {
+        if (!Messages.show(this, getString(id), success = true)) toast(id)
+    }
 
     fun toast(id: Int, vararg args: Any?) = toast(getString(id, *args))
 

@@ -5,6 +5,13 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.35.0
+Quatre effets repris de motion-ui, chacun avec son réglage (Look & feel > Mouvements & animations) :
+- **Messages en pastille de verre** : ils montent en bas de l'écran et se chassent d'un glissement.
+- **Fenêtres qui sortent du bouton** : une confirmation se déplie depuis le bouton touché, puis s'y replie.
+- **Coche animée** après une sauvegarde réussie.
+- **Reflet sous le doigt** sur le verre d'un dossier ouvert.
+
 ## 1.34.2
 - Dossiers en verre : à l'ouverture (et à la fermeture en fondu vers l'icône), le flou grandit avec la fenêtre au lieu
   d'apparaître d'un coup à sa taille finale.

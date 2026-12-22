@@ -1053,6 +1053,11 @@ val LOOKS =
         onOff(LOOK, "pressFloat", R.string.set_pressFloat, true, R.string.set_pressFloat_info),
         onOff(LOOK, "smoothHz", R.string.set_smoothHz, true, R.string.set_smoothHz_info),
         onOff(LOOK, "liquid", R.string.set_liquid, false, R.string.set_liquid_info),
+        // After motion-ui (ui/MotionUi.kt), asked for on 2026-12-22.
+        onOff(LOOK, "toastGlass", R.string.set_toastGlass, true, R.string.set_toastGlass_info),
+        onOff(LOOK, "dialogMorph", R.string.set_dialogMorph, true, R.string.set_dialogMorph_info),
+        onOff(LOOK, "successCheck", R.string.set_successCheck, true, R.string.set_successCheck_info),
+        onOff(LOOK, "spotlight", R.string.set_spotlight, true, R.string.set_spotlight_info),
         // How the long-press menu comes out of its icon: the owner's "Oui jadore" (drop) and "jaime bien, rajoute sa"
         // (glass unfold), 2026-12-22. A new style is one more value here, its name, and an entry in MENU_REVEALS.
         Choice(
@@ -1292,7 +1297,10 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                     listOf("iconPack+themedIcons+autogen", "shape+reshape+normalize+iconShadow+legacyIcons"),
                 R.string.sec_colors_night to listOf("accent", "@colors", "nightMode+nightStart+nightEnd"),
                 R.string.sec_motion to
-                    listOf("pressFloat", "blur", "smoothHz", "dropSettle", "liquid", "controlMotion", "menuReveal"),
+                    listOf(
+                        "pressFloat", "blur", "smoothHz", "dropSettle", "liquid", "controlMotion", "menuReveal",
+                        "toastGlass", "dialogMorph", "successCheck", "spotlight",
+                    ),
                 R.string.sec_effects to
                     listOf(
                         "dragZoom", "wiggle",

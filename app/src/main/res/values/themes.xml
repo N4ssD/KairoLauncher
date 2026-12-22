@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- A dialog that unfolds by itself (DialogMorph) takes no window animation on top. -->
+    <style name="NoWindowAnimation">
+        <item name="android:windowEnterAnimation">@null</item>
+        <item name="android:windowExitAnimation">@null</item>
+    </style>
     <!-- Dialogs. Background, corners and button colours are set in code (Theme.kt styleDialog); these give
          radio buttons, checkboxes and text fields the theme colour. -->
     <style name="KairoDialog" parent="android:Theme.Material.Light.Dialog.Alert">

@@ -466,7 +466,7 @@ class SettingsActivity : KairoActivity() {
                     val size = runCatching { contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize } }
                     if (size.getOrNull() == 0L) throw java.io.IOException(getString(R.string.backup_empty))
                 }
-                    .onSuccess { toast(R.string.backup_saved) }
+                    .onSuccess { success(R.string.backup_saved) }
                     .onFailure { toast(R.string.backup_failed, it.message) }
             MainActivity.REQ_RESTORE -> confirmRestoreFile(uri)
             MainActivity.REQ_BACKUP_FOLDER ->
