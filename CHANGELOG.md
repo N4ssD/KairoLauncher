@@ -9,6 +9,10 @@ les mêmes correctifs.
 - Bouton d'épingle de l'aperçu des feuilles : il était coupé sur le bord droit (rogné par la marge intérieure de la
   zone d'aperçu). Il est maintenant entier, à 8 dp du coin, dans toutes les feuilles qui ont un aperçu.
 
+## 1.29.7
+- Feuilles du bas hautes (Icônes & libellés, etc.) : elles montent dans la bande vide sous la barre du haut même
+  quand rien n'est coupé, pour montrer plus de choix sans défiler. Une feuille courte garde la hauteur de son contenu.
+
 ## 1.29.5
 - Feuilles du bas (Icônes & libellés, etc.) : moins de place perdue. Une feuille dont le contenu est coupé et qui
   laisse une bande vide au-dessus d'elle prend cette bande ; le bouton d'épingle de l'aperçu passe dans son coin au

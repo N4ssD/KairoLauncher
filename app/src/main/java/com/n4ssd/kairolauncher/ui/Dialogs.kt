@@ -249,15 +249,18 @@ private fun tallestScroll(v: View): android.widget.ScrollView? {
     return best
 }
 
-/** See the layout listener in [styleDialog]: the sheet grows by the band above it when its content is cut off. */
+/** See the layout listener in [styleDialog]: a tall sheet grows by the band above it. */
 private fun KairoActivity.growIntoBand(window: android.view.Window, decor: View, statusTop: Int) {
     val scroll = tallestScroll(decor) ?: return
     val content = scroll.getChildAt(0) ?: return
-    if (content.height <= scroll.height - scroll.paddingTop - scroll.paddingBottom + 2) return
+    // A tall sheet (its content fills most of the window) takes the band above it even when nothing is cut off: the
+    // gap above it is room its choices would scroll in. A short sheet stays as high as its content.
+    val need = decor.height - scroll.height + content.height + scroll.paddingTop + scroll.paddingBottom
     val at = IntArray(2)
     decor.getLocationOnScreen(at)
     val band = at[1] - statusTop - (8 * dp).toInt()
     if (band < 24 * dp) return
+    if (need < (decor.height + band) * 0.7f) return
     window.addFlags(
         WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
     )
