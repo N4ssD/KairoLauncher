@@ -7,14 +7,14 @@
     <group
         android:pivotX="54"
         android:pivotY="54"
-        android:scaleX="0.78"
-        android:scaleY="0.78">
-        <!-- K : la charnière (barre pleine) et le volet qui s'ouvre (chevron) -->
+        android:scaleX="0.54"
+        android:scaleY="0.54">
+        <!-- K : la charnière (barre pleine) et le volet qui s'ouvre (chevron), centré dans la zone sûre -->
         <path
             android:fillColor="#FFFFFFFF"
-            android:pathData="M28,26 Q28,22 32,22 H46 V86 H32 Q28,86 28,82 Z" />
+            android:pathData="M23,26 Q23,22 27,22 H41 V86 H27 Q23,86 23,82 Z" />
         <path
             android:fillColor="#EBFFFFFF"
-            android:pathData="M52,54 L78,26 H90 L66,54 L90,82 H78 Z" />
+            android:pathData="M47,54 L73,26 H85 L61,54 L85,82 H73 Z" />
     </group>
 </vector>

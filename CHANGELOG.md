@@ -5,6 +5,10 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.27.1
+- Icône de l'application : le K était trop gros et décalé vers la droite. Il est réduit (54 % au lieu de 78 %) et
+  centré dans la zone visible, pour l'icône colorée comme pour l'icône monochrome.
+
 ## 1.27.0
 - Nouvel indicateur de page « Liquide » (Réglages › Écran d'accueil › Indicateur de page) : une goutte s'étire vers le
   point suivant, fusionne avec lui par un col fin, puis se détache de l'ancien. Elle suit le doigt, y compris en
