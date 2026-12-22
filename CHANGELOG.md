@@ -5,6 +5,12 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.33.1
+- Secret du logo : ce sont maintenant les vraies icônes, tuiles, dossiers et widgets qui tombent (plus des images
+  figées : plus d'icônes vides ni de dossiers sombres). Le texte ne tombe plus : il disparaît le temps du secret. Ce qui
+  est tombé reste sur sa page : en changeant de page ou d'onglet, on laisse derrière soi ce qui était tombé. Les
+  empilements sont plus fermes (moins de chevauchements).
+
 ## 1.33.0
 - Le secret du logo (trois appuis rapides sur le logo de l'en-tête des réglages) s'applique maintenant à tout le
   launcher : tant qu'il est actif, ce qui est à l'écran (menu des réglages, icônes, dock, widgets, applications du
