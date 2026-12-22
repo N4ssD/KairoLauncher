@@ -5,6 +5,10 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.38.1
+
+- Correction : « Personnaliser » (ou « Modifier le dock ») est bien dans le menu de l’appui long sur le vide.
+
 ## 1.38.0
 
 - **Modifier sur l’accueil** : la barre de recherche, le dock, les icônes, le tiroir et les dossiers se règlent sur l’écran lui-même, dans un petit panneau entouré d’une lumière, avec des onglets. Les changements se voient en vrai ; « Annuler » ou Retour les défait.
