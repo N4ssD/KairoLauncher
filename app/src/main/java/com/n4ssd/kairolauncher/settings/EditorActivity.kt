@@ -215,6 +215,8 @@ class EditorActivity : SettingsActivity() {
             showPart()
             draw(entering = true)
         }
+        // Opened from Settings, home may still be settling: the outlines follow where things end up.
+        if (to == EDIT_PICK || to == EDIT_SEARCH) root.postDelayed({ if (target == to && tab == 0) draw() }, 600)
     }
 
     /** What the target needs open on home: the drawer for its settings, a folder's window for the window's. */

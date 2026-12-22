@@ -16,7 +16,6 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -180,10 +179,6 @@ fun SettingsActivity.segmentedControl(
     onPick: (Int) -> Unit,
 ): View = liquidSegments(options, chosen, enabled, onPick)
 
-/** An icon size slider's value: "Same as home · 64 dp" for "home", else its size. */
-fun SettingsActivity.sizeName(c: Choice, i: Int): String =
-    if (c.values[i] == "home") getString(R.string.same_as_home_dp, looks.int("iconSize")) else choiceName(c, i)
-
 /** Pattern #04 wrapped as a panel row with title, 2–3 item segmented bar, and optional helper [summary] below. */
 fun SettingsActivity.segmentedRow(
     title: CharSequence,
@@ -339,87 +334,6 @@ fun SettingsActivity.wrappingChipsRow(
         footer?.let {
             addView(it, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (10 * dp).roundToInt() })
         }
-    }
-
-/**
- * Compact single-row horizontally scrolling chip strip (e.g. 7 label fonts inside a sheet without wrapping to 3–4
- * rows). Pass [initialScrollX] and [onScrollChanged] to preserve horizontal scroll across sheet rebuilds.
- */
-fun SettingsActivity.horizontalChipsRow(
-    title: CharSequence,
-    options: List<String>,
-    chosen: Int,
-    enabled: Boolean = true,
-    initialScrollX: Int = 0,
-    onScrollChanged: ((Int) -> Unit)? = null,
-    onPick: (Int) -> Unit,
-): View =
-    LinearLayout(this).apply {
-        orientation = LinearLayout.VERTICAL
-        val hPad = (16 * dp).roundToInt()
-        setPadding(0, (10 * dp).roundToInt(), 0, (12 * dp).roundToInt())
-        addView(
-            LinearLayout(context).apply {
-                setPaddingRelative(hPad, 0, hPad, (8 * dp).roundToInt())
-                addView(
-                    text(title, 15f, if (enabled) m3.onSurface else m3.onSurfaceVariant),
-                    LinearLayout.LayoutParams(0, -2, 1f),
-                )
-                options.getOrNull(chosen)?.let { addView(text(it, 13.5f, m3.onSurfaceVariant)) }
-            },
-        )
-        val strip =
-            LinearLayout(context).apply {
-                orientation = LinearLayout.HORIZONTAL
-                setPaddingRelative(hPad, 0, hPad, 0)
-                options.forEachIndexed { i, label ->
-                    val selected = i == chosen
-                    val bg =
-                        when {
-                            selected && enabled -> rounded(m3.raised, 12 * dp, m3.on, 2f * dp)
-                            else -> rounded(m3.well, 12 * dp, m3.outlineVariant, dp)
-                        }
-                    addView(
-                        text(
-                                label,
-                                13.5f,
-                                if (selected && enabled) m3.onSurface else m3.onSurfaceVariant,
-                                medium = selected,
-                            )
-                            .apply {
-                                gravity = Gravity.CENTER
-                                minimumHeight = (48 * dp).roundToInt()
-                                setPaddingRelative(
-                                    (12 * dp).roundToInt(),
-                                    (6 * dp).roundToInt(),
-                                    (12 * dp).roundToInt(),
-                                    (6 * dp).roundToInt(),
-                                )
-                                background = if (enabled) pressable(bg, 12 * dp) else bg
-                                isEnabled = enabled
-                                radioAccessibility(selected)
-                                setOnClickListener {
-                                    if (enabled) {
-                                        tick()
-                                        onPick(i)
-                                    }
-                                }
-                            },
-                        LinearLayout.LayoutParams(-2, -2).apply { if (i > 0) marginStart = (8 * dp).roundToInt() },
-                    )
-                }
-            }
-        addView(
-            HorizontalScrollView(context).apply {
-                isHorizontalScrollBarEnabled = false
-                addView(strip, FrameLayout.LayoutParams(-2, -2))
-                if (initialScrollX > 0) post { scrollTo(initialScrollX, 0) }
-                if (onScrollChanged != null) {
-                    setOnScrollChangeListener { _, x, _, _, _ -> onScrollChanged(x) }
-                }
-            },
-            LinearLayout.LayoutParams(-1, -2),
-        )
     }
 
 data class VisualCardItem(val label: String, val drawable: Drawable)
