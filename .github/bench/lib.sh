@@ -8,5 +8,5 @@ pause() { sleep "$1"; }
 shot()  { adb exec-out screencap -p > "out/$1.png"; }
 ui()    { adb exec-out uiautomator dump /dev/tty 2>/dev/null | sed 's/></>\n</g' | grep -E 'text="[^"]+"|content-desc="[^"]+"' | sed -E 's/.*(text="[^"]*").*(content-desc="[^"]*").*(bounds="[^"]*").*/\1 \2 \3/' | head -${1:-80}; }
 # rec NOM SECONDES lance l'enregistrement ; rec_end NOM le récupère une fois la durée écoulée.
-rec()     { adb shell "screenrecord --time-limit $2 /sdcard/$1.mp4" & REC_PID=$!; sleep 1; }
+rec()     { adb shell "screenrecord --size 540x1320 --bit-rate 6000000 --time-limit $2 /sdcard/$1.mp4" & REC_PID=$!; sleep 1; }
 rec_end() { wait "$REC_PID" 2>/dev/null; sleep 1; adb pull "/sdcard/$1.mp4" "out/$1.mp4" >/dev/null; }
