@@ -71,11 +71,24 @@ object FoldMotion {
                     val ready = a.hasRoot && a.root.width > 0 && a.views.values.any { it.isLaidOut && it.width > 0 }
                     if (!ready && ++tries < 30) return true
                     decor.viewTreeObserver.removeOnPreDrawListener(this)
-                    if (ready) start(a, mem)
+                    // A glide that fails is no reason to fail the unfolding: the icons just stay where they belong.
+                    if (ready && !a.isDestroyed) runCatching { start(a, mem) }.onFailure { settle(a) }
                     return true
                 }
             },
         )
+    }
+
+    /** Puts every icon back as it is at rest, after a glide that could not be played. */
+    private fun settle(a: MainActivity) {
+        for (v in a.views.values.toList()) {
+            v.animate().cancel()
+            v.translationX = 0f
+            v.translationY = 0f
+            v.scaleX = 1f
+            v.scaleY = 1f
+            v.alpha = 1f
+        }
     }
 
     private fun start(a: MainActivity, mem: Memory) {
@@ -94,7 +107,7 @@ object FoldMotion {
             }
         }
         var longest = 0L
-        for ((item, v) in a.views) {
+        for ((item, v) in a.views.entries.toList()) {
             if (!v.isLaidOut || v.width <= 0 || !v.isShown) continue
             release(v)
             val from = item.moveKey()?.let { mem.spots[it] }

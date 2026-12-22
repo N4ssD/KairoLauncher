@@ -253,10 +253,10 @@ class SettingsActivity : KairoActivity() {
         // Folding or unfolding recreated settings on the new screen, but home sits in a task of its own and is only
         // recreated when it is next shown: its store and looks are those of the screen it was last on. Home is
         // recreated now, and these settings are built once it is on this screen, so they edit the screen in hand.
-        if (h.store.screen != homeScreen()) {
+        if (screenOf(h) != homeScreen()) {
             heldState = state
             waiting = true
-            h.recreate()
+            runCatching { h.recreate() }
             awaitHome(state, System.currentTimeMillis())
             return
         }
@@ -267,10 +267,13 @@ class SettingsActivity : KairoActivity() {
     private var heldState: android.os.Bundle? = null
     private var waiting = false
 
+    /** The screen [h] is built for; null while it is still being created (its store is not there yet). */
+    private fun screenOf(h: MainActivity): com.n4ssd.kairolauncher.model.Screen? = runCatching { h.store.screen }.getOrNull()
+
     private fun awaitHome(state: android.os.Bundle?, since: Long) {
         val h = MainActivity.running?.get()?.takeUnless { it.isDestroyed }
         if (isDestroyed || isFinishing) return
-        if (h != null && h.store.screen == homeScreen()) {
+        if (h != null && screenOf(h) == homeScreen()) {
             heldState = null
             waiting = false
             return build(state)

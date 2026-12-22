@@ -5,6 +5,11 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.32.1
+- Pliage et dépliage : la transition entre l'écran extérieur et l'écran intérieur ne peut plus faire planter l'appli.
+  Si le glissement des icônes échoue, elles restent simplement à leur place ; les réglages n'interrogent plus l'accueil
+  tant qu'il n'est pas prêt (une fenêtre où il se recréait pouvait faire planter les réglages).
+
 ## 1.32.0
 - Petit secret : trois appuis rapides sur le logo de l'en-tête des réglages font pleuvoir tes icônes d'applications sur
   la page. Elles tombent vers le bas du téléphone, quelle que soit son orientation (capteur d'inclinaison), rebondissent

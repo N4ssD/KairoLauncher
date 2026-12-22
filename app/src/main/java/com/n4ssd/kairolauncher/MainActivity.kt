@@ -504,7 +504,7 @@ class MainActivity : KairoActivity() {
             deferOffscreen = true,
         )
         // Folding or unfolding: the icons glide from where the other screen had them.
-        if (state != null && !sameScreen) com.n4ssd.kairolauncher.home.FoldMotion.play(this)
+        if (state != null && !sameScreen) runCatching { com.n4ssd.kairolauncher.home.FoldMotion.play(this) }
         // A recreate (a rotation, a dark-mode switch) puts back the drawer that was open.
         state?.getBundle("drawer")?.let { if (!welcoming) drawer.restore(it) }
         // On the window, once: it outlives every root a rebuild puts in it, and coverDock reads the current views.
