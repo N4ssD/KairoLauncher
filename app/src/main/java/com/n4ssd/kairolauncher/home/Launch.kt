@@ -143,6 +143,10 @@ private val OPEN_IN =
         "glow" to intArrayOf(R.anim.launch_glow_fast_in, R.anim.launch_glow_normal_in, R.anim.launch_glow_slow_in),
         "lift" to intArrayOf(R.anim.launch_lift_fast_in, R.anim.launch_lift_normal_in, R.anim.launch_lift_slow_in),
     )
+/** How long the window's entry lasts, for the speed: home's depth runs as long, so the two peak together. */
+fun MainActivity.openMs(): Long =
+    if (looks.str("launchAnim") != "depth") 450L else when (looks.str("launchSpeed")) { "fast" -> 200L; "slow" -> 480L; else -> 320L }
+
 private val OPEN_STAY = intArrayOf(R.anim.launch_stay_fast, R.anim.launch_stay_normal, R.anim.launch_stay_slow)
 private val OPEN_BACK = intArrayOf(R.anim.launch_back_fast, R.anim.launch_back_normal, R.anim.launch_back_slow)
 
@@ -150,8 +154,8 @@ fun MainActivity.launchOptions(v: View?): Bundle? {
     val anim = looks.str("launchAnim")
     return OPEN_IN[anim]?.let { ins ->
         val speed = when (looks.str("launchSpeed")) { "fast" -> 0; "slow" -> 2; else -> 1 }
-        // Depth steps home back; the others leave it where it is.
-        val back = anim == "depth"
+        // Depth steps home back, unless "Depth when apps open" does it on Kairo's side; the others leave it where it is.
+        val back = anim == "depth" && !looks.on("appZoom")
         ActivityOptions.makeCustomAnimation(this, ins[speed], (if (back) OPEN_BACK else OPEN_STAY)[speed]).toBundle()
     } ?: oldLaunchOptions(v, anim)
 }

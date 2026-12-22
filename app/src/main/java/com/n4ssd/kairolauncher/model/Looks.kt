@@ -1285,10 +1285,11 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                 R.string.sec_icons to
                     listOf("iconPack+themedIcons+autogen", "shape+reshape+normalize+iconShadow+legacyIcons"),
                 R.string.sec_colors_night to listOf("accent", "@colors", "nightMode+nightStart+nightEnd"),
-                R.string.sec_oneui to listOf("appZoom", "pressFloat", "blur", "smoothHz", "dropSettle", "liquid"),
+                R.string.sec_oneui to
+                    listOf("launchAnim", "launchSpeed", "appZoom", "pressFloat", "blur", "smoothHz", "dropSettle", "liquid"),
                 R.string.sec_effects to
                     listOf(
-                        "launchAnim", "launchSpeed", "dragZoom", "wiggle",
+                        "dragZoom", "wiggle",
                         "iconAnim", "iconAnimTarget", "iconAnimPower", "touchAnim",
                     ),
                 R.string.sec_bar to listOf("barFade", "barFadeAlpha", "homeGroups", "titleExpand", "titleExpandSpeed"),

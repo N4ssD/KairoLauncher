@@ -165,7 +165,7 @@ class HomeMotion(private val a: MainActivity) {
     fun opening() {
         if (!wanted()) return
         away = true
-        depthTo(1f, 600, DecelerateInterpolator(1.6f))
+        depthTo(1f, a.openMs(), DecelerateInterpolator(1.6f))
         // A launch that never took home away (split screen, a refusal): home comes back by itself.
         a.content.postDelayed({ if (away && a.resumed) returning() }, 1600)
     }
@@ -174,6 +174,6 @@ class HomeMotion(private val a: MainActivity) {
     fun returning() {
         if (!away) return
         away = false
-        depthTo(0f, 600, AccelerateDecelerateInterpolator())
+        depthTo(0f, a.openMs(), AccelerateDecelerateInterpolator())
     }
 }

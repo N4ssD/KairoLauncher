@@ -293,6 +293,8 @@
         },
         {
           "keys": [
+            "launchAnim",
+            "launchSpeed",
             "appZoom",
             "pressFloat",
             "blur",
@@ -304,8 +306,6 @@
         },
         {
           "keys": [
-            "launchAnim",
-            "launchSpeed",
             "dragZoom",
             "wiggle"
           ],

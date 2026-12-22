@@ -1480,7 +1480,7 @@
     <string name="launchAnim_spring_info">Pops out with a little rebound</string>
     <string name="launchAnim_door_info">Opens like a door, hinged on the left</string>
     <string name="launchAnim_book_info">Opens from the middle, like a book or your Fold</string>
-    <string name="launchAnim_depth_info">Home steps back as the app arrives</string>
+    <string name="launchAnim_depth_info">The app fades in with a slight zoom while home blurs and steps back</string>
     <string name="launchAnim_glow_info">Settles in softly</string>
     <string name="launchAnim_lift_info">Rises from the bottom with a slight zoom</string>
     <string name="set_launchSpeed">Opening speed</string>

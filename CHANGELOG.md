@@ -5,6 +5,14 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.17.0
+- Le style de lancement « Profondeur » est la façon de se rapprocher de One UI 9 : l'appli apparaît en fondu avec un
+  léger zoom (94 % à 100 %, 200, 320 ou 480 ms selon la vitesse) pendant que l'accueil se floute, s'assombrit et recule
+  derrière elle. La durée de la profondeur de l'accueil suit celle de la fenêtre, donc les deux atteignent leur
+  maximum ensemble, et elle ramène l'accueil à la fermeture sur la même durée. L'ancien recul de l'accueil de ce style
+  n'est gardé que si « Profondeur à l'ouverture et à la fermeture des applis » est désactivé, pour ne pas le doubler.
+- « Animation d'ouverture » et « Vitesse » rejoignent la section « Animations façon One UI », avec les autres.
+
 ## 1.16.2
 - Réglages > Style : nouvelle section « Animations façon One UI » qui regroupe au même endroit la profondeur à
   l'ouverture des applis, l'appui long fluide, le flou de l'accueil derrière les panneaux, la fluidité maximale, la

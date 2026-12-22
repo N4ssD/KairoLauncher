@@ -1460,7 +1460,7 @@
     <string name="launchAnim_spring_info">Sort avec un petit rebond</string>
     <string name="launchAnim_door_info">S’ouvre comme une porte, charnière à gauche</string>
     <string name="launchAnim_book_info">S’ouvre par le milieu, comme un livre ou ton Fold</string>
-    <string name="launchAnim_depth_info">L’accueil recule pendant que l’appli arrive</string>
+    <string name="launchAnim_depth_info">L’appli apparaît en fondu avec un léger zoom, pendant que l’accueil se floute et recule</string>
     <string name="launchAnim_glow_info">Apparaît en douceur en se posant</string>
     <string name="launchAnim_lift_info">Monte du bas avec un léger zoom</string>
     <string name="set_launchSpeed">Vitesse d’ouverture</string>
