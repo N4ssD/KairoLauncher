@@ -19,14 +19,25 @@ class HomeMotion(private val a: MainActivity) {
     /** Home left for an app and not yet back: the way back has something to undo. */
     private var away = false
 
-    /** Moves home to [scale] and [alpha] over [ms]; a move already running is taken over from where it is. */
-    fun move(scale: Float, alpha: Float, ms: Long, ease: TimeInterpolator) {
+    /**
+     * Moves home to [scale] and [alpha] over [ms]; a move already running is taken over from where it is. Home scales
+     * about [around] (a point of the screen) when given, so that the icon pressed stays under the menu that opens from
+     * it; otherwise about its centre.
+     */
+    fun move(scale: Float, alpha: Float, ms: Long, ease: TimeInterpolator, around: android.view.View? = null) {
         anim?.cancel()
         val c = a.content
         val s0 = c.scaleX
         val a0 = c.alpha
+        if (around != null && c.width > 0) {
+            val me = IntArray(2).also(c::getLocationOnScreen)
+            val at = IntArray(2).also(around::getLocationOnScreen)
+            c.pivotX = at[0] - me[0] + around.width / 2f
+            c.pivotY = at[1] - me[1] + around.height / 2f
+        }
         if (ms <= 0 || !ValueAnimator.areAnimatorsEnabled()) {
             set(scale, alpha)
+            if (scale == 1f) centre()
             return
         }
         anim =
@@ -37,8 +48,24 @@ class HomeMotion(private val a: MainActivity) {
                     val f = it.animatedValue as Float
                     set(s0 + (scale - s0) * f, a0 + (alpha - a0) * f)
                 }
+                addListener(
+                    object : android.animation.AnimatorListenerAdapter() {
+                        override fun onAnimationEnd(animation: android.animation.Animator) {
+                            if (scale == 1f && anim === animation) centre()
+                        }
+                    }
+                )
                 start()
             }
+    }
+
+    /** Back to scaling about its centre, which is what the pivot is when nothing has set it. */
+    private fun centre() {
+        val c = a.content
+        if (Build.VERSION.SDK_INT >= 28) c.resetPivot() else {
+            c.pivotX = c.width / 2f
+            c.pivotY = c.height / 2f
+        }
     }
 
     private fun set(scale: Float, alpha: Float) {
@@ -70,6 +97,7 @@ class HomeMotion(private val a: MainActivity) {
     fun opening() {
         if (!wanted()) return
         away = true
+        centre()
         move(0.92f, 0f, 260, android.view.animation.AccelerateDecelerateInterpolator())
         // A launch that never took home away (split screen, a refusal): home comes back by itself.
         a.content.postDelayed({ if (away && a.resumed) returning() }, 1600)

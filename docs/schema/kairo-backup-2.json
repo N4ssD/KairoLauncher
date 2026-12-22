@@ -3156,11 +3156,11 @@
           "title": "Notifications shown"
         },
         "popupItems": {
-          "default": "uninstall.home,uninstall.drawer,store.home,store.drawer,hide.drawer,widgets.home,widgets.drawer",
+          "default": "store.home,store.drawer,hide.drawer,widgets.home,widgets.drawer",
           "anyOf": [
             {
               "enum": [
-                "uninstall.home,uninstall.drawer,store.home,store.drawer,hide.drawer,widgets.home,widgets.drawer"
+                "store.home,store.drawer,hide.drawer,widgets.home,widgets.drawer"
               ]
             },
             {
@@ -3168,7 +3168,7 @@
               "pattern": "^((uninstall|store|hide|widgets|saveApk)\\.(home|drawer)(,(uninstall|store|hide|widgets|saveApk)\\.(home|drawer))*)?$"
             }
           ],
-          "description": "Look & feel. The long-press menu's optional actions, as action.place tokens joined by commas (empty: none). Actions: uninstall, store, hide, widgets, saveApk; places: home, drawer.",
+          "description": "Look & feel. The long-press menu's optional actions, as action.place tokens joined by commas (empty: none). Actions: store, hide, widgets, saveApk; places: home, drawer.",
           "title": "Popup actions"
         },
         "dragZoom": {

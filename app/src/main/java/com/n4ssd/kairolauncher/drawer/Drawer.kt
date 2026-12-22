@@ -1576,7 +1576,7 @@ class Drawer(private val a: MainActivity) {
         pager.translationX = 0f
         pager.alpha = 1f
         keyboardOnOpen = false // an open with the keyboard that's cancelled mid-way never reaches opened()
-        if (animate) a.searchMorph.close()
+        a.searchMorph.close(animate)
         hideKeyboard()
         if (animate) motion.settle(open = false)
         else {

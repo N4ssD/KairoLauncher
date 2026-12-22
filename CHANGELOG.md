@@ -5,6 +5,14 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.13.1
+- Appui long : l'accueil recule maintenant autour de l'icône appuyée, si bien que le menu reste bien collé à elle (il
+  pouvait se décaler d'une dizaine de pixels sur les icônes du bas ou des bords).
+- La barre de recherche ne revient vers la barre de l'accueil que si c'est elle qui avait ouvert le tiroir ; un tiroir
+  ouvert d'un glissement se ferme comme avant.
+- Nettoyage : Désinstaller n'a plus d'interrupteur inutile dans « Éléments des menus » (les anciennes sauvegardes qui
+  le citent s'importent toujours), et un paramètre de fermeture devenu inutilisé a été retiré.
+
 ## 1.13.0
 - La barre de recherche s'élargit pour écrire (réglage « La barre s'élargit pour écrire », activé, dans Recherche) :
   au toucher, la barre grandit depuis sa place jusqu'au champ de recherche du tiroir, avec un petit rebond, puis

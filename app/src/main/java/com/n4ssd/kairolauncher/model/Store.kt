@@ -1352,7 +1352,7 @@ fun readableBackup(
                                     else if (c.key == "popupItems")
                                         "the long-press menu's optional actions, comma-separated: each of " +
                                             POPUP_ITEMS.joinToString(", ") +
-                                            " followed by .home or .drawer, such as uninstall.home,hide.drawer; empty for none"
+                                            " followed by .home or .drawer, such as store.home,hide.drawer; empty for none"
                                     else
                                         JSONObject().apply {
                                             c.values.forEachIndexed { i, v -> put(v, c.name(i, text)) }

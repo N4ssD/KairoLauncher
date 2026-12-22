@@ -109,7 +109,7 @@ class HomeMenus(private val a: MainActivity) {
         fun shown(action: String) = "$action.$place" in chosen
         // A pinned shortcut has no app item of its own: the app owning its package gives it the info tile and
         // notification
-        // row (not that app's shortcuts, widgets or uninstall). A shortcut inside a folder is the folder's child at its
+        // row (not that app's shortcuts or widgets). A shortcut inside a folder is the folder's child at its
         // index.
         val shortcut = item?.takeIf { it.isShortcut } ?: (payload as? FolderChild)?.child?.takeIf { it.isShortcut }
         val owner =
@@ -314,7 +314,7 @@ class HomeMenus(private val a: MainActivity) {
         buttons += Triple("info", a.getString(R.string.app_info)) {
             runCatching { a.launcherApps.startAppDetailsActivity(app.info.componentName, app.info.user, null, null) }
         }
-        // More: what is left, as rows; the store and uninstall side by side at the bottom.
+        // More: what is left, as rows; the store at the bottom.
         val more = ArrayList<Triple<String, String, () -> Unit>>()
         val favourites = a.store.strings("favourites")
         if (payload is App || payload is GroupChild)
@@ -699,7 +699,7 @@ class HomeMenus(private val a: MainActivity) {
                     addUpdateListener { anchorView.translationY = rise + kotlin.math.sin(it.animatedValue as Float) * 1.5f * a.dp }
                     start()
                 }
-        if (recede) a.homeMotion.move(0.94f, 1f, 320, android.view.animation.OvershootInterpolator(1.6f))
+        if (recede) a.homeMotion.move(0.94f, 1f, 320, android.view.animation.OvershootInterpolator(1.6f), around = anchorView)
         if (lift) {
             shade.setBackgroundColor(0)
             android.animation.ValueAnimator.ofInt(0, 0x66).apply {

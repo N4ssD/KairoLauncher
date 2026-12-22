@@ -106,7 +106,6 @@ private fun SettingsActivity.showPopupStyleSheet() {
 /** Each optional action's name in this setting. */
 private val POPUP_ITEM_NAMES =
     mapOf(
-        "uninstall" to R.string.uninstall,
         "store" to R.string.popup_item_store,
         "hide" to R.string.popup_item_hide,
         "widgets" to R.string.widgets,
@@ -117,7 +116,7 @@ internal fun SettingsActivity.popupItemsRow(): View {
     val c = choiceOf("popupItems")!!
     val shown = popupItemsOf(looks.str("popupItems"))
     val names =
-        POPUP_ITEMS.filter { it != "uninstall" }.filter { i -> POPUP_PLACES.any { "$i.$it" in shown } }
+        POPUP_ITEMS.filter { i -> POPUP_PLACES.any { "$i.$it" in shown } }
             .map { getString(if (it == "hide") R.string.hide else POPUP_ITEM_NAMES.getValue(it)) }
     return thumbRow(
         getString(c.title),
@@ -151,8 +150,7 @@ private fun SettingsActivity.showPopupItemsSheet() {
             cells.forEach { addView(it, LinearLayout.LayoutParams(col, -2)) }
         }
     val header = line(View(this), heads)
-    // Uninstall is always in the menu's row (see HomeMenus), so it has no switch here.
-    val rows = POPUP_ITEMS.filter { it != "uninstall" }.map { item ->
+    val rows = POPUP_ITEMS.map { item ->
         val name = getString(POPUP_ITEM_NAMES.getValue(item))
         line(
             text(name, 16f, m3.onSurface),

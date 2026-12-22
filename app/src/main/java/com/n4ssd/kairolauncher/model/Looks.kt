@@ -154,13 +154,14 @@ fun dockPaddingOf(v: String): Pair<Int, Int> {
 
 /**
  * The long-press menu's optional actions (popupItems), each shown or not for icons on home and in the drawer, stored as
- * "uninstall.home,store.drawer".
+ * "store.home,hide.drawer". Uninstall isn't one of them: it is always in the menu's row.
  */
-val POPUP_ITEMS = listOf("uninstall", "store", "hide", "widgets", "saveApk")
+val POPUP_ITEMS = listOf("store", "hide", "widgets", "saveApk")
 val POPUP_PLACES = listOf("home", "drawer")
+/** Uninstall's tokens, as older backups and settings still hold them: accepted, then ignored. */
+private val POPUP_FORMER = listOf("uninstall.home", "uninstall.drawer")
 private val POPUP_TOKENS = POPUP_ITEMS.flatMap { i -> POPUP_PLACES.map { "$i.$it" } }
-const val POPUP_ITEMS_DEFAULT =
-    "uninstall.home,uninstall.drawer,store.home,store.drawer,hide.drawer,widgets.home,widgets.drawer"
+const val POPUP_ITEMS_DEFAULT = "store.home,store.drawer,hide.drawer,widgets.home,widgets.drawer"
 
 /** The actions a stored popupItems value shows; unknown tokens are skipped. */
 fun popupItemsOf(v: String): Set<String> = v.split(',').filter { it in POPUP_TOKENS }.toSet()
@@ -169,7 +170,7 @@ fun popupItemsOf(v: String): Set<String> = v.split(',').filter { it in POPUP_TOK
 fun popupItemsValue(shown: Set<String>): String = POPUP_TOKENS.filter { it in shown }.joinToString(",")
 
 /** Whether [v] is a popupItems value: tokens only (none at all is fine). */
-fun popupItemsValid(v: String): Boolean = v.isEmpty() || v.split(',').all { it in POPUP_TOKENS }
+fun popupItemsValid(v: String): Boolean = v.isEmpty() || v.split(',').all { it in POPUP_TOKENS || it in POPUP_FORMER }
 
 /** The drawer's landscape grid: "auto" scales the portrait one; "6x3" is 6 columns by 3 rows. */
 val DRAWER_LAND_COLS = 3..12

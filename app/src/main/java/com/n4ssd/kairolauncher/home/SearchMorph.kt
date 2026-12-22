@@ -24,6 +24,9 @@ class SearchMorph(private val a: MainActivity) {
     private var pill: View? = null
     private var field: View? = null
 
+    /** The drawer was opened by the bar's tap: only then does its search field fly back to the bar on closing. */
+    private var fromBar = false
+
     private fun on() = a.looks.on("searchMorph") && ValueAnimator.areAnimatorsEnabled()
 
     private fun homePill(): View? =
@@ -100,6 +103,7 @@ class SearchMorph(private val a: MainActivity) {
         a.drawer.show(true)
         val f = a.drawer.searchField()
         if (f == null || !a.drawer.visible) return
+        fromBar = true
         pill = p
         field = f
         p.alpha = 0f
@@ -112,9 +116,15 @@ class SearchMorph(private val a: MainActivity) {
         }
     }
 
-    /** The drawer is closing: its search field shrinks into home's bar. Call before it starts to leave. */
-    fun close() {
+    /**
+     * The drawer is closing: its search field shrinks into home's bar, when the bar opened it. Call before it starts to
+     * leave; [animate] false when it goes at once.
+     */
+    fun close(animate: Boolean) {
         clear()
+        val opened = fromBar
+        fromBar = false
+        if (!animate || !opened) return
         val p = homePill() ?: return
         val f = a.drawer.searchField()
         if (!on() || f == null || !f.isShown || f.width == 0) return

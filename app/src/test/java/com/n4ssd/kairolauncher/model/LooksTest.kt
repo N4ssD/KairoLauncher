@@ -224,11 +224,13 @@ class LooksTest {
         val default = popupItemsOf(POPUP_ITEMS_DEFAULT)
         assertTrue("hide.drawer" in default && "hide.home" !in default && "saveApk.home" !in default)
         // Stored in one fixed order, whatever order they were ticked in; unknown tokens are dropped.
-        assertEquals("uninstall.drawer,saveApk.home", popupItemsValue(setOf("saveApk.home", "uninstall.drawer")))
+        assertEquals("store.drawer,saveApk.home", popupItemsValue(setOf("saveApk.home", "store.drawer")))
         assertEquals(setOf("store.home"), popupItemsOf("store.home,bogus,close.drawer"))
         assertEquals(POPUP_ITEMS_DEFAULT, popupItemsValue(default))
         val c = choiceOf("popupItems")!!
         assertTrue(c.accepts("") && c.accepts("saveApk.drawer") && c.accepts(POPUP_ITEMS_DEFAULT))
+        // Uninstall's old tokens still import: they are accepted, and no longer shown.
+        assertTrue(c.accepts("uninstall.home,store.drawer") && popupItemsOf("uninstall.home,store.drawer") == setOf("store.drawer"))
         assertTrue(!c.accepts("relaunch.home") && !c.accepts("store") && !c.accepts("store.home,"))
     }
 

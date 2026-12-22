@@ -30,8 +30,6 @@ class Overlay(
     private val exit: ((done: () -> Unit) -> Unit)? = null,
     val refresh: (() -> Boolean)? = null,
     val coversTop: Boolean = true,
-    /** Runs first when it closes with an animation, while its view is still in the window (see [OverlayHost.close]). */
-    val prepareExit: () -> Unit = {},
     /**
      * Its exit plays where it is, in the root, instead of in the root's overlay layer: Samsung's view blur can't follow
      * a view there and takes its glass with it. It blocks touches until it has gone.
@@ -89,7 +87,6 @@ class OverlayHost(private val a: MainActivity) {
             o === menu -> menu = null
             else -> return // closed already
         }
-        if (animate) o.prepareExit()
         if (animate && o.exitInRoot) {
             // Already cleared above, so the root's onViewRemoved doesn't close it a second time.
             if (!o.playExit { a.root.removeView(o.view) }) a.root.removeView(o.view)
