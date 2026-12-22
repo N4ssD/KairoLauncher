@@ -1138,9 +1138,6 @@ fun SettingsActivity.panel(list: LinearLayout, title: String?, rows: List<View>)
     )
 }
 
-private val SettingsActivity.versionName
-    get() = packageManager.getPackageInfo(packageName, 0).versionName
-
 /** The settings page's ground: the surface, with a soft glow of the accent in its top right corner. */
 private fun SettingsActivity.pageGlow(): Drawable =
     GradientDrawable().apply {
