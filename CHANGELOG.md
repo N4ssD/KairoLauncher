@@ -5,6 +5,13 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.18.0
+- « Animation de la barre pour écrire » devient un choix : **Sur place** (par défaut), **Elle monte** (l'animation
+  d'avant) ou Désactivé. Sur place, quand tu touches la barre de l'accueil, la barre du tiroir se place en bas, au-dessus
+  du clavier, là où était celle de l'accueil, qui s'élargit sans bouger de place ; les résultats s'empilent au-dessus.
+  À la fermeture, elle revient à sa taille et le tiroir retrouve sa barre là où tes réglages la mettent. L'ancien réglage
+  « activé » devient Sur place.
+
 ## 1.17.3
 - Correction : quand on touche la barre de recherche de l'accueil, la barre du tiroir restait visible pendant que la
   copie de la barre volait vers elle, d'où deux barres et deux « Rechercher » superposés. L'ouverture du tiroir

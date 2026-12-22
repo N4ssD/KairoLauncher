@@ -1491,8 +1491,10 @@
     <string name="set_drawerFrost_info">Floute le fond d’écran derrière un tiroir transparent (téléphones Samsung)</string>
     <string name="drawer_frost_unused">Sans effet avec le style Verre ou une opacité de 100 %</string>
     <string name="set_dropSettle">Pose des icônes avec un petit rebond</string>
-    <string name="set_searchMorph">La barre s’élargit pour écrire</string>
-    <string name="set_searchMorph_info">Au toucher, la barre de recherche s’élargit jusqu’au champ de recherche du tiroir, puis revient à sa taille quand tu fermes</string>
+    <string name="set_searchMorph">Animation de la barre pour écrire</string>
+    <string name="searchMorph_place">Sur place</string>
+    <string name="searchMorph_rise">Elle monte</string>
+    <string name="set_searchMorph_info">Au toucher, la barre s’élargit pour laisser la place d’écrire, sur place au-dessus du clavier ou en montant jusqu’au champ du tiroir, puis revient à sa taille quand tu fermes</string>
     <string name="set_pressFloat">Appui long fluide</string>
     <string name="set_pressFloat_info">Sous le doigt l’icône s’enfonce peu à peu, puis à l’appui long elle se soulève avec une ombre et flotte, et l’accueil avec le fond d’écran recule avec un rebond</string>
     <string name="set_appZoom">Profondeur à l’ouverture et à la fermeture des applis</string>

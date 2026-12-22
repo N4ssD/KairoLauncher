@@ -1052,7 +1052,15 @@ val LOOKS =
         onOff(LOOK, "dragZoom", R.string.set_dragZoom, false, R.string.set_dragZoom_info),
         onOff(LOOK, "dropSettle", R.string.set_dropSettle, true, R.string.set_dropSettle_info),
         onOff(LOOK, "pressFloat", R.string.set_pressFloat, true, R.string.set_pressFloat_info),
-        onOff(HOME, "searchMorph", R.string.set_searchMorph, true, R.string.set_searchMorph_info),
+        Choice(
+            HOME,
+            "searchMorph",
+            R.string.set_searchMorph,
+            "place",
+            listOf("place", "rise", "off"),
+            listOf(R.string.searchMorph_place, R.string.searchMorph_rise, R.string.off),
+            info = R.string.set_searchMorph_info,
+        ),
         onOff(LOOK, "appZoom", R.string.set_appZoom, true, R.string.set_appZoom_info),
         onOff(LOOK, "smoothHz", R.string.set_smoothHz, true, R.string.set_smoothHz_info),
         onOff(LOOK, "liquid", R.string.set_liquid, false, R.string.set_liquid_info),
@@ -1360,6 +1368,8 @@ class Looks(context: Context, screen: Screen = context.homeScreen()) {
             if (getString("homeButton", null) == "default") edit().putString("homeButton", "defaultpage").apply()
             // folderNames grew from on/off to off/top/bottom; legacy "on" sits at the bottom as before.
             if (getString("folderNames", null) == "on") edit().putString("folderNames", "bottom").apply()
+            // The search bar's animation grew from on/off to place/rise/off; "on" is the one asked for, in place.
+            if (getString("searchMorph", null) == "on") edit().putString("searchMorph", "place").apply()
         }
 
     /**

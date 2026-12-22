@@ -577,7 +577,8 @@ class Drawer(private val a: MainActivity) {
     private val letterIndex = a.looks.on("fastScroll") && style != DrawerStyle.PAGES
     private val searchPlace = a.looks.str("drawerSearch")
     /** Search bar under the thumb, results stacked above it: glass and housing put it there unless the user chose. */
-    private val bottomBar = if (searchPlace == "style") glass || housing else searchPlace == "bottom"
+    private val bottomByStyle = if (searchPlace == "style") glass || housing else searchPlace == "bottom"
+    private var bottomBar = bottomByStyle
     /** As Nova's "None": no search bar, except while searching (pull to search, show keyboard). */
     private val barOff = searchPlace == "off"
     /**
@@ -676,6 +677,18 @@ class Drawer(private val a: MainActivity) {
 
     /** The search bar as the search morph finds it: null before the drawer has been built. */
     internal fun searchField(): View? = if (::searchBar.isInitialized) searchBar else null
+
+    /**
+     * Opened from home's bar, the drawer's bar sits under the thumb, above the keyboard, so home's bar widens where it
+     * is; every close puts it back where the settings have it ([closed]).
+     */
+    internal fun barAtBottom(bottom: Boolean) {
+        if (bottomBar == bottom || !::searchBar.isInitialized) return
+        bottomBar = bottom
+        val params = searchBar.layoutParams
+        root.removeView(searchBar)
+        root.addView(searchBar, if (bottom) root.childCount else 0, params)
+    }
 
     /**
      * The search morph has the bar's place while its copy travels: the bar stays invisible, whatever the opening or
@@ -1516,6 +1529,7 @@ class Drawer(private val a: MainActivity) {
         }
         // The focus goes before the text does on the way out, so the focus listener leaves the bar showing.
         if (barOff) searchBar.visibility = View.GONE
+        barAtBottom(bottomByStyle)
     }
 
     /**

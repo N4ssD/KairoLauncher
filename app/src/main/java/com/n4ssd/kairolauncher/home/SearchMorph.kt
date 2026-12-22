@@ -14,8 +14,10 @@ const val SEARCH_PILL_TAG = "kairoSearchPill"
 
 /**
  * The search bar widening to write in, then coming back. Tapping home's bar opens the drawer's search: a copy of the
- * pill grows from where it sits into the drawer's search field, with a small bounce, so the bar seems to widen to leave
- * room; when the drawer closes the copy shrinks back into the bar, in one movement with no stop at the end. The real
+ * pill grows into the drawer's search field, with a small bounce, so the bar seems to widen to leave room. "In place"
+ * puts that field under the thumb, above the keyboard, so the bar widens where it sits; "Rise" lets it fly to the
+ * field's own place. When the drawer closes the copy shrinks back into the bar, in one movement with no stop at the
+ * end. The real
  * bars are hidden meanwhile and swap with the copy at each end. Off, or with no bar to start from, nothing of this runs.
  */
 class SearchMorph(private val a: MainActivity) {
@@ -27,7 +29,7 @@ class SearchMorph(private val a: MainActivity) {
     /** The drawer was opened by the bar's tap: only then does its search field fly back to the bar on closing. */
     private var fromBar = false
 
-    private fun on() = a.looks.on("searchMorph") && ValueAnimator.areAnimatorsEnabled()
+    private fun on() = a.looks.str("searchMorph") != "off" && ValueAnimator.areAnimatorsEnabled()
 
     private fun homePill(): View? =
         a.window.decorView.findViewWithTag<View>(SEARCH_PILL_TAG)?.takeIf { it.isShown && it.width > 0 }
@@ -102,6 +104,9 @@ class SearchMorph(private val a: MainActivity) {
         }
         val from = screen(p)
         a.drawer.show(true)
+        // In place: the drawer's bar sits where home's was, above the keyboard; otherwise it keeps its own place and
+        // the copy flies there.
+        if (a.looks.str("searchMorph") == "place") a.drawer.barAtBottom(true)
         val f = a.drawer.searchField()
         if (f == null || !a.drawer.visible) return
         fromBar = true

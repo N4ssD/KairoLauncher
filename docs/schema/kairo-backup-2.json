@@ -5492,24 +5492,19 @@
           ]
         },
         "searchMorph": {
-          "default": "on",
+          "default": "place",
           "x-names": {
-            "off": "Off",
-            "on": "On"
+            "place": "In place",
+            "rise": "Rises",
+            "off": "Off"
           },
-          "anyOf": [
-            {
-              "enum": [
-                "on",
-                "off"
-              ]
-            },
-            {
-              "type": "boolean"
-            }
-          ],
-          "description": "Home screen. Values: on (On), off (Off).",
-          "title": "Search bar widens to type"
+          "description": "Home screen. Values: place (In place), rise (Rises), off (Off).",
+          "title": "Search bar animation for typing",
+          "enum": [
+            "place",
+            "rise",
+            "off"
+          ]
         },
         "searchIcons": {
           "default": "search:voice",
