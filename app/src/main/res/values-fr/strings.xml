@@ -1507,8 +1507,8 @@
     <string name="set_searchMorph_info">Au toucher, la barre de recherche s’élargit jusqu’au champ de recherche du tiroir, puis revient à sa taille quand tu fermes</string>
     <string name="set_pressFloat">Appui long fluide</string>
     <string name="set_pressFloat_info">À l’appui long, l’icône se soulève et flotte, et l’accueil avec le fond d’écran recule avec un rebond</string>
-    <string name="set_appZoom">Zoom à l’ouverture et à la fermeture des applis</string>
-    <string name="set_appZoom_info">L’accueil et le fond d’écran reculent quand une appli s’ouvre, puis reviennent avec un petit rebond</string>
+    <string name="set_appZoom">Profondeur à l’ouverture et à la fermeture des applis</string>
+    <string name="set_appZoom_info">Quand une appli s’ouvre, l’accueil se floute, s’assombrit un peu et recule par couches, puis retrouve son état à la fermeture</string>
     <string name="set_dropSettle_info">Quand tu lâches une icône ou un widget, il se pose en rebondissant légèrement</string>
     <string name="set_smoothHz">Fluidité maximale</string>
     <string name="set_smoothHz_info">Demande le taux de rafraîchissement le plus haut de l’écran (120 Hz) pendant les animations. Consomme un peu plus de batterie</string>

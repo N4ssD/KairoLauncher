@@ -3249,7 +3249,7 @@
             }
           ],
           "description": "Look & feel. Values: on (On), off (Off).",
-          "title": "Zoom when apps open and close"
+          "title": "Depth when apps open and close"
         },
         "smoothHz": {
           "default": "on",

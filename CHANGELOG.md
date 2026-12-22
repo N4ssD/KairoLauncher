@@ -5,6 +5,15 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.15.0
+- L'ouverture et la fermeture des applications ont maintenant de la profondeur au lieu du zoom : quand une appli
+  s'ouvre, l'accueil se floute progressivement, s'assombrit un peu et recule par couches (les pages et les icônes
+  davantage, le dock un peu moins et un peu plus bas, le fond d'écran très peu). À la fermeture, le flou disparaît,
+  la luminosité revient et les couches reprennent leur place, aussi doucement qu'elles sont parties. Le flou suit le
+  réglage « Flouter l'écran d'accueil derrière les panneaux » et s'arrête en économie d'énergie ; avant Android 12, il
+  n'y a que l'assombrissement et les couches. Le réglage s'appelle « Profondeur à l'ouverture et à la fermeture des
+  applis » ; l'ancien zoom est supprimé.
+
 ## 1.14.0
 - Barre de recherche refaite dans l'esprit de One UI 9, avec un seul style : une vitre sombre transparente (floutée
   par Samsung quand le téléphone le permet) avec un fin liseré, sans ombre ni relief. Elle remplace le gris uni et

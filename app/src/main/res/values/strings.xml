@@ -1527,8 +1527,8 @@
     <string name="set_searchMorph_info">When you tap it, the search bar widens into the drawer\'s search field, then shrinks back when you close</string>
     <string name="set_pressFloat">Fluid long press</string>
     <string name="set_pressFloat_info">On long press the icon rises and floats, and home with the wallpaper sinks back with a bounce</string>
-    <string name="set_appZoom">Zoom when apps open and close</string>
-    <string name="set_appZoom_info">Home and the wallpaper sink back when an app opens, then return with a small bounce</string>
+    <string name="set_appZoom">Depth when apps open and close</string>
+    <string name="set_appZoom_info">When an app opens, home blurs, dims a little and sinks back in layers, then returns as it was when the app closes</string>
     <string name="set_dropSettle_info">When you drop an icon or widget it settles with a slight bounce</string>
     <string name="set_smoothHz">Maximum smoothness</string>
     <string name="set_smoothHz_info">Asks for the screen\'s highest refresh rate (120 Hz) while animating. Uses a little more battery</string>
