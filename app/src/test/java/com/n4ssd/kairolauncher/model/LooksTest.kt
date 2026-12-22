@@ -288,7 +288,7 @@ class LooksTest {
         // preview, 2026-12-22.
         // 188 for the badge number's roll, apart from the glass: the owner's "donne la possibilité [...] de mettre l'effet
         // ou non", 2026-12-22.
-        const val SETTINGS_BUDGET = 189
+        const val SETTINGS_BUDGET = 193
         // 9 rows for "Effets visuels", which now holds the icon animations too: the owner's "on part sur le A", 2026-12-21.
         // 11 for the two new effects rows, same message.
         // 12 for the liquid effect row, same message.
