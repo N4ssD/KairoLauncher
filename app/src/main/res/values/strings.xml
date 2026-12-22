@@ -1486,6 +1486,9 @@
     <string name="bubble_tint_auto">Auto</string>
     <string name="pin_on">Preview pinned: tap to let it scroll</string>
     <string name="pin_off">Preview scrolls: tap to pin it</string>
+    <string name="tile_info">Info</string>
+    <string name="tile_uninstall">Uninstall</string>
+    <string name="tile_disable">Disable</string>
     <string name="menu_more">More</string>
     <string name="menu_pin_favourite">Pin to the top of the drawer</string>
     <string name="menu_unpin_favourite">Remove from drawer favourites</string>

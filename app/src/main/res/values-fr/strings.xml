@@ -1466,6 +1466,9 @@
     <string name="bubble_tint_auto">Auto</string>
     <string name="pin_on">Aperçu épinglé : touche pour le laisser défiler</string>
     <string name="pin_off">Aperçu qui défile : touche pour l\'épingler</string>
+    <string name="tile_info">Infos</string>
+    <string name="tile_uninstall">Désinst.</string>
+    <string name="tile_disable">Désact.</string>
     <string name="menu_more">Plus</string>
     <string name="menu_pin_favourite">Épingler en haut du tiroir</string>
     <string name="menu_unpin_favourite">Retirer des favoris du tiroir</string>

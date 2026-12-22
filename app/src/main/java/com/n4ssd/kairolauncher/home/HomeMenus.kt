@@ -274,7 +274,7 @@ class HomeMenus(private val a: MainActivity) {
                 addView(r)
             }
             if (rows.isNotEmpty() && tiles.isNotEmpty()) addView(hairline())
-            // The same shape as an app's menu: what it is on top, then round buttons.
+            // What it is on top, then round buttons.
             if (head != null) {
                 addView(head, 0)
                 addView(hairline(), 1)
@@ -285,8 +285,8 @@ class HomeMenus(private val a: MainActivity) {
     }
 
     /**
-     * The one long-press menu of an app, on home, in the dock, in the drawer or in a folder: its name, its shortcuts
-     * ([rows]), and four round buttons: Edit, Remove (Add, in the drawer), Info and More. Edit unfolds the editor in
+     * The one long-press menu of an app, on home, in the dock, in the drawer or in a folder: its shortcuts ([rows]),
+     * then round buttons in one row: Edit, Remove (Add, in the drawer), Info, Uninstall and More. Edit unfolds the editor in
      * place, More unfolds the rest. What doesn't apply where the app is simply isn't there.
      */
     private fun appMenu(
@@ -312,7 +312,7 @@ class HomeMenus(private val a: MainActivity) {
             payload is App && !locked -> buttons += Triple("add", a.getString(R.string.menu_add)) { a.addToHome(app) }
             locked && homeBound -> buttons += Triple("unlock", a.getString(R.string.unlock)) { a.layoutLock.ask() }
         }
-        buttons += Triple("info", a.getString(R.string.app_info)) {
+        buttons += Triple("info", a.getString(R.string.tile_info)) {
             runCatching { a.launcherApps.startAppDetailsActivity(app.info.componentName, app.info.user, null, null) }
         }
         // More: what is left, as rows; the store at the bottom.
@@ -343,7 +343,7 @@ class HomeMenus(private val a: MainActivity) {
             }
         val store = if (shown("store")) storePage(app) else null
         // Always in the row, never behind More or a setting: what the menu holds that matters most when it's missing.
-        buttons += Triple("delete", a.getString(if (a.removable(app)) R.string.uninstall else R.string.disable_app)) {
+        buttons += Triple("delete", a.getString(if (a.removable(app)) R.string.tile_uninstall else R.string.tile_disable)) {
             a.uninstall(app)
         }
         if (more.isNotEmpty() || store != null) buttons += Triple("more", a.getString(R.string.menu_more), toggleMore)
@@ -355,14 +355,12 @@ class HomeMenus(private val a: MainActivity) {
                 }
             }
         val grow = showMenu(at, anchorView = (anchor as? IconView)?.image ?: anchor) {
-            addView(appHeader(app))
-            addView(hairline())
             rows.forEachIndexed { i, r ->
                 if (i > 0 && a.looks.str("popupStyle") == "separate") addView(hairline())
                 addView(r)
             }
             if (rows.isNotEmpty()) addView(hairline())
-            addTiles(buttons, 4)
+            addTiles(buttons, 5)
             editorBox = inlineEditor(payload, app).also { addView(it) }
             moreBox =
                 LinearLayout(a).apply {
@@ -392,7 +390,7 @@ class HomeMenus(private val a: MainActivity) {
         growMenu = grow
     }
 
-    /** A home folder's menu: its icon and name, then Edit, Remove and More (its own actions), as an app's. */
+    /** A home folder's menu: Edit, Remove and More (its own actions) as round buttons, as an app's. */
     private fun folderMenu(anchor: View, item: Item, rows: List<View>) {
         val buttons = ArrayList<Triple<String, String, () -> Unit>>()
         val toggleEdit: () -> Unit = { toggleEditor() }
@@ -412,26 +410,7 @@ class HomeMenus(private val a: MainActivity) {
             }
         growMenu =
             showMenu(at, anchorView = (anchor as? IconView)?.image ?: anchor) {
-                addView(
-                    LinearLayout(a).apply {
-                        gravity = Gravity.CENTER_VERTICAL
-                        val h = (16 * a.dp).toInt()
-                        setPadding(h, (6 * a.dp).toInt(), h, (6 * a.dp).toInt())
-                        addView(
-                            ImageView(a).apply { setImageDrawable(a.folderIcon(item.children, item.label)) },
-                            LinearLayout.LayoutParams((40 * a.dp).toInt(), (40 * a.dp).toInt()).apply { marginEnd = (12 * a.dp).toInt() },
-                        )
-                        addView(
-                            a.text(item.label.ifEmpty { a.getString(R.string.folder) }, 16f, a.m3.onSurface, medium = true).apply {
-                                maxLines = 1
-                                ellipsize = android.text.TextUtils.TruncateAt.END
-                            },
-                            LinearLayout.LayoutParams(0, -2, 1f),
-                        )
-                    },
-                )
-                addView(hairline())
-                addTiles(buttons, 4)
+                addTiles(buttons, 5)
                 editorBox = inlineEditor(item, null).also { addView(it) }
                 moreBox =
                     LinearLayout(a).apply {
@@ -597,14 +576,15 @@ class HomeMenus(private val a: MainActivity) {
             }
         content.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED)
         val maxH = maxOf((120 * a.dp).toInt(), a.root.height - a.insets.top - a.insets.bottom - 2 * margin)
-        val h = minOf(content.measuredHeight, maxH)
+        val full = minOf(content.measuredHeight, maxH)
         val x = menuX(anchor.left, anchor.right, w, a.root.width, margin)
-        // As Launcher3: above the anchor if there's room, else below.
-        val above = anchor.top - h - margin
-        val y =
-            if (above >= a.insets.top) above
-            else minOf(anchor.bottom + margin, maxOf(a.insets.top, a.root.height - a.insets.bottom - h))
-        val up = y > above
+        // Never over its icon: above it when the menu fits there (as Launcher3), else below, else on the side with more
+        // room, shortened so it scrolls. [up]: the menu is below, its arrow pointing up.
+        val roomAbove = anchor.top - margin - a.insets.top
+        val roomBelow = a.root.height - a.insets.bottom - margin - (anchor.bottom + margin)
+        val up = full > roomAbove && roomBelow > roomAbove
+        val h = minOf(full, maxOf(if (up) roomBelow else roomAbove, (96 * a.dp).toInt()))
+        val y = if (up) anchor.bottom + margin else anchor.top - margin - h
         // As Nova: an arrow joins the menu to its anchor, in the menu's own glass (or housing) with its hairline edge.
         // Its base overlaps the panel by the edge's width, covering the edge there so the two read as one shape.
         // ponytail: on Samsung's blur the arrow is the glass tint without the blur behind it; close, not identical.
@@ -772,9 +752,9 @@ class HomeMenus(private val a: MainActivity) {
             val from = lp.height
             val topLimit = a.insets.top
             val bottomLimit = a.root.height - a.insets.bottom - margin
-            val to = minOf(wanted, maxOf(120, bottomLimit - topLimit))
-            // Anchored to the icon on one side; when that side runs out of screen the card slides along instead of
-            // scrolling, so the editor's Reset and Save stay in view (the arrow hides once it no longer meets the icon).
+            // Anchored to the icon on one side and never growing over it: past the room that side has, it scrolls.
+            val room = if (up) bottomLimit - y else y + h - topLimit
+            val to = minOf(wanted, maxOf(room, (96 * a.dp).toInt()))
             fun placed(v: Int): Int {
                 val wantedTop = if (up) y else y + h - v
                 return wantedTop.coerceIn(topLimit, maxOf(topLimit, bottomLimit - v))
@@ -959,28 +939,6 @@ class HomeMenus(private val a: MainActivity) {
                 LinearLayout.LayoutParams(0, -2, 1f),
             )
         }
-
-    /** [app]'s icon and name on top of its menu. */
-    private fun appHeader(app: App): View =
-        LinearLayout(a).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            val h = (16 * a.dp).toInt()
-            setPadding(h, (6 * a.dp).toInt(), h, (6 * a.dp).toInt())
-            addView(
-                ImageView(a).apply { setImageDrawable(a.repo.icon(app)) },
-                LinearLayout.LayoutParams((40 * a.dp).toInt(), (40 * a.dp).toInt()).apply {
-                    marginEnd = (12 * a.dp).toInt()
-                },
-            )
-            addView(
-                a.text(a.repo.label(app), 16f, a.m3.onSurface, medium = true).apply {
-                    maxLines = 1
-                    ellipsize = android.text.TextUtils.TruncateAt.END
-                },
-                LinearLayout.LayoutParams(0, -2, 1f),
-            )
-        }
-
     /** A hairline between menu sections. */
     private fun hairline() =
         View(a).apply {

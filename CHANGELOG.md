@@ -5,6 +5,14 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.29.0
+- Menu d'appui long plus compact et qui ne cache plus l'icône. Il n'a plus d'en-tête (le nom reste sous l'icône) et ses
+  actions (Modifier, Retirer, Infos, Désinst., Plus) tiennent sur une seule ligne : environ un tiers de la hauteur de
+  l'écran au lieu de plus de la moitié.
+- Placement : au-dessus de l'icône quand il y tient, sinon en dessous, sinon du côté qui a le plus de place, raccourci
+  et défilant. Il ne passe jamais sur l'icône, y compris quand l'éditeur ou « Plus » se déplie (il défile alors au lieu
+  de glisser sur l'icône). Même règle pour le menu d'un dossier.
+
 ## 1.28.1
 - Indicateur de page liquide : un long trait blanc allait du bord gauche de l'écran jusqu'à la goutte pendant le
   glissement. Le tracé commençait dans le coin de l'écran au lieu de commencer à la goutte.
