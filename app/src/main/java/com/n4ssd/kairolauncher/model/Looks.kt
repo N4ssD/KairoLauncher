@@ -984,6 +984,15 @@ val LOOKS =
         onOff(LOOK, "barFade", R.string.set_barFade, true, R.string.set_barFade_info),
         percent(LOOK, "barFadeAlpha", R.string.set_barFadeAlpha, "90"),
         onOff(LOOK, "homeGroups", R.string.set_homeGroups, true, R.string.set_homeGroups_info),
+        // Leaving settings for home to see an effect, and opening them again, lands on the page and spot left.
+        onOff(
+            LOOK,
+            "resumeSettings",
+            R.string.set_resumeSettings,
+            true,
+            R.string.set_resumeSettings_info,
+            reload = Reload.LIVE,
+        ),
         // A page title cut short unfolds when tapped, the badge beside it gliding out of the way.
         onOff(LOOK, "titleExpand", R.string.set_titleExpand, true, R.string.set_titleExpand_info),
         Choice(
@@ -1289,7 +1298,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                         "dragZoom", "wiggle",
                         "iconAnim", "iconAnimTarget", "iconAnimPower", "touchAnim",
                     ),
-                R.string.sec_bar to listOf("barFade", "barFadeAlpha", "homeGroups", "titleExpand", "titleExpandSpeed"),
+                R.string.sec_bar to listOf("barFade", "barFadeAlpha", "homeGroups", "titleExpand", "titleExpandSpeed", "resumeSettings"),
                 R.string.sec_popups to
                     listOf("popupShortcuts", "popupNotifications", "popupNotifMax", "popupStyle", "popupItems", "undoBar"),
             ),

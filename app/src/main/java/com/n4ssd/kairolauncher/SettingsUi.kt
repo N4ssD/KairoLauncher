@@ -176,6 +176,14 @@ private fun depth(page: String) =
 /** Where each settings page was scrolled when it was left for a deeper one, so back returns to the same spot. */
 private val leftAt = mutableMapOf<String, Int>()
 
+/** Where settings were when the user left them for home (see [SettingsActivity.onStop]), to open them there again. */
+private class SettingsSpot(val page: String, val scroll: Int, val leftAt: Map<String, Int>, val at: Long)
+
+private var spot: SettingsSpot? = null
+
+/** An hour on, what was left is no longer what the user is coming back to. */
+private const val SPOT_LIFETIME_MS = 60 * 60 * 1000L
+
 /**
  * Opens settings at [page] ("" for settings home), scrolled to the setting [focus] when given, and on the backup
  * [opened] from another app (named so) when given.
@@ -187,13 +195,18 @@ fun MainActivity.showSettings(
     openedFile: String? = null,
 ) {
     // Its own task, as in Nova and Lawnchair: in home's task the Home gesture animated home away with it (#100).
-    // Cleared each time so it opens on [page], not where it was left.
+    // Cleared each time so it opens on [page], not where it was left; but a plain open ("" with nothing to focus) goes
+    // back to the page and spot left for home, when Reopen settings where I left off is on.
+    val left = spot?.takeIf { System.currentTimeMillis() - it.at < SPOT_LIFETIME_MS }
+    val resume = looks.on("resumeSettings") && left != null && page.isEmpty() && focus == null && opened == null
+    if (!resume) spot = null
     startActivity(
         Intent(this, SettingsActivity::class.java)
             .putExtra("page", page)
             .putExtra("focus", focus)
             .putExtra("opened", opened)
             .putExtra("openedFile", openedFile)
+            .putExtra("resume", resume)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
     )
 }
@@ -227,6 +240,9 @@ class SettingsActivity : KairoActivity() {
             return
         }
         if (state == null) leftAt.clear()
+        val back = if (state == null && intent.getBooleanExtra("resume", false)) spot else null
+        spot = null
+        back?.let { leftAt.putAll(it.leftAt) }
         store = h.store
         looks = h.looks
         applyOrientation()
@@ -261,9 +277,9 @@ class SettingsActivity : KairoActivity() {
                     View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
                     View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
         showPage(
-            state?.getString("page") ?: intent.getStringExtra("page").orEmpty(),
-            state?.getInt("scroll") ?: 0,
-            restoring = state != null,
+            state?.getString("page") ?: back?.page ?: intent.getStringExtra("page").orEmpty(),
+            state?.getInt("scroll") ?: back?.scroll ?: 0,
+            restoring = state != null || back != null,
             focus = if (state == null) intent.getStringExtra("focus") else null,
         )
         val openedName = if (state == null) intent.getStringExtra("opened") else state.getString("openedName")
@@ -343,8 +359,12 @@ class SettingsActivity : KairoActivity() {
         // Settings is excluded from Recents: when the user leaves via Home/Recents instead of opening a picker or
         // system sub-screen, finish it so its ViewRootImpl and view tree aren't retained alongside MainActivity.
         // Keep Settings alive if a dialog/sheet (ColorEditor, GroupEditor, StyleLink) is open so brief switches
-        // (e.g. copying a hex color or style link) don't discard unsaved edits.
-        if (userLeft && !leavingForChild && !isChangingConfigurations && dialogs.isEmpty()) finish()
+        // (e.g. copying a hex color or style link) don't discard unsaved edits. Where it was is kept for the next
+        // opening.
+        if (userLeft && !leavingForChild && !isChangingConfigurations && dialogs.isEmpty()) {
+            page?.let { spot = SettingsSpot(it, scroll?.scrollY ?: 0, leftAt.toMap(), System.currentTimeMillis()) }
+            finish()
+        }
     }
 
     override fun onSaveInstanceState(out: android.os.Bundle) {

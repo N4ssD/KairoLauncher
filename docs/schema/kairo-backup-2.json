@@ -335,7 +335,8 @@
             "barFadeAlpha",
             "homeGroups",
             "titleExpand",
-            "titleExpandSpeed"
+            "titleExpandSpeed",
+            "resumeSettings"
           ],
           "title": "Settings bar"
         }
@@ -6449,6 +6450,26 @@
           ],
           "description": "Look & feel. Values: on (On), off (Off).",
           "title": "Settings by theme"
+        },
+        "resumeSettings": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Look & feel. Values: on (On), off (Off).",
+          "title": "Reopen settings where I left off"
         },
         "titleExpand": {
           "default": "on",

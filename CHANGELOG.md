@@ -5,6 +5,13 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.28.0
+- Les réglages se rouvrent là où on s'est arrêté. En quittant les réglages pour aller voir l'effet sur l'accueil
+  (bouton Accueil ou autre appli), puis en les rouvrant, on retombe sur la même page, au même endroit de défilement, et
+  le retour en arrière ramène aux bons endroits. Valable une heure ; une ouverture ciblée (par exemple depuis une
+  option) va toujours à sa page. Réglage « Rouvrir les réglages là où je me suis arrêté » (Apparence & style › Barre
+  des réglages), activé par défaut.
+
 ## 1.27.1
 - Icône de l'application : le K était trop gros et décalé vers la droite. Il est réduit (54 % au lieu de 78 %) et
   centré dans la zone visible, pour l'icône colorée comme pour l'icône monochrome.
