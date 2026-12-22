@@ -5,6 +5,10 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.29.6
+- Bouton d'épingle de l'aperçu des feuilles : il était coupé sur le bord droit (rogné par la marge intérieure de la
+  zone d'aperçu). Il est maintenant entier, à 8 dp du coin, dans toutes les feuilles qui ont un aperçu.
+
 ## 1.29.5
 - Feuilles du bas (Icônes & libellés, etc.) : moins de place perdue. Une feuille dont le contenu est coupé et qui
   laisse une bande vide au-dessus d'elle prend cette bande ; le bouton d'épingle de l'aperçu passe dans son coin au

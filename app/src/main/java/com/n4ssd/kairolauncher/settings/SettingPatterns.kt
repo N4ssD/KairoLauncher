@@ -812,14 +812,15 @@ fun SettingsActivity.sheetPreviewStage(
         background = if (onClick != null) pressable(bg, 18 * dp, Color.WHITE) else bg
         val p = (12 * dp).roundToInt()
         setPadding(p, p * 2 / 3, p, p)
+        clipToPadding = false
         addView(content, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
-        // The pin sits in the corner, over the stage's own padding: a row of its own above the preview took a third of
-        // a sheet's room that the choices below it could have used. Previews are centred cards, so the corner is free.
+        // The pin sits in the corner, inside the stage and clear of its edges (it was cut off by the stage's padding
+        // clip when it overlapped it). Previews are centred cards, so the corner is free.
         addView(
             stagePinButton(),
             FrameLayout.LayoutParams((28 * dp).roundToInt(), (28 * dp).roundToInt(), Gravity.TOP or Gravity.END).apply {
-                topMargin = (-p * 2 / 3 + 6 * dp).roundToInt()
-                marginEnd = (-p + 6 * dp).roundToInt()
+                topMargin = (8 * dp - p * 2 / 3).roundToInt()
+                marginEnd = (8 * dp - p).roundToInt()
             },
         )
         if (onClick != null) setOnClickListener { onClick() }
