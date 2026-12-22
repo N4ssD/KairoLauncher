@@ -55,7 +55,12 @@ class HomeMotion(private val a: MainActivity) {
         val z = ((1f - scale) * 4f).coerceIn(0f, 1f)
         if (kotlin.math.abs(z - lastZoom) < 0.01f && z != 0f) return
         lastZoom = z
-        runCatching { WallpaperManager.getInstance(a).setWallpaperZoomOut(a.window.decorView.windowToken, z) }
+        // Not in the public SDK stubs: reached by name, and a phone without it keeps the wallpaper still.
+        runCatching {
+            WallpaperManager::class.java
+                .getMethod("setWallpaperZoomOut", android.os.IBinder::class.java, Float::class.javaPrimitiveType)
+                .invoke(WallpaperManager.getInstance(a), a.window.decorView.windowToken, z)
+        }
     }
 
     private fun wanted() =
