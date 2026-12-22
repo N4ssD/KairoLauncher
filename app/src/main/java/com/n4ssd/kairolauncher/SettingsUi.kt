@@ -574,8 +574,15 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
                 }
             }
             .apply { addView(list, android.widget.FrameLayout.LayoutParams(-1, -2)) }
+    // Told of each scroll through an override: the pinned preview owns the view's scroll listener.
+    var onScrolled: (Int) -> Unit = {}
     val scrollView =
-        ScrollView(this).apply {
+        object : ScrollView(this) {
+            override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
+                super.onScrollChanged(l, t, oldl, oldt)
+                onScrolled(t)
+            }
+        }.apply {
             isVerticalScrollBarEnabled = false
             addView(container, android.widget.FrameLayout.LayoutParams(-1, -2, Gravity.CENTER_HORIZONTAL))
             // A page's live preview (the badges') has the pin button too: it stays under the bar, or scrolls with the page.
@@ -660,7 +667,7 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
     // "Settings" stays at the left; the screen badge sits on the same line, in the middle of the bar.
     val header =
         android.widget.FrameLayout(this).apply {
-            minimumHeight = (64 * dp).toInt() // not a fixed height: a large font scale would cut the title off
+            // A minimum, not a fixed height (see place): a large font scale would cut the title off.
             val left =
                 LinearLayout(context).apply {
                     gravity = Gravity.CENTER_VERTICAL
@@ -792,9 +799,6 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
                 // At the top there is nothing to veil, and the veil would hide the page's halo: it comes in as the
                 // page scrolls under the bar.
                 header.background.alpha = 0
-                scrollView.setOnScrollChangeListener { _, _, y, _, _ ->
-                    header.background?.alpha = (255 * (y / (48 * dp)).coerceIn(0f, 1f)).toInt()
-                }
                 scrollView.clipToPadding = false
                 header.addOnLayoutChangeListener { _, _, t, _, b, _, _, _, _ ->
                     if (scrollView.paddingTop != b - t) scrollView.setPadding(0, b - t, 0, scrollView.paddingBottom)
@@ -809,7 +813,10 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
                 addView(footer, android.widget.FrameLayout.LayoutParams(-1, (36 * dp).toInt(), Gravity.BOTTOM))
             }
     fun place(top: Int, bottom: Int) {
-        panel.setPadding(0, top, 0, if (fade) 0 else bottom)
+        // With the veil, the bar itself runs up under the status bar, so the dark reaches the top of the screen.
+        panel.setPadding(0, if (fade) 0 else top, 0, if (fade) 0 else bottom)
+        header.setPadding(0, if (fade) top else 0, 0, 0)
+        header.minimumHeight = (64 * dp).toInt() + if (fade) top else 0
         if (fade) {
             scrollView.setPadding(0, scrollView.paddingTop, 0, bottom)
             footer.layoutParams = footer.layoutParams.apply { height = bottom + (36 * dp).toInt() }
@@ -821,7 +828,16 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
         ins
     }
     window.navigationBarColor = if (fade) android.graphics.Color.TRANSPARENT else m3.surface
-    panel.background = pageGlow()
+    // Below Android 11 the page does not run under the status bar: it keeps the surface colour.
+    window.statusBarColor =
+        if (fade && android.os.Build.VERSION.SDK_INT >= 30) android.graphics.Color.TRANSPARENT else m3.surface
+    val glow = pageGlow()
+    panel.background = glow
+    // The halo belongs to the top of the page and scrolls away with it.
+    onScrolled = { y ->
+        glow.shift = y.toFloat()
+        if (fade) header.background?.alpha = (255 * (y / (48 * dp)).coerceIn(0f, 1f)).toInt()
+    }
     panel.isClickable = true
     panel.tag = back
     // Drop any previous pages still fading out so rapid navigation never leaks view trees in pages.
@@ -1147,7 +1163,7 @@ fun SettingsActivity.panel(list: LinearLayout, title: String?, rows: List<View>)
 }
 
 /** The settings page's ground: the surface, with a visible halo of the accent in its top right corner. */
-private fun SettingsActivity.pageGlow(): Drawable {
+private fun SettingsActivity.pageGlow(): PageGlow {
     // On a dark surface the accent is deepened into a coloured light: pale accents would only grey it.
     val halo =
         if (onColor(m3.surface) != android.graphics.Color.WHITE) blend(m3.surface, m3.primary, 0.35f)
@@ -1157,12 +1173,50 @@ private fun SettingsActivity.pageGlow(): Drawable {
             hsv[2] = 0.42f
             android.graphics.Color.HSVToColor(hsv)
         }
-    return GradientDrawable().apply {
-        gradientType = GradientDrawable.RADIAL_GRADIENT
-        setGradientCenter(0.9f, 0.08f)
-        gradientRadius = 460 * dp
-        colors = intArrayOf(halo, blend(halo, m3.surface, 0.55f), m3.surface)
+    return PageGlow(intArrayOf(halo, blend(halo, m3.surface, 0.55f), m3.surface), 460 * dp)
+}
+
+/** A radial halo centred near the top right corner, moved up by [shift] as the page scrolls. */
+private class PageGlow(private val colors: IntArray, private val radius: Float) : Drawable() {
+    var shift = 0f
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidateSelf()
+        }
+    private val paint = android.graphics.Paint(android.graphics.Paint.DITHER_FLAG)
+    private val move = android.graphics.Matrix()
+    private var shader: android.graphics.RadialGradient? = null
+
+    override fun onBoundsChange(bounds: android.graphics.Rect) {
+        shader =
+            android.graphics.RadialGradient(
+                bounds.width() * 0.9f,
+                bounds.height() * 0.08f,
+                radius,
+                colors,
+                null,
+                android.graphics.Shader.TileMode.CLAMP,
+            )
+        paint.shader = shader
     }
+
+    override fun draw(canvas: android.graphics.Canvas) {
+        move.setTranslate(0f, -shift)
+        shader?.setLocalMatrix(move)
+        canvas.drawRect(bounds, paint)
+    }
+
+    override fun setAlpha(alpha: Int) {
+        paint.alpha = alpha
+    }
+
+    override fun setColorFilter(filter: android.graphics.ColorFilter?) {
+        paint.colorFilter = filter
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity() = android.graphics.PixelFormat.OPAQUE
 }
 
 /** The ink of a legend: the accent, lightened toward the text so it reads on every theme. */
