@@ -5,6 +5,11 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.29.2
+- Transition entre pages des réglages refaite sur le modèle « page transition » de motion-ui : la page du dessus reste
+  opaque et glisse sur une seule courbe douce, celle du dessous recule à peine, sans fondu. Plus de titres superposés
+  ni de secousse ; en enchaînant les appuis, la page repart d'où elle est au lieu de sauter.
+
 ## 1.29.1
 - Retour en arrière dans les réglages : la page qui part restait presque immobile puis disparaissait d'un coup en fin
   de mouvement, ce qui faisait une secousse, surtout en enchaînant les pages. Elle part maintenant en douceur, du début

@@ -816,6 +816,8 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
             pages.removeViewAt(i)
         }
     }
+    pageMotion?.cancel()
+    pageMotion = null
     old?.animate()?.cancel()
     // Back: the parent page goes under the current one, which slides away to uncover it.
     pages.addView(panel, if (old == null) 0 else pages.indexOfChild(old) + if (backward) 0 else 1)
@@ -846,45 +848,74 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
         )
     // Pages slide; Android's "Remove animations" turns this off along with the system's own transitions.
     // From the end side, mirrored in a right-to-left language.
-    val shift = 32 * dp * if (resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) -1 else 1
+    val side = if (resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) -1f else 1f
     when {
         // The first page comes with the screen, in the system's own animation.
         old == null -> {}
         // A setting changed, or the page is refreshed: at once.
         restoring || samePage -> pages.removeView(old)
-        // Back: the page slides away to the end while the parent, a little to the side, settles into place under it.
-        // The page leaves on an ease in and out: a curve that only sped up at the end left it standing, then gone in
-        // two frames, which read as a jolt (worse when tapping through pages quickly).
-        backward -> {
-            val out = android.view.animation.PathInterpolator(0.4f, 0f, 0.2f, 1f)
-            val settle = android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f)
-            panel.translationX = -shift * 0.6f
-            panel.alpha = 0.6f
-            panel.animate().translationX(0f).alpha(1f).setDuration(280).setInterpolator(settle).start()
-            old.animate()
-                .alpha(0f)
-                .translationX(shift * 3)
-                .setDuration(240)
-                .setInterpolator(out)
-                .withEndAction { pages.removeView(old) }
-                .start()
-        }
-        // Forward: the new page comes in from the end and settles; the one it covers drifts back, fading, instead of
-        // standing still under it (that stillness read as a jerk).
-        else -> {
-            val settle = android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f)
-            panel.alpha = 0f
-            panel.translationX = shift * 3
-            panel.animate().alpha(1f).translationX(0f).setDuration(280).setInterpolator(settle).start()
-            old.animate()
-                .alpha(0.4f)
-                .translationX(-shift * 0.6f)
-                .setDuration(280)
-                .setInterpolator(settle)
-                .withEndAction { pages.removeView(old) }
-                .start()
-        }
+        // The page on top stays opaque and slides on one curve; the one under it only drifts a little, never faded:
+        // two see-through pages at once showed both titles on top of each other and read as a shake.
+        else -> slidePages(pages, top = if (backward) old else panel, under = if (backward) panel else old, forward = !backward, dp = dp, side = side)
     }
+}
+
+/** Page motion, from the open-source motion-ui "page transition" push: drawer ease for the way in, a calmer one out. */
+private var pageMotion: android.animation.ValueAnimator? = null
+
+private fun slidePages(pages: android.view.ViewGroup, top: View, under: View, forward: Boolean, dp: Float, side: Float) {
+    val drawer = android.view.animation.PathInterpolator(0.32f, 0.72f, 0f, 1f)
+    val leave = android.view.animation.PathInterpolator(0.3f, 0f, 0.6f, 1f)
+    val travel = 56 * dp * side
+    val drift = -24 * dp * side
+    // From where they are now: a page caught mid-slide by a quick second tap carries on from there, without a jump.
+    val topX = top.translationX
+    val topA = top.alpha
+    val underX = under.translationX
+    if (forward) {
+        top.translationX = travel
+        top.alpha = 0f
+    } else under.translationX = drift
+    val gone = if (forward) under else top
+    val anim = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+        duration = if (forward) 340 else 280
+        interpolator = android.view.animation.LinearInterpolator()
+        addUpdateListener {
+            val t = it.animatedFraction
+            if (forward) {
+                val e = drawer.getInterpolation(t)
+                top.translationX = travel * (1 - e)
+                top.alpha = minOf(1f, t / 0.3f)
+                under.translationX = underX + (drift - underX) * e
+            } else {
+                val e = leave.getInterpolation(t)
+                top.translationX = topX + (travel - topX) * e
+                top.alpha = topA * (1f - ((t - 0.4f) / 0.6f).coerceIn(0f, 1f))
+                under.translationX = drift * (1 - drawer.getInterpolation(t))
+            }
+        }
+        addListener(
+            object : android.animation.AnimatorListenerAdapter() {
+                var cancelled = false
+
+                override fun onAnimationCancel(a: android.animation.Animator) {
+                    cancelled = true
+                }
+
+                override fun onAnimationEnd(a: android.animation.Animator) {
+                    if (cancelled) return
+                    under.translationX = 0f
+                    top.translationX = 0f
+                    top.alpha = 1f
+                    pages.removeView(gone)
+                    // The page that stays is the one on top (forward) or the one that was under (back).
+                    (if (forward) top else under).alpha = 1f
+                }
+            },
+        )
+    }
+    pageMotion = anim
+    anim.start()
 }
 
 /** Builds the settings home into [page]; returns the search: given a query, its matches replace the page. */
