@@ -5,6 +5,12 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.33.2
+- Secret du logo : les icônes du dock tombent une par une (plus en un seul bloc). Elles ne disparaissent plus en bas
+  de l'écran : elles s'arrêtent au-dessus de la barre de navigation, et les bords estompés du tiroir sont coupés le
+  temps du secret. Dans les réglages, le texte et les cartes restent en place et lisibles : seules les icônes tombent.
+  Les séparateurs et espaces vides ne bloquent plus la chute.
+
 ## 1.33.1
 - Secret du logo : ce sont maintenant les vraies icônes, tuiles, dossiers et widgets qui tombent (plus des images
   figées : plus d'icônes vides ni de dossiers sombres). Le texte ne tombe plus : il disparaît le temps du secret. Ce qui

@@ -13,6 +13,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.TextView
+import com.n4ssd.kairolauncher.icons.IconImage
 import java.util.IdentityHashMap
 import kotlin.math.abs
 import kotlin.math.max
@@ -85,12 +86,12 @@ object SecretMode : SensorEventListener {
 }
 
 /**
- * One screen's share of the secret. Whatever small picture is on show (an icon, a tile, a widget, a folder) comes loose
- * and falls: the real view itself is moved, so it keeps drawing exactly as it does, only boxes that stack, bounce
- * softly off the edges of their page and each other, and squash a little on impact. Text never falls: it disappears
- * while the secret lasts. A thing falls inside its own page, so when a page is swiped away what fell stays with it.
- * The screen keeps working (touches go where the things now are), and what appears later is picked up by the next
- * look. Everything is put back when the secret ends.
+ * One screen's share of the secret. Icons, small tiles and widgets come loose one by one and fall: the real view itself
+ * is moved, so it keeps drawing exactly as it does, only boxes that stack, bounce softly off the edges of their page and
+ * each other, and squash a little on impact. Text never falls: on home and in the drawer it disappears while the secret
+ * lasts, in settings it stays where it is so the menu can still be read. A thing falls inside its own page, so when a
+ * page is swiped away what fell stays with it. The screen keeps working (touches go where the things now are), and what
+ * appears later is picked up by the next look. Everything is put back when the secret ends.
  */
 class SecretLayer(private val a: Activity) {
     private class Piece(val view: View, val room: View, val w: Float, val h: Float, val bx: Float, val by: Float) {
@@ -109,13 +110,17 @@ class SecretLayer(private val a: Activity) {
         val was = floatArrayOf(view.translationX, view.translationY, view.rotation, view.scaleX, view.scaleY)
     }
 
+    /** How a container cut off its children before the secret freed them. */
+    private class Clip(val children: Boolean, val padding: Boolean, val outline: Boolean, val fadeV: Boolean, val fadeH: Boolean)
+
+    private val menu = a is SettingsActivity
     private val decor = a.window.decorView as ViewGroup
     private val d = a.resources.displayMetrics.density
     private val pieces = ArrayList<Piece>()
     private val taken = IdentityHashMap<View, Piece>()
     private val bared = IdentityHashMap<View, Drawable>()
     private val hidden = IdentityHashMap<View, Float>()
-    private val unclipped = IdentityHashMap<ViewGroup, Boolean>()
+    private val unclipped = IdentityHashMap<ViewGroup, Clip>()
     private val worlds = IdentityHashMap<View, FloatArray>()
     private val here = IntArray(2)
     private val there = IntArray(2)
@@ -162,21 +167,46 @@ class SecretLayer(private val a: Activity) {
         return decor.findViewById(android.R.id.content) ?: decor
     }
 
-    /** Small and without any text: an icon, a tile, a folder, a dot. Widgets count whatever they hold. */
-    private fun isPiece(v: View, sw: Float, sh: Float): Boolean {
+    /**
+     * What falls, one by one: an icon, a widget, a small picture, or a small tile with a background and no text. Never a
+     * container of several things (the dock is its icons, not one block), a bar, or an empty spacer, which would be an
+     * invisible obstacle.
+     */
+    private fun isPiece(v: View): Boolean {
         if (v is AppWidgetHostView) return true
         val w = v.width / d
         val h = v.height / d
-        if (min(w, h) < 2f) return false
-        if (w >= sw * 0.9f && h >= sh * 0.5f) return false
-        if (v !is ViewGroup) return true
-        return h <= 150f && v.childCount > 0 && !hasText(v)
+        if (min(w, h) < 4f) return false
+        if (v is IconImage) return true
+        if (max(w, h) > SMALL) return false
+        if (v is ViewGroup) return v.background != null && v.childCount > 0 && !hasText(v)
+        return v.javaClass != View::class.java || v.background != null
     }
 
     private fun hasText(v: View): Boolean {
         if (v is TextView) return true
         if (v is ViewGroup) for (i in 0 until v.childCount) if (hasText(v.getChildAt(i))) return true
         return false
+    }
+
+    /** Where [v] is laid out, as the dp of its centre in [room], leaving out what the secret itself does to it. */
+    private fun place(v: View, room: View): Pair<Float, Float> {
+        var x = v.left + v.width / 2f
+        var y = v.top + v.height / 2f
+        var p = v.parent as? View
+        while (p != null && p !== room) {
+            x += p.left + p.translationX - p.scrollX
+            y += p.top + p.translationY - p.scrollY
+            p = p.parent as? View
+        }
+        if (p == null) {
+            // The fallback room is not above [v] (a window of its own shape): measure on screen instead.
+            v.getLocationOnScreen(here)
+            room.getLocationOnScreen(there)
+            return (here[0] - there[0] + v.width / 2f - v.translationX) / d to
+                (here[1] - there[1] + v.height / 2f - v.translationY) / d
+        }
+        return (x - room.scrollX) / d to (y - room.scrollY) / d
     }
 
     private fun scan() {
@@ -186,12 +216,7 @@ class SecretLayer(private val a: Activity) {
         for (p in pieces.toList()) {
             val v = p.view
             val moved =
-                !v.isAttachedToWindow || run {
-                    v.getLocationOnScreen(here)
-                    p.room.getLocationOnScreen(there)
-                    abs((here[0] - there[0] + v.width / 2f - v.translationX) / d - p.bx) > 6 ||
-                        abs((here[1] - there[1] + v.height / 2f - v.translationY) / d - p.by) > 6
-                }
+                !v.isAttachedToWindow || place(v, p.room).let { (x, y) -> abs(x - p.bx) > 6 || abs(y - p.by) > 6 }
             if (moved) drop(p)
         }
         if (pieces.size < MAX) look(decor, sw, sh)
@@ -202,14 +227,16 @@ class SecretLayer(private val a: Activity) {
         if (v.id == android.R.id.statusBarBackground || v.id == android.R.id.navigationBarBackground) return
         if (v.alpha <= 0.01f) return
         if (v is TextView) {
-            hidden[v] = v.alpha
-            v.alpha = 0f
+            if (!menu) {
+                hidden[v] = v.alpha
+                v.alpha = 0f
+            }
             return
         }
-        if (isPiece(v, sw, sh)) return take(v, sw, sh)
+        if (isPiece(v)) return take(v, sw, sh)
         if (v !is ViewGroup) return
         val bg = v.background
-        if (bg != null && !(v.width / d >= sw * 0.9f && v.height / d >= sh * 0.5f) && !bared.containsKey(v)) {
+        if (!menu && bg != null && !(v.width / d >= sw * 0.9f && v.height / d >= sh * 0.5f) && !bared.containsKey(v)) {
             bared[v] = bg
             v.background = null
         }
@@ -218,23 +245,21 @@ class SecretLayer(private val a: Activity) {
 
     private fun take(v: View, sw: Float, sh: Float) {
         val room = roomOf(v, sw, sh)
-        v.getLocationOnScreen(here)
-        room.getLocationOnScreen(there)
-        val p =
-            Piece(
-                v,
-                room,
-                v.width / d,
-                v.height / d,
-                (here[0] - there[0] + v.width / 2f - v.translationX) / d,
-                (here[1] - there[1] + v.height / 2f - v.translationY) / d,
-            )
+        val (x, y) = place(v, room)
+        val p = Piece(v, room, v.width / d, v.height / d, x, y)
         // Free to leave its cell and its page's bounds.
         var up = v.parent as? ViewGroup
         while (up != null) {
             if (!unclipped.containsKey(up)) {
-                unclipped[up] = up.clipChildren
+                unclipped[up] =
+                    Clip(up.clipChildren, up.clipToPadding, up.clipToOutline, up.isVerticalFadingEdgeEnabled, up.isHorizontalFadingEdgeEnabled)
                 up.clipChildren = false
+                up.clipToPadding = false
+                up.clipToOutline = false
+                // A list's faded edges would rub out what falls through them: an invisible bar near the bottom.
+                up.isVerticalFadingEdgeEnabled = false
+                up.isHorizontalFadingEdgeEnabled = false
+                up.invalidate()
             }
             up = up.parent as? ViewGroup
         }
@@ -260,14 +285,20 @@ class SecretLayer(private val a: Activity) {
     @Suppress("DEPRECATION")
     private fun gravity() = SecretMode.gravity((a.getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay.rotation)
 
-    /** The part of each page that is on screen, in the page's own dp: sides are the page's, top and floor the window's. */
+    /**
+     * The part of each page that is on screen, in the page's own dp: sides are the page's, top and floor the window's,
+     * inside the status and navigation bars so nothing lands behind them.
+     */
+    @Suppress("DEPRECATION")
     private fun worldsNow() {
         decor.getLocationOnScreen(here)
+        val top = decor.rootWindowInsets?.systemWindowInsetTop ?: 0
+        val floor = decor.height - (decor.rootWindowInsets?.systemWindowInsetBottom ?: 0)
         worlds.clear()
         for (p in pieces) {
             if (worlds.containsKey(p.room)) continue
             p.room.getLocationOnScreen(there)
-            worlds[p.room] = floatArrayOf(0f, (here[1] - there[1]) / d, p.room.width / d, (here[1] + decor.height - there[1]) / d)
+            worlds[p.room] = floatArrayOf(0f, (here[1] + top - there[1]) / d, p.room.width / d, (here[1] + floor - there[1]) / d)
         }
     }
 
@@ -391,7 +422,14 @@ class SecretLayer(private val a: Activity) {
         hidden.clear()
         bared.forEach { (v, bg) -> v.background = bg }
         bared.clear()
-        unclipped.forEach { (g, c) -> g.clipChildren = c }
+        unclipped.forEach { (g, c) ->
+            g.clipChildren = c.children
+            g.clipToPadding = c.padding
+            g.clipToOutline = c.outline
+            g.isVerticalFadingEdgeEnabled = c.fadeV
+            g.isHorizontalFadingEdgeEnabled = c.fadeH
+            g.invalidate()
+        }
         unclipped.clear()
     }
 
@@ -402,5 +440,6 @@ class SecretLayer(private val a: Activity) {
         private const val EDGE = 0.55f
         private const val HOME = 0.9f
         private const val MAX = 120
+        private const val SMALL = 96f
     }
 }
