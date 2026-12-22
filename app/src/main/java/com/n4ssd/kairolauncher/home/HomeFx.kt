@@ -17,6 +17,7 @@ import android.os.BatteryManager
 import android.view.View
 import android.view.ViewGroup
 import com.n4ssd.kairolauncher.MainActivity
+import com.n4ssd.kairolauncher.icons.snapshot
 import kotlin.math.PI
 import kotlin.math.hypot
 import kotlin.math.min
@@ -160,8 +161,14 @@ fun MainActivity.dust(view: View) {
     // A dragged icon is hidden itself: only its page has to be on screen.
     if (!plays("removeDust") || view.width <= 0 || view.height <= 0) return
     if ((view.parent as? View)?.isShown != true) return
-    val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-    view.draw(Canvas(bitmap))
+    // Icons live on the GPU alone: photographed as a window draws them, then copied to where pixels can be read. A
+    // picture that can't be taken only means no dust.
+    val bitmap =
+        runCatching {
+                val shot = snapshot(view.width, view.height) { view.draw(it) }
+                if (shot.config != Bitmap.Config.HARDWARE) shot else shot.copy(Bitmap.Config.ARGB_8888, false)
+            }
+            .getOrNull() ?: return
     val origin = IntArray(2).also { root.getLocationInWindow(it) }
     val at = IntArray(2).also { view.getLocationInWindow(it) }
     val left = (at[0] - origin[0]).toFloat()
