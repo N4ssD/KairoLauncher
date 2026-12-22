@@ -1003,28 +1003,22 @@ class Drawer(private val a: MainActivity) {
                 val bar =
                     LinearLayout(a).apply {
                         gravity = Gravity.CENTER_VERTICAL
-                        background =
-                            if (barColor != null)
-                                // A bar too faint to see keeps a hairline, as home's.
+                        // One look, as home's search bar: dark glass over the blurred screen, or the colour the user
+                        // chose for the bar (a bar too faint to see keeps a hairline).
+                        if (barColor != null)
+                            background =
                                 a.rounded(
                                     barColor,
-                                    (if (housing) 24 else 28) * a.dp,
+                                    24 * a.dp,
                                     if (barColor ushr 24 < 40) barInk and 0xFFFFFF or 0x33000000 else 0,
                                     a.dp,
                                 )
-                            else if (housing) a.well(24 * a.dp, m3.well, m3.dark)
-                            else if (glass)
-                                a.rounded(
-                                    if (m3.dark) 0x1FFFFFFF else 0x8CFFFFFF.toInt(),
-                                    28 * a.dp,
-                                    if (m3.dark) 0x1AFFFFFF else 0x14000000,
-                                    a.dp / 2,
-                                )
-                            else a.rounded(m3.surfaceHighest, 28 * a.dp)
+                        else a.folderGlass(this, 24 * a.dp, "light", null)
                         setPaddingRelative(pad, 0, (4 * a.dp).toInt(), 0)
                         addView(searchIcon, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = pad })
                         // The bar's full height, so the field TalkBack focuses is a 48 dp target too.
                         addView(search, LinearLayout.LayoutParams(0, -1, 1f))
+                        addView(a.iconButton("mic", a.getString(R.string.action_voice), barInk2) { a.homeMenus.perform("voice") })
                         menuButton = a.iconButton("more", a.getString(R.string.more_options), barInk2) { menu() }
                         addView(menuButton)
                         setOnClickListener { focusSearch() }
@@ -1032,8 +1026,8 @@ class Drawer(private val a: MainActivity) {
                     }
                 searchBar = bar
                 val barParams =
-                    LinearLayout.LayoutParams(-1, ((if (bottomBar) 48 else 56) * a.dp).toInt()).apply {
-                        setMargins(pad, pad / 2, pad, pad / 2)
+                    LinearLayout.LayoutParams(-1, (48 * a.dp).toInt()).apply {
+                        setMargins(pad * 3 / 2, pad / 2, pad * 3 / 2, pad / 2)
                     }
                 if (!bottomBar) addView(bar, barParams)
                 val tabTop = if (bottomBar || bottomControls) pad / 2 else (tabMetrics.topPadDp * a.dp).toInt()

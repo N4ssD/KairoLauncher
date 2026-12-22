@@ -5,6 +5,16 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.14.0
+- Barre de recherche refaite dans l'esprit de One UI 9, avec un seul style : une vitre sombre transparente (floutée
+  par Samsung quand le téléphone le permet) avec un fin liseré, sans ombre ni relief. Elle remplace le gris uni et
+  opaque de la barre du tiroir et l'aspect en relief de celle de l'accueil. Une couleur choisie pour la barre reste
+  appliquée comme avant.
+- Barre du tiroir plus compacte (48 dp, marges plus larges) avec un bouton micro pour la recherche vocale, à côté du
+  menu. Barre de l'accueil plus étroite et centrée (300 dp au plus), pour qu'elle ne s'étire pas sur l'écran
+  intérieur du Fold.
+- L'effet d'agrandissement de la barre passe maintenant d'une vitre à une vitre : même aspect au départ et à l'arrivée.
+
 ## 1.13.1
 - Appui long : l'accueil recule maintenant autour de l'icône appuyée, si bien que le menu reste bien collé à elle (il
   pouvait se décaler d'une dizaine de pixels sur les icônes du bas ou des bords).

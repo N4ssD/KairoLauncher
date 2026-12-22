@@ -53,7 +53,13 @@ fun MainActivity.searchBar(): View {
         // Room under the pill for its shadow.
         setPadding(p, p / 2, p, (10 * dp).toInt())
         clipToPadding = false
-        addView(pill, FrameLayout.LayoutParams(-1, height.toInt()))
+        // Compact, centred: wide screens (the Fold open) don't stretch it across.
+        val wide = (300 * dp).toInt()
+        val room = resources.displayMetrics.widthPixels - 2 * p
+        addView(
+            pill,
+            FrameLayout.LayoutParams(if (room > wide) wide else -1, height.toInt(), Gravity.CENTER_HORIZONTAL),
+        )
     }
 }
 
@@ -88,6 +94,10 @@ fun MainActivity.searchPill(height: Float, palette: Palette = m3): LinearLayout 
         if (translucent) {
             background = rounded(color, radius, if (alpha < 40) 0x33FFFFFF else 0, dp)
             elevation = 0f
+        } else if (system) {
+            // The system colour is dark glass over the blurred screen, as One UI's search bar.
+            folderGlass(this, radius, "light", null)
+            elevation = 0f
         } else {
             housing(this, radius, color)
             elevation = 6 * dp
@@ -115,7 +125,7 @@ fun MainActivity.searchPill(height: Float, palette: Palette = m3): LinearLayout 
         )
         val wellColor =
             when {
-                system -> palette.well
+                system -> (ink and 0xFFFFFF) or 0x24000000
                 translucent -> (ink and 0xFFFFFF) or ((maxOf(alpha / 6, 28)) shl 24)
                 else -> blend(color, Color.BLACK, if (light) 0.07f else 0.3f)
             }
