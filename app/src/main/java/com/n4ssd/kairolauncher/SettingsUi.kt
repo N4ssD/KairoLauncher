@@ -433,7 +433,7 @@ class SettingsActivity : KairoActivity() {
     /** The secret behind the logo (see [SecretFall]): the icons of home fall until a volume key or Back stops them. */
     private var secret: SecretFall? = null
 
-    private fun dropIcons() {
+    fun dropIcons() {
         if (secret != null) return
         val faces =
             home.pageLayout.items
