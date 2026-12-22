@@ -5,6 +5,11 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.32.3
+- Retrait de la synchronisation des réglages au pliage (ajoutée en 1.30.2) : elle est suspectée de faire planter
+  l'appli quand on déplie le téléphone sur le launcher. Les réglages redeviennent comme avant 1.30.2, en attendant une
+  autre façon de les suivre.
+
 ## 1.32.2
 - Rapport de plantage : si Kairo s'arrête, la trace de l'erreur est gardée et affichée au lancement suivant, avec un
   bouton « Copier » pour la transmettre. Sert à retrouver la cause du plantage au dépliage.
