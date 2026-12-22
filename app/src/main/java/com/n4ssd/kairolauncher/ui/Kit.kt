@@ -463,22 +463,33 @@ fun View.readAsSwitch(toggle: Toggle) {
         }
 }
 
-/** M3 switch: 52×32 dp track, thumb that grows when on. The row around it handles taps. */
+/**
+ * M3 switch: 52×32 dp track, thumb that grows when on. The row around it handles taps. With "Liquid controls" the thumb
+ * is a drop that stretches as it travels: its leading edge goes ahead and the rest follows.
+ */
 @SuppressLint("ViewConstructor")
 class Toggle(private val a: KairoActivity, on: Boolean) : View(a) {
     private var pos = if (on) 1f else 0f
+    private var from = pos
+    private var to = pos
+    private var t = 1f
     private var anim: ValueAnimator? = null
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val track = RectF()
+    private val thumb = RectF()
     var checked = on
         set(v) {
             field = v
             anim?.cancel()
+            from = pos
+            to = if (v) 1f else 0f
+            val liquid = a.looks.on("liquidControls")
             anim =
-                ValueAnimator.ofFloat(pos, if (v) 1f else 0f).apply {
-                    duration = 180
+                ValueAnimator.ofFloat(0f, 1f).apply {
+                    duration = if (liquid) 420 else 180
                     addUpdateListener {
-                        pos = it.animatedValue as Float
+                        t = it.animatedValue as Float
+                        pos = from + (to - from) * (if (liquid) liquidEase(t) else t)
                         invalidate()
                     }
                     start()
@@ -509,10 +520,37 @@ class Toggle(private val a: KairoActivity, on: Boolean) : View(a) {
         }
         paint.style = Paint.Style.FILL
         paint.color = blend(p.outline, p.onPrimary, pos)
-        val cx = if (layoutDirection == LAYOUT_DIRECTION_RTL) width - (16 * d + 20 * d * pos) else 16 * d + 20 * d * pos
-        canvas.drawCircle(cx, height / 2f, (8 + 4 * pos) * d, paint)
+        val radius = (8 + 4 * pos) * d
+        // The thumb's two ends, as how far along the track their centres are (0 off, 1 on).
+        val moving = a.looks.on("liquidControls") && t < 1f
+        val tail = if (moving) stretch(from, to, t, leading = false) else pos
+        val head = if (moving) stretch(from, to, t, leading = true) else pos
+        val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
+        fun x(f: Float) = if (rtl) width - (16 * d + 20 * d * f) else 16 * d + 20 * d * f
+        thumb.set(
+            minOf(x(tail), x(head)) - radius,
+            height / 2f - radius,
+            maxOf(x(tail), x(head)) + radius,
+            height / 2f + radius,
+        )
+        canvas.drawRoundRect(thumb, radius, radius, paint)
     }
 }
+
+/** One end of the drop going from [from] to [to] at time [t]: the end that [leading] the way goes ahead, the other follows. */
+private fun stretch(from: Float, to: Float, t: Float, leading: Boolean): Float =
+    from + (to - from) * (if (leading) overshoot((t / 0.85f).coerceIn(0f, 1f)) else easeOut3(((t - 0.15f) / 0.85f).coerceIn(0f, 1f)))
+
+private fun easeOut3(x: Float) = 1 - (1 - x) * (1 - x) * (1 - x)
+
+private fun overshoot(x: Float): Float {
+    val k = 1.2f
+    val y = x - 1
+    return 1 + (k + 1) * y * y * y + k * y * y
+}
+
+/** Plain easing of the colours and the thumb's size while the drop stretches. */
+private fun liquidEase(t: Float) = easeOut3(t)
 
 /** An M3 snackbar with Undo, just above the navigation bar, for [millis]; [onTimeout] runs if it wasn't undone. */
 @SuppressLint("SetTextI18n")

@@ -5,6 +5,15 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.21.0
+- Badges en verre (Pastilles de notification) : une goutte de verre teintée, avec un reflet en haut et un bord brillant.
+  Le chiffre reste fixe et ne roule (vers le haut ou le bas) que quand le nombre change. Activable ou non, comme le reste.
+- Interrupteurs et sélecteurs liquides (Look & feel) : la bille d'un interrupteur et la pastille d'un sélecteur
+  s'étirent en glissant, le bord qui avance part en premier et l'autre le rattrape. Désactivés, ils glissent
+  simplement.
+- Menu d'appui long en goutte (Look & feel, Android 12 et plus) : le menu sort de l'icône comme une goutte de liquide,
+  avec trois petites gouttes qui le rejoignent, puis le vrai menu apparaît. Désactivé, il garde son ouverture à ressort.
+
 ## 1.20.0
 - Les boutons « − valeur + » des réglages (nombre de pages, colonnes et lignes du dossier, colonnes du dock…) sont
   liquides : les deux boutons et la valeur sont des gouttes d'un même liquide qui fusionnent. À la valeur la plus

@@ -278,7 +278,9 @@ class LooksTest {
         // Back to 187 when the opening speed went with the opening styles it timed: the owner's "retire le bout de code", 2026-12-22.
         // 184 when the owner took the search bar's animation and the app opening effects out: "retire tout ce que ta fait de
         // la barre recherche [...] retire aussi les effet ouverture d'application", 2026-12-22.
-        const val SETTINGS_BUDGET = 184
+        // 187 for the glass badges, the liquid switches and selectors and the drop menu: the owner's "Oui jadore" on their
+        // preview, 2026-12-22.
+        const val SETTINGS_BUDGET = 187
         // 9 rows for "Effets visuels", which now holds the icon animations too: the owner's "on part sur le A", 2026-12-21.
         // 11 for the two new effects rows, same message.
         // 12 for the liquid effect row, same message.

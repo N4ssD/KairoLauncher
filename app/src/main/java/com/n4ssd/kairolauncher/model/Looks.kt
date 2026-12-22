@@ -1037,6 +1037,10 @@ val LOOKS =
         onOff(LOOK, "pressFloat", R.string.set_pressFloat, true, R.string.set_pressFloat_info),
         onOff(LOOK, "smoothHz", R.string.set_smoothHz, true, R.string.set_smoothHz_info),
         onOff(LOOK, "liquid", R.string.set_liquid, false, R.string.set_liquid_info),
+        // The switches' thumb and the selectors' pill stretch as they travel (owner: "Oui jadore", 2026-12-22).
+        // The long-press menu comes out of its icon as a drop (owner: "Oui jadore", 2026-12-22).
+        onOff(LOOK, "gooMenu", R.string.set_gooMenu, true, R.string.set_gooMenu_info),
+        onOff(LOOK, "liquidControls", R.string.set_liquidControls, true, R.string.set_liquidControls_info),
         onOff(LOOK, "undoBar", R.string.set_undoBar, true),
         Choice(LOOK, "nightMode", R.string.set_nightMode, "system", NIGHT_MODES, NIGHT_MODE_NAMES),
         Choice(LOOK, "nightStart", R.string.set_nightStart, "20", range(0, 23), shown = range(0, 23).map { "$it:00" }),
@@ -1087,6 +1091,8 @@ val LOOKS =
             listOf("match") + COLOR_VALUES,
             listOf(R.string.badgeColor_icon) + COLOR_NAMES,
         ),
+        // A tinted glass drop whose number rolls when the count changes (owner: "Oui jadore", 2026-12-22).
+        onOff(BADGES, "glassBadge", R.string.set_glassBadge, true, R.string.set_glassBadge_info),
         onOff(NOW, "nowPage", R.string.set_nowPage, true, R.string.set_nowPage_info),
         // The page's look: plain sections on a see-through background, or the filled cards it had.
         Choice(
@@ -1252,7 +1258,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                     listOf("iconPack+themedIcons+autogen", "shape+reshape+normalize+iconShadow+legacyIcons"),
                 R.string.sec_colors_night to listOf("accent", "@colors", "nightMode+nightStart+nightEnd"),
                 R.string.sec_oneui to
-                    listOf("pressFloat", "blur", "smoothHz", "dropSettle", "liquid"),
+                    listOf("pressFloat", "blur", "smoothHz", "dropSettle", "liquid", "liquidControls", "gooMenu"),
                 R.string.sec_effects to
                     listOf(
                         "dragZoom", "wiggle",

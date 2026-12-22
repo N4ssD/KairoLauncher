@@ -33,7 +33,6 @@ import com.n4ssd.kairolauncher.ui.SHEET_STAGE
 import com.n4ssd.kairolauncher.ui.Toggle
 import com.n4ssd.kairolauncher.ui.housingFace
 import com.n4ssd.kairolauncher.ui.listItem
-import com.n4ssd.kairolauncher.ui.onColor
 import com.n4ssd.kairolauncher.ui.pressable
 import com.n4ssd.kairolauncher.ui.readAsSwitch
 import com.n4ssd.kairolauncher.ui.rounded
@@ -179,51 +178,7 @@ fun SettingsActivity.segmentedControl(
     chosen: Int,
     enabled: Boolean = true,
     onPick: (Int) -> Unit,
-): View =
-    LinearLayout(this).apply {
-        background = rounded(0, 20 * dp, if (enabled) m3.outline else m3.outlineVariant)
-        setPadding(dp.roundToInt(), dp.roundToInt(), dp.roundToInt(), dp.roundToInt())
-        isBaselineAligned = false
-        gravity = Gravity.CENTER_VERTICAL
-        val fill = tabFill()
-        options.forEachIndexed { i, label ->
-            val selected = i == chosen
-            addView(
-                text(
-                        label,
-                        13.5f,
-                        when {
-                            !enabled -> m3.onSurfaceVariant
-                            selected -> onColor(fill)
-                            else -> m3.onSurface
-                        },
-                        medium = true,
-                    )
-                    .apply {
-                        gravity = Gravity.CENTER
-                        minimumHeight = (48 * dp).roundToInt()
-                        setPaddingRelative(
-                            (8 * dp).roundToInt(),
-                            (6 * dp).roundToInt(),
-                            (8 * dp).roundToInt(),
-                            (6 * dp).roundToInt(),
-                        )
-                        background =
-                            if (enabled) pressable(if (selected) rounded(fill, 20 * dp) else null, 20 * dp)
-                            else if (selected) rounded(m3.surfaceHighest, 20 * dp) else null
-                        isEnabled = enabled
-                        radioAccessibility(selected)
-                        setOnClickListener {
-                            if (enabled && i != chosen) {
-                                tick()
-                                onPick(i)
-                            }
-                        }
-                    },
-                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f),
-            )
-        }
-    }
+): View = liquidSegments(options, chosen, enabled, onPick)
 
 /** An icon size slider's value: "Same as home · 64 dp" for "home", else its size. */
 fun SettingsActivity.sizeName(c: Choice, i: Int): String =

@@ -1505,4 +1505,10 @@
     <string name="closeEnd_membrane">Membrane</string>
     <string name="closeEnd_push">Push</string>
     <string name="disable_app">Disable</string>
+    <string name="set_glassBadge">Glass badges</string>
+    <string name="set_glassBadge_info">A tinted glass drop with a bright rim; its number stays still and rolls when the count changes</string>
+    <string name="set_liquidControls">Liquid switches and selectors</string>
+    <string name="set_liquidControls_info">The switch thumb and the selector pill stretch as they slide</string>
+    <string name="set_gooMenu">Long-press menu as a drop</string>
+    <string name="set_gooMenu_info">The menu comes out of the icon like a drop of liquid (Android 12 and later)</string>
 </resources>

@@ -296,7 +296,9 @@
             "blur",
             "smoothHz",
             "dropSettle",
-            "liquid"
+            "liquid",
+            "liquidControls",
+            "gooMenu"
           ],
           "title": "One UI style animations"
         },
@@ -349,7 +351,8 @@
             "badgePos",
             "badgeShape",
             "badgeSize",
-            "badgeColor"
+            "badgeColor",
+            "glassBadge"
           ],
           "title": ""
         }
@@ -6624,6 +6627,66 @@
           ],
           "description": "Folders. Values: on (On), off (Off).",
           "title": "Keep the icon in view"
+        },
+        "glassBadge": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Notification badges. Values: on (On), off (Off).",
+          "title": "Glass badges"
+        },
+        "liquidControls": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Look & feel. Values: on (On), off (Off).",
+          "title": "Liquid switches and selectors"
+        },
+        "gooMenu": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Look & feel. Values: on (On), off (Off).",
+          "title": "Long-press menu as a drop"
         }
       }
     },

@@ -47,6 +47,8 @@ class BadgeStyle(
     val color: Int,
     val shape: String = "circle",
     val fromIcon: Boolean = false,
+    /** A tinted glass drop with a bright rim; its number stays put and rolls when the count changes. */
+    val glass: Boolean = false,
 )
 
 /**
@@ -239,9 +241,49 @@ class IconImage(context: Context, icon: Drawable, private val shadow: Boolean, v
     var badgeCount = 0
         set(v) {
             if (field == v) return
+            val old = field
             field = v
+            if (
+                badgeStyle.glass &&
+                    old > 0 &&
+                    v > 0 &&
+                    isAttachedToWindow &&
+                    android.animation.ValueAnimator.areAnimatorsEnabled()
+            )
+                rollFrom(old, if (v > old) 1 else -1)
             invalidate()
         }
+
+    // The glass badge's number rolling from the count it showed before: [rollT] runs 0 to 1, [rollDir] is 1 going up.
+    private var rollFrom = 0
+    private var rollDir = 1
+    private var rollT = 1f
+    private var rollAnim: android.animation.ValueAnimator? = null
+    private var glassShade: android.graphics.Shader? = null
+    private var glassRim: android.graphics.Shader? = null
+
+    private fun rollFrom(old: Int, dir: Int) {
+        rollFrom = old
+        rollDir = dir
+        rollAnim?.cancel()
+        rollAnim =
+            android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = 340L
+                interpolator = android.view.animation.OvershootInterpolator(1.1f)
+                addUpdateListener {
+                    rollT = it.animatedValue as Float
+                    invalidate()
+                }
+                addListener(
+                    object : android.animation.AnimatorListenerAdapter() {
+                        override fun onAnimationEnd(a: android.animation.Animator) {
+                            rollT = 1f
+                        }
+                    },
+                )
+                start()
+            }
+    }
 
     var badgeIcon: Drawable? = null
         set(v) {
@@ -276,6 +318,8 @@ class IconImage(context: Context, icon: Drawable, private val shadow: Boolean, v
     }
 
     override fun onDetachedFromWindow() {
+        rollAnim?.cancel()
+        rollT = 1f
         LiquidFx.unregister(this)
         super.onDetachedFromWindow()
     }
@@ -397,6 +441,28 @@ class IconImage(context: Context, icon: Drawable, private val shadow: Boolean, v
         ) {
             badgeRect.set(l2, t2, r2, b2)
             badgePath = outlinePath(badgeOutline, badgeRect)
+            if (badgeStyle.glass) {
+                glassShade =
+                    android.graphics.LinearGradient(
+                        0f,
+                        t2.toFloat(),
+                        0f,
+                        b2.toFloat(),
+                        intArrayOf(0x4DFFFFFF, 0x00FFFFFF, 0x38000000),
+                        floatArrayOf(0f, 0.5f, 1f),
+                        android.graphics.Shader.TileMode.CLAMP,
+                    )
+                glassRim =
+                    android.graphics.LinearGradient(
+                        l2.toFloat(),
+                        t2.toFloat(),
+                        r2.toFloat(),
+                        b2.toFloat(),
+                        intArrayOf(0xF2FFFFFF.toInt(), 0x26FFFFFF, 0x1FFFFFFF, 0xB3FFFFFF.toInt()),
+                        floatArrayOf(0f, 0.35f, 0.7f, 1f),
+                        android.graphics.Shader.TileMode.CLAMP,
+                    )
+            }
         }
         val path = badgePath!!
         val dyn = badgeIcon
@@ -409,9 +475,10 @@ class IconImage(context: Context, icon: Drawable, private val shadow: Boolean, v
             return
         }
         val fill = if (badgeStyle.fromIcon) iconColor() else badgeStyle.color
-        paint.color = fill
+        paint.color = if (badgeStyle.glass) (fill and 0xFFFFFF) or 0xD6000000.toInt() else fill
         canvas.drawPath(path, paint)
-        if (badgeStyle.fromIcon) {
+        if (badgeStyle.glass) drawGlass(canvas, path, r)
+        else if (badgeStyle.fromIcon) {
             // In the icon's own colour, a light rim keeps the badge apart from the corner it sits on.
             paint.style = Paint.Style.STROKE
             paint.strokeWidth = maxOf(1f, r * 0.14f)
@@ -424,13 +491,37 @@ class IconImage(context: Context, icon: Drawable, private val shadow: Boolean, v
             paint.textAlign = Paint.Align.CENTER
             paint.textSize = r * 1.2f
             paint.typeface = Typeface.DEFAULT_BOLD
-            canvas.drawText(
-                if (badgeCount > 99) "99+" else "$badgeCount",
-                cx,
-                cy - (paint.ascent() + paint.descent()) / 2,
-                paint,
-            )
+            val baseline = cy - (paint.ascent() + paint.descent()) / 2
+            if (badgeStyle.glass && rollT < 1f) {
+                // The old number leaves one way as the new one comes from the other, clipped to the badge.
+                canvas.save()
+                canvas.clipPath(path)
+                val shift = r * 1.1f * rollDir
+                val color = paint.color
+                paint.color = withAlpha(color, ((1f - rollT).coerceIn(0f, 1f) * 255).toInt())
+                canvas.drawText(badgeText(rollFrom), cx, baseline - rollT * shift, paint)
+                paint.color = withAlpha(color, (rollT.coerceIn(0f, 1f) * 255).toInt())
+                canvas.drawText(badgeText(badgeCount), cx, baseline + (1f - rollT) * shift, paint)
+                paint.color = color
+                canvas.restore()
+            } else canvas.drawText(badgeText(badgeCount), cx, baseline, paint)
         }
+    }
+
+    private fun badgeText(n: Int) = if (n > 99) "99+" else "$n"
+
+    private fun withAlpha(color: Int, a: Int) = (color and 0xFFFFFF) or (a.coerceIn(0, 255) shl 24)
+
+    /** The glass over a badge's tint: light from the top, a little shade below, and a rim that catches the light. */
+    private fun drawGlass(canvas: Canvas, path: android.graphics.Path, r: Float) {
+        paint.shader = glassShade
+        canvas.drawPath(path, paint)
+        paint.shader = glassRim
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = maxOf(1f, r * 0.12f)
+        canvas.drawPath(path, paint)
+        paint.shader = null
+        paint.style = Paint.Style.FILL
     }
 
     /**

@@ -53,6 +53,7 @@ fun SettingsActivity.badgesPage(list: LinearLayout) {
     val shapeChoice = choiceOf("badgeShape")!!
     val sizeChoice = choiceOf("badgeSize")!!
     val colorChoice = choiceOf("badgeColor")!!
+    val glassChoice = choiceOf("glassBadge")!!
 
     val previewHolder = FrameLayout(this)
     val bannerHolder = FrameLayout(this)
@@ -575,6 +576,17 @@ fun SettingsActivity.badgesPage(list: LinearLayout) {
                     renderAll()
                 }
                 .apply { tag = "badgeColor" }
+
+        rows +=
+            sheetToggle(
+                getString(R.string.set_glassBadge),
+                getString(R.string.set_glassBadge_info),
+                checked = looks.on("glassBadge"),
+                enabled = enabled,
+            ) { on ->
+                applyChoice(glassChoice, if (on) "on" else "off")
+                renderAll()
+            }
 
         appearHolder.removeAllViews()
         panel(appearHolder, null, rows)

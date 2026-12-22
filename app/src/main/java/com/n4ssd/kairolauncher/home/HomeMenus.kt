@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.os.Process
@@ -764,6 +765,12 @@ class HomeMenus(private val a: MainActivity) {
         a.afterLayout(card) {
             if (!card.isAttachedToWindow) return@afterLayout
             card.visibility = View.VISIBLE
+            if (lift && android.os.Build.VERSION.SDK_INT >= 31 && a.looks.on("gooMenu")) {
+                val tint = if (a.viewBlur) a.frostTint() else a.m3.raised
+                GooReveal(a, anchor, RectF(x.toFloat(), y.toFloat(), (x + w).toFloat(), (y + h).toFloat()), tint or 0xFF000000.toInt())
+                    .play(shade, card)
+                return@afterLayout
+            }
             if (lift) {
                 card.pivotX = (ax - x + aw / 2).toFloat()
                 card.pivotY = if (up) 0f else card.height.toFloat()
