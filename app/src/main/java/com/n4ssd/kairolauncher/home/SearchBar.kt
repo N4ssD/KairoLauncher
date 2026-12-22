@@ -135,7 +135,7 @@ fun MainActivity.searchPill(height: Float, palette: Palette = m3): LinearLayout 
 }
 
 /**
- * Kairo's mark for the search bar: the launcher icon's K (ic_launcher_foreground.xml), the chevron in the brand
+ * Kairo's mark for the search bar: the launcher icon's K shape (ic_launcher_foreground.xml), the chevron in the brand
  * colour and the bar in the bar's [ink], so it reads on a light bar too.
  */
 private class KairoMark(ink: Int, private val w: Int, private val h: Int) : android.graphics.drawable.Drawable() {
@@ -143,7 +143,7 @@ private class KairoMark(ink: Int, private val w: Int, private val h: Int) : andr
     private val horizon = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = ink }
 
     override fun draw(canvas: android.graphics.Canvas) {
-        // The icon's K spans x 28..90 and y 22..86 of its 108 units.
+        // The K's glyph is 62 x 64 units, centred here on x 59, y 54 (same shape as in the launcher icon).
         val s = minOf(bounds.width() / 62f, bounds.height() / 64f)
         val x = bounds.exactCenterX() - 59f * s
         val y = bounds.exactCenterY() - 54f * s

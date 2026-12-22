@@ -1031,7 +1031,7 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
 
 /**
  * The K logo drawn straight onto the charcoal, in its fixed brand colours, with the light it gives off. On first show
- * the hinge draws down and the fold opens beside it, lighting the room. Geometry is the launcher icon's (ic_launcher_foreground.xml).
+ * the hinge draws down and the fold opens beside it, lighting the room. Same shape as the launcher icon.
  */
 class SunriseView(private val a: KairoActivity, risen: Boolean) : View(a) {
     private var p = if (risen || !ValueAnimator.areAnimatorsEnabled()) 1f else 0f
