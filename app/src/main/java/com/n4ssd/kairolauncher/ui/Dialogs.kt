@@ -81,6 +81,7 @@ fun KairoActivity.styleDialog(d: AlertDialog, sheet: Boolean = false) {
                 // typed in
                 // lost it, and Backspace with it (an app's Edit in a folder). It gets it back once it has a size again.
                 var refocus: View? = null
+                var statusTop = 0
                 decorView.viewTreeObserver.addOnGlobalLayoutListener {
                     refocus
                         ?.takeIf { it.height > 0 }
@@ -104,9 +105,23 @@ fun KairoActivity.styleDialog(d: AlertDialog, sheet: Boolean = false) {
                                     android.view.WindowInsets.Type.ime(),
                             )
                             .bottom
-                    v.setPadding(side.left, v.paddingTop, side.right, pad + bottom)
+                    statusTop = side.top
+                    // The navigation bar is already room below the buttons: the extra margin only added to it.
+                    v.setPadding(side.left, v.paddingTop, side.right, if (bottom > 0) bottom else pad)
                     insets
                 }
+                // The platform can leave a band above a tall sheet (its own limit on a window's height), with the
+                // sheet's scrolling part cramped below it. Once laid out, a sheet that cannot show all of its content
+                // and sits lower than it must takes the band: its window is let out of that limit, and grown by it.
+                decorView.addOnLayoutChangeListener(
+                    object : View.OnLayoutChangeListener {
+                        override fun onLayoutChange(v: View, l: Int, t: Int, r: Int, b: Int, ol: Int, ot: Int, orr: Int, ob: Int) {
+                            if (b - t <= 0) return
+                            v.removeOnLayoutChangeListener(this)
+                            v.post { growIntoBand(this@apply, v, statusTop) }
+                        }
+                    },
+                )
             }
             // Drag the sheet down by its top (handle, title) to close it, as Launcher3's; lists and fields keep their
             // touches. Taps outside the sheet fall through so Dialog.onTouchEvent cancels it.
@@ -175,6 +190,7 @@ fun KairoActivity.styleDialog(d: AlertDialog, sheet: Boolean = false) {
                 ),
             )
     }
+    if (sheet) tightenButtonBar(d)
     for (b in listOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL)) d.getButton(
             b,
         )
@@ -204,3 +220,46 @@ fun KairoActivity.styleDialog(d: AlertDialog, sheet: Boolean = false) {
     )
 }
 
+
+/** The sheet's Cancel/OK row: the platform's 52 dp bar with 48 dp buttons is more than a sheet that scrolls can spare. */
+private fun KairoActivity.tightenButtonBar(d: AlertDialog) {
+    val buttons = listOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL).mapNotNull(d::getButton)
+    for (b in buttons) {
+        b.minHeight = (40 * dp).toInt()
+        b.minimumHeight = (40 * dp).toInt()
+    }
+    var p = buttons.firstOrNull()?.parent
+    repeat(2) {
+        val pv = p as? View ?: return
+        if (pv === d.window?.decorView) return
+        pv.minimumHeight = 0
+        p = pv.parent
+    }
+}
+
+/** The tallest scrolling part showing in [v]: a sheet's choices, not the dialog's empty message area. */
+private fun tallestScroll(v: View): android.widget.ScrollView? {
+    var best: android.widget.ScrollView? = null
+    fun walk(x: View) {
+        if (x.visibility != View.VISIBLE) return
+        if (x is android.widget.ScrollView && x.height > (best?.height ?: 0)) best = x
+        if (x is android.view.ViewGroup) for (i in 0 until x.childCount) walk(x.getChildAt(i))
+    }
+    walk(v)
+    return best
+}
+
+/** See the layout listener in [styleDialog]: the sheet grows by the band above it when its content is cut off. */
+private fun KairoActivity.growIntoBand(window: android.view.Window, decor: View, statusTop: Int) {
+    val scroll = tallestScroll(decor) ?: return
+    val content = scroll.getChildAt(0) ?: return
+    if (content.height <= scroll.height - scroll.paddingTop - scroll.paddingBottom + 2) return
+    val at = IntArray(2)
+    decor.getLocationOnScreen(at)
+    val band = at[1] - statusTop - (8 * dp).toInt()
+    if (band < 24 * dp) return
+    window.addFlags(
+        WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+    )
+    window.setLayout(window.attributes.width, decor.height + band)
+}

@@ -791,7 +791,7 @@ fun SettingsActivity.colorLinkRow(
 
 /**
  * Rounded preview stage inside a composite sheet (either recessed well or dusk wallpaper gradient), with the pin button
- * at its top right: pinned, the stage stays in view while the choices below it scroll; see [stickStage].
+ * in its top right corner: pinned, the stage stays in view while the choices below it scroll; see [stickStage].
  */
 fun SettingsActivity.sheetPreviewStage(
     content: View,
@@ -811,18 +811,17 @@ fun SettingsActivity.sheetPreviewStage(
             }
         background = if (onClick != null) pressable(bg, 18 * dp, Color.WHITE) else bg
         val p = (12 * dp).roundToInt()
-        setPadding(p, p / 2, p, p)
-        // The pin sits in its own row above the preview, so it never covers it.
-        val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        column.addView(
-            LinearLayout(context).apply {
-                gravity = Gravity.END
-                addView(stagePinButton(), LinearLayout.LayoutParams((28 * dp).roundToInt(), (28 * dp).roundToInt()))
+        setPadding(p, p * 2 / 3, p, p)
+        addView(content, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
+        // The pin sits in the corner, over the stage's own padding: a row of its own above the preview took a third of
+        // a sheet's room that the choices below it could have used. Previews are centred cards, so the corner is free.
+        addView(
+            stagePinButton(),
+            FrameLayout.LayoutParams((28 * dp).roundToInt(), (28 * dp).roundToInt(), Gravity.TOP or Gravity.END).apply {
+                topMargin = (-p * 2 / 3 + 6 * dp).roundToInt()
+                marginEnd = (-p + 6 * dp).roundToInt()
             },
-            LinearLayout.LayoutParams(-1, -2),
         )
-        column.addView(content, LinearLayout.LayoutParams(-1, -2))
-        addView(column, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
         if (onClick != null) setOnClickListener { onClick() }
         tag = SHEET_STAGE
     }
