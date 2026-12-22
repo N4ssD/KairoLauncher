@@ -1,5 +1,6 @@
 package com.n4ssd.kairolauncher.drawer
 
+import com.n4ssd.kairolauncher.ui.semBlur
 import com.n4ssd.kairolauncher.ui.spPx
 import android.content.Intent
 import android.os.Bundle
@@ -27,6 +28,7 @@ import com.n4ssd.kairolauncher.home.MAX_FOLDER_PREVIEW
 import com.n4ssd.kairolauncher.home.PullFrom
 import com.n4ssd.kairolauncher.home.Workspace
 import com.n4ssd.kairolauncher.home.closeOverlay
+import com.n4ssd.kairolauncher.home.frost
 import com.n4ssd.kairolauncher.home.folderFace
 import com.n4ssd.kairolauncher.home.folderLabelShadow
 import com.n4ssd.kairolauncher.home.folderPreview
@@ -767,6 +769,16 @@ class Drawer(private val a: MainActivity) {
 
     private var wasSearching = false
 
+    /** The results sit on glass (Opening animation "Glass") from the first letter typed to the last one erased. */
+    private var glassed = false
+
+    private fun clearGlass() {
+        if (!glassed) return
+        glassed = false
+        grid.background = null
+        grid.semBlur(0, 0, 0f)
+    }
+
     /** The results come in as the Opening animation setting says, when a search starts (nothing typed before). */
     private fun animateSearchIn() {
         val kind = a.looks.str("searchAnim")
@@ -778,8 +790,24 @@ class Drawer(private val a: MainActivity) {
             v.scaleX = 1f
             v.scaleY = 1f
         }
+        clearGlass()
         if (kind == "off" || !android.animation.ValueAnimator.areAnimatorsEnabled()) return
         val ease = android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f)
+        if (kind == "glass") {
+            // A pane of glass opens out of the search bar: it widens and drops as it fades in, results on it.
+            glassed = true
+            a.frost(grid, 24 * a.dp)
+            grid.pivotX = grid.width / 2f
+            grid.pivotY = 0f
+            grid.alpha = 0f
+            grid.scaleX = 0.94f
+            grid.scaleY = 0.6f
+            grid.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(340)
+                .setInterpolator(android.view.animation.OvershootInterpolator(0.8f)).start()
+            previewBox.alpha = 0f
+            previewBox.animate().alpha(1f).setStartDelay(120).setDuration(200).setInterpolator(ease).start()
+            return
+        }
         for (v in views) {
             v.alpha = 0f
             when (kind) {
@@ -1771,6 +1799,7 @@ class Drawer(private val a: MainActivity) {
         val q = rawQ.trim()
         if (q.isNotEmpty() && !wasSearching) animateSearchIn()
         wasSearching = q.isNotEmpty()
+        if (!wasSearching) clearGlass()
         val lists =
             if (base == cachedBaseInputs && cachedLists != null) cachedLists!!
             else

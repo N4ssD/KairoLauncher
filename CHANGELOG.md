@@ -5,6 +5,11 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.21.1
+- Recherche : nouvelle animation d'ouverture « Verre », choisie par défaut (Recherche > Aperçu des résultats >
+  Animation d'ouverture, où les autres restent). Une vitre de verre s'ouvre sous la barre, qui ne change pas : elle
+  s'élargit et descend en apparaissant, avec les résultats posés dessus ; elle disparaît quand la recherche est vidée.
+
 ## 1.21.0
 - Badges en verre (Pastilles de notification) : une goutte de verre teintée, avec un reflet en haut et un bord brillant.
   Le chiffre reste fixe et ne roule (vers le haut ou le bas) que quand le nombre change. Activable ou non, comme le reste.

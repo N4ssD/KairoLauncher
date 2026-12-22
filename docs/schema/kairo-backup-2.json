@@ -6543,16 +6543,18 @@
           "title": "Recent searches"
         },
         "searchAnim": {
-          "default": "slide",
+          "default": "glass",
           "x-names": {
+            "glass": "Glass",
             "slide": "Slide",
             "grow": "Grow",
             "fade": "Fade",
             "off": "Off"
           },
-          "description": "Search. Values: slide (Slide), grow (Grow), fade (Fade), off (Off).",
+          "description": "Search. Values: glass (Glass), slide (Slide), grow (Grow), fade (Fade), off (Off).",
           "title": "Opening animation",
           "enum": [
+            "glass",
             "slide",
             "grow",
             "fade",

@@ -1491,4 +1491,5 @@
     <string name="set_liquidControls_info">La bille des interrupteurs et la pastille des sélecteurs s’étirent en glissant</string>
     <string name="set_gooMenu">Menu d’appui long en goutte</string>
     <string name="set_gooMenu_info">Le menu sort de l’icône comme une goutte de liquide (Android 12 et plus)</string>
+    <string name="searchAnim_glass">Verre</string>
 </resources>
