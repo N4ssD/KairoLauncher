@@ -229,6 +229,9 @@ interface HomeTouchEnv {
 
     /** A home gesture by name ("swipeUp", "doubleTap", "pinchIn", …; see GESTURE_KEYS). */
     fun gesture(name: String)
+
+    /** A first tap on an empty spot of home, at ([x], [y]) of the root. */
+    fun emptyTap(x: Float, y: Float) {}
 }
 
 /**
@@ -568,6 +571,7 @@ class HomeTouch(
                                 lastTapUp = t.time
                                 lastTapX = t.x
                                 lastTapY = t.y
+                                env.emptyTap(t.x, t.y)
                             }
                         }
                     VERTICAL -> {

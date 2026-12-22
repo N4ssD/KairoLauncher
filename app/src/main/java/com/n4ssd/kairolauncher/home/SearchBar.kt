@@ -131,6 +131,7 @@ fun MainActivity.searchPill(height: Float, palette: Palette = m3): LinearLayout 
             },
         )
         setOnClickListener { homeMenus.perform("search") }
+        if (looks.on("searchBeam")) foreground = com.n4ssd.kairolauncher.ui.SearchBeam(this, radius, 2 * dp)
     }
 }
 

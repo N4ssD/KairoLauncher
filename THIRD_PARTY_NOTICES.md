@@ -4,6 +4,7 @@
 
 Les messages en verre, les fenêtres dépliées, la coche et le reflet (`ui/MotionUi.kt`), ainsi que certains ressorts,
 reprennent les réglages d'animation de https://github.com/Rkj0123/motion-ui-skill, réécrits en Kotlin.
+La lumière autour de la barre de recherche (`ui/SearchBeam.kt`) reprend l’idée de son « border beam ».
 
 ```
 MIT License

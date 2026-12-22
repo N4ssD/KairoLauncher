@@ -32,7 +32,8 @@
             "searchBar",
             "searchStyle",
             "searchIcons",
-            "searchColor"
+            "searchColor",
+            "searchBeam"
           ],
           "title": "Search"
         },
@@ -177,6 +178,7 @@
             "frequent",
             "pullToSearch",
             "showKeyboard",
+            "drawerGlass",
             "fastScroll",
             "drawerInfinite"
           ],
@@ -329,7 +331,10 @@
             "iconAnim",
             "iconAnimTarget",
             "iconAnimPower",
-            "touchAnim"
+            "touchAnim",
+            "tapWave",
+            "chargeWave",
+            "removeDust"
           ],
           "title": "Icon animations"
         },
@@ -1514,6 +1519,26 @@
             "90",
             "100"
           ]
+        },
+        "drawerGlass": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "App drawer. Values: on (On), off (Off).",
+          "title": "Liquid glass on the drawer’s bar"
         },
         "drawerFrost": {
           "default": "off",
@@ -3362,6 +3387,66 @@
           ],
           "description": "Look & feel. Values: on (On), off (Off).",
           "title": "Light under the finger"
+        },
+        "tapWave": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Look & feel. Values: on (On), off (Off).",
+          "title": "Wave on touch"
+        },
+        "chargeWave": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Look & feel. Values: on (On), off (Off).",
+          "title": "Charging wave"
+        },
+        "removeDust": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Look & feel. Values: on (On), off (Off).",
+          "title": "Icon to dust"
         },
         "g_rotateCw": {
           "default": "none",
@@ -5453,6 +5538,26 @@
           ],
           "description": "Home screen. Values: system (Wallpaper colors), #FFFFFF (White), #000000 (Black), #9E9E9E (Grey), #212121 (Charcoal), #E53935 (Red), #FB8C00 (Orange), #FDD835 (Yellow), #43A047 (Green), #00897B (Teal), #1E88E5 (Blue), #3949AB (Indigo), #8E24AA (Purple), #D81B60 (Pink).",
           "title": "Search bar color"
+        },
+        "searchBeam": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Home screen. Values: on (On), off (Off).",
+          "title": "Light around the search bar"
         },
         "folderBg": {
           "default": "icon",

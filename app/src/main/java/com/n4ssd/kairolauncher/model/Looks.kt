@@ -476,6 +476,7 @@ val LOOKS =
         ),
         // As Nova's search bar logo and its action slots (T1-10).
         Choice(HOME, "searchIcons", R.string.set_searchIcons, "search:voice", SEARCH_ICON_VALUES),
+        onOff(HOME, "searchBeam", R.string.set_searchBeam, true, R.string.set_searchBeam_info),
         color(HOME, "searchColor", R.string.set_searchColor, "system", themed = true),
         // The clock item (long-press home → Clock). "style": a big clock with the Appliance look, the date alone
         // otherwise.
@@ -659,6 +660,7 @@ val LOOKS =
             listOf("auto", "dark", "light"),
             listOf(R.string.drawerTheme_auto, R.string.drawerTheme_dark, R.string.drawerTheme_light),
         ),
+        onOff(DRAWER, "drawerGlass", R.string.set_drawerGlass, true, R.string.set_drawerGlass_info),
         percent(DRAWER, "drawerAlpha", R.string.set_drawerAlpha, "100"),
         onOff(DRAWER, "drawerFrost", R.string.set_drawerFrost, false, R.string.set_drawerFrost_info),
         // As Nova's drawer animation (T1-16): how the drawer comes in when it opens.
@@ -1058,6 +1060,9 @@ val LOOKS =
         onOff(LOOK, "dialogMorph", R.string.set_dialogMorph, true, R.string.set_dialogMorph_info),
         onOff(LOOK, "successCheck", R.string.set_successCheck, true, R.string.set_successCheck_info),
         onOff(LOOK, "spotlight", R.string.set_spotlight, true, R.string.set_spotlight_info),
+        onOff(LOOK, "tapWave", R.string.set_tapWave, true, R.string.set_tapWave_info),
+        onOff(LOOK, "chargeWave", R.string.set_chargeWave, true, R.string.set_chargeWave_info),
+        onOff(LOOK, "removeDust", R.string.set_removeDust, true, R.string.set_removeDust_info),
         // How the long-press menu comes out of its icon: the owner's "Oui jadore" (drop) and "jaime bien, rajoute sa"
         // (glass unfold), 2026-12-22. A new style is one more value here, its name, and an entry in MENU_REVEALS.
         Choice(
@@ -1213,6 +1218,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                         "cols+rows+subgrid+pageMargin",
                         "iconSize+labels+labelSize+labelColor+labelFont+labelLines+labelShadow",
                         "searchBar+searchStyle+searchIcons+searchColor",
+                        "searchBeam",
                         "@dock",
                     ),
                 R.string.sec_pages_scrolling to
@@ -1254,6 +1260,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                         "drawerStyle+drawerAlpha+drawerTheme+drawerFrost",
                         "drawerCols+drawerRows+drawerGridLand+drawerIconSize+drawerLabels+drawerLabelSize",
                         "drawerSearch+pullToSearch+showKeyboard",
+                        "drawerGlass",
                         "drawerAnim",
                     ),
                 R.string.sec_drawer_browsing to
@@ -1305,6 +1312,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                     listOf(
                         "dragZoom", "wiggle",
                         "iconAnim", "iconAnimTarget", "iconAnimPower", "touchAnim",
+                        "tapWave", "chargeWave", "removeDust",
                     ),
                 R.string.sec_bar to listOf("barFade", "barFadeAlpha", "homeGroups", "titleExpand", "titleExpandSpeed", "resumeSettings"),
                 R.string.sec_popups to

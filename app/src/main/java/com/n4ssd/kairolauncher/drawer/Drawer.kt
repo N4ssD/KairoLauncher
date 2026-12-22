@@ -1123,6 +1123,15 @@ class Drawer(private val a: MainActivity) {
                         if (barOff) visibility = View.GONE
                     }
                 searchBar = bar
+                if (
+                    android.os.Build.VERSION.SDK_INT >= 33 &&
+                        a.looks.on("drawerGlass") &&
+                        style != DrawerStyle.PAGES
+                )
+                    // A shader the phone's driver refuses leaves the plain bar.
+                    runCatching {
+                        GlassLens(bar, grid, bottomBar, (if (housing) 24 else 28) * a.dp, 18 * a.dp).attach()
+                    }
                 val barParams =
                     LinearLayout.LayoutParams(-1, ((if (bottomBar) 48 else 56) * a.dp).toInt()).apply {
                         setMargins(pad, pad / 2, pad, pad / 2)

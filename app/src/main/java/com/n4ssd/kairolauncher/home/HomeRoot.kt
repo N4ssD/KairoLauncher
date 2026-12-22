@@ -61,6 +61,8 @@ class HomeRoot(private val a: MainActivity) : FrameLayout(a) {
                 a.drawer.followTabs(dx, end, vx, cancelled)
 
             override fun gesture(name: String) = a.homeMenus.perform(a.looks.str("g_$name"))
+
+            override fun emptyTap(x: Float, y: Float) = a.tapWave(x, y)
         }
 
     val touch =

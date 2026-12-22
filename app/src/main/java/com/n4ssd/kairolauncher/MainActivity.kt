@@ -54,9 +54,11 @@ import com.n4ssd.kairolauncher.home.WidgetFlow
 import com.n4ssd.kairolauncher.home.WidgetHostView
 import com.n4ssd.kairolauncher.home.Workspace
 import com.n4ssd.kairolauncher.home.answerClose
+import com.n4ssd.kairolauncher.home.chargeWave
 import com.n4ssd.kairolauncher.home.clockView
 import com.n4ssd.kairolauncher.home.closeOverlay
 import com.n4ssd.kairolauncher.home.defaultLayout
+import com.n4ssd.kairolauncher.home.dust
 import com.n4ssd.kairolauncher.home.firstFreeSpot
 import com.n4ssd.kairolauncher.home.fitItems
 import com.n4ssd.kairolauncher.home.folderIcon
@@ -1439,6 +1441,10 @@ class MainActivity : KairoActivity() {
     override fun onResume() {
         super.onResume()
         resumed = true
+        // Only while home is in front; the broadcast is the system's own.
+        val plugged = android.content.IntentFilter(Intent.ACTION_POWER_CONNECTED)
+        if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(chargeReceiver, plugged, RECEIVER_NOT_EXPORTED)
+        else registerReceiver(chargeReceiver, plugged)
         com.n4ssd.kairolauncher.icons.LiquidFx.enabled = looks.on("liquid")
         com.n4ssd.kairolauncher.icons.PressFeel.on = looks.on("pressFloat")
         iconMotion.start()
@@ -1474,6 +1480,11 @@ class MainActivity : KairoActivity() {
         EntryActivity.take()?.let { showSettings(it.page, opened = it.name, openedFile = it.file) }
     }
 
+    private val chargeReceiver =
+        object : android.content.BroadcastReceiver() {
+            override fun onReceive(c: android.content.Context, i: Intent) = chargeWave()
+        }
+
     /** Takes [items] from the store, where PinActivity may have added something meanwhile. */
     private fun reloadItems() {
         val rev = Store.layoutRevision.get()
@@ -1504,6 +1515,7 @@ class MainActivity : KairoActivity() {
     override fun onPause() {
         super.onPause()
         resumed = false
+        unregisterReceiver(chargeReceiver)
         iconMotion.stop()
         setClockHidden(false)
         depth.watchWallpaper(false)
@@ -2249,6 +2261,7 @@ class MainActivity : KairoActivity() {
 
     fun removeItem(item: Item) {
         if (item !in items) return // a second tap on Remove while the menu fades
+        viewItems.entries.firstOrNull { it.value === item }?.let { dust(it.key) }
         editItems(redraw = false) { it.remove(item) }
         showUndo(item) {
             item.widgetIds.forEach(host::deleteAppWidgetId)
