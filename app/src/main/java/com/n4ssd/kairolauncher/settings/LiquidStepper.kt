@@ -18,6 +18,7 @@ import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
 import android.widget.TextView
 import com.n4ssd.kairolauncher.SettingsActivity
+import com.n4ssd.kairolauncher.ui.blend
 import com.n4ssd.kairolauncher.ui.text
 import com.n4ssd.kairolauncher.ui.tick
 import kotlin.math.roundToInt
@@ -98,7 +99,8 @@ private class LiquidStepper(
 
     private val liquid =
         object : View(a) {
-            private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = a.m3.surfaceHighest }
+            // Tinted with the accent: in the settings' own tone the drops all but vanished against the card.
+            private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = blend(a.m3.surfaceHighest, a.m3.primary, 0.3f) }
             private val rect = RectF()
 
             override fun onDraw(canvas: Canvas) {
