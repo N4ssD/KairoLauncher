@@ -261,10 +261,10 @@ class MainActivity : KairoActivity() {
         private set
 
     lateinit var dock: Workspace
+        private set
 
     /** The home screen's search bar, while it has one. */
     var searchView: View? = null
-        private set
 
     lateinit var dockPages: List<CellLayout>
         private set

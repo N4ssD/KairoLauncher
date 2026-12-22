@@ -34,6 +34,7 @@ import com.n4ssd.kairolauncher.settingsCategory
 import com.n4ssd.kairolauncher.ui.SearchBeam
 import com.n4ssd.kairolauncher.ui.listItem
 import com.n4ssd.kairolauncher.ui.onColor
+import com.n4ssd.kairolauncher.ui.pressable
 import com.n4ssd.kairolauncher.ui.rounded
 import com.n4ssd.kairolauncher.ui.text
 import com.n4ssd.kairolauncher.ui.tick
@@ -144,7 +145,11 @@ class EditorActivity : SettingsActivity() {
     private var dockPageBefore = 0
     private var lastBarPlace = "bottom"
 
+    /** Home has a change to be built with. */
+    private var pending = false
+
     private val rebuildHome = Runnable {
+        pending = false
         val h = running() ?: return@Runnable
         h.rebuild()
         h.stale = false
@@ -232,6 +237,7 @@ class EditorActivity : SettingsActivity() {
 
     /** A setting was saved: the controls that show it are drawn again, and home is built again a moment later. */
     override fun applied(c: Choice?) {
+        pending = true
         root.removeCallbacks(rebuildHome)
         root.postDelayed(rebuildHome, 300)
         // Steppers and switches carry their own motion, and drawing them again would start it over.
@@ -256,7 +262,8 @@ class EditorActivity : SettingsActivity() {
             store.data.edit().putInt(DEFAULT_DOCK_PAGE, dockPageBefore).apply()
             undone = true
         }
-        if (undone) {
+        if (undone || pending) {
+            pending = false
             root.removeCallbacks(rebuildHome)
             running()?.let {
                 it.rebuild()
@@ -267,7 +274,8 @@ class EditorActivity : SettingsActivity() {
     }
 
     private fun leave() {
-        if (root.hasCallbacks(rebuildHome)) {
+        if (pending) {
+            pending = false
             root.removeCallbacks(rebuildHome)
             running()?.let {
                 it.rebuild()
@@ -383,7 +391,7 @@ class EditorActivity : SettingsActivity() {
             gravity = Gravity.CENTER
             minHeight = (44 * dp).roundToInt()
             setPadding((20 * dp).roundToInt(), 0, (20 * dp).roundToInt(), 0)
-            background = com.n4ssd.kairolauncher.ui.pressable(rounded(fill, 22 * dp), 22 * dp)
+            background = pressable(rounded(fill, 22 * dp), 22 * dp)
             isClickable = true
             setOnClickListener {
                 tick()
@@ -477,7 +485,7 @@ class EditorActivity : SettingsActivity() {
                         setPadding(0, (8 * dp).roundToInt(), 0, (4 * dp).roundToInt())
                         addView(dot, LinearLayout.LayoutParams((44 * dp).roundToInt(), (44 * dp).roundToInt()))
                         addView(name)
-                        background = com.n4ssd.kairolauncher.ui.pressable(null, 16 * dp)
+                        background = pressable(null, 16 * dp)
                         isClickable = true
                         contentDescription = choiceName(c, i)
                         isSelected = chosen
