@@ -1539,4 +1539,5 @@
     <string name="set_successCheck_info">A check draws itself after a successful backup or restore</string>
     <string name="set_spotlight">Light under the finger</string>
     <string name="set_spotlight_info">A soft light follows your finger on an open folder</string>
+    <string name="restore_done">Restore complete</string>
 </resources>

@@ -1848,6 +1848,8 @@ fun KairoActivity.restoreBackup(
             }
             // Android opens a shortcut only for the launcher that pinned it: after a fresh install, none are.
             home.repinShortcuts()
+            // Unless something was left out, which the message above says: the check, on the screen that comes next.
+            if (result.rejected.isEmpty()) success(R.string.restore_done)
             restart()
         }
         .onFailure { toast(R.string.restore_failed, it.message) }

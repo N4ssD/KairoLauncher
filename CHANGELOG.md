@@ -9,7 +9,7 @@ les mêmes correctifs.
 Quatre effets repris de motion-ui, chacun avec son réglage (Look & feel > Mouvements & animations) :
 - **Messages en pastille de verre** : ils montent en bas de l'écran et se chassent d'un glissement.
 - **Fenêtres qui sortent du bouton** : une confirmation se déplie depuis le bouton touché, puis s'y replie.
-- **Coche animée** après une sauvegarde réussie.
+- **Coche animée** après une sauvegarde ou une restauration réussie.
 - **Reflet sous le doigt** sur le verre d'un dossier ouvert.
 
 ## 1.34.2

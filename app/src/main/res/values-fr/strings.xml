@@ -1519,4 +1519,5 @@
     <string name="set_successCheck_info">Une coche se dessine après une sauvegarde ou une restauration réussie</string>
     <string name="set_spotlight">Reflet sous le doigt</string>
     <string name="set_spotlight_info">Une lumière douce suit le doigt sur le verre d’un dossier ouvert</string>
+    <string name="restore_done">Restauration terminée</string>
 </resources>
