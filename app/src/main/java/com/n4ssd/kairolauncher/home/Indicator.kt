@@ -3,9 +3,14 @@ package com.n4ssd.kairolauncher.home
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
 import android.view.View
 import com.n4ssd.kairolauncher.ui.blend
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.hypot
 
 internal data class IndicatorSpacing(val lineSeg: Float, val dotStep: Float, val pillGap: Float)
 
@@ -20,7 +25,7 @@ internal fun indicatorSpacing(width: Float, count: Int, d: Float): IndicatorSpac
     return IndicatorSpacing(lineSeg, dotStep, pillGap)
 }
 
-/** Page indicator under the home pages or horizontal drawer pages: signal dots, dots or a sliding line. */
+/** Page indicator under the home pages or horizontal drawer pages: signal dots, dots, a sliding line or a liquid drop. */
 class Indicator(
     context: Context,
     count: Int,
@@ -70,6 +75,7 @@ class Indicator(
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val d = context.resources.displayMetrics.density
     private val rect = RectF()
+    private val path = Path()
 
     override fun onDraw(canvas: Canvas) {
         if (count < 2) return
@@ -87,6 +93,12 @@ class Indicator(
                 d,
                 paint,
             )
+            return
+        }
+        if (style == "liquid") {
+            if (shadow) paint.setShadowLayer(2 * d, 0f, 0.75f * d, 0x4D000000)
+            drawLiquidIndicator(canvas, width / 2f, cy, count, position, color, spacing.dotStep, cy, paint, path)
+            if (shadow) paint.clearShadowLayer()
             return
         }
         if (style == "plain" || style == "signal") {
@@ -124,4 +136,102 @@ class Indicator(
             x += widths[i] + gap
         }
     }
+}
+
+private fun smooth(x: Float): Float {
+    val t = x.coerceIn(0f, 1f)
+    return t * t * (3 - 2 * t)
+}
+
+/** Smooth minimum: two distance fields merge into one blob where they come within [k] of each other. */
+private fun melt(a: Float, b: Float, k: Float): Float {
+    val h = maxOf(k - abs(a - b), 0f) / k
+    return minOf(a, b) - h * h * k / 4
+}
+
+/**
+ * The liquid page indicator. While the page changes, a drop stretches towards the next dot, merges with it through a
+ * thin neck, then lets go of the old one; it follows the finger, and overscroll pulls it against the edge. The outline
+ * is found column by column on a blended distance field, so the neck and the dots it swallows stay smooth.
+ * [step] is the distance between dots, [maxHalf] the room above and below [cy].
+ */
+internal fun drawLiquidIndicator(
+    canvas: Canvas,
+    cx: Float,
+    cy: Float,
+    count: Int,
+    position: Float,
+    color: Int,
+    step: Float,
+    maxHalf: Float,
+    paint: Paint,
+    path: Path,
+) {
+    if (count < 2) return
+    val u = step / 14f
+    val rBase = 4.5f * u
+    val rDot = 3f * u
+    val stretch = 0.3f
+    val left = cx - step * (count - 1) / 2
+    val over = if (position < 0f) position else if (position > count - 1) position - (count - 1) else 0f
+    val q = position.coerceIn(0f, (count - 1).toFloat())
+    val i = minOf(count - 2, floor(q).toInt())
+    val f = q - i
+    var a = left + step * (i + smooth((f - stretch) / (1 - stretch)))
+    var b = left + step * (i + smooth(f / (1 - stretch)))
+    if (over < 0f) a += over * 18f * u else b += over * 18f * u
+    val s = ((b - a) / step).coerceIn(0f, 1f)
+    val r = rBase * (1 - 0.2f * s)
+    val neck = r * (1 - 0.72f * s)
+    val k = (0.2f + 4f * s) * u
+    val kDot = 3.5f * u
+    val dotX = FloatArray(count)
+    val dotR = FloatArray(count)
+    var nd = 0
+    var x0 = a - r
+    var x1 = b + r
+    paint.style = Paint.Style.FILL
+    for (j in 0 until count) {
+        val x = left + step * j
+        val dist = if (x < a) a - x else if (x > b) x - b else 0f
+        val near = smooth(1 - (dist - r - rDot) / kDot)
+        if (near > 0f && dist > 0f) {
+            dotX[nd] = x
+            dotR[nd] = rDot * near
+            nd++
+            x0 = minOf(x0, x - rDot)
+            x1 = maxOf(x1, x + rDot)
+        }
+        paint.color = color
+        paint.alpha = ((0.5f + 0.5f * near) * 255).toInt()
+        canvas.drawCircle(x, cy, rDot, paint)
+    }
+    fun field(x: Float, y: Float): Float {
+        var v = melt(hypot(x - a, y) - r, hypot(x - b, y) - r, k)
+        v = melt(v, hypot(x - x.coerceIn(a, b), y) - neck, k)
+        for (n in 0 until nd) v = melt(v, hypot(x - dotX[n], y) - dotR[n], kDot)
+        return v
+    }
+    x0 -= 1f
+    x1 += 1f
+    val cols = ceil((x1 - x0) / (0.25f * u)).toInt().coerceIn(8, 600)
+    val ys = FloatArray(cols + 1)
+    for (m in 0..cols) {
+        val x = x0 + (x1 - x0) * m / cols
+        var lo = 0f
+        var hi = minOf(8f * u, maxHalf)
+        if (field(x, 0f) < 0f) {
+            repeat(11) {
+                val y = (lo + hi) / 2
+                if (field(x, y) < 0f) lo = y else hi = y
+            }
+        }
+        ys[m] = lo
+    }
+    path.rewind()
+    for (m in 0..cols) path.lineTo(x0 + (x1 - x0) * m / cols, cy - ys[m])
+    for (m in cols downTo 0) path.lineTo(x0 + (x1 - x0) * m / cols, cy + ys[m])
+    path.close()
+    paint.color = color
+    canvas.drawPath(path, paint)
 }

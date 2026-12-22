@@ -30,6 +30,7 @@
     <string name="indicator_none">Aucun</string>
     <string name="indicator_dots">Points</string>
     <string name="indicator_line">Ligne</string>
+    <string name="indicator_liquid">Liquide</string>
     <string name="set_infiniteScroll">Défilement infini</string>
     <string name="set_wallpaperScroll">Défilement du fond d’écran</string>
     <string name="wallpaperScroll_on">Activé</string>
@@ -1061,6 +1062,7 @@
     <string name="indicator_signal_info">Point de la page active en couleur d’accent</string>
     <string name="indicator_dots_info">Le point actif s’étire en pilule</string>
     <string name="indicator_line_info">Segment glissant le long d’une fine barre</string>
+    <string name="indicator_liquid_info">Une goutte s’étire vers le point suivant, fusionne avec lui, puis se détache de l’ancien</string>
     <string name="indicator_none_info">Masquer la ligne d’indicateur de pages</string>
     <string name="sheet_widget_frame">Cadre des widgets</string>
     <string name="status_bar_tap_preview">%1$s · Appuyer sur l’aperçu pour tester le fond d’écran</string>

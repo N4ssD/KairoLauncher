@@ -33,6 +33,7 @@ import com.n4ssd.kairolauncher.applyChoice
 import com.n4ssd.kairolauncher.home.granted
 import com.n4ssd.kairolauncher.icons.IconStyle
 import com.n4ssd.kairolauncher.icons.IconView
+import com.n4ssd.kairolauncher.home.drawLiquidIndicator
 import com.n4ssd.kairolauncher.icons.shapePath
 import com.n4ssd.kairolauncher.model.ACTION_SYMBOLS
 import com.n4ssd.kairolauncher.model.Choice
@@ -1278,6 +1279,7 @@ private fun drawIndicatorStrip(
             rect.set(left + seg * position, cy - 1.5f * unit, left + seg * (position + 1f), cy + 1.5f * unit)
             canvas.drawRoundRect(rect, unit, unit, paint)
         }
+        "liquid" -> drawLiquidIndicator(canvas, cx, cy, count, position, color, 11 * unit, 6 * unit, paint, Path())
         "plain",
         "signal" -> {
             val r = 2.6f * unit
@@ -1344,6 +1346,7 @@ fun SettingsActivity.homeIndicatorRow(): View {
                 "signal" -> R.string.indicator_signal_info
                 "dots" -> R.string.indicator_dots_info
                 "line" -> R.string.indicator_line_info
+                "liquid" -> R.string.indicator_liquid_info
                 else -> R.string.indicator_none_info
             },
         )

@@ -423,13 +423,14 @@ val LOOKS =
             "indicator",
             R.string.set_indicator,
             "plain",
-            listOf("plain", "signal", "none", "dots", "line"),
+            listOf("plain", "signal", "none", "dots", "line", "liquid"),
             listOf(
                 R.string.indicator_plain,
                 R.string.indicator_signal,
                 R.string.indicator_none,
                 R.string.indicator_dots,
                 R.string.indicator_line,
+                R.string.indicator_liquid,
             ),
         ),
         // Nova: Home screen › Page indicator › Indicator color (desktop_scroll_indicator_color). "system" follows

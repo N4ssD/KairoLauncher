@@ -32,6 +32,7 @@
     <string name="indicator_none">None</string>
     <string name="indicator_dots">Dots</string>
     <string name="indicator_line">Line</string>
+    <string name="indicator_liquid">Liquid</string>
     <string name="set_infiniteScroll">Infinite scroll</string>
     <string name="set_wallpaperScroll">Wallpaper scrolling</string>
     <string name="wallpaperScroll_on">On</string>
@@ -1062,6 +1063,7 @@
     <string name="indicator_signal_info">Active page dot in signal accent</string>
     <string name="indicator_dots_info">Active dot stretches into a pill</string>
     <string name="indicator_line_info">Sliding segment along a thin bar</string>
+    <string name="indicator_liquid_info">A drop stretches to the next dot, merges with it, then lets go of the old one</string>
     <string name="indicator_none_info">Hide the page indicator row</string>
     <string name="sheet_widget_frame">Widget frame</string>
     <string name="status_bar_tap_preview">%1$s · Tap preview to test wallpaper</string>

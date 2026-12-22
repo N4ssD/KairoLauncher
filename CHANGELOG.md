@@ -5,6 +5,12 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.27.0
+- Nouvel indicateur de page « Liquide » (Réglages › Écran d'accueil › Indicateur de page) : une goutte s'étire vers le
+  point suivant, fusionne avec lui par un col fin, puis se détache de l'ancien. Elle suit le doigt, y compris en
+  revenant en arrière, et se plaque contre le bord au dépassement. Elle prend la couleur de l'indicateur. Choix en plus,
+  l'indicateur actuel reste celui par défaut. Les tiroirs et dossiers en pages le suivent.
+
 ## 1.26.0
 - Nouveau style d'appui long : le « Dépliage en verre ». Le menu sort du bord de l'icône : sa forme grandit dans une
   direction sur un ressort vif et dans l'autre sur un ressort plus lent, il arrive un peu du côté de l'icône, puis ses

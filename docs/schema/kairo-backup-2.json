@@ -2655,16 +2655,18 @@
             "signal": "Signal dot",
             "dots": "Dots",
             "plain": "Plain dots",
-            "line": "Line"
+            "line": "Line",
+            "liquid": "Liquid"
           },
-          "description": "Home screen. Values: plain (Plain dots), signal (Signal dot), none (None), dots (Dots), line (Line).",
+          "description": "Home screen. Values: plain (Plain dots), signal (Signal dot), none (None), dots (Dots), line (Line), liquid (Liquid).",
           "title": "Page indicator",
           "enum": [
             "plain",
             "signal",
             "none",
             "dots",
-            "line"
+            "line",
+            "liquid"
           ]
         },
         "indicatorColor": {
