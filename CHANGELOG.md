@@ -5,6 +5,12 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.25.1
+- Les sélecteurs à pastille (Taille des pastilles, etc.) montrent de nouveau tous leurs libellés : ceux qui n'étaient pas
+  choisis s'affichaient en sombre sur fond sombre.
+- Les pastilles de notification reviennent au style de base par défaut ; le verre reste un réglage à activer
+  (« Badges en verre »).
+
 ## 1.25.0
 - Tous les boutons cèdent sous le doigt et reviennent avec le ressort d'appui de la bibliothèque d'animations de
   référence (raideur 500, amortissement 30, masse 0,6) : boutons ronds à 0,90, pastilles et boutons à 0,95, tuiles à

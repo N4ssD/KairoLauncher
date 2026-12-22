@@ -6632,7 +6632,7 @@
           "title": "Keep the icon in view"
         },
         "glassBadge": {
-          "default": "on",
+          "default": "off",
           "x-names": {
             "off": "Off",
             "on": "On"

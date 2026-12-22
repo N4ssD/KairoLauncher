@@ -136,6 +136,8 @@ internal fun SettingsActivity.liquidSegments(
     }
     bar.addView(labels, FrameLayout.LayoutParams(-1, -2))
     recolor()
+    // The labels' places are known only once laid out: until then every label sits at 0 and all would take the pill's colour.
+    labels.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> recolor() }
     if (t < 1f) {
         val live = mode != ControlMotion.OFF && ValueAnimator.areAnimatorsEnabled()
         // Starts once the bar has been laid out, when the segments know where they are.
