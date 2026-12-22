@@ -270,7 +270,8 @@ class LooksTest {
         // 183 for the icons' settle bounce and the maximum refresh rate: the owner's "le 1 le 2 , 4 , 5 , 6 , 7"
         // (smoothness ideas), 2026-12-22.
         // 184 for the liquid effect: the owner's "le A tres bien" (liquid finger effect), 2026-12-22.
-        const val SETTINGS_BUDGET = 184
+        // 185 for the end of a folder closing, push or membrane: the owner's "go" on that choice, 2026-12-22.
+        const val SETTINGS_BUDGET = 185
         // 9 rows for "Effets visuels", which now holds the icon animations too: the owner's "on part sur le A", 2026-12-21.
         // 11 for the two new effects rows, same message.
         // 12 for the liquid effect row, same message.

@@ -5,6 +5,12 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.11.1
+- Fermeture des dossiers : plus de temps mort. La fenêtre disparaît en même temps que la dernière appli arrive, et
+  l'icône du dossier réagit à ce moment-là au lieu d'attendre la fin de tout.
+- Nouveau réglage « Fin de la fermeture » : Membrane (par défaut, l'icône se creuse là où les applis arrivent puis
+  vibre) ou Rebond (l'ancien push).
+
 ## 1.11.0
 - Effet liquide (nouveau réglage, désactivé par défaut) : quand ton doigt se balade sur l'accueil, le tiroir ou un
   dossier, le contour des icônes proches se tend vers lui comme une membrane, puis revient en vibrant. Il ne tourne que

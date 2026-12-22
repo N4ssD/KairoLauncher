@@ -231,6 +231,7 @@
             "folderSwipe",
             "folderClose",
             "folderCloseSpeed",
+            "folderCloseEnd",
             "folderKeepIcon"
           ],
           "title": "Folder window"
@@ -6617,6 +6618,19 @@
             "fast",
             "normal",
             "slow"
+          ]
+        },
+        "folderCloseEnd": {
+          "default": "membrane",
+          "x-names": {
+            "membrane": "Membrane",
+            "push": "Push"
+          },
+          "description": "Folders. Values: membrane (Membrane), push (Push).",
+          "title": "End of closing",
+          "enum": [
+            "membrane",
+            "push"
           ]
         },
         "folderKeepIcon": {

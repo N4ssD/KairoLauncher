@@ -32,6 +32,7 @@ import com.n4ssd.kairolauncher.R
 import com.n4ssd.kairolauncher.drawer.drawerPageIndicatorStyle
 import com.n4ssd.kairolauncher.icons.IconStyle
 import com.n4ssd.kairolauncher.icons.IconView
+import com.n4ssd.kairolauncher.icons.LiquidFx
 import com.n4ssd.kairolauncher.icons.Symbol
 import com.n4ssd.kairolauncher.icons.shapePath
 import com.n4ssd.kairolauncher.model.Item
@@ -712,9 +713,13 @@ private fun MainActivity.reveal(
 private fun MainActivity.pullIntoIcon(card: View, grid: ViewGroup, anchor: Rect, style: String, tile: View?, done: () -> Unit) {
     val ax = anchor.exactCenterX()
     val ay = anchor.exactCenterY()
-    fun pulse() {
-        val t = tile ?: return
+    // Where the apps come from, before the window moves: the side of the icon they hit.
+    val from = homeMenus.screenRect(card)
+    val fromX = from.exactCenterX() - ax
+    val fromY = from.exactCenterY() - ay
+    fun push(t: View) {
         t.animate().cancel()
+        t.alpha = 1f
         t.animate()
             .scaleX(1.14f)
             .scaleY(1.14f)
@@ -724,20 +729,40 @@ private fun MainActivity.pullIntoIcon(card: View, grid: ViewGroup, anchor: Rect,
             }
             .start()
     }
+    /**
+     * The folder's icon takes the apps in as the last ones arrive, with no pause: back in view under them, then the
+     * end the setting asks for, a push or the membrane's tremble.
+     */
+    fun land() {
+        val t = tile ?: return
+        val img = (t as? IconView)?.image
+        if (looks.str("folderCloseEnd") == "push" || img == null) push(t)
+        else {
+            if (t.alpha < 1f) t.animate().alpha(1f).setDuration(90).start()
+            LiquidFx.poke(img, fromX, fromY)
+        }
+    }
     if (!ValueAnimator.areAnimatorsEnabled()) {
         done()
         return
     }
     // Close speed: fast, normal or slow, for every style here.
     val k = when (looks.str("folderCloseSpeed")) { "fast" -> 0.7f; "slow" -> 1.5f; else -> 1f }
-    fun finishAfter(ms: Long, run: (Float) -> Unit = {}) =
+    fun finishAfter(ms: Long, landAt: Float = 1f, run: (Float) -> Unit = {}) =
         ValueAnimator.ofFloat(0f, 1f).apply {
             duration = (ms * k).toLong()
-            addUpdateListener { run(it.animatedFraction) }
+            var landed = false
+            addUpdateListener {
+                run(it.animatedFraction)
+                if (!landed && it.animatedFraction >= landAt) {
+                    landed = true
+                    land()
+                }
+            }
             addListener(
                 object : AnimatorListenerAdapter() {
                     override fun onAnimationEnd(animation: Animator) {
-                        pulse()
+                        if (!landed) land()
                         done()
                     }
                 },
@@ -753,13 +778,14 @@ private fun MainActivity.pullIntoIcon(card: View, grid: ViewGroup, anchor: Rect,
         val r = homeMenus.screenRect(card)
         card.pivotX = ax - r.left
         card.pivotY = ay - r.top
-        val total = longest + (180 * k).toLong()
+        // Gone a moment after the last app lands, which is also when the icon takes them in: no pause between.
+        val total = longest + (70 * k).toLong()
         val ease = android.view.animation.PathInterpolator(0.65f, 0f, 0.35f, 1f)
-        finishAfter((total / k).toLong()) { p ->
+        finishAfter((total / k).toLong(), ((longest - 40 * k) / total).coerceIn(0.3f, 1f)) { p ->
             val s = 1f - 0.82f * ease.getInterpolation(p)
             card.scaleX = s
             card.scaleY = s
-            card.alpha = 1f - ((p - 0.55f) / 0.45f).coerceIn(0f, 1f)
+            card.alpha = 1f - ((p - 0.5f) / 0.5f).coerceIn(0f, 1f)
         }
     }
     if (style == "drop") {
@@ -770,7 +796,7 @@ private fun MainActivity.pullIntoIcon(card: View, grid: ViewGroup, anchor: Rect,
         card.pivotX = card.width / 2f
         card.pivotY = card.height / 2f
         val fall = android.view.animation.AccelerateInterpolator(1.4f)
-        finishAfter(480) { p ->
+        finishAfter(480, 0.85f) { p ->
             val swell = (p / 0.3f).coerceAtMost(1f)
             val f = fall.getInterpolation(((p - 0.3f) / 0.7f).coerceIn(0f, 1f))
             card.translationX = dx * f
@@ -825,7 +851,7 @@ private fun MainActivity.pullIntoIcon(card: View, grid: ViewGroup, anchor: Rect,
         card.pivotX = card.width / 2f
         card.pivotY = card.height / 2f
         val anim =
-            finishAfter(460) { p ->
+            finishAfter(460, 0.55f) { p ->
                 card.alpha = 1f - ((p - 0.45f) / 0.55f).coerceIn(0f, 1f)
                 card.scaleX = 1f + 0.08f * p
                 card.scaleY = card.scaleX
@@ -848,7 +874,7 @@ private fun MainActivity.pullIntoIcon(card: View, grid: ViewGroup, anchor: Rect,
         card.pivotX = card.width / 2f
         card.pivotY = card.height / 2f
         val ease = android.view.animation.PathInterpolator(0.4f, 0f, 0.2f, 1f)
-        finishAfter(400) { p ->
+        finishAfter(400, 0.72f) { p ->
             val a = ease.getInterpolation((p / 0.72f).coerceAtMost(1f))
             val tail = ((p - 0.72f) / 0.28f).coerceIn(0f, 1f)
             card.translationX = dx * a

@@ -1528,4 +1528,7 @@
     <string name="set_smoothHz_info">Asks for the screen\'s highest refresh rate (120 Hz) while animating. Uses a little more battery</string>
     <string name="set_liquid">Liquid effect</string>
     <string name="set_liquid_info">Icons stretch towards your finger like a liquid, then spring back. A little battery while you touch the screen, nothing at rest</string>
+    <string name="set_folderCloseEnd">End of closing</string>
+    <string name="closeEnd_membrane">Membrane</string>
+    <string name="closeEnd_push">Push</string>
 </resources>

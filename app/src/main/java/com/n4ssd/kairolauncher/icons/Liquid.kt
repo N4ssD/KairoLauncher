@@ -68,6 +68,30 @@ object LiquidFx : Choreographer.FrameCallback {
         }
     }
 
+    /**
+     * An impact on [img]'s edge from the direction ([dirX], [dirY]) (a folder icon as the apps arrive in it): the side
+     * facing that way is dented inward, then the membrane springs back and trembles. Works whatever the setting says.
+     */
+    fun poke(img: IconImage, dirX: Float, dirY: Float) {
+        val s = minOf(img.width, img.height)
+        if (s <= 0 || !img.isAttachedToWindow) return
+        val len = hypot(dirX, dirY).takeIf { it > 1e-3f } ?: return
+        val ux = dirX / len
+        val uy = dirY / len
+        val m = img.liquid ?: LiquidMesh().also { img.liquid = it }
+        val v0 = 380f * img.resources.displayMetrics.density
+        val n = LiquidMesh.N
+        for (i in 0..n) for (j in 0..n) {
+            val p = i * (n + 1) + j
+            val facing = ((j / n.toFloat() - 0.5f) * ux + (i / n.toFloat() - 0.5f) * uy) * 2f
+            val w = facing.coerceAtLeast(0f)
+            m.vx[p] -= ux * v0 * w
+            m.vy[p] -= uy * v0 * w
+        }
+        img.invalidate()
+        start()
+    }
+
     private fun start() {
         if (running) return
         running = true

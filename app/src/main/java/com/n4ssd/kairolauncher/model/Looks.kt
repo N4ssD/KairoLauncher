@@ -823,6 +823,14 @@ val LOOKS =
             listOf("fast", "normal", "slow"),
             listOf(R.string.speed_fast, R.string.speed_normal, R.string.speed_slow),
         ),
+        Choice(
+            FOLDERS,
+            "folderCloseEnd",
+            R.string.set_folderCloseEnd,
+            "membrane",
+            listOf("membrane", "push"),
+            listOf(R.string.closeEnd_membrane, R.string.closeEnd_push),
+        ),
         onOff(FOLDERS, "folderKeepIcon", R.string.set_folderKeepIcon, true, R.string.set_folderKeepIcon_info),
         Choice(
             FOLDERS,
@@ -1251,7 +1259,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                         "folderCols+folderRows",
                         "folderIconSize+folderNames+folderLabelSize+folderLabelFont+folderLabelColor",
                     ),
-                R.string.sec_folder_interaction to listOf("folderSwipe", "folderClose", "folderCloseSpeed", "folderKeepIcon"),
+                R.string.sec_folder_interaction to listOf("folderSwipe", "folderClose", "folderCloseSpeed", "folderCloseEnd", "folderKeepIcon"),
                 R.string.sec_folder_bubbles to listOf("bubbleStyle", "bubbleColors", "bubbleColor", "bubbleGlow", "bubbleMosaic", "bubbleMosaicBg"),
             ),
         SEARCH_GROUP to
