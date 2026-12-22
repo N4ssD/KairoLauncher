@@ -1507,7 +1507,7 @@
     <string name="disable_app">Disable</string>
     <string name="set_glassBadge">Glass badges</string>
     <string name="set_glassBadge_info">A tinted glass drop with a bright rim</string>
-    <string name="set_controlMotion">Switch and selector motion</string>
+    <string name="set_controlMotion">Button, switch and selector motion</string>
     <string name="controlMotion_stretch">Liquid stretch</string>
     <string name="controlMotion_spring">Spring</string>
     <string name="set_gooMenu">Long-press menu as a drop</string>

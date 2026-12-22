@@ -5,6 +5,13 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.25.0
+- Tous les boutons cèdent sous le doigt et reviennent avec le ressort d'appui de la bibliothèque d'animations de
+  référence (raideur 500, amortissement 30, masse 0,6) : boutons ronds à 0,90, pastilles et boutons à 0,95, tuiles à
+  0,97. C'est un seul mécanisme pour l'application, les réglages et les boîtes de dialogue. Les lignes de réglage
+  gardent leur marqueur, les icônes de l'accueil leur appui long, les sélecteurs leur écrasement. Le réglage
+  « Mouvement des boutons, interrupteurs et sélecteurs » sur Désactivé coupe aussi cet effet.
+
 ## 1.24.0
 - Interrupteurs des feuilles de réglages : quand la feuille se reconstruit après un appui, l'interrupteur repart de son
   ancien état et glisse au lieu de sauter.

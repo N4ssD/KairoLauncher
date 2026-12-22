@@ -22,6 +22,7 @@ import com.n4ssd.kairolauncher.KairoActivity
  * warnings stay centred (#46).
  */
 fun KairoActivity.styleDialog(d: AlertDialog, sheet: Boolean = false) {
+    pressDialog(d)
     d.window?.apply {
         if (sheet) {
             // As Launcher3's sheets: 28 dp top corners, a 32×4 dp handle, the surface running on under the navigation

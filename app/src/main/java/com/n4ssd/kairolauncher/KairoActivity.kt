@@ -149,6 +149,12 @@ abstract class KairoActivity : Activity() {
 
     lateinit var store: Store
     lateinit var looks: Looks
+
+    /** Buttons give under the finger and spring back (see [com.n4ssd.kairolauncher.ui.PressSpring]). */
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        if (::looks.isInitialized) com.n4ssd.kairolauncher.ui.PressSpring.touch(window.decorView, ev, looks)
+        return super.dispatchTouchEvent(ev)
+    }
     lateinit var root: FrameLayout
     val hasRoot
         get() = ::root.isInitialized

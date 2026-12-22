@@ -7,4 +7,6 @@
     <item name="action_move_down" type="id" />
     <item name="action_move_left" type="id" />
     <item name="action_move_right" type="id" />
+    <item name="no_press" type="id" />
+    <item name="press_anim" type="id" />
 </resources>

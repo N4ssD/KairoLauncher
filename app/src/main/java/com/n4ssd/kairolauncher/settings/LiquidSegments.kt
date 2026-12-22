@@ -156,6 +156,7 @@ internal fun SettingsActivity.liquidSegments(
 
 /** The view squeezes to 96 % while a finger is on it (the press feedback in motion-ui-skill), unless motion is off. */
 private fun View.squeezeOnTouch() {
+    com.n4ssd.kairolauncher.ui.PressSpring.skip(this)
     setOnTouchListener { v, e ->
         val to =
             when (e.actionMasked) {

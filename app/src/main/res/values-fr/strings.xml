@@ -1487,7 +1487,7 @@
     <string name="disable_app">Désactiver</string>
     <string name="set_glassBadge">Badges en verre</string>
     <string name="set_glassBadge_info">Pastille de verre teintée avec un bord brillant</string>
-    <string name="set_controlMotion">Mouvement des interrupteurs et sélecteurs</string>
+    <string name="set_controlMotion">Mouvement des boutons, interrupteurs et sélecteurs</string>
     <string name="controlMotion_stretch">Étirement liquide</string>
     <string name="controlMotion_spring">Ressort</string>
     <string name="set_gooMenu">Menu d’appui long en goutte</string>
