@@ -5,6 +5,13 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.16.0
+- Appui long dans l'esprit de One UI 9, dans le réglage « Appui long fluide » : sous le doigt l'icône s'enfonce peu à
+  peu (jusqu'à 94 %) au lieu de ne réagir qu'à la confirmation, puis elle se soulève avec son rebond et projette une
+  ombre douce (Android 9 et plus), qui s'efface quand le menu se ferme. Un simple clic, un glissement de page ou un
+  début de déplacement ramènent l'icône avec un petit rebond, sans rien changer à leurs effets. Le fondu du menu et la
+  vibration existaient déjà.
+
 ## 1.15.0
 - L'ouverture et la fermeture des applications ont maintenant de la profondeur au lieu du zoom : quand une appli
   s'ouvre, l'accueil se floute progressivement, s'assombrit un peu et recule par couches (les pages et les icônes

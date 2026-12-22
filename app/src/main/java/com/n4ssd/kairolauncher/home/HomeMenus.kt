@@ -689,6 +689,17 @@ class HomeMenus(private val a: MainActivity) {
                 generateSequence(anchorView?.parent as? View) { it.parent as? View }.any { it === a.content }
         val rise = -6 * a.dp
         var floating: android.animation.ValueAnimator? = null
+        val held = anchorView?.parent as? IconView
+        if (float) {
+            held?.held = true
+            (anchorView as? com.n4ssd.kairolauncher.icons.IconImage)?.let { img ->
+                android.animation.ValueAnimator.ofFloat(img.lift, 1f).apply {
+                    duration = 260
+                    addUpdateListener { img.lift = it.animatedValue as Float }
+                    start()
+                }
+            }
+        }
         if (float && anchorView != null)
             floating =
                 android.animation.ValueAnimator.ofFloat(0f, (2 * Math.PI).toFloat()).apply {
@@ -717,6 +728,13 @@ class HomeMenus(private val a: MainActivity) {
                 shade,
                 exit = { done ->
                     floating?.cancel()
+                    (anchorView as? com.n4ssd.kairolauncher.icons.IconImage)?.let { img ->
+                        android.animation.ValueAnimator.ofFloat(img.lift, 0f).apply {
+                            duration = 220
+                            addUpdateListener { img.lift = it.animatedValue as Float }
+                            start()
+                        }
+                    }
                     if (lift) anchorView?.animate()?.scaleX(1f)?.scaleY(1f)?.translationY(0f)?.setDuration(220)
                         ?.setInterpolator(android.view.animation.OvershootInterpolator(1.8f))?.start()
                     if (recede) a.homeMotion.move(1f, 1f, 300, android.view.animation.OvershootInterpolator(1.4f))
@@ -727,6 +745,8 @@ class HomeMenus(private val a: MainActivity) {
                 previewView = card,
             ) {
                 floating?.cancel()
+                held?.held = false
+                (anchorView as? com.n4ssd.kairolauncher.icons.IconImage)?.lift = 0f
                 if (lift) anchorView?.apply { scaleX = 1f; scaleY = 1f; translationY = 0f }
                 if (recede) a.homeMotion.move(1f, 1f, 0, android.view.animation.LinearInterpolator())
                 if (a.drag.homeState == HomeState.OVERVIEW) a.drag.setHomeState(HomeState.NORMAL)

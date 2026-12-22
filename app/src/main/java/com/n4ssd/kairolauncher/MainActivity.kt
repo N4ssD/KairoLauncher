@@ -1444,6 +1444,7 @@ class MainActivity : KairoActivity() {
         super.onResume()
         resumed = true
         com.n4ssd.kairolauncher.icons.LiquidFx.enabled = looks.on("liquid")
+        com.n4ssd.kairolauncher.icons.PressFeel.on = looks.on("pressFloat")
         homeMotion.returning()
         iconMotion.start()
         chrome.backHome()

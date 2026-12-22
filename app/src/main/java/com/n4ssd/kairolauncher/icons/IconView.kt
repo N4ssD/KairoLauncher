@@ -187,6 +187,16 @@ class IconImage(context: Context, icon: Drawable, private val shadow: Boolean, v
 
     private var alphaAnim: android.animation.ObjectAnimator? = null
 
+    private val liftPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    /** 0 at rest, 1 held up by a long press: the icon casts a soft shadow (Android 9+, where a shape's shadow draws). */
+    var lift = 0f
+        set(v) {
+            if (field == v) return
+            field = v
+            invalidate()
+        }
+
     /** Set when the icons are in motion (Settings > Icon animations); null leaves the icon exactly as it was. */
     var motion: com.n4ssd.kairolauncher.home.MotionState? = null
     private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -286,6 +296,13 @@ class IconImage(context: Context, icon: Drawable, private val shadow: Boolean, v
         if (s <= 0) return
         val l = (width - s) / 2
         val t = (height - s) / 2
+        if (lift > 0f && android.os.Build.VERSION.SDK_INT >= 28) {
+            // The shadow of a rounded square hidden under the icon: only its soft edge shows around and below.
+            val d = resources.displayMetrics.density
+            liftPaint.color = 0xFF000000.toInt()
+            liftPaint.setShadowLayer(12 * d * lift, 0f, 6 * d * lift, ((0x66 * lift).toInt() shl 24))
+            canvas.drawRoundRect(l + s * 0.12f, t + s * 0.12f, l + s * 0.88f, t + s * 0.88f, s * 0.2f, s * 0.2f, liftPaint)
+        }
         val m = motion
         val moved = m != null && m.active
         if (moved) {
@@ -650,6 +667,22 @@ class IconView(
     val image = IconImage(context, icon, style.iconShadow, badge)
     var onSwipe: (() -> Unit)? = null
     var onSwipeDown: (() -> Unit)? = null
+
+    /** The long press has taken this icon up: the press feedback leaves it alone until the menu is gone. */
+    var held = false
+
+    /**
+     * Press feedback: while a finger is down the icon sinks a little, slowly enough that a long press reads as it
+     * building up, and springs back when let go unless a long press took it up ([held]). One for home and the drawer.
+     */
+    override fun setPressed(pressed: Boolean) {
+        val was = isPressed
+        super.setPressed(pressed)
+        if (pressed == was || held || !PressFeel.on || !android.animation.ValueAnimator.areAnimatorsEnabled()) return
+        if (pressed) image.animate().scaleX(0.94f).scaleY(0.94f).setDuration(350).setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+        else if (image.scaleX != 1f)
+            image.animate().scaleX(1f).scaleY(1f).setDuration(240).setInterpolator(android.view.animation.OvershootInterpolator(2f)).start()
+    }
     private val sizePx = style.sizePx
     private val text: TextView? =
         if (!style.labels) null
@@ -762,4 +795,9 @@ class IconView(
             .setInterpolator(android.view.animation.DecelerateInterpolator())
             .start()
     }
+}
+
+/** Whether icons answer a press by sinking ("Fluid long press"); set when home is shown, from the setting. */
+object PressFeel {
+    var on = false
 }
