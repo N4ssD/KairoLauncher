@@ -71,7 +71,6 @@ import com.n4ssd.kairolauncher.model.scheduleName
 import com.n4ssd.kairolauncher.settings.COLORS
 import com.n4ssd.kairolauncher.settings.ICON_PACK_PAGE
 import com.n4ssd.kairolauncher.settings.backupPage
-import com.n4ssd.kairolauncher.settings.SecretFall
 import com.n4ssd.kairolauncher.settings.heroPreview
 import com.n4ssd.kairolauncher.settings.badgesPage
 import com.n4ssd.kairolauncher.settings.colorsLink
@@ -390,43 +389,7 @@ class SettingsActivity : KairoActivity() {
     }
 
     override fun handleBack() {
-        if (secret?.also { it.stop() } != null) return
         (panel?.tag as? Runnable)?.run() ?: finish()
-    }
-
-    /** The secret behind the logo (see [SecretFall]): the icons of home fall until a volume key or Back stops them. */
-    private var secret: SecretFall? = null
-
-    fun dropIcons() {
-        if (secret != null) return
-        val faces =
-            home.pageLayout.items
-                .filter { it.widgetId < 0 && !it.folder && it.action.isEmpty() && it.shortcutId.isEmpty() }
-                .mapNotNull { i -> home.repo.app(i) }
-                .distinctBy { it.key }
-                .take(30)
-                .map { a -> (home.repo.cachedIcon(a) ?: home.repo.icon(a)).let { it.constantState?.newDrawable(resources)?.mutate() ?: it } }
-        if (faces.isEmpty()) return
-        secret = SecretFall(this, faces) { secret = null }
-        (window.decorView as android.view.ViewGroup).addView(secret, android.view.ViewGroup.LayoutParams(-1, -1))
-    }
-
-    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent): Boolean {
-        val volume = keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP || keyCode == android.view.KeyEvent.KEYCODE_VOLUME_DOWN
-        if (volume && secret != null) {
-            secret?.stop()
-            return true
-        }
-        return super.onKeyDown(keyCode, event)
-    }
-
-    override fun onKeyUp(keyCode: Int, event: android.view.KeyEvent): Boolean =
-        if (secret != null && (keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP || keyCode == android.view.KeyEvent.KEYCODE_VOLUME_DOWN)) true
-        else super.onKeyUp(keyCode, event)
-
-    override fun onPause() {
-        secret?.finish()
-        super.onPause()
     }
 
     /** The page slides a little towards the side it will leave by, as it does when it closes. */
@@ -1232,7 +1195,7 @@ private fun SettingsActivity.hero(): View {
                             if (taps[2] - taps[0] < 900) {
                                 taps.fill(0)
                                 performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-                                dropIcons()
+                                SecretMode.start(this@hero)
                             }
                         }
                     },

@@ -5,6 +5,13 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.33.0
+- Le secret du logo (trois appuis rapides sur le logo de l'en-tête des réglages) s'applique maintenant à tout le
+  launcher : tant qu'il est actif, ce qui est à l'écran (menu des réglages, icônes, dock, widgets, applications du
+  tiroir) se détache et tombe vers le bas du téléphone, selon son inclinaison, en rebondissant mollement et en
+  s'écrasant un peu à l'impact. Il reste actif d'un écran à l'autre ; seul un bouton de volume l'arrête, et tout
+  retourne à sa place.
+
 ## 1.32.3
 - Retrait de la synchronisation des réglages au pliage (ajoutée en 1.30.2) : elle est suspectée de faire planter
   l'appli quand on déplie le téléphone sur le launcher. Les réglages redeviennent comme avant 1.30.2, en attendant une

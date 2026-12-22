@@ -55,13 +55,24 @@ abstract class KairoActivity : Activity() {
     override fun onResume() {
         super.onResume()
         CrashReport.show(this)
+        SecretMode.attach(this)
         activeCount++
         askSmoothFrames()
     }
 
     override fun onPause() {
         activeCount = (activeCount - 1).coerceAtLeast(0)
+        SecretMode.detach(this)
         super.onPause()
+    }
+
+    /** A volume key ends the secret (see [SecretMode]) and does nothing else while it does. */
+    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent): Boolean {
+        if (SecretMode.active && (keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP || keyCode == android.view.KeyEvent.KEYCODE_VOLUME_DOWN)) {
+            SecretMode.stop()
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
     }
 
     override fun onCreate(state: android.os.Bundle?) {
