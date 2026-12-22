@@ -673,6 +673,9 @@ class Drawer(private val a: MainActivity) {
     private lateinit var searchBar: View
     private var clearing = false
 
+    /** The search bar as the search morph finds it: null before the drawer has been built. */
+    internal fun searchField(): View? = if (::searchBar.isInitialized) searchBar else null
+
     /** Focuses search with the keyboard up, showing the bar first when it's turned off. */
     internal fun focusSearch() {
         searchBar.visibility = View.VISIBLE
@@ -1573,6 +1576,7 @@ class Drawer(private val a: MainActivity) {
         pager.translationX = 0f
         pager.alpha = 1f
         keyboardOnOpen = false // an open with the keyboard that's cancelled mid-way never reaches opened()
+        if (animate) a.searchMorph.close()
         hideKeyboard()
         if (animate) motion.settle(open = false)
         else {

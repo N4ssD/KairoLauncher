@@ -44,6 +44,7 @@ fun MainActivity.searchBar(): View {
     }
     val pill =
         searchPill(height).apply {
+            tag = SEARCH_PILL_TAG
             onHold { searchBarMenu() }
         }
     // Swipe up from the bar is home's (HomeTouch pulls the drawer up); a tap or hold stays the pill's.

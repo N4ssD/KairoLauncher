@@ -397,6 +397,7 @@ class MainActivity : KairoActivity() {
 
     val depth = Depth(this)
     val homeMotion = com.n4ssd.kairolauncher.home.HomeMotion(this)
+    val searchMorph = com.n4ssd.kairolauncher.home.SearchMorph(this)
     val chrome = HomeChrome(this)
     val nowAhead = NowAhead(this)
     val glance = Glance(this)

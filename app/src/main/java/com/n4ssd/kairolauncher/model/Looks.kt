@@ -1066,6 +1066,7 @@ val LOOKS =
         onOff(LOOK, "dragZoom", R.string.set_dragZoom, false, R.string.set_dragZoom_info),
         onOff(LOOK, "dropSettle", R.string.set_dropSettle, true, R.string.set_dropSettle_info),
         onOff(LOOK, "pressFloat", R.string.set_pressFloat, true, R.string.set_pressFloat_info),
+        onOff(HOME, "searchMorph", R.string.set_searchMorph, true, R.string.set_searchMorph_info),
         onOff(LOOK, "appZoom", R.string.set_appZoom, true, R.string.set_appZoom_info),
         onOff(LOOK, "smoothHz", R.string.set_smoothHz, true, R.string.set_smoothHz_info),
         onOff(LOOK, "liquid", R.string.set_liquid, false, R.string.set_liquid_info),
@@ -1199,7 +1200,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                     listOf(
                         "cols+rows+subgrid+pageMargin",
                         "iconSize+labels+labelSize+labelColor+labelFont+labelLines+labelShadow",
-                        "searchBar+searchStyle+searchIcons+searchColor",
+                        "searchBar+searchStyle+searchIcons+searchColor+searchMorph",
                         "@dock",
                     ),
                 R.string.sec_pages_scrolling to

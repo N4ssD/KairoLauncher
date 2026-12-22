@@ -5,6 +5,11 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.13.0
+- La barre de recherche s'élargit pour écrire (réglage « La barre s'élargit pour écrire », activé, dans Recherche) :
+  au toucher, la barre grandit depuis sa place jusqu'au champ de recherche du tiroir, avec un petit rebond, puis
+  revient à sa taille et à sa place d'un seul mouvement quand le tiroir se ferme.
+
 ## 1.12.0
 - Désinstaller est maintenant directement dans la rangée de boutons du menu d'appui long, à côté d'Info, pour toutes
   les applis (« Désactiver » pour une appli système qu'on ne peut pas retirer). Il n'est plus dans « Plus » et plus

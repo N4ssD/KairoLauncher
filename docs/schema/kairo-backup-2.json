@@ -32,7 +32,8 @@
             "searchBar",
             "searchStyle",
             "searchIcons",
-            "searchColor"
+            "searchColor",
+            "searchMorph"
           ],
           "title": "Search"
         },
@@ -5485,6 +5486,26 @@
             "rounded",
             "pill"
           ]
+        },
+        "searchMorph": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Home screen. Values: on (On), off (Off).",
+          "title": "Search bar widens to type"
         },
         "searchIcons": {
           "default": "search:voice",
