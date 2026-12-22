@@ -396,6 +396,7 @@ class MainActivity : KairoActivity() {
         get() = looks.dockBg().floats
 
     val depth = Depth(this)
+    val homeMotion = com.n4ssd.kairolauncher.home.HomeMotion(this)
     val chrome = HomeChrome(this)
     val nowAhead = NowAhead(this)
     val glance = Glance(this)
@@ -1442,6 +1443,7 @@ class MainActivity : KairoActivity() {
         super.onResume()
         resumed = true
         com.n4ssd.kairolauncher.icons.LiquidFx.enabled = looks.on("liquid")
+        homeMotion.returning()
         iconMotion.start()
         chrome.backHome()
         endCircle()

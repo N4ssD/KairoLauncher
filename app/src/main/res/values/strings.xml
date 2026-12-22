@@ -1523,6 +1523,10 @@
     <string name="set_drawerFrost_info">Blurs the wallpaper behind a see-through drawer (Samsung phones)</string>
     <string name="drawer_frost_unused">No effect with the Glass style or at 100% opacity</string>
     <string name="set_dropSettle">Icons settle with a small bounce</string>
+    <string name="set_pressFloat">Fluid long press</string>
+    <string name="set_pressFloat_info">On long press the icon rises and floats, and home with the wallpaper sinks back with a bounce</string>
+    <string name="set_appZoom">Zoom when apps open and close</string>
+    <string name="set_appZoom_info">Home and the wallpaper sink back when an app opens, then return with a small bounce</string>
     <string name="set_dropSettle_info">When you drop an icon or widget it settles with a slight bounce</string>
     <string name="set_smoothHz">Maximum smoothness</string>
     <string name="set_smoothHz_info">Asks for the screen\'s highest refresh rate (120 Hz) while animating. Uses a little more battery</string>

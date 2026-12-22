@@ -5,6 +5,17 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.12.0
+- Désinstaller est maintenant directement dans la rangée de boutons du menu d'appui long, à côté d'Info, pour toutes
+  les applis (« Désactiver » pour une appli système qu'on ne peut pas retirer). Il n'est plus dans « Plus » et plus
+  masquable dans « Éléments des menus ».
+- Appui long fluide (réglage « Appui long fluide », activé) : l'icône se soulève, grossit avec un rebond et flotte
+  doucement pendant que le menu est ouvert, puis se repose avec un rebond. L'accueil et le fond d'écran reculent
+  ensemble d'environ 6 %. Depuis le tiroir, seule l'icône bouge.
+- Zoom à l'ouverture et à la fermeture des applis (réglage « Zoom à l'ouverture et à la fermeture des applis »,
+  activé) : l'accueil et le fond d'écran reculent et s'estompent quand une appli s'ouvre, puis reviennent avec un petit
+  rebond quand elle se ferme. Le fond d'écran suit sur Android 12 et plus si le fond d'écran le permet.
+
 ## 1.11.3
 - Fermeture « Aimant » sans temps mort : la fenêtre accélère jusqu'à l'icône au lieu de ralentir à la fin, elle
   arrive avec la dernière application, et l'ensemble passe d'environ 770 ms à 600 ms (recul plus court, départs plus

@@ -1065,6 +1065,8 @@ val LOOKS =
         Choice(LOOK, "popupItems", R.string.set_popupItems, POPUP_ITEMS_DEFAULT, listOf(POPUP_ITEMS_DEFAULT)),
         onOff(LOOK, "dragZoom", R.string.set_dragZoom, false, R.string.set_dragZoom_info),
         onOff(LOOK, "dropSettle", R.string.set_dropSettle, true, R.string.set_dropSettle_info),
+        onOff(LOOK, "pressFloat", R.string.set_pressFloat, true, R.string.set_pressFloat_info),
+        onOff(LOOK, "appZoom", R.string.set_appZoom, true, R.string.set_appZoom_info),
         onOff(LOOK, "smoothHz", R.string.set_smoothHz, true, R.string.set_smoothHz_info),
         onOff(LOOK, "liquid", R.string.set_liquid, false, R.string.set_liquid_info),
         onOff(LOOK, "undoBar", R.string.set_undoBar, true),
@@ -1283,12 +1285,12 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                 R.string.sec_colors_night to listOf("accent", "@colors", "nightMode+nightStart+nightEnd"),
                 R.string.sec_effects to
                     listOf(
-                        "launchAnim", "launchSpeed", "dragZoom", "dropSettle", "wiggle", "blur",
+                        "launchAnim", "launchSpeed", "appZoom", "dragZoom", "dropSettle", "wiggle", "blur",
                         "iconAnim", "iconAnimTarget", "iconAnimPower", "touchAnim", "liquid", "smoothHz",
                     ),
                 R.string.sec_bar to listOf("barFade", "barFadeAlpha", "homeGroups", "titleExpand", "titleExpandSpeed"),
                 R.string.sec_popups to
-                    listOf("popupShortcuts", "popupNotifications", "popupNotifMax", "popupStyle", "popupItems", "undoBar"),
+                    listOf("popupShortcuts", "popupNotifications", "popupNotifMax", "popupStyle", "pressFloat", "popupItems", "undoBar"),
             ),
         NOW to
             listOf(

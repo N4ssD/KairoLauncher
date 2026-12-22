@@ -294,6 +294,7 @@
           "keys": [
             "launchAnim",
             "launchSpeed",
+            "appZoom",
             "dragZoom",
             "dropSettle",
             "wiggle",
@@ -309,6 +310,7 @@
             "popupNotifications",
             "popupNotifMax",
             "popupStyle",
+            "pressFloat",
             "popupItems",
             "undoBar"
           ],
@@ -3207,6 +3209,46 @@
           ],
           "description": "Look & feel. Values: on (On), off (Off).",
           "title": "Icons settle with a small bounce"
+        },
+        "pressFloat": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Look & feel. Values: on (On), off (Off).",
+          "title": "Fluid long press"
+        },
+        "appZoom": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Look & feel. Values: on (On), off (Off).",
+          "title": "Zoom when apps open and close"
         },
         "smoothHz": {
           "default": "on",

@@ -341,8 +341,11 @@ class HomeMenus(private val a: MainActivity) {
                 suggest(app, kept)
             }
         val store = if (shown("store")) storePage(app) else null
-        val uninstall = shown("uninstall")
-        if (more.isNotEmpty() || store != null || uninstall) buttons += Triple("more", a.getString(R.string.menu_more), toggleMore)
+        // Always in the row, never behind More or a setting: what the menu holds that matters most when it's missing.
+        buttons += Triple("delete", a.getString(if (a.removable(app)) R.string.uninstall else R.string.disable_app)) {
+            a.uninstall(app)
+        }
+        if (more.isNotEmpty() || store != null) buttons += Triple("more", a.getString(R.string.menu_more), toggleMore)
         val at =
             screenRect(anchor).apply {
                 screenRect((anchor as? IconView)?.image ?: anchor).let {
@@ -371,7 +374,7 @@ class HomeMenus(private val a: MainActivity) {
                             click()
                         })
                     }
-                    if (store != null || uninstall) {
+                    if (store != null) {
                         val pair =
                             LinearLayout(a).apply {
                                 val p = (10 * a.dp).toInt()
@@ -379,11 +382,7 @@ class HomeMenus(private val a: MainActivity) {
                             }
                         fun half(sym: String, title: String, click: () -> Unit) =
                             pill(sym, title, click).also { pair.addView(it, LinearLayout.LayoutParams(0, -2, 1f)) }
-                        if (store != null) half("download", a.getString(R.string.tile_store)) { startAny(store) }
-                        if (uninstall)
-                            half("delete", a.getString(if (a.removable(app)) R.string.uninstall else R.string.disable_app)) {
-                                a.uninstall(app)
-                            }
+                        half("download", a.getString(R.string.tile_store)) { startAny(store) }
                         addView(pair)
                     }
                 }
@@ -682,6 +681,25 @@ class HomeMenus(private val a: MainActivity) {
         // Home dims, the icon lifts with a spring, and the menu springs out of it (nothing moves with animations off).
         val lift = android.animation.ValueAnimator.areAnimatorsEnabled()
         val spring = android.view.animation.OvershootInterpolator(1.4f)
+        // "Fluid press": the icon rises, casts its weight and floats a little while held, and home (wallpaper too)
+        // sinks back with a bounce; from the drawer only the icon moves, as nothing of home is under it.
+        val float = lift && a.looks.on("pressFloat")
+        val recede =
+            float && a.drawerOrNull?.visible != true &&
+                generateSequence(anchorView?.parent as? View) { it.parent as? View }.any { it === a.content }
+        val rise = -6 * a.dp
+        var floating: android.animation.ValueAnimator? = null
+        if (float && anchorView != null)
+            floating =
+                android.animation.ValueAnimator.ofFloat(0f, (2 * Math.PI).toFloat()).apply {
+                    duration = 1250
+                    startDelay = 300
+                    repeatCount = android.animation.ValueAnimator.INFINITE
+                    interpolator = android.view.animation.LinearInterpolator()
+                    addUpdateListener { anchorView.translationY = rise + kotlin.math.sin(it.animatedValue as Float) * 1.5f * a.dp }
+                    start()
+                }
+        if (recede) a.homeMotion.move(0.94f, 1f, 320, android.view.animation.OvershootInterpolator(1.6f))
         if (lift) {
             shade.setBackgroundColor(0)
             android.animation.ValueAnimator.ofInt(0, 0x66).apply {
@@ -689,21 +707,28 @@ class HomeMenus(private val a: MainActivity) {
                 addUpdateListener { shade.setBackgroundColor((it.animatedValue as Int shl 24) or 0x0A0C12) }
                 start()
             }
-            anchorView?.animate()?.scaleX(1.12f)?.scaleY(1.12f)?.setDuration(260)?.setInterpolator(spring)?.start()
+            val big = if (float) 1.2f else 1.12f
+            anchorView?.animate()?.scaleX(big)?.scaleY(big)?.translationY(if (float) rise else 0f)?.setDuration(260)
+                ?.setInterpolator(spring)?.start()
         }
         a.showOverlay(
             Overlay(
                 OverlayKind.MENU,
                 shade,
                 exit = { done ->
-                    if (lift) anchorView?.animate()?.scaleX(1f)?.scaleY(1f)?.setDuration(160)?.start()
+                    floating?.cancel()
+                    if (lift) anchorView?.animate()?.scaleX(1f)?.scaleY(1f)?.translationY(0f)?.setDuration(220)
+                        ?.setInterpolator(android.view.animation.OvershootInterpolator(1.8f))?.start()
+                    if (recede) a.homeMotion.move(1f, 1f, 300, android.view.animation.OvershootInterpolator(1.4f))
                     shade.animate().alpha(0f).setDuration(120).withEndAction(done).start()
                 },
                 // Closes where it is: Samsung's blur can't follow the card into the root's overlay layer.
                 exitInRoot = true,
                 previewView = card,
             ) {
-                if (lift) anchorView?.apply { scaleX = 1f; scaleY = 1f }
+                floating?.cancel()
+                if (lift) anchorView?.apply { scaleX = 1f; scaleY = 1f; translationY = 0f }
+                if (recede) a.homeMotion.move(1f, 1f, 0, android.view.animation.LinearInterpolator())
                 if (a.drag.homeState == HomeState.OVERVIEW) a.drag.setHomeState(HomeState.NORMAL)
             },
         )

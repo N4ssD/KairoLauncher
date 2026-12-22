@@ -1503,6 +1503,10 @@
     <string name="set_drawerFrost_info">Floute le fond d’écran derrière un tiroir transparent (téléphones Samsung)</string>
     <string name="drawer_frost_unused">Sans effet avec le style Verre ou une opacité de 100 %</string>
     <string name="set_dropSettle">Pose des icônes avec un petit rebond</string>
+    <string name="set_pressFloat">Appui long fluide</string>
+    <string name="set_pressFloat_info">À l’appui long, l’icône se soulève et flotte, et l’accueil avec le fond d’écran recule avec un rebond</string>
+    <string name="set_appZoom">Zoom à l’ouverture et à la fermeture des applis</string>
+    <string name="set_appZoom_info">L’accueil et le fond d’écran reculent quand une appli s’ouvre, puis reviennent avec un petit rebond</string>
     <string name="set_dropSettle_info">Quand tu lâches une icône ou un widget, il se pose en rebondissant légèrement</string>
     <string name="set_smoothHz">Fluidité maximale</string>
     <string name="set_smoothHz_info">Demande le taux de rafraîchissement le plus haut de l’écran (120 Hz) pendant les animations. Consomme un peu plus de batterie</string>
