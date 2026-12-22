@@ -30,7 +30,6 @@ import com.n4ssd.kairolauncher.home.closeOverlay
 import com.n4ssd.kairolauncher.home.folderFace
 import com.n4ssd.kairolauncher.home.folderLabelShadow
 import com.n4ssd.kairolauncher.home.folderPreview
-import com.n4ssd.kairolauncher.home.folderGlass
 import com.n4ssd.kairolauncher.home.glassTint
 import com.n4ssd.kairolauncher.home.launch
 import com.n4ssd.kairolauncher.home.openFolder
@@ -577,8 +576,7 @@ class Drawer(private val a: MainActivity) {
     private val letterIndex = a.looks.on("fastScroll") && style != DrawerStyle.PAGES
     private val searchPlace = a.looks.str("drawerSearch")
     /** Search bar under the thumb, results stacked above it: glass and housing put it there unless the user chose. */
-    private val bottomByStyle = if (searchPlace == "style") glass || housing else searchPlace == "bottom"
-    private var bottomBar = bottomByStyle
+    private val bottomBar = if (searchPlace == "style") glass || housing else searchPlace == "bottom"
     /** As Nova's "None": no search bar, except while searching (pull to search, show keyboard). */
     private val barOff = searchPlace == "off"
     /**
@@ -674,27 +672,6 @@ class Drawer(private val a: MainActivity) {
 
     private lateinit var searchBar: View
     private var clearing = false
-
-    /** The search bar as the search morph finds it: null before the drawer has been built. */
-    internal fun searchField(): View? = if (::searchBar.isInitialized) searchBar else null
-
-    /**
-     * Opened from home's bar, the drawer's bar sits under the thumb, above the keyboard, so home's bar widens where it
-     * is; every close puts it back where the settings have it ([closed]).
-     */
-    internal fun barAtBottom(bottom: Boolean) {
-        if (bottomBar == bottom || !::searchBar.isInitialized) return
-        bottomBar = bottom
-        val params = searchBar.layoutParams
-        root.removeView(searchBar)
-        root.addView(searchBar, if (bottom) root.childCount else 0, params)
-    }
-
-    /**
-     * The search morph has the bar's place while its copy travels: the bar stays invisible, whatever the opening or
-     * closing writes to the drawer's children (see [DrawerMotion.setProgress], which sets every one's alpha).
-     */
-    internal var barHeld = false
 
     /** Focuses search with the keyboard up, showing the bar first when it's turned off. */
     internal fun focusSearch() {
@@ -1023,22 +1000,28 @@ class Drawer(private val a: MainActivity) {
                 val bar =
                     LinearLayout(a).apply {
                         gravity = Gravity.CENTER_VERTICAL
-                        // One look, as home's search bar: dark glass over the blurred screen, or the colour the user
-                        // chose for the bar (a bar too faint to see keeps a hairline).
-                        if (barColor != null)
-                            background =
+                        background =
+                            if (barColor != null)
+                                // A bar too faint to see keeps a hairline, as home's.
                                 a.rounded(
                                     barColor,
-                                    24 * a.dp,
+                                    (if (housing) 24 else 28) * a.dp,
                                     if (barColor ushr 24 < 40) barInk and 0xFFFFFF or 0x33000000 else 0,
                                     a.dp,
                                 )
-                        else a.folderGlass(this, 24 * a.dp, "light", null)
+                            else if (housing) a.well(24 * a.dp, m3.well, m3.dark)
+                            else if (glass)
+                                a.rounded(
+                                    if (m3.dark) 0x1FFFFFFF else 0x8CFFFFFF.toInt(),
+                                    28 * a.dp,
+                                    if (m3.dark) 0x1AFFFFFF else 0x14000000,
+                                    a.dp / 2,
+                                )
+                            else a.rounded(m3.surfaceHighest, 28 * a.dp)
                         setPaddingRelative(pad, 0, (4 * a.dp).toInt(), 0)
                         addView(searchIcon, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = pad })
                         // The bar's full height, so the field TalkBack focuses is a 48 dp target too.
                         addView(search, LinearLayout.LayoutParams(0, -1, 1f))
-                        addView(a.iconButton("mic", a.getString(R.string.action_voice), barInk2) { a.homeMenus.perform("voice") })
                         menuButton = a.iconButton("more", a.getString(R.string.more_options), barInk2) { menu() }
                         addView(menuButton)
                         setOnClickListener { focusSearch() }
@@ -1046,8 +1029,8 @@ class Drawer(private val a: MainActivity) {
                     }
                 searchBar = bar
                 val barParams =
-                    LinearLayout.LayoutParams(-1, (48 * a.dp).toInt()).apply {
-                        setMargins(pad * 3 / 2, pad / 2, pad * 3 / 2, pad / 2)
+                    LinearLayout.LayoutParams(-1, ((if (bottomBar) 48 else 56) * a.dp).toInt()).apply {
+                        setMargins(pad, pad / 2, pad, pad / 2)
                     }
                 if (!bottomBar) addView(bar, barParams)
                 val tabTop = if (bottomBar || bottomControls) pad / 2 else (tabMetrics.topPadDp * a.dp).toInt()
@@ -1529,7 +1512,6 @@ class Drawer(private val a: MainActivity) {
         }
         // The focus goes before the text does on the way out, so the focus listener leaves the bar showing.
         if (barOff) searchBar.visibility = View.GONE
-        barAtBottom(bottomByStyle)
     }
 
     /**
@@ -1591,7 +1573,6 @@ class Drawer(private val a: MainActivity) {
         pager.translationX = 0f
         pager.alpha = 1f
         keyboardOnOpen = false // an open with the keyboard that's cancelled mid-way never reaches opened()
-        a.searchMorph.close(animate)
         hideKeyboard()
         if (animate) motion.settle(open = false)
         else {

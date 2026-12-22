@@ -997,23 +997,6 @@ val LOOKS =
         ),
         Choice(
             LOOK,
-            "launchAnim",
-            R.string.set_launchAnim,
-            "zoom",
-            listOf("system", "zoom", "reveal", "circle", "fade", "slideUp", "slideLeft", "none"),
-            listOf(
-                R.string.launchAnim_system,
-                R.string.launchAnim_zoom,
-                R.string.launchAnim_reveal,
-                R.string.launchAnim_circle,
-                R.string.launchAnim_fade,
-                R.string.launchAnim_slideup,
-                R.string.launchAnim_slideleft,
-                R.string.launchAnim_none,
-            ),
-        ),
-        Choice(
-            LOOK,
             "accent",
             R.string.set_accent,
             "appliance",
@@ -1052,16 +1035,6 @@ val LOOKS =
         onOff(LOOK, "dragZoom", R.string.set_dragZoom, false, R.string.set_dragZoom_info),
         onOff(LOOK, "dropSettle", R.string.set_dropSettle, true, R.string.set_dropSettle_info),
         onOff(LOOK, "pressFloat", R.string.set_pressFloat, true, R.string.set_pressFloat_info),
-        Choice(
-            HOME,
-            "searchMorph",
-            R.string.set_searchMorph,
-            "place",
-            listOf("place", "rise", "off"),
-            listOf(R.string.searchMorph_place, R.string.searchMorph_rise, R.string.off),
-            info = R.string.set_searchMorph_info,
-        ),
-        onOff(LOOK, "appZoom", R.string.set_appZoom, true, R.string.set_appZoom_info),
         onOff(LOOK, "smoothHz", R.string.set_smoothHz, true, R.string.set_smoothHz_info),
         onOff(LOOK, "liquid", R.string.set_liquid, false, R.string.set_liquid_info),
         onOff(LOOK, "undoBar", R.string.set_undoBar, true),
@@ -1194,7 +1167,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                     listOf(
                         "cols+rows+subgrid+pageMargin",
                         "iconSize+labels+labelSize+labelColor+labelFont+labelLines+labelShadow",
-                        "searchBar+searchStyle+searchIcons+searchColor+searchMorph",
+                        "searchBar+searchStyle+searchIcons+searchColor",
                         "@dock",
                     ),
                 R.string.sec_pages_scrolling to
@@ -1279,7 +1252,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                     listOf("iconPack+themedIcons+autogen", "shape+reshape+normalize+iconShadow+legacyIcons"),
                 R.string.sec_colors_night to listOf("accent", "@colors", "nightMode+nightStart+nightEnd"),
                 R.string.sec_oneui to
-                    listOf("launchAnim", "appZoom", "pressFloat", "blur", "smoothHz", "dropSettle", "liquid"),
+                    listOf("pressFloat", "blur", "smoothHz", "dropSettle", "liquid"),
                 R.string.sec_effects to
                     listOf(
                         "dragZoom", "wiggle",
@@ -1368,8 +1341,6 @@ class Looks(context: Context, screen: Screen = context.homeScreen()) {
             if (getString("homeButton", null) == "default") edit().putString("homeButton", "defaultpage").apply()
             // folderNames grew from on/off to off/top/bottom; legacy "on" sits at the bottom as before.
             if (getString("folderNames", null) == "on") edit().putString("folderNames", "bottom").apply()
-            // The search bar's animation grew from on/off to place/rise/off; "on" is the one asked for, in place.
-            if (getString("searchMorph", null) == "on") edit().putString("searchMorph", "place").apply()
         }
 
     /**

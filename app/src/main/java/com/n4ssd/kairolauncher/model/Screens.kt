@@ -52,7 +52,6 @@ val SCREEN_KEYS =
         "folderBg",
         "bubbleStyle",
         "bubbleColors",
-        "launchAnim",
         "bubbleColor",
         "bubbleGlow",
         "bubbleMosaic",

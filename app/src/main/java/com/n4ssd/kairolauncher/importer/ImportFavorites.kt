@@ -634,20 +634,6 @@ private val NOVA_EFFECTS =
         "THROW" to "throw",
     )
 
-/** Nova's app-open animations by name, with Kairo's nearest. */
-private val NOVA_LAUNCH_ANIMS =
-    mapOf(
-        "SYSTEM" to "system",
-        "CIRCLE" to "circle",
-        "MARSHMALLOW" to "reveal",
-        "PSEUDO_PIE" to "zoom",
-        "JELLYBEAN" to "zoom",
-        // Blink plays the system's own animation on Android 12 and later (recorded on 17).
-        "ICS" to "system",
-        "SLIDE_UP" to "slideUp",
-        "SLIDE" to "slideLeft",
-    )
-
 /** Nova's icon size unit: a cellspecs scale of 1 is this many dp. */
 private const val NOVA_ICON_DP = 48
 
@@ -830,7 +816,6 @@ fun novaLooks(values: Map<String, String>): Map<String, String> = buildMap {
         mapOf("DISABLED" to "off", "HOMEPAGE" to "page", "DESKTOP" to "on", "ALL" to "on")[
             v("notification_bar_hide_clock")],
     )
-    set("launchAnim", NOVA_LAUNCH_ANIMS[v("activity_animation")])
     // Nova's adaptive-icon animation sways the held icon's picture: Wiggle's "Held icon".
     set("wiggle", mapOf("true" to "held", "false" to "off")[v("adaptive_icon_anim")])
     set(

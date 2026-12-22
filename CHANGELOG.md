@@ -5,6 +5,17 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.19.0
+- La barre de recherche est celle d'avant mes changements : la pilule d'origine sur l'accueil (pleine largeur, comme
+  le réglage Style et Couleur la dessine) et la barre d'origine du tiroir, sans bouton micro. Retirés : l'animation
+  « Animation de la barre pour écrire » (Sur place, Elle monte), la vitre sombre, la largeur limitée à 300 dp et le
+  micro du tiroir. Les réglages de la barre (position, style, icônes, couleur) et la recherche elle-même (meilleur
+  résultat, filtres, recherches récentes, animation des résultats) restent.
+- Les effets d'ouverture des applis sont retirés : « Animation des applis » (Zoom, Révélation, Cercle, Fondu,
+  Glissements, Aucune) et « Profondeur à l'ouverture et à la fermeture des applis » (flou, assombrissement et recul de
+  l'accueil). L'appli s'ouvre avec l'animation du système, depuis l'icône touchée. Les animations des dossiers ne
+  changent pas, ni la fermeture d'une appli vers son icône. L'import depuis Nova ne reprend plus son animation d'ouverture.
+
 ## 1.18.0
 - « Animation de la barre pour écrire » devient un choix : **Sur place** (par défaut), **Elle monte** (l'animation
   d'avant) ou Désactivé. Sur place, quand tu touches la barre de l'accueil, la barre du tiroir se place en bas, au-dessus

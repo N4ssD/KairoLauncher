@@ -57,7 +57,6 @@ import com.n4ssd.kairolauncher.home.answerClose
 import com.n4ssd.kairolauncher.home.clockView
 import com.n4ssd.kairolauncher.home.closeOverlay
 import com.n4ssd.kairolauncher.home.defaultLayout
-import com.n4ssd.kairolauncher.home.endCircle
 import com.n4ssd.kairolauncher.home.firstFreeSpot
 import com.n4ssd.kairolauncher.home.fitItems
 import com.n4ssd.kairolauncher.home.folderIcon
@@ -397,7 +396,6 @@ class MainActivity : KairoActivity() {
 
     val depth = Depth(this)
     val homeMotion = com.n4ssd.kairolauncher.home.HomeMotion(this)
-    val searchMorph = com.n4ssd.kairolauncher.home.SearchMorph(this)
     val chrome = HomeChrome(this)
     val nowAhead = NowAhead(this)
     val glance = Glance(this)
@@ -1366,7 +1364,6 @@ class MainActivity : KairoActivity() {
 
     override fun onStop() {
         super.onStop()
-        endCircle()
         // Stops the host id for the whole process: only the live copy may (see onDestroy).
         mainHandler.removeCallbacks(listenAgain)
         if (running?.get() === this) host.stopListening()
@@ -1445,10 +1442,8 @@ class MainActivity : KairoActivity() {
         resumed = true
         com.n4ssd.kairolauncher.icons.LiquidFx.enabled = looks.on("liquid")
         com.n4ssd.kairolauncher.icons.PressFeel.on = looks.on("pressFloat")
-        homeMotion.returning()
         iconMotion.start()
         chrome.backHome()
-        endCircle()
         // A copy opened from another launcher before Kairo became the default one.
         if (handOffToHome()) return
         val firstResume = !coldResumed

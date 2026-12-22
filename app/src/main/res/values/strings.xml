@@ -194,15 +194,6 @@
     <string name="wiggle_held_info">Its picture sways in its shape as you drag</string>
     <string name="wiggle_all">All icons</string>
     <string name="wiggle_all_info">Every icon on the page rocks</string>
-    <string name="set_launchAnim">App animation</string>
-    <string name="launchAnim_system">System default</string>
-    <string name="launchAnim_zoom">Zoom</string>
-    <string name="launchAnim_reveal">Reveal</string>
-    <string name="launchAnim_circle">Circle</string>
-    <string name="launchAnim_fade">Fade</string>
-    <string name="launchAnim_slideup">Slide up</string>
-    <string name="launchAnim_slideleft">Slide left</string>
-    <string name="launchAnim_none">None</string>
     <string name="set_accent">Theme color</string>
     <string name="set_blur">Blur the home screen behind panels</string>
     <string name="set_blur_info">Needs Android 12+</string>
@@ -1225,14 +1216,6 @@
     <string name="night_schedule_summary">%1$s · %2$s – %3$s</string>
     <string name="night_schedule_unused">Schedule hours are only used when Night mode is set to Schedule.</string>
     <string name="night_sun_note">Uses approximate device location for local sunset and sunrise.</string>
-    <string name="launchAnim_system_info">Android standard app launch</string>
-    <string name="launchAnim_zoom_info">Scales up from the tapped icon</string>
-    <string name="launchAnim_reveal_info">Opens out of the icon\'s edges</string>
-    <string name="launchAnim_circle_info">A circle in the icon\'s colour fills the screen</string>
-    <string name="launchAnim_fade_info">Soft cross-dissolve into app</string>
-    <string name="launchAnim_slideup_info">Rises cleanly from bottom edge</string>
-    <string name="launchAnim_slideleft_info">Slides in from the right edge</string>
-    <string name="launchAnim_none_info">Instant cut with zero motion</string>
 
     <!-- Search, Now page & Gestures consolidated UI -->
     <string name="sec_on_device">On-device</string>
@@ -1511,14 +1494,8 @@
     <string name="set_drawerFrost_info">Blurs the wallpaper behind a see-through drawer (Samsung phones)</string>
     <string name="drawer_frost_unused">No effect with the Glass style or at 100% opacity</string>
     <string name="set_dropSettle">Icons settle with a small bounce</string>
-    <string name="set_searchMorph">Search bar animation for typing</string>
-    <string name="searchMorph_place">In place</string>
-    <string name="searchMorph_rise">Rises</string>
-    <string name="set_searchMorph_info">When you tap it, the search bar widens to leave room to type, in place above the keyboard or rising to the drawer\'s field, then shrinks back when you close</string>
     <string name="set_pressFloat">Fluid long press</string>
     <string name="set_pressFloat_info">The icon sinks gradually under the finger, then on a long press rises with a shadow and floats, and home with the wallpaper sinks back with a bounce</string>
-    <string name="set_appZoom">Depth when apps open and close</string>
-    <string name="set_appZoom_info">When an app opens, home blurs, dims a little and sinks back in layers, then returns as it was when the app closes</string>
     <string name="set_dropSettle_info">When you drop an icon or widget it settles with a slight bounce</string>
     <string name="set_smoothHz">Maximum smoothness</string>
     <string name="set_smoothHz_info">Asks for the screen\'s highest refresh rate (120 Hz) while animating. Uses a little more battery</string>

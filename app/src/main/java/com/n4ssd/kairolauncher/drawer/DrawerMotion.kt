@@ -112,10 +112,7 @@ internal class DrawerMotion(private val a: MainActivity, private val d: Drawer) 
                 else -> progress
             }
         val apps = if (slide) span(progress, 0.25f, 0.6f) else 1f
-        for (i in 0 until d.root.childCount) {
-            val child = d.root.getChildAt(i)
-            child.alpha = if (d.barHeld && child === d.searchField()) 0f else apps
-        }
+        for (i in 0 until d.root.childCount) d.root.getChildAt(i).alpha = apps
         d.root.translationY = if (slide) (1 - progress) * travel() else 0f
         val scale = if (entrance == "zoom") 0.92f + 0.08f * progress else 1f
         d.root.scaleX = scale

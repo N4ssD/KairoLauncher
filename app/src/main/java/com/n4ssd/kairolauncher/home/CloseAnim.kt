@@ -56,11 +56,11 @@ fun closeTarget(items: List<Item>, pkg: String, cls: String, user: Long, pages: 
 }
 
 /**
- * Answers [c] once with the screen rectangle of the closing app's icon on the visible home page or dock. No answer when
- * launches don't animate, while the welcome covers home, or when the icon isn't there.
+ * Answers [c] once with the screen rectangle of the closing app's icon on the visible home page or dock. No answer
+ * while the welcome covers home, or when the icon isn't there.
  */
 fun MainActivity.answerClose(c: CloseContract) {
-    if (welcoming || looks.str("launchAnim") == "none") return
+    if (welcoming) return
     val dockShown = looks.dockOn != chrome.dockToggled
     val pages = listOfNotNull(workspace.current, if (dockShown) -1 - dock.current else null)
     val item =
