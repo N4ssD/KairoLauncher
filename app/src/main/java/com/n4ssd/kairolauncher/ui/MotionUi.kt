@@ -129,7 +129,7 @@ object Messages {
                         textSize = 12f
                         gravity = Gravity.CENTER
                         setTextColor(onColor(a.m3.primary))
-                        background = rounded(a.m3.primary, 11 * dp)
+                        background = a.rounded(a.m3.primary, 11 * dp)
                     },
                     LinearLayout.LayoutParams((22 * dp).toInt(), (22 * dp).toInt()),
                 )
