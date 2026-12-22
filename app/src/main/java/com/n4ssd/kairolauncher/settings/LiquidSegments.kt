@@ -6,12 +6,17 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.os.SystemClock
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.n4ssd.kairolauncher.KairoActivity
 import com.n4ssd.kairolauncher.SettingsActivity
+import com.n4ssd.kairolauncher.ui.ControlMotion
 import com.n4ssd.kairolauncher.ui.onColor
 import com.n4ssd.kairolauncher.ui.pressable
 import com.n4ssd.kairolauncher.ui.rounded
@@ -38,8 +43,8 @@ private object PickMemory {
 }
 
 /**
- * Pattern #04's bar: the chosen one is a pill that slides to the one picked, stretching as it goes (its leading edge
- * goes ahead and the other follows), unless "Liquid controls" is off, when it just moves.
+ * Pattern #04's bar: the chosen one is a pill that slides to the one picked as "Controls motion" says (see
+ * [ControlMotion]); a label squeezes a little under the finger.
  */
 internal fun SettingsActivity.liquidSegments(
     options: List<String>,
@@ -58,7 +63,8 @@ internal fun SettingsActivity.liquidSegments(
 
     fun edge(i: Int, right: Boolean) = labels.getChildAt(i).let { (if (right) it.right else it.left) + labels.left }.toFloat()
 
-    // Where the pill's two ends are: the end toward where it goes leaves first and overshoots, the other follows.
+    // Where the pill's two ends are at [t]: each from where it was toward where it goes.
+    var mode = ControlMotion.mode(looks)
     fun ends(): Pair<Float, Float> {
         if (labels.childCount == 0) return 0f to 0f
         val l0 = edge(fromIdx, false)
@@ -66,10 +72,8 @@ internal fun SettingsActivity.liquidSegments(
         val l1 = edge(chosen, false)
         val r1 = edge(chosen, true)
         if (t >= 1f) return l1 to r1
-        val ahead = overshootOut((t / 0.85f).coerceIn(0f, 1f))
-        val behind = easeOut(((t - 0.15f) / 0.85f).coerceIn(0f, 1f))
-        return if (chosen > fromIdx) (l0 + (l1 - l0) * behind) to (r0 + (r1 - r0) * ahead)
-        else (l0 + (l1 - l0) * ahead) to (r0 + (r1 - r0) * behind)
+        val (low, high) = ControlMotion.ends(mode, t, chosen > fromIdx)
+        return (l0 + (l1 - l0) * low) to (r0 + (r1 - r0) * high)
     }
 
     fun recolor() {
@@ -118,6 +122,7 @@ internal fun SettingsActivity.liquidSegments(
                 background = if (enabled) pressable(null, 20 * dp) else null
                 isEnabled = enabled
                 radioAccessibility(selected)
+                if (enabled) squeezeOnTouch()
                 setOnClickListener {
                     if (enabled && i != chosen) {
                         tick()
@@ -132,11 +137,11 @@ internal fun SettingsActivity.liquidSegments(
     bar.addView(labels, FrameLayout.LayoutParams(-1, -2))
     recolor()
     if (t < 1f) {
-        val liquid = looks.on("liquidControls") && ValueAnimator.areAnimatorsEnabled()
+        val live = mode != ControlMotion.OFF && ValueAnimator.areAnimatorsEnabled()
         // Starts once the bar has been laid out, when the segments know where they are.
         bar.post {
             ValueAnimator.ofFloat(0f, 1f).apply {
-                duration = if (liquid) 460 else 1
+                duration = if (live) ControlMotion.millis(mode) else 1
                 addUpdateListener {
                     t = it.animatedValue as Float
                     recolor()
@@ -149,9 +154,20 @@ internal fun SettingsActivity.liquidSegments(
     return bar
 }
 
-private fun easeOut(x: Float) = 1 - (1 - x) * (1 - x) * (1 - x)
-
-private fun overshootOut(x: Float): Float {
-    val y = x - 1
-    return 1 + 2.2f * y * y * y + 1.2f * y * y
+/** The view squeezes to 96 % while a finger is on it (the press feedback in motion-ui-skill), unless motion is off. */
+private fun View.squeezeOnTouch() {
+    setOnTouchListener { v, e ->
+        val to =
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> 0.96f
+                MotionEvent.ACTION_UP,
+                MotionEvent.ACTION_CANCEL -> 1f
+                else -> null
+            }
+        if (to != null && ValueAnimator.areAnimatorsEnabled() && ControlMotion.mode((context as KairoActivity).looks) != ControlMotion.OFF)
+            v.animate().scaleX(to).scaleY(to).setDuration(if (to < 1f) 90 else 160).setInterpolator(
+                if (to < 1f) DecelerateInterpolator() else OvershootInterpolator(2f),
+            ).start()
+        false
+    }
 }

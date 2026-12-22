@@ -297,7 +297,7 @@
             "smoothHz",
             "dropSettle",
             "liquid",
-            "liquidControls",
+            "controlMotion",
             "gooMenu"
           ],
           "title": "One UI style animations"
@@ -6651,26 +6651,6 @@
           "description": "Notification badges. Values: on (On), off (Off).",
           "title": "Glass badges"
         },
-        "liquidControls": {
-          "default": "on",
-          "x-names": {
-            "off": "Off",
-            "on": "On"
-          },
-          "anyOf": [
-            {
-              "enum": [
-                "on",
-                "off"
-              ]
-            },
-            {
-              "type": "boolean"
-            }
-          ],
-          "description": "Look & feel. Values: on (On), off (Off).",
-          "title": "Liquid switches and selectors"
-        },
         "gooMenu": {
           "default": "on",
           "x-names": {
@@ -6710,6 +6690,21 @@
           ],
           "description": "Notification badges. Values: on (On), off (Off).",
           "title": "Rolling number"
+        },
+        "controlMotion": {
+          "default": "stretch",
+          "x-names": {
+            "stretch": "Liquid stretch",
+            "spring": "Spring",
+            "off": "Off"
+          },
+          "description": "Look & feel. Values: stretch (Liquid stretch), spring (Spring), off (Off).",
+          "title": "Switch and selector motion",
+          "enum": [
+            "stretch",
+            "spring",
+            "off"
+          ]
         }
       }
     },

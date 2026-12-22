@@ -1507,8 +1507,9 @@
     <string name="disable_app">Disable</string>
     <string name="set_glassBadge">Glass badges</string>
     <string name="set_glassBadge_info">A tinted glass drop with a bright rim</string>
-    <string name="set_liquidControls">Liquid switches and selectors</string>
-    <string name="set_liquidControls_info">The switch thumb and the selector pill stretch as they slide</string>
+    <string name="set_controlMotion">Switch and selector motion</string>
+    <string name="controlMotion_stretch">Liquid stretch</string>
+    <string name="controlMotion_spring">Spring</string>
     <string name="set_gooMenu">Long-press menu as a drop</string>
     <string name="set_gooMenu_info">The menu comes out of the icon like a drop of liquid (Android 12 and later)</string>
     <string name="searchAnim_glass">Glass</string>

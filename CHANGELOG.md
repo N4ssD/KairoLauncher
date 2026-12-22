@@ -5,6 +5,15 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.23.0
+- Un seul réglage, « Mouvement des interrupteurs et sélecteurs » (Look & feel), qui remplace « Interrupteurs et
+  sélecteurs liquides » : Étirement liquide (comme avant), Ressort (la pastille glisse d'un bloc, avec le ressort de
+  leurs sélecteurs) ou Aucun. Il règle les interrupteurs, les sélecteurs, la pastille des onglets du tiroir et les
+  filtres de la recherche.
+- Onglets du tiroir : la pastille de l'onglet choisi glisse de l'ancien vers le nouveau.
+- Filtres de la recherche : le filtre qu'on vient de choisir rebondit jusqu'à sa taille.
+- Sélecteurs : l'élément se comprime un peu (96 %) sous le doigt.
+
 ## 1.22.0
 - Appui long : le zoom et le dézoom de l'accueil et du fond d'écran, et l'assombrissement derrière le menu, sont
   retirés. Seule l'icône bouge (elle s'enfonce, se soulève avec une ombre, rebondit et flotte), et le menu sort

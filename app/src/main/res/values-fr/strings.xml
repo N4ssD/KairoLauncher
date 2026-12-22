@@ -1487,8 +1487,9 @@
     <string name="disable_app">Désactiver</string>
     <string name="set_glassBadge">Badges en verre</string>
     <string name="set_glassBadge_info">Pastille de verre teintée avec un bord brillant</string>
-    <string name="set_liquidControls">Interrupteurs et sélecteurs liquides</string>
-    <string name="set_liquidControls_info">La bille des interrupteurs et la pastille des sélecteurs s’étirent en glissant</string>
+    <string name="set_controlMotion">Mouvement des interrupteurs et sélecteurs</string>
+    <string name="controlMotion_stretch">Étirement liquide</string>
+    <string name="controlMotion_spring">Ressort</string>
     <string name="set_gooMenu">Menu d’appui long en goutte</string>
     <string name="set_gooMenu_info">Le menu sort de l’icône comme une goutte de liquide (Android 12 et plus)</string>
     <string name="searchAnim_glass">Verre</string>

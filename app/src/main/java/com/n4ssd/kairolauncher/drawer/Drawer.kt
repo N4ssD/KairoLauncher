@@ -1,5 +1,6 @@
 package com.n4ssd.kairolauncher.drawer
 
+import com.n4ssd.kairolauncher.ui.ControlMotion
 import com.n4ssd.kairolauncher.ui.semBlur
 import com.n4ssd.kairolauncher.ui.spPx
 import android.content.Intent
@@ -239,6 +240,59 @@ const val MIN_EQUAL_TAB_DP = 72
 fun wrapTabStripHeight(available: Int, row: Int, gap: Int, padding: Int): Int {
     val rows = ((available / 3 - padding + gap) / maxOf(1, row + gap)).coerceIn(1, 3)
     return padding + rows * row + (rows - 1) * gap
+}
+
+/**
+ * A selected tab's pill, arriving from where the tab selected before it was, as "Controls motion" says (see
+ * [ControlMotion]). It draws [inner] over the span between the two, so it is seen leaving the old tab for the new.
+ */
+private class SlidingPill(
+    private val inner: android.graphics.drawable.Drawable,
+    private val chip: View,
+    private val from: android.graphics.Rect,
+    private val mode: String,
+) : android.graphics.drawable.Drawable() {
+    private var t = 0f
+
+    fun start() {
+        android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = ControlMotion.millis(mode)
+            addUpdateListener {
+                t = it.animatedValue as Float
+                invalidateSelf()
+                (chip.parent as? View)?.invalidate()
+            }
+            start()
+        }
+    }
+
+    override fun draw(canvas: android.graphics.Canvas) {
+        val b = bounds
+        if (t >= 1f || from.top != chip.top) {
+            inner.bounds = b
+        } else {
+            val fromLeft = (from.left - chip.left).toFloat()
+            val fromRight = (from.right - chip.left).toFloat()
+            val (low, high) = ControlMotion.ends(mode, t, chip.left > from.left)
+            inner.setBounds(
+                (fromLeft + (b.left - fromLeft) * low).toInt(),
+                b.top,
+                (fromRight + (b.right - fromRight) * high).toInt(),
+                b.bottom,
+            )
+        }
+        inner.draw(canvas)
+    }
+
+    override fun setAlpha(alpha: Int) {
+        inner.alpha = alpha
+    }
+
+    override fun setColorFilter(filter: android.graphics.ColorFilter?) {
+        inner.colorFilter = filter
+    }
+
+    @Deprecated("Required override") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
 }
 
 internal class DrawerTabs(
@@ -741,8 +795,20 @@ class Drawer(private val a: MainActivity) {
     /** Which results the filter chips keep: "all", "apps", "contacts", "settings" or "web". */
     private var searchFilter = "all"
 
-    private fun chip(label: String, selected: Boolean, onClick: () -> Unit) =
+    /** The filter the chips last showed chosen, so only a filter just picked springs up. */
+    private var shownFilter = "all"
+
+    /** [pop]: the chip has just been chosen, so it springs up to size (see [ControlMotion]). */
+    private fun chip(label: String, selected: Boolean, pop: Boolean = false, onClick: () -> Unit) =
         a.text(label, 13f, if (selected) m3.onPrimary else m3.onSurface, medium = selected).apply {
+            if (pop && ControlMotion.mode(a.looks) != ControlMotion.OFF && android.animation.ValueAnimator.areAnimatorsEnabled()) {
+                scaleX = 0.86f
+                scaleY = 0.86f
+                post {
+                    animate().scaleX(1f).scaleY(1f).setDuration(320)
+                        .setInterpolator(android.view.animation.OvershootInterpolator(2.4f)).start()
+                }
+            }
             val h = (13 * a.dp).toInt()
             setPadding(h, (7 * a.dp).toInt(), h, (7 * a.dp).toInt())
             background = a.pressable(a.rounded(if (selected) m3.primary else m3.surfaceContainer, 18 * a.dp), 18 * a.dp, m3.onSurface)
@@ -911,7 +977,7 @@ class Drawer(private val a: MainActivity) {
                             "web" to R.string.search_filter_web,
                         )
                             .map { (k, n) ->
-                                chip(a.getString(n), searchFilter == k) {
+                                chip(a.getString(n), searchFilter == k, pop = searchFilter == k && searchFilter != shownFilter) {
                                     searchFilter = k
                                     refresh()
                                 }
@@ -919,6 +985,7 @@ class Drawer(private val a: MainActivity) {
                     ),
                 )
         }
+        shownFilter = searchFilter
         previewBox.visibility = if (previewBox.childCount > 0) View.VISIBLE else View.GONE
     }
 
@@ -2074,6 +2141,14 @@ class Drawer(private val a: MainActivity) {
             if (tabKeys.isNotEmpty()) tabKeys = emptyList()
             return
         }
+        // The tab selected before, where it was: the new one's pill comes from there (nothing moves if it is the same).
+        val before =
+            if (tab != pillTab)
+                (0 until tabs.childCount).map(tabs::getChildAt).firstOrNull { it.isSelected }
+                    ?.let { android.graphics.Rect(it.left, it.top, it.right, it.bottom) }
+            else null
+        pillTab = tab
+        val pillMode = ControlMotion.mode(a.looks)
         tabs.removeAllViews()
         val names =
             (if (homeTab == "") listOf("" to a.allTabName()) else emptyList()) +
@@ -2102,20 +2177,18 @@ class Drawer(private val a: MainActivity) {
                     val p = ((if (equalTabs) 8 else tabMetrics.horizPadDp) * a.dp).toInt()
                     setPaddingRelative(p, 0, p, 0)
                     minWidth = (48 * a.dp).toInt()
-                    val pill =
-                        a.pressable(
-                            if (!on) null
-                            else if (underlineTabs) underlineTab(own ?: tabMark, (3 * a.dp).toInt())
-                            else if (housing)
-                                a.rounded(
-                                    own ?: tabMark,
-                                    16 * a.dp,
-                                    if (m3.dark) 0x1FFFFFFF else 0x14000000,
-                                    a.dp / 2,
-                                )
-                            else a.rounded(own ?: tabMark, 8 * a.dp),
-                            if (housing) 16 * a.dp else 8 * a.dp,
-                        )
+                    val fill =
+                        if (!on) null
+                        else if (underlineTabs) underlineTab(own ?: tabMark, (3 * a.dp).toInt())
+                        else if (housing)
+                            a.rounded(own ?: tabMark, 16 * a.dp, if (m3.dark) 0x1FFFFFFF else 0x14000000, a.dp / 2)
+                        else a.rounded(own ?: tabMark, 8 * a.dp)
+                    val slide =
+                        if (fill != null && before != null && pillMode != ControlMotion.OFF && android.animation.ValueAnimator.areAnimatorsEnabled())
+                            SlidingPill(fill, this, before, pillMode)
+                        else null
+                    val pill = a.pressable(slide ?: fill, if (housing) 16 * a.dp else 8 * a.dp)
+                    slide?.let { post { it.start() } }
                     background =
                         if (tabInsetY > 0) android.graphics.drawable.InsetDrawable(pill, 0, tabInsetY, 0, tabInsetY)
                         else pill
@@ -2135,6 +2208,9 @@ class Drawer(private val a: MainActivity) {
         // Keep the selected chip visible when a swipe lands beyond the visible rows.
         tabs.chipToReveal = tabs.getChildAt(tabKeys.indexOf(tab))
     }
+
+    /** The tab whose pill was last drawn, so a rebuild for the same tab doesn't slide it again. */
+    private var pillTab = ""
 
     private var lastFrequentKeys: List<String>? = null
 

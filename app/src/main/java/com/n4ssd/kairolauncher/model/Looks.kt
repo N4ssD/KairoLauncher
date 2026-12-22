@@ -1043,10 +1043,18 @@ val LOOKS =
         onOff(LOOK, "pressFloat", R.string.set_pressFloat, true, R.string.set_pressFloat_info),
         onOff(LOOK, "smoothHz", R.string.set_smoothHz, true, R.string.set_smoothHz_info),
         onOff(LOOK, "liquid", R.string.set_liquid, false, R.string.set_liquid_info),
-        // The switches' thumb and the selectors' pill stretch as they travel (owner: "Oui jadore", 2026-12-22).
         // The long-press menu comes out of its icon as a drop (owner: "Oui jadore", 2026-12-22).
         onOff(LOOK, "gooMenu", R.string.set_gooMenu, true, R.string.set_gooMenu_info),
-        onOff(LOOK, "liquidControls", R.string.set_liquidControls, true, R.string.set_liquidControls_info),
+        // How switches, selectors, the drawer's tab pill and the search filters move (owner: "Oui jadore", then "sa doit
+        // etre possible de changer leffet quon choisit ou desactiver", 2026-12-22).
+        Choice(
+            LOOK,
+            "controlMotion",
+            R.string.set_controlMotion,
+            "stretch",
+            listOf("stretch", "spring", "off"),
+            listOf(R.string.controlMotion_stretch, R.string.controlMotion_spring, R.string.off),
+        ),
         onOff(LOOK, "undoBar", R.string.set_undoBar, true),
         Choice(LOOK, "nightMode", R.string.set_nightMode, "system", NIGHT_MODES, NIGHT_MODE_NAMES),
         Choice(LOOK, "nightStart", R.string.set_nightStart, "20", range(0, 23), shown = range(0, 23).map { "$it:00" }),
@@ -1266,7 +1274,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                     listOf("iconPack+themedIcons+autogen", "shape+reshape+normalize+iconShadow+legacyIcons"),
                 R.string.sec_colors_night to listOf("accent", "@colors", "nightMode+nightStart+nightEnd"),
                 R.string.sec_oneui to
-                    listOf("pressFloat", "blur", "smoothHz", "dropSettle", "liquid", "liquidControls", "gooMenu"),
+                    listOf("pressFloat", "blur", "smoothHz", "dropSettle", "liquid", "controlMotion", "gooMenu"),
                 R.string.sec_effects to
                     listOf(
                         "dragZoom", "wiggle",
