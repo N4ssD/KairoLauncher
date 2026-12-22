@@ -94,7 +94,7 @@ object SecretMode : SensorEventListener {
  * appears later is picked up by the next look. Everything is put back when the secret ends.
  */
 class SecretLayer(private val a: Activity) {
-    private class Piece(val view: View, val room: View, val w: Float, val h: Float, val bx: Float, val by: Float) {
+    private class Piece(val view: View, val room: View, val surface: View, val w: Float, val h: Float, val bx: Float, val by: Float) {
         var x = bx
         var y = by
         var vx = (Math.random().toFloat() - 0.5f) * 60
@@ -102,8 +102,6 @@ class SecretLayer(private val a: Activity) {
         var rot = 0f
         var qx = 0f
         var qy = 0f
-        var fx = 0f
-        var fy = 0f
         var fromX = 0f
         var fromY = 0f
         var fromRot = 0f
@@ -189,6 +187,20 @@ class SecretLayer(private val a: Activity) {
         return false
     }
 
+    /**
+     * What a thing can bump into: everything on the same surface. Home's pages and dock are one, so their icons meet;
+     * the drawer over them is another, so what fell on home underneath is no hidden obstacle there.
+     */
+    private fun surfaceOf(room: View): View {
+        val home = (a as? MainActivity)?.let { runCatching { it.content }.getOrNull() } ?: return room
+        var v: View? = room
+        while (v != null) {
+            if (v === home) return home
+            v = v.parent as? View
+        }
+        return room
+    }
+
     /** Where [v] is laid out, as the dp of its centre in [room], leaving out what the secret itself does to it. */
     private fun place(v: View, room: View): Pair<Float, Float> {
         var x = v.left + v.width / 2f
@@ -246,7 +258,7 @@ class SecretLayer(private val a: Activity) {
     private fun take(v: View, sw: Float, sh: Float) {
         val room = roomOf(v, sw, sh)
         val (x, y) = place(v, room)
-        val p = Piece(v, room, v.width / d, v.height / d, x, y)
+        val p = Piece(v, room, surfaceOf(room), v.width / d, v.height / d, x, y)
         // Free to leave its cell and its page's bounds.
         var up = v.parent as? ViewGroup
         while (up != null) {
@@ -298,74 +310,36 @@ class SecretLayer(private val a: Activity) {
         for (p in pieces) {
             if (worlds.containsKey(p.room)) continue
             p.room.getLocationOnScreen(there)
-            worlds[p.room] = floatArrayOf(0f, (here[1] + top - there[1]) / d, p.room.width / d, (here[1] + floor - there[1]) / d)
+            worlds[p.room] = floatArrayOf(
+                    0f,
+                    (here[1] + top - there[1]) / d,
+                    p.room.width / d,
+                    (here[1] + floor - there[1]) / d,
+                    (there[0] - here[0]) / d,
+                    (there[1] - here[1]) / d,
+                )
         }
     }
 
+    /**
+     * One frame: everything moves under gravity, then whatever overlaps is pushed apart at once and only then bounces,
+     * so nothing passes through anything however high the pile or fast the fall. The bigger of two moves the less.
+     */
     private fun step(dt: Float) {
         worldsNow()
         val (gx, gy) = gravity()
-        val sub = 4
-        val s = dt / sub
-        for (n in 0 until sub) {
+        val s = dt / SUB
+        for (n in 0 until SUB) {
             for (p in pieces) {
-                p.fx = gx
-                p.fy = gy
-            }
-            for (i in pieces.indices)
-                for (j in i + 1 until pieces.size) {
-                    val p = pieces[i]
-                    val q = pieces[j]
-                    if (p.room !== q.room) continue
-                    val ox = (p.w + q.w) / 2 - abs(q.x - p.x)
-                    val oy = (p.h + q.h) / 2 - abs(q.y - p.y)
-                    if (ox <= 0 || oy <= 0) continue
-                    val horizontal = ox < oy
-                    val nx = if (horizontal) (if (q.x > p.x) 1f else -1f) else 0f
-                    val ny = if (horizontal) 0f else (if (q.y > p.y) 1f else -1f)
-                    val o = if (horizontal) ox else oy
-                    val f = max(0f, K * o - C * ((q.vx - p.vx) * nx + (q.vy - p.vy) * ny))
-                    p.fx -= nx * f
-                    p.fy -= ny * f
-                    q.fx += nx * f
-                    q.fy += ny * f
-                    val e = min(0.25f, o / 30f)
-                    if (horizontal) {
-                        p.qx = max(p.qx, e)
-                        q.qx = p.qx
-                    } else {
-                        p.qy = max(p.qy, e)
-                        q.qy = p.qy
-                    }
-                }
-            for (p in pieces) {
-                val w = worlds[p.room] ?: continue
-                p.vx = (p.vx + p.fx * s) * 0.9992f
-                p.vy = (p.vy + p.fy * s) * 0.9992f
+                p.vx = (p.vx + gx * s) * 0.999f
+                p.vy = (p.vy + gy * s) * 0.999f
                 p.x += p.vx * s
                 p.y += p.vy * s
-                val hw = p.w / 2
-                val hh = p.h / 2
-                if (p.x < w[0] + hw) {
-                    p.x = w[0] + hw
-                    p.qx = max(p.qx, min(0.25f, abs(p.vx) / 900f))
-                    p.vx = abs(p.vx) * EDGE
-                }
-                if (p.x > w[2] - hw) {
-                    p.x = w[2] - hw
-                    p.qx = max(p.qx, min(0.25f, abs(p.vx) / 900f))
-                    p.vx = -abs(p.vx) * EDGE
-                }
-                if (p.y < w[1] + hh) {
-                    p.y = w[1] + hh
-                    p.vy = abs(p.vy) * EDGE
-                }
-                if (p.y > w[3] - hh) {
-                    p.y = w[3] - hh
-                    p.qy = max(p.qy, min(0.25f, abs(p.vy) / 900f))
-                    p.vy = -abs(p.vy) * EDGE
-                    p.vx *= 0.98f
-                }
+            }
+            for (pass in 0 until PASSES) {
+                for (i in pieces.indices)
+                    for (j in i + 1 until pieces.size) collide(pieces[i], pieces[j])
+                for (p in pieces) walls(p)
             }
         }
         val calm = 0.92f.pow(dt * 60)
@@ -373,6 +347,73 @@ class SecretLayer(private val a: Activity) {
             p.qx *= calm
             p.qy *= calm
             p.rot += (p.vx * 0.004f - p.rot) * 0.05f
+        }
+    }
+
+    private fun collide(p: Piece, q: Piece) {
+        if (p.surface !== q.surface) return
+        val wp = worlds[p.room] ?: return
+        val wq = worlds[q.room] ?: return
+        val dx = q.x + wq[4] - p.x - wp[4]
+        val ox = (p.w + q.w) / 2 - abs(dx)
+        if (ox <= 0) return
+        val dy = q.y + wq[5] - p.y - wp[5]
+        val oy = (p.h + q.h) / 2 - abs(dy)
+        if (oy <= 0) return
+        val flat = ox < oy
+        val nx = if (flat) (if (dx >= 0) 1f else -1f) else 0f
+        val ny = if (flat) 0f else (if (dy >= 0) 1f else -1f)
+        val o = if (flat) ox else oy
+        val pa = p.w * p.h
+        val qa = q.w * q.h
+        val mine = qa / (pa + qa)
+        val theirs = 1 - mine
+        p.x -= nx * o * mine
+        p.y -= ny * o * mine
+        q.x += nx * o * theirs
+        q.y += ny * o * theirs
+        val closing = (p.vx - q.vx) * nx + (p.vy - q.vy) * ny
+        if (closing <= 0) return
+        // A gentle touch settles; a real knock bounces and squashes both.
+        val push = closing * (if (closing > SETTLE) 1 + EDGE else 1f)
+        p.vx -= nx * push * mine
+        p.vy -= ny * push * mine
+        q.vx += nx * push * theirs
+        q.vy += ny * push * theirs
+        if (closing > SETTLE) {
+            val e = min(0.25f, closing / 900f)
+            if (flat) {
+                p.qx = max(p.qx, e)
+                q.qx = max(q.qx, e)
+            } else {
+                p.qy = max(p.qy, e)
+                q.qy = max(q.qy, e)
+            }
+        }
+    }
+
+    private fun walls(p: Piece) {
+        val w = worlds[p.room] ?: return
+        val hw = p.w / 2
+        val hh = p.h / 2
+        if (p.x < w[0] + hw || p.x > w[2] - hw) {
+            val left = p.x < w[0] + hw
+            p.x = if (left) w[0] + hw else w[2] - hw
+            val hit = if (left) -p.vx else p.vx
+            if (hit > SETTLE) p.qx = max(p.qx, min(0.25f, hit / 900f))
+            if (hit > 0) p.vx = if (hit > SETTLE) -p.vx * EDGE else 0f
+        }
+        if (p.y < w[1] + hh) {
+            p.y = w[1] + hh
+            if (p.vy < 0) p.vy = -p.vy * EDGE
+        }
+        if (p.y > w[3] - hh) {
+            p.y = w[3] - hh
+            if (p.vy > SETTLE) {
+                p.qy = max(p.qy, min(0.25f, p.vy / 900f))
+                p.vy = -p.vy * EDGE
+            } else if (p.vy > 0) p.vy = 0f
+            p.vx *= 0.99f
         }
     }
 
@@ -435,9 +476,11 @@ class SecretLayer(private val a: Activity) {
 
     companion object {
         const val G = 450f
-        private const val K = 6000f
-        private const val C = 60f
-        private const val EDGE = 0.55f
+        private const val SUB = 4
+        private const val PASSES = 3
+        private const val EDGE = 0.5f
+        /** Slower than this (dp/s) a contact just comes to rest. */
+        private const val SETTLE = 45f
         private const val HOME = 0.9f
         private const val MAX = 120
         private const val SMALL = 96f
