@@ -16,6 +16,11 @@ import com.n4ssd.kairolauncher.MainActivity
  * everything jumps.
  */
 class HomeMotion(private val a: MainActivity) {
+    private companion object {
+        /** How long home takes to sink behind an app and to come back. */
+        const val DEPTH_MS = 450L
+    }
+
     private var anim: ValueAnimator? = null
     private var lastZoom = -1f
 
@@ -165,7 +170,7 @@ class HomeMotion(private val a: MainActivity) {
     fun opening() {
         if (!wanted()) return
         away = true
-        depthTo(1f, a.openMs(), DecelerateInterpolator(1.6f))
+        depthTo(1f, DEPTH_MS, DecelerateInterpolator(1.6f))
         // A launch that never took home away (split screen, a refusal): home comes back by itself.
         a.content.postDelayed({ if (away && a.resumed) returning() }, 1600)
     }
@@ -174,6 +179,6 @@ class HomeMotion(private val a: MainActivity) {
     fun returning() {
         if (!away) return
         away = false
-        depthTo(0f, a.openMs(), AccelerateDecelerateInterpolator())
+        depthTo(0f, DEPTH_MS, AccelerateDecelerateInterpolator())
     }
 }

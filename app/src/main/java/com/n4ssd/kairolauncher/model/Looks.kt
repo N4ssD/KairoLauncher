@@ -1000,7 +1000,7 @@ val LOOKS =
             "launchAnim",
             R.string.set_launchAnim,
             "zoom",
-            listOf("system", "zoom", "reveal", "circle", "fade", "slideUp", "slideLeft", "spring", "door", "book", "depth", "glow", "lift", "none"),
+            listOf("system", "zoom", "reveal", "circle", "fade", "slideUp", "slideLeft", "none"),
             listOf(
                 R.string.launchAnim_system,
                 R.string.launchAnim_zoom,
@@ -1009,23 +1009,8 @@ val LOOKS =
                 R.string.launchAnim_fade,
                 R.string.launchAnim_slideup,
                 R.string.launchAnim_slideleft,
-                R.string.launchAnim_spring,
-                R.string.launchAnim_door,
-                R.string.launchAnim_book,
-                R.string.launchAnim_depth,
-                R.string.launchAnim_glow,
-                R.string.launchAnim_lift,
                 R.string.launchAnim_none,
             ),
-        ),
-        // Speed of the newer opening animations (spring to lift), and whether home steps back as the app opens.
-        Choice(
-            LOOK,
-            "launchSpeed",
-            R.string.set_launchSpeed,
-            "normal",
-            listOf("fast", "normal", "slow"),
-            listOf(R.string.speed_fast, R.string.speed_normal, R.string.speed_slow),
         ),
         Choice(
             LOOK,
@@ -1286,7 +1271,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                     listOf("iconPack+themedIcons+autogen", "shape+reshape+normalize+iconShadow+legacyIcons"),
                 R.string.sec_colors_night to listOf("accent", "@colors", "nightMode+nightStart+nightEnd"),
                 R.string.sec_oneui to
-                    listOf("launchAnim", "launchSpeed", "appZoom", "pressFloat", "blur", "smoothHz", "dropSettle", "liquid"),
+                    listOf("launchAnim", "appZoom", "pressFloat", "blur", "smoothHz", "dropSettle", "liquid"),
                 R.string.sec_effects to
                     listOf(
                         "dragZoom", "wiggle",

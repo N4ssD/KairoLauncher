@@ -294,7 +294,6 @@
         {
           "keys": [
             "launchAnim",
-            "launchSpeed",
             "appZoom",
             "pressFloat",
             "blur",
@@ -5737,15 +5736,9 @@
             "fade": "Fade",
             "slideUp": "Slide up",
             "slideLeft": "Slide left",
-            "spring": "Spring",
-            "door": "Door",
-            "book": "Book",
-            "depth": "Depth",
-            "glow": "Glow",
-            "lift": "Lift",
             "none": "None"
           },
-          "description": "Look & feel. Values: system (System default), zoom (Zoom), reveal (Reveal), circle (Circle), fade (Fade), slideUp (Slide up), slideLeft (Slide left), spring (Spring), door (Door), book (Book), depth (Depth), glow (Glow), lift (Lift), none (None).",
+          "description": "Look & feel. Values: system (System default), zoom (Zoom), reveal (Reveal), circle (Circle), fade (Fade), slideUp (Slide up), slideLeft (Slide left), none (None).",
           "title": "App animation",
           "enum": [
             "system",
@@ -5755,28 +5748,7 @@
             "fade",
             "slideUp",
             "slideLeft",
-            "spring",
-            "door",
-            "book",
-            "depth",
-            "glow",
-            "lift",
             "none"
-          ]
-        },
-        "launchSpeed": {
-          "default": "normal",
-          "x-names": {
-            "fast": "Fast",
-            "normal": "Normal",
-            "slow": "Slow"
-          },
-          "description": "Look & feel. Values: fast (Fast), normal (Normal), slow (Slow).",
-          "title": "Opening speed",
-          "enum": [
-            "fast",
-            "normal",
-            "slow"
           ]
         },
         "accent": {

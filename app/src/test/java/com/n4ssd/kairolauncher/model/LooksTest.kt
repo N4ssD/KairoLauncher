@@ -275,7 +275,8 @@ class LooksTest {
         // 185 for the end of a folder closing, push or membrane: the owner's "go" on that choice, 2026-12-22.
         // 187 for the fluid long press and the app zoom: the owner's "oui parfait , fait toute les modification", 2026-12-22.
         // 188 for the search bar widening to write in: the owner's "A", 2026-12-22.
-        const val SETTINGS_BUDGET = 188
+        // Back to 187 when the opening speed went with the opening styles it timed: the owner's "retire le bout de code", 2026-12-22.
+        const val SETTINGS_BUDGET = 187
         // 9 rows for "Effets visuels", which now holds the icon animations too: the owner's "on part sur le A", 2026-12-21.
         // 11 for the two new effects rows, same message.
         // 12 for the liquid effect row, same message.

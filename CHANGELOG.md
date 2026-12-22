@@ -5,6 +5,13 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.17.2
+- Retrait des six styles d'ouverture ajoutés plus tôt (Ressort, Porte, Livre, Profondeur, Lueur, Remontée), de leurs
+  animations, de leurs aperçus, et du réglage « Vitesse d'ouverture » qui ne servait qu'à eux. Restent Par défaut du
+  système, Zoom, Révélation, Cercle, Fondu, Glissement vers le haut, Glissement vers la gauche et Aucune. L'effet de
+  profondeur de l'accueil dure maintenant une durée fixe de 450 ms. Un style retiré encore enregistré se comporte
+  comme « Par défaut du système ».
+
 ## 1.17.1
 - Correction : avec un style d'ouverture comme « Glissement vers la gauche » ou « Fondu », l'accueil sortait de l'écran
   (ou disparaissait) dès le lancement, donc la profondeur (flou, assombrissement, recul) ne se voyait jamais. Quand
