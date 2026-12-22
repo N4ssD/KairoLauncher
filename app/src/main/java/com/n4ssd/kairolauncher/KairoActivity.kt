@@ -54,6 +54,7 @@ abstract class KairoActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        CrashReport.show(this)
         activeCount++
         askSmoothFrames()
     }
@@ -65,6 +66,7 @@ abstract class KairoActivity : Activity() {
 
     override fun onCreate(state: android.os.Bundle?) {
         super.onCreate(state)
+        CrashReport.install(this)
         if (android.os.Build.VERSION.SDK_INT >= 27)
             WallpaperManager.getInstance(this).addOnColorsChangedListener(wallpaperColors!!, Handler(mainLooper))
         // Android 16 no longer dispatches onBackPressed for apps targeting API 36.

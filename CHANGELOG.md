@@ -5,6 +5,10 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.32.2
+- Rapport de plantage : si Kairo s'arrête, la trace de l'erreur est gardée et affichée au lancement suivant, avec un
+  bouton « Copier » pour la transmettre. Sert à retrouver la cause du plantage au dépliage.
+
 ## 1.32.1
 - Pliage et dépliage : la transition entre l'écran extérieur et l'écran intérieur ne peut plus faire planter l'appli.
   Si le glissement des icônes échoue, elles restent simplement à leur place ; les réglages n'interrogent plus l'accueil
