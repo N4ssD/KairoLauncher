@@ -137,7 +137,10 @@ fun SettingsActivity.thumbRow(
     }
 }
 
-/** Pattern #03: Tactile `− value +` stepper row for small exact integer settings (e.g. Pages 1–9, Dock pages 1–3). */
+/**
+ * Pattern #03: Liquid `− value +` stepper row for small exact integer settings (e.g. Pages 1–9, Dock pages 1–3), or for
+ * a list of named values by index: [label] is what the value shows.
+ */
 fun SettingsActivity.stepperRow(
     title: CharSequence,
     summary: CharSequence?,
@@ -145,47 +148,27 @@ fun SettingsActivity.stepperRow(
     min: Int,
     max: Int,
     enabled: Boolean = true,
+    label: (Int) -> String = Int::toString,
     onStep: (Int) -> Unit,
-): View {
-    val valView =
-        text(value.toString(), 14f, if (enabled) m3.onSurface else m3.onSurfaceVariant, medium = true).apply {
-            gravity = Gravity.CENTER
-            minWidth = (28 * dp).roundToInt()
-            contentDescription = "$title: $value"
-        }
-    fun btn(glyph: String, label: String, canTap: Boolean, delta: Int) =
-        text(glyph, 16f, if (canTap) m3.onSurface else m3.outline, medium = true).apply {
-            gravity = Gravity.CENTER
-            contentDescription = label
-            minWidth = (48 * dp).roundToInt()
-            minHeight = (48 * dp).roundToInt()
-            background =
-                if (canTap)
-                    pressable(if (m3.housing) housingFace(m3.raised, 9 * dp) else rounded(m3.raised, 9 * dp), 9 * dp)
-                else rounded(m3.well, 9 * dp)
-            isEnabled = canTap
-            setOnClickListener {
-                tick()
-                onStep((value + delta).coerceIn(min, max))
-            }
-        }
-    val pill =
-        LinearLayout(this).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            background = if (m3.housing) well(12 * dp) else rounded(m3.well, 12 * dp)
-            val p = (3 * dp).roundToInt()
-            setPadding(p, p, p, p)
-            addView(btn("−", getString(R.string.stepper_decrease, title), enabled && value > min, -1))
-            addView(
-                valView,
-                LinearLayout.LayoutParams(-2, -2).apply {
-                    setMargins((4 * dp).roundToInt(), 0, (4 * dp).roundToInt(), 0)
-                },
-            )
-            addView(btn("+", getString(R.string.stepper_increase, title), enabled && value < max, 1))
-        }
-    return listItem(null, title, summary, trailing = pill, onClick = null)
-}
+): View =
+    listItem(
+        null,
+        title,
+        summary,
+        trailing =
+            liquidStepper(
+                title.toString(),
+                value,
+                min,
+                max,
+                enabled,
+                label,
+                getString(R.string.stepper_decrease, title),
+                getString(R.string.stepper_increase, title),
+                onStep,
+            ),
+        onClick = null,
+    )
 
 /**
  * Pattern #04: Segmented control for 2–3 short mutually exclusive labels (wraps safely for longer translations, #85).

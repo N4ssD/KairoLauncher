@@ -26,8 +26,6 @@ import com.n4ssd.kairolauncher.icons.shapePath
 import com.n4ssd.kairolauncher.model.Choice
 import com.n4ssd.kairolauncher.model.choiceName
 import com.n4ssd.kairolauncher.model.choiceOf
-import com.n4ssd.kairolauncher.ui.housingFace
-import com.n4ssd.kairolauncher.ui.listItem
 import com.n4ssd.kairolauncher.ui.onColor
 import com.n4ssd.kairolauncher.ui.pressable
 import com.n4ssd.kairolauncher.ui.rounded
@@ -894,55 +892,6 @@ fun SettingsActivity.folderWindowRow(): View {
     }
 }
 
-/** Tactile `− label +` stepper row for indexed choices such as Auto + integer counts. */
-private fun SettingsActivity.choiceStepperRow(
-    title: CharSequence,
-    summary: CharSequence?,
-    labels: List<String>,
-    index: Int,
-    onStep: (Int) -> Unit,
-): View {
-    val label = labels[index.coerceIn(0, labels.lastIndex)]
-    val valView =
-        text(label, 13.5f, m3.onSurface, medium = true).apply {
-            gravity = Gravity.CENTER
-            minWidth = (36 * dp).roundToInt()
-            contentDescription = "$title: $label"
-        }
-    fun btn(glyph: String, desc: String, canTap: Boolean, delta: Int) =
-        text(glyph, 16f, if (canTap) m3.onSurface else m3.outline, medium = true).apply {
-            gravity = Gravity.CENTER
-            contentDescription = desc
-            minWidth = (48 * dp).roundToInt()
-            minHeight = (48 * dp).roundToInt()
-            background =
-                if (canTap)
-                    pressable(if (m3.housing) housingFace(m3.raised, 9 * dp) else rounded(m3.raised, 9 * dp), 9 * dp)
-                else rounded(m3.well, 9 * dp)
-            isEnabled = canTap
-            setOnClickListener {
-                tick()
-                onStep((index + delta).coerceIn(0, labels.lastIndex))
-            }
-        }
-    val pill =
-        LinearLayout(this).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            background = if (m3.housing) well(12 * dp) else rounded(m3.well, 12 * dp)
-            val p = (3 * dp).roundToInt()
-            setPadding(p, p, p, p)
-            addView(btn("−", getString(R.string.stepper_decrease, title), index > 0, -1))
-            addView(
-                valView,
-                LinearLayout.LayoutParams(-2, -2).apply {
-                    setMargins((4 * dp).roundToInt(), 0, (4 * dp).roundToInt(), 0)
-                },
-            )
-            addView(btn("+", getString(R.string.stepper_increase, title), index < labels.lastIndex, 1))
-        }
-    return listItem(null, title, summary, trailing = pill, onClick = null)
-}
-
 /**
  * Consolidated row + zero-tab live sheet for open folder grid layout (`folderCols`, `folderRows`). Live 9-app preview
  * clearly demonstrates Auto sizing vs. fixed columns and row scroll cutoff.
@@ -1107,12 +1056,12 @@ fun SettingsActivity.folderGridRow(): View {
             controlsHolder.addView(
                 sheetPanel(
                     listOf(
-                        choiceStepperRow(getString(colsChoice.title), colHint, colLabels, colsIdx) { next ->
+                        stepperRow(getString(colsChoice.title), colHint, colsIdx, 0, colLabels.lastIndex, label = colLabels::get) { next ->
                             colsIdx = next
                             updatePreview()
                             rebuild()
                         },
-                        choiceStepperRow(getString(rowsChoice.title), rowHint, rowLabels, rowsIdx) { next ->
+                        stepperRow(getString(rowsChoice.title), rowHint, rowsIdx, 0, rowLabels.lastIndex, label = rowLabels::get) { next ->
                             rowsIdx = next
                             updatePreview()
                             rebuild()

@@ -5,6 +5,13 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.20.0
+- Les boutons « − valeur + » des réglages (nombre de pages, colonnes et lignes du dossier, colonnes du dock…) sont
+  liquides : les deux boutons et la valeur sont des gouttes d'un même liquide qui fusionnent. À la valeur la plus
+  basse, la goutte « − » s'enfonce dans celle de la valeur, à la plus haute c'est « + », et la valeur s'étire pour
+  prendre la place ; le chiffre défile vers le haut ou le bas, et les boutons se gonflent un peu sous le doigt. Avant
+  Android 12 les gouttes restent séparées. L'ancien compteur est remplacé, les deux variantes n'en font plus qu'une.
+
 ## 1.19.0
 - La barre de recherche est celle d'avant mes changements : la pilule d'origine sur l'accueil (pleine largeur, comme
   le réglage Style et Couleur la dessine) et la barre d'origine du tiroir, sans bouton micro. Retirés : l'animation
