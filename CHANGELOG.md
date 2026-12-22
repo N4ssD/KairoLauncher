@@ -5,6 +5,11 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.33.4
+- Réglages : le halo lumineux en haut à droite se voit enfin. Le voile du bandeau de titre le recouvrait : il
+  n'apparaît plus que lorsqu'on fait défiler la page. Le halo prend aussi une teinte plus colorée (bleu sur le thème
+  actuel).
+
 ## 1.33.3
 - Secret du logo : les icônes ne passent plus au travers les unes des autres (y compris entre le dock et la page), même
   en tas ou lancées vite. Les gros widgets sont moins bousculés par les petites icônes, et le tas se calme au lieu de

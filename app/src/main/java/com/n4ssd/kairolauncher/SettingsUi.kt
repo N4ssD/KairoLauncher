@@ -28,6 +28,7 @@ import com.n4ssd.kairolauncher.importer.RESTORING_WIDGETS
 import com.n4ssd.kairolauncher.importer.isJsonText
 import com.n4ssd.kairolauncher.importer.readAtMost
 import com.n4ssd.kairolauncher.model.Screen
+import com.n4ssd.kairolauncher.ui.onColor
 import com.n4ssd.kairolauncher.model.BADGES
 import com.n4ssd.kairolauncher.model.Choice
 import com.n4ssd.kairolauncher.model.DEFAULT_PAGE_CHOICE
@@ -788,6 +789,12 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
                         android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
                         intArrayOf(rgb or (a shl 24), rgb or ((a * 0.7f).toInt() shl 24), rgb),
                     )
+                // At the top there is nothing to veil, and the veil would hide the page's halo: it comes in as the
+                // page scrolls under the bar.
+                header.background.alpha = 0
+                scrollView.setOnScrollChangeListener { _, _, y, _, _ ->
+                    header.background?.alpha = (255 * (y / (48 * dp)).coerceIn(0f, 1f)).toInt()
+                }
                 scrollView.clipToPadding = false
                 header.addOnLayoutChangeListener { _, _, t, _, b, _, _, _, _ ->
                     if (scrollView.paddingTop != b - t) scrollView.setPadding(0, b - t, 0, scrollView.paddingBottom)
@@ -1140,13 +1147,23 @@ fun SettingsActivity.panel(list: LinearLayout, title: String?, rows: List<View>)
 }
 
 /** The settings page's ground: the surface, with a visible halo of the accent in its top right corner. */
-private fun SettingsActivity.pageGlow(): Drawable =
-    GradientDrawable().apply {
+private fun SettingsActivity.pageGlow(): Drawable {
+    // On a dark surface the accent is deepened into a coloured light: pale accents would only grey it.
+    val halo =
+        if (onColor(m3.surface) != android.graphics.Color.WHITE) blend(m3.surface, m3.primary, 0.35f)
+        else {
+            val hsv = FloatArray(3).also { android.graphics.Color.colorToHSV(m3.primary, it) }
+            hsv[1] = hsv[1].coerceAtLeast(if (hsv[1] < 0.05f) 0f else 0.45f)
+            hsv[2] = 0.42f
+            android.graphics.Color.HSVToColor(hsv)
+        }
+    return GradientDrawable().apply {
         gradientType = GradientDrawable.RADIAL_GRADIENT
-        setGradientCenter(0.9f, 0.04f)
+        setGradientCenter(0.9f, 0.08f)
         gradientRadius = 460 * dp
-        colors = intArrayOf(blend(m3.surface, m3.primary, 0.3f), blend(m3.surface, m3.primary, 0.1f), m3.surface)
+        colors = intArrayOf(halo, blend(halo, m3.surface, 0.55f), m3.surface)
     }
+}
 
 /** The ink of a legend: the accent, lightened toward the text so it reads on every theme. */
 internal fun SettingsActivity.legendInk() = blend(m3.primary, m3.onSurface, 0.3f)
