@@ -5,6 +5,13 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.32.0
+- Petit secret : trois appuis rapides sur le logo de l'en-tête des réglages font pleuvoir tes icônes d'applications sur
+  la page. Elles tombent vers le bas du téléphone, quelle que soit son orientation (capteur d'inclinaison), rebondissent
+  mollement sur les bords et entre elles, comme des guimauves, et s'écrasent un peu à l'impact sans changer d'aspect.
+  Un appui sur un bouton de volume (ou Retour) les fait disparaître ; elles disparaissent aussi quand on quitte les
+  réglages.
+
 ## 1.31.0
 - Aperçu de l'en-tête des réglages : il montre maintenant tes vraies icônes, dans la forme que tu as choisie (formes
   prédéfinies ou forme personnalisée), page par page. Tu peux le faire glisser à gauche ou à droite : les pages bougent
