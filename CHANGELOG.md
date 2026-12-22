@@ -5,6 +5,13 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.34.0
+- Secret du logo, quatre ajouts :
+  - secouer le téléphone fait voler les icônes ;
+  - une icône tombée s'attrape au doigt et se lance (un simple appui l'ouvre toujours) ;
+  - les gros chocs donnent une petite vibration (selon le réglage de vibration du téléphone) ;
+  - au bouton de volume, les icônes reviennent une par une en sautant, au lieu de toutes ensemble.
+
 ## 1.33.4
 - Réglages : le halo lumineux en haut à droite se voit enfin. Le voile du bandeau de titre le recouvrait : il
   n'apparaît plus que lorsqu'on fait défiler la page. Le halo prend aussi une teinte plus colorée (bleu sur le thème

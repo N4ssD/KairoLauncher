@@ -8,17 +8,25 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.os.SystemClock
+import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
 import android.view.Surface
+import android.view.VelocityTracker
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.TextView
 import com.n4ssd.kairolauncher.icons.IconImage
 import java.util.IdentityHashMap
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
+import kotlin.math.sin
 
 /**
  * The secret behind the logo in settings. Once it is on, it stays on everywhere in Kairo, screen after screen, until a
@@ -33,10 +41,15 @@ object SecretMode : SensorEventListener {
     private var ay = SensorManager.GRAVITY_EARTH
     private var sensors: SensorManager? = null
     private val layers = HashMap<Activity, SecretLayer>()
+    /** Layers still gliding home after [stop]: a new start puts them back first. */
+    private val leaving = ArrayList<SecretLayer>()
+    private var shakenAt = 0L
 
     /** Turns the secret on, and drops the screen of [a] at once. */
     fun start(a: Activity) {
         if (active) return
+        leaving.forEach { it.release() }
+        leaving.clear()
         active = true
         sensors = a.applicationContext.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         sensors?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { sensors?.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
@@ -61,8 +74,13 @@ object SecretMode : SensorEventListener {
         sensors?.unregisterListener(this)
         val all = layers.values.toList()
         layers.clear()
+        leaving.clear()
+        leaving.addAll(all)
         all.forEach { it.comeHome() }
     }
+
+    /** A finger on a fallen thing takes it; true when the secret keeps the touch for itself. */
+    fun touch(a: Activity, ev: MotionEvent) = active && layers[a]?.touch(ev) == true
 
     /** Gravity in screen axes (dp/s²) for a display turned by [rotation]; the accelerometer reads the opposite. */
     fun gravity(rotation: Int): Pair<Float, Float> {
@@ -78,11 +96,19 @@ object SecretMode : SensorEventListener {
     }
 
     override fun onSensorChanged(e: SensorEvent) {
+        // A shake: the reading jumps well away from the gravity it has settled on.
+        val jolt = hypot(e.values[0] - ax, e.values[1] - ay)
+        if (jolt > SHAKE && SystemClock.uptimeMillis() - shakenAt > 400) {
+            shakenAt = SystemClock.uptimeMillis()
+            layers.values.forEach { it.toss() }
+        }
         ax += (e.values[0] - ax) * 0.25f
         ay += (e.values[1] - ay) * 0.25f
     }
 
     override fun onAccuracyChanged(s: Sensor?, accuracy: Int) = Unit
+
+    private const val SHAKE = 11f
 }
 
 /**
@@ -90,8 +116,9 @@ object SecretMode : SensorEventListener {
  * is moved, so it keeps drawing exactly as it does, only boxes that stack, bounce softly off the edges of their page and
  * each other, and squash a little on impact. Text never falls: on home and in the drawer it disappears while the secret
  * lasts, in settings it stays where it is so the menu can still be read. A thing falls inside its own page, so when a
- * page is swiped away what fell stays with it. The screen keeps working (touches go where the things now are), and what
- * appears later is picked up by the next look. Everything is put back when the secret ends.
+ * page is swiped away what fell stays with it. A fallen thing can be caught and thrown; a tap on it still opens it, and
+ * the rest of the screen keeps working. A shake sends everything flying, hard knocks tick under the finger, and what
+ * appears later is picked up by the next look. When the secret ends everything hops back home one after the other.
  */
 class SecretLayer(private val a: Activity) {
     private class Piece(val view: View, val room: View, val surface: View, val w: Float, val h: Float, val bx: Float, val by: Float) {
@@ -105,6 +132,8 @@ class SecretLayer(private val a: Activity) {
         var fromX = 0f
         var fromY = 0f
         var fromRot = 0f
+        var delay = 0f
+        var held = false
         val was = floatArrayOf(view.translationX, view.translationY, view.rotation, view.scaleX, view.scaleY)
     }
 
@@ -125,6 +154,16 @@ class SecretLayer(private val a: Activity) {
     private var last = 0L
     private var homing = -1L
     private var running = true
+    private var homeTime = 0f
+    private var knockedAt = 0L
+    private var grabbed: Piece? = null
+    private var grabDx = 0f
+    private var grabDy = 0f
+    private var downX = 0f
+    private var downY = 0f
+    private var dragged = false
+    private var speed: VelocityTracker? = null
+    private val slop = ViewConfiguration.get(a).scaledTouchSlop
 
     private val tick =
         object : Runnable {
@@ -134,8 +173,11 @@ class SecretLayer(private val a: Activity) {
                 val dt = if (last == 0L) 0.016f else min(0.033f, (now - last) / 1e9f)
                 last = now
                 if (homing < 0) step(dt)
-                else if ((now - homing) / 1e9f >= HOME) return release()
-                else glide((now - homing) / 1e9f / HOME)
+                else {
+                    val t = (now - homing) / 1e9f
+                    if (t >= homeTime) return release()
+                    glide(t)
+                }
                 apply()
                 decor.postOnAnimation(this)
             }
@@ -282,6 +324,7 @@ class SecretLayer(private val a: Activity) {
     /** [p] goes back to its place at once and is no longer ours. */
     private fun drop(p: Piece) {
         put(p)
+        if (grabbed === p) letGo()
         pieces.remove(p)
         taken.remove(p.view)
     }
@@ -331,6 +374,11 @@ class SecretLayer(private val a: Activity) {
         val s = dt / SUB
         for (n in 0 until SUB) {
             for (p in pieces) {
+                if (p.held) {
+                    p.vx = 0f
+                    p.vy = 0f
+                    continue
+                }
                 p.vx = (p.vx + gx * s) * 0.999f
                 p.vy = (p.vy + gy * s) * 0.999f
                 p.x += p.vx * s
@@ -366,7 +414,8 @@ class SecretLayer(private val a: Activity) {
         val o = if (flat) ox else oy
         val pa = p.w * p.h
         val qa = q.w * q.h
-        val mine = qa / (pa + qa)
+        // What the finger holds does not give way.
+        val mine = if (p.held) 0f else if (q.held) 1f else qa / (pa + qa)
         val theirs = 1 - mine
         p.x -= nx * o * mine
         p.y -= ny * o * mine
@@ -380,6 +429,7 @@ class SecretLayer(private val a: Activity) {
         p.vy -= ny * push * mine
         q.vx += nx * push * theirs
         q.vy += ny * push * theirs
+        if (closing > KNOCK) knock()
         if (closing > SETTLE) {
             val e = min(0.25f, closing / 900f)
             if (flat) {
@@ -400,6 +450,7 @@ class SecretLayer(private val a: Activity) {
             val left = p.x < w[0] + hw
             p.x = if (left) w[0] + hw else w[2] - hw
             val hit = if (left) -p.vx else p.vx
+            if (hit > KNOCK) knock()
             if (hit > SETTLE) p.qx = max(p.qx, min(0.25f, hit / 900f))
             if (hit > 0) p.vx = if (hit > SETTLE) -p.vx * EDGE else 0f
         }
@@ -409,6 +460,7 @@ class SecretLayer(private val a: Activity) {
         }
         if (p.y > w[3] - hh) {
             p.y = w[3] - hh
+            if (p.vy > KNOCK) knock()
             if (p.vy > SETTLE) {
                 p.qy = max(p.qy, min(0.25f, p.vy / 900f))
                 p.vy = -p.vy * EDGE
@@ -417,11 +469,101 @@ class SecretLayer(private val a: Activity) {
         }
     }
 
-    private fun glide(t: Float) {
-        val e = 1 - (1 - t.coerceIn(0f, 1f)).pow(3)
+    /** A small tick for a hard knock, not more often than the hand can tell apart. */
+    private fun knock() {
+        val now = SystemClock.uptimeMillis()
+        if (now - knockedAt < 120) return
+        knockedAt = now
+        decor.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+    }
+
+    /** A shake: everything is thrown up, away from wherever down is now. */
+    fun toss() {
+        if (!running || homing >= 0) return
+        val (gx, gy) = gravity()
+        val g = hypot(gx, gy)
+        val ux = if (g > 1f) -gx / g else 0f
+        val uy = if (g > 1f) -gy / g else -1f
         for (p in pieces) {
+            if (p.held) continue
+            val up = 400 + Math.random().toFloat() * 450
+            val side = (Math.random().toFloat() - 0.5f) * 600
+            p.vx += ux * up - uy * side
+            p.vy += uy * up + ux * side
+        }
+        knock()
+    }
+
+    /**
+     * Catches and throws fallen things: a finger down on one takes it, moving carries it, lifting throws it at the
+     * finger's speed. A tap that never moved opens it, as it would have. Widgets are left to their own touches.
+     */
+    fun touch(ev: MotionEvent): Boolean {
+        if (!running || homing >= 0) return false
+        val x = ev.x / d
+        val y = ev.y / d
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
+            letGo()
+            worldsNow()
+            val p =
+                pieces.lastOrNull {
+                    val w = worlds[it.room] ?: return@lastOrNull false
+                    it.view !is AppWidgetHostView && it.view.isShown &&
+                        // Only what has left its place: a thing still at home is touched as usual.
+                        hypot(it.x - it.bx, it.y - it.by) > 12f &&
+                        abs(it.x + w[4] - x) <= it.w / 2 && abs(it.y + w[5] - y) <= it.h / 2
+                } ?: return false
+            val w = worlds[p.room] ?: return false
+            grabbed = p
+            p.held = true
+            grabDx = p.x + w[4] - x
+            grabDy = p.y + w[5] - y
+            downX = ev.x
+            downY = ev.y
+            dragged = false
+            speed = VelocityTracker.obtain().also { it.addMovement(ev) }
+            return true
+        }
+        val p = grabbed ?: return false
+        speed?.addMovement(ev)
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_MOVE -> {
+                if (hypot(ev.x - downX, ev.y - downY) > slop) dragged = true
+                val w = worlds[p.room] ?: return true
+                p.x = x + grabDx - w[4]
+                p.y = y + grabDy - w[5]
+            }
+            MotionEvent.ACTION_UP -> {
+                speed?.computeCurrentVelocity(1000)
+                p.vx = ((speed?.xVelocity ?: 0f) / d).coerceIn(-FLING, FLING)
+                p.vy = ((speed?.yVelocity ?: 0f) / d).coerceIn(-FLING, FLING)
+                val tapped = !dragged && ev.eventTime - ev.downTime < ViewConfiguration.getLongPressTimeout()
+                letGo()
+                if (tapped) {
+                    var v: View? = p.view
+                    while (v != null && !v.isClickable) v = v.parent as? View
+                    v?.performClick()
+                }
+            }
+            MotionEvent.ACTION_CANCEL -> letGo()
+        }
+        return true
+    }
+
+    private fun letGo() {
+        grabbed?.held = false
+        grabbed = null
+        speed?.recycle()
+        speed = null
+    }
+
+    /** Each piece in its turn hops back to its place. [t] is the time since the secret ended. */
+    private fun glide(t: Float) {
+        for (p in pieces) {
+            val k = ((t - p.delay) / HOME).coerceIn(0f, 1f)
+            val e = 1 - (1 - k).pow(3)
             p.x = p.fromX + (p.bx - p.fromX) * e
-            p.y = p.fromY + (p.by - p.fromY) * e
+            p.y = p.fromY + (p.by - p.fromY) * e - sin(PI.toFloat() * k) * HOP
             p.rot = p.fromRot * (1 - e)
             p.qx = 0f
             p.qy = 0f
@@ -443,6 +585,12 @@ class SecretLayer(private val a: Activity) {
     fun comeHome() {
         if (!running || homing >= 0) return
         homing = System.nanoTime()
+        letGo()
+        // Top to bottom, left to right, the whole cascade within a little over a second.
+        val order = pieces.sortedWith(compareBy({ it.by }, { it.bx }))
+        val gap = min(0.05f, 1.1f / max(1, order.size))
+        order.forEachIndexed { i, p -> p.delay = i * gap }
+        homeTime = HOME + gap * order.size
         for (p in pieces) {
             p.fromX = p.x
             p.fromY = p.y
@@ -454,6 +602,7 @@ class SecretLayer(private val a: Activity) {
     fun release() {
         if (!running) return
         running = false
+        letGo()
         decor.removeCallbacks(look)
         decor.removeCallbacks(tick)
         pieces.forEach { put(it) }
@@ -481,7 +630,10 @@ class SecretLayer(private val a: Activity) {
         private const val EDGE = 0.5f
         /** Slower than this (dp/s) a contact just comes to rest. */
         private const val SETTLE = 45f
-        private const val HOME = 0.9f
+        private const val HOME = 0.6f
+        private const val HOP = 26f
+        private const val KNOCK = 420f
+        private const val FLING = 1800f
         private const val MAX = 120
         private const val SMALL = 96f
     }
