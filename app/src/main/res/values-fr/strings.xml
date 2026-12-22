@@ -1171,6 +1171,7 @@
     <string name="badges_perm_title">Accès aux notifications requis</string>
     <string name="badges_perm_info">Autoriser Kairo à lire les compteurs de non-lus pour les badges</string>
     <string name="sec_colors_night">Couleurs &amp; mode nuit</string>
+    <string name="sec_oneui">Animations façon One UI</string>
     <string name="sec_effects">Effets visuels</string>
     <string name="sheet_icon_shape_style">Forme &amp; style des icônes</string>
     <string name="reset_icons">Annuler les icônes personnalisées</string>

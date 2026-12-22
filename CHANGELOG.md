@@ -5,6 +5,12 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.16.2
+- Réglages > Style : nouvelle section « Animations façon One UI » qui regroupe au même endroit la profondeur à
+  l'ouverture des applis, l'appui long fluide, le flou de l'accueil derrière les panneaux, la fluidité maximale, la
+  pose des icônes avec rebond et l'effet liquide. Rien n'est supprimé : ces réglages quittent « Effets visuels » et
+  « Menus & fenêtres » pour y être réunis.
+
 ## 1.16.1
 - La profondeur à l'ouverture des applis (1.15.0) ne se déclenchait pas quand l'appli était lancée depuis le tiroir
   ou depuis un dossier ouvert, donc dans la plupart des cas. Elle s'applique maintenant à tout l'écran, quel que soit

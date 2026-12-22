@@ -293,15 +293,21 @@
         },
         {
           "keys": [
-            "launchAnim",
-            "launchSpeed",
             "appZoom",
-            "dragZoom",
-            "dropSettle",
-            "wiggle",
+            "pressFloat",
             "blur",
             "smoothHz",
+            "dropSettle",
             "liquid"
+          ],
+          "title": "One UI style animations"
+        },
+        {
+          "keys": [
+            "launchAnim",
+            "launchSpeed",
+            "dragZoom",
+            "wiggle"
           ],
           "title": "Visual effects"
         },
@@ -311,7 +317,6 @@
             "popupNotifications",
             "popupNotifMax",
             "popupStyle",
-            "pressFloat",
             "popupItems",
             "undoBar"
           ],

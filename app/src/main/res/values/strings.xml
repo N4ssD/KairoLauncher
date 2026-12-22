@@ -1175,6 +1175,7 @@
 
     <!-- Look & feel consolidated sheets -->
     <string name="sec_colors_night">Colors &amp; night mode</string>
+    <string name="sec_oneui">One UI style animations</string>
     <string name="sec_effects">Visual effects</string>
     <string name="sheet_icon_shape_style">Icon shape &amp; style</string>
     <string name="reset_icons">Undo custom icons</string>
