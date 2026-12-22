@@ -1548,4 +1548,9 @@
     <string name="set_chargeWave_info">Rings of light rise when the charger is plugged in</string>
     <string name="set_removeDust">Icon to dust</string>
     <string name="set_removeDust_info">An icon removed from home breaks up</string>
+    <string name="set_drawerBarStyle">Drawer search bar style</string>
+    <string name="drawerBarStyle_both">Light, and the bar grows</string>
+    <string name="drawerBarStyle_light">Light</string>
+    <string name="drawerBarStyle_grow">The bar grows</string>
+    <string name="drawerBarStyle_plain">Classic</string>
 </resources>

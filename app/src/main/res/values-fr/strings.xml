@@ -1528,4 +1528,9 @@
     <string name="set_chargeWave_info">Des anneaux de lumière montent quand le chargeur est branché</string>
     <string name="set_removeDust">Icône en poussière</string>
     <string name="set_removeDust_info">Une icône retirée de l’accueil se désagrège</string>
+    <string name="set_drawerBarStyle">Style de la barre du tiroir</string>
+    <string name="drawerBarStyle_both">Lumière et barre qui grandit</string>
+    <string name="drawerBarStyle_light">Lumière</string>
+    <string name="drawerBarStyle_grow">Barre qui grandit</string>
+    <string name="drawerBarStyle_plain">Classique</string>
 </resources>

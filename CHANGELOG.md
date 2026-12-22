@@ -5,6 +5,11 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.37.0
+
+- Tiroir : une lumière fait le tour de la barre de recherche, et la barre grandit pour contenir les résultats.
+- Nouveau réglage « Style de la barre du tiroir » : les deux, la lumière seule, la barre qui grandit seule ou le style classique.
+
 ## 1.36.1
 
 - Un effet de la barre du tiroir qui ne servait pas est retiré, avec son réglage.

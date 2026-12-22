@@ -630,6 +630,21 @@ val LOOKS =
                 R.string.drawerStyle_pages,
             ),
         ),
+        // The drawer search bar's style (owner: "un melange du A et D", able to change later while keeping the others).
+        // A new style is one more value here, its name, and an entry in BAR_STYLES.
+        Choice(
+            DRAWER,
+            "drawerBarStyle",
+            R.string.set_drawerBarStyle,
+            "both",
+            listOf("both", "light", "grow", "plain"),
+            listOf(
+                R.string.drawerBarStyle_both,
+                R.string.drawerBarStyle_light,
+                R.string.drawerBarStyle_grow,
+                R.string.drawerBarStyle_plain,
+            ),
+        ),
         // As Nova: None, Top or Bottom; "style" keeps the drawer style's own place (bottom for glass and housing).
         Choice(
             DRAWER,
@@ -1259,6 +1274,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                         "drawerStyle+drawerAlpha+drawerTheme+drawerFrost",
                         "drawerCols+drawerRows+drawerGridLand+drawerIconSize+drawerLabels+drawerLabelSize",
                         "drawerSearch+pullToSearch+showKeyboard",
+                        "drawerBarStyle",
                         "drawerAnim",
                     ),
                 R.string.sec_drawer_browsing to

@@ -178,6 +178,7 @@
             "frequent",
             "pullToSearch",
             "showKeyboard",
+            "drawerBarStyle",
             "fastScroll",
             "drawerInfinite"
           ],
@@ -2455,6 +2456,23 @@
           ],
           "description": "Notification badges. Values: match (From the app icon), #FFFFFF (White), #000000 (Black), #9E9E9E (Grey), #212121 (Charcoal), #E53935 (Red), #FB8C00 (Orange), #FDD835 (Yellow), #43A047 (Green), #00897B (Teal), #1E88E5 (Blue), #3949AB (Indigo), #8E24AA (Purple), #D81B60 (Pink).",
           "title": "Color"
+        },
+        "drawerBarStyle": {
+          "default": "both",
+          "x-names": {
+            "both": "Light, and the bar grows",
+            "light": "Light",
+            "grow": "The bar grows",
+            "plain": "Classic"
+          },
+          "description": "App drawer. Values: both (Light, and the bar grows), light (Light), grow (The bar grows), plain (Classic).",
+          "title": "Drawer search bar style",
+          "enum": [
+            "both",
+            "light",
+            "grow",
+            "plain"
+          ]
         },
         "drawerSearch": {
           "default": "style",

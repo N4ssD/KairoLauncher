@@ -1061,8 +1061,17 @@ class Drawer(private val a: MainActivity) {
             }
         }
 
+    /** The search bar's style when it draws more than the bar itself. */
+    private var barPanel: BarPanel? = null
+
     val root =
         object : LinearLayout(a) {
+                override fun dispatchDraw(canvas: android.graphics.Canvas) {
+                    barPanel?.drawBehind(canvas)
+                    super.dispatchDraw(canvas)
+                    barPanel?.drawAbove(canvas)
+                }
+
                 // Only a drawer that's fully open and at rest takes a new touch: home's root swallows one while it
                 // opens or follows
                 // a finger ([touchState]). While it closes the touch goes to home underneath.
@@ -1159,6 +1168,24 @@ class Drawer(private val a: MainActivity) {
                 if (!bottomControls) addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
                 if (pageIndicator != null) addView(pageIndicator, LinearLayout.LayoutParams(-1, (18 * a.dp).toInt()))
                 if (bottomBar) addView(bar, barParams)
+                val barStyle = BAR_STYLES[a.looks.str("drawerBarStyle")]
+                if (barStyle != null && (barStyle.light || barStyle.grows))
+                    barPanel =
+                        BarPanel(
+                                this,
+                                bar,
+                                content,
+                                grid,
+                                listOf(tabScroll, previewBox),
+                                bottomBar,
+                                barStyle,
+                                m3.surfaceHighest,
+                                barColor == null,
+                                a.dp,
+                            ) {
+                                search.text.isNotBlank()
+                            }
+                            .also { it.attach() }
                 // setProgress fades this sheet and each of its parts. Drawn as overlapping, every faded part would
                 // render into its
                 // own offscreen buffer (the sheet alone 10 MB at 1080×2340) that the GPU cache then holds for a minute
