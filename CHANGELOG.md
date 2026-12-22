@@ -31,11 +31,6 @@ les mêmes correctifs.
 - Bouton d'épingle de l'aperçu des feuilles : il était coupé sur le bord droit (rogné par la marge intérieure de la
   zone d'aperçu). Il est maintenant entier, à 8 dp du coin, dans toutes les feuilles qui ont un aperçu.
 
-## 1.30.2
-- Plier ou déplier le Fold avec les réglages ouverts : les réglages passent tout seuls sur l'écran où tu es
-  (pastille « Écran intérieur » / « Écran extérieur », grille et réglages de cet écran), au lieu de continuer à
-  modifier l'autre. L'accueil est recréé sur le nouvel écran et les réglages restent sur la même page.
-
 ## 1.30.1
 - Feuilles du bas hautes (Icônes & libellés, etc.) : elles montaient trop haut depuis la 1.29.7. Elles ne prennent
   plus que la moitié de la bande vide au-dessus d'elles.

@@ -28,7 +28,6 @@ import com.n4ssd.kairolauncher.importer.RESTORING_WIDGETS
 import com.n4ssd.kairolauncher.importer.isJsonText
 import com.n4ssd.kairolauncher.importer.readAtMost
 import com.n4ssd.kairolauncher.model.Screen
-import com.n4ssd.kairolauncher.model.homeScreen
 import com.n4ssd.kairolauncher.model.BADGES
 import com.n4ssd.kairolauncher.model.Choice
 import com.n4ssd.kairolauncher.model.DEFAULT_PAGE_CHOICE
@@ -250,41 +249,6 @@ class SettingsActivity : KairoActivity() {
             finish()
             return
         }
-        // Folding or unfolding recreated settings on the new screen, but home sits in a task of its own and is only
-        // recreated when it is next shown: its store and looks are those of the screen it was last on. Home is
-        // recreated now, and these settings are built once it is on this screen, so they edit the screen in hand.
-        if (screenOf(h) != homeScreen()) {
-            heldState = state
-            waiting = true
-            runCatching { h.recreate() }
-            awaitHome(state, System.currentTimeMillis())
-            return
-        }
-        build(state)
-    }
-
-    /** The state of a build waiting for home to be recreated on this screen (see [onCreate]). */
-    private var heldState: android.os.Bundle? = null
-    private var waiting = false
-
-    /** The screen [h] is built for; null while it is still being created (its store is not there yet). */
-    private fun screenOf(h: MainActivity): com.n4ssd.kairolauncher.model.Screen? = runCatching { h.store.screen }.getOrNull()
-
-    private fun awaitHome(state: android.os.Bundle?, since: Long) {
-        val h = MainActivity.running?.get()?.takeUnless { it.isDestroyed }
-        if (isDestroyed || isFinishing) return
-        if (h != null && screenOf(h) == homeScreen()) {
-            heldState = null
-            waiting = false
-            return build(state)
-        }
-        // Home that never comes (the process was reset) must not leave a blank window.
-        if (System.currentTimeMillis() - since > 4000) return finish()
-        window.decorView.postDelayed({ awaitHome(state, since) }, 40)
-    }
-
-    private fun build(state: android.os.Bundle?) {
-        val h = MainActivity.running?.get() ?: return finish()
         if (state == null) leftAt.clear()
         val back = if (state == null && intent.getBooleanExtra("resume", false)) spot else null
         spot = null
@@ -350,7 +314,6 @@ class SettingsActivity : KairoActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (waiting) return
         leavingForChild = false
         userLeft = false
         val h = MainActivity.running?.get()
@@ -416,8 +379,6 @@ class SettingsActivity : KairoActivity() {
 
     override fun onSaveInstanceState(out: android.os.Bundle) {
         super.onSaveInstanceState(out)
-        // Still waiting for home to be recreated: what the last instance saved goes on to the next.
-        if (page == null) heldState?.let { out.putAll(it) }
         page?.let {
             out.putString("page", it)
             out.putInt("scroll", scroll?.scrollY ?: 0)
