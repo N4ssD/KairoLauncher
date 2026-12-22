@@ -5,6 +5,13 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.28.1
+- Indicateur de page liquide : un long trait blanc allait du bord gauche de l'écran jusqu'à la goutte pendant le
+  glissement. Le tracé commençait dans le coin de l'écran au lieu de commencer à la goutte.
+- Onglets des feuilles (par exemple « Forme | Ancien style & ombre ») : la pastille de l'onglet choisi était décalée
+  vers le bas et à droite, donc coupée en dessous. Elle est maintenant à sa place. Même correction d'un point pour les
+  sélecteurs à pastille.
+
 ## 1.28.0
 - Les réglages se rouvrent là où on s'est arrêté. En quittant les réglages pour aller voir l'effet sur l'accueil
   (bouton Accueil ou autre appli), puis en les rouvrant, on retombe sur la même page, au même endroit de défilement, et

@@ -109,7 +109,8 @@ internal class SheetTabBar(
             override fun onDraw(canvas: Canvas) {
                 if (row.childCount == 0) return
                 val (l, r) = ends()
-                face.setBounds(l.roundToInt(), row.top, r.roundToInt(), row.bottom)
+                // The edges are the bar's coordinates; this view starts inside the bar's padding.
+                face.setBounds((l - left).roundToInt(), row.top - top, (r - left).roundToInt(), row.bottom - top)
                 face.draw(canvas)
             }
         }

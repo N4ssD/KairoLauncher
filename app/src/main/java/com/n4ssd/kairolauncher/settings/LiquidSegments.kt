@@ -96,7 +96,7 @@ internal fun SettingsActivity.liquidSegments(
                 if (labels.childCount == 0) return
                 val (l, r) = ends()
                 val pad = 1 * dp
-                pill.set(l, pad, r, height - pad)
+                pill.set(l - left, pad, r - left, height - pad)
                 canvas.drawRoundRect(pill, 20 * dp, 20 * dp, pillPaint)
             }
         }

@@ -228,8 +228,10 @@ internal fun drawLiquidIndicator(
         }
         ys[m] = lo
     }
+    // A contour must begin with moveTo: lineTo on an empty path starts from the canvas corner and draws a long streak.
     path.rewind()
-    for (m in 0..cols) path.lineTo(x0 + (x1 - x0) * m / cols, cy - ys[m])
+    path.moveTo(x0, cy - ys[0])
+    for (m in 1..cols) path.lineTo(x0 + (x1 - x0) * m / cols, cy - ys[m])
     for (m in cols downTo 0) path.lineTo(x0 + (x1 - x0) * m / cols, cy + ys[m])
     path.close()
     paint.color = color
