@@ -352,7 +352,8 @@
             "badgeShape",
             "badgeSize",
             "badgeColor",
-            "glassBadge"
+            "glassBadge",
+            "badgeRoll"
           ],
           "title": ""
         }
@@ -6689,6 +6690,26 @@
           ],
           "description": "Look & feel. Values: on (On), off (Off).",
           "title": "Long-press menu as a drop"
+        },
+        "badgeRoll": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Notification badges. Values: on (On), off (Off).",
+          "title": "Rolling number"
         }
       }
     },

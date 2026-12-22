@@ -47,8 +47,10 @@ class BadgeStyle(
     val color: Int,
     val shape: String = "circle",
     val fromIcon: Boolean = false,
-    /** A tinted glass drop with a bright rim; its number stays put and rolls when the count changes. */
+    /** A tinted glass drop with a bright rim. */
     val glass: Boolean = false,
+    /** The number rolls (up or down) when the count changes, instead of changing at once. */
+    val roll: Boolean = false,
 )
 
 /**
@@ -244,7 +246,7 @@ class IconImage(context: Context, icon: Drawable, private val shadow: Boolean, v
             val old = field
             field = v
             if (
-                badgeStyle.glass &&
+                badgeStyle.roll &&
                     old > 0 &&
                     v > 0 &&
                     isAttachedToWindow &&
@@ -254,7 +256,7 @@ class IconImage(context: Context, icon: Drawable, private val shadow: Boolean, v
             invalidate()
         }
 
-    // The glass badge's number rolling from the count it showed before: [rollT] runs 0 to 1, [rollDir] is 1 going up.
+    // The badge's number rolling from the count it showed before: [rollT] runs 0 to 1, [rollDir] is 1 going up.
     private var rollFrom = 0
     private var rollDir = 1
     private var rollT = 1f
@@ -492,7 +494,7 @@ class IconImage(context: Context, icon: Drawable, private val shadow: Boolean, v
             paint.textSize = r * 1.2f
             paint.typeface = Typeface.DEFAULT_BOLD
             val baseline = cy - (paint.ascent() + paint.descent()) / 2
-            if (badgeStyle.glass && rollT < 1f) {
+            if (badgeStyle.roll && rollT < 1f) {
                 // The old number leaves one way as the new one comes from the other, clipped to the badge.
                 canvas.save()
                 canvas.clipPath(path)

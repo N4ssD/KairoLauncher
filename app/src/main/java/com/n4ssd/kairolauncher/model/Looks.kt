@@ -1099,6 +1099,8 @@ val LOOKS =
         ),
         // A tinted glass drop whose number rolls when the count changes (owner: "Oui jadore", 2026-12-22).
         onOff(BADGES, "glassBadge", R.string.set_glassBadge, true, R.string.set_glassBadge_info),
+        // The number rolling when the count changes, on or off apart from the glass (owner, 2026-12-22).
+        onOff(BADGES, "badgeRoll", R.string.set_badgeRoll, true, R.string.set_badgeRoll_info),
         onOff(NOW, "nowPage", R.string.set_nowPage, true, R.string.set_nowPage_info),
         // The page's look: plain sections on a see-through background, or the filled cards it had.
         Choice(

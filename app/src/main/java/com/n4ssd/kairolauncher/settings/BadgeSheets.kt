@@ -54,6 +54,7 @@ fun SettingsActivity.badgesPage(list: LinearLayout) {
     val sizeChoice = choiceOf("badgeSize")!!
     val colorChoice = choiceOf("badgeColor")!!
     val glassChoice = choiceOf("glassBadge")!!
+    val rollChoice = choiceOf("badgeRoll")!!
 
     val previewHolder = FrameLayout(this)
     val bannerHolder = FrameLayout(this)
@@ -585,6 +586,17 @@ fun SettingsActivity.badgesPage(list: LinearLayout) {
                 enabled = enabled,
             ) { on ->
                 applyChoice(glassChoice, if (on) "on" else "off")
+                renderAll()
+            }
+
+        rows +=
+            sheetToggle(
+                getString(R.string.set_badgeRoll),
+                getString(R.string.set_badgeRoll_info),
+                checked = looks.on("badgeRoll"),
+                enabled = enabled,
+            ) { on ->
+                applyChoice(rollChoice, if (on) "on" else "off")
                 renderAll()
             }
 

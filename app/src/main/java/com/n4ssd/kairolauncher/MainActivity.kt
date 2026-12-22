@@ -1995,6 +1995,7 @@ class MainActivity : KairoActivity() {
             looks.str("badgeShape"),
             fromIcon = looks.str("badgeColor") == "match",
             glass = looks.str("glassBadge") == "on",
+            roll = looks.str("badgeRoll") == "on",
         )
 
     private var deferredItems: List<Item> = emptyList()

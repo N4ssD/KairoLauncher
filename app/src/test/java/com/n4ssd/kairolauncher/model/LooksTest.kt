@@ -280,7 +280,9 @@ class LooksTest {
         // la barre recherche [...] retire aussi les effet ouverture d'application", 2026-12-22.
         // 187 for the glass badges, the liquid switches and selectors and the drop menu: the owner's "Oui jadore" on their
         // preview, 2026-12-22.
-        const val SETTINGS_BUDGET = 187
+        // 188 for the badge number's roll, apart from the glass: the owner's "donne la possibilité [...] de mettre l'effet
+        // ou non", 2026-12-22.
+        const val SETTINGS_BUDGET = 188
         // 9 rows for "Effets visuels", which now holds the icon animations too: the owner's "on part sur le A", 2026-12-21.
         // 11 for the two new effects rows, same message.
         // 12 for the liquid effect row, same message.
