@@ -226,6 +226,9 @@ class TabDeck internal constructor(
     private var downX = 0f
     private var downY = 0f
     private var dragging = false
+
+    /** The touch began on a slider or a sideways list, which keep their own drags. */
+    private var onDraggable = false
     private var velocity: VelocityTracker? = null
     private val slop = ViewConfiguration.get(a).scaledTouchSlop
     private val mode = ControlMotion.mode(a.looks)
@@ -293,19 +296,34 @@ class TabDeck internal constructor(
                 downX = e.x
                 downY = e.y
                 dragging = false
+                onDraggable = draggableAt(this, e.x, e.y)
                 velocity?.recycle()
                 velocity = VelocityTracker.obtain().also { it.addMovement(e) }
             }
             MotionEvent.ACTION_MOVE -> {
                 velocity?.addMovement(e)
                 val dx = e.x - downX
-                if (!dragging && abs(dx) > slop && abs(dx) > abs(e.y - downY) * 1.5f) {
+                if (!dragging && !onDraggable && abs(dx) > slop && abs(dx) > abs(e.y - downY) * 1.5f) {
                     dragging = true
                     parent?.requestDisallowInterceptTouchEvent(true)
                 }
             }
         }
         return dragging
+    }
+
+    /** Whether a slider or a sideways scroller lies under ([x], [y]) in [group]'s own coordinates. */
+    private fun draggableAt(group: android.view.ViewGroup, x: Float, y: Float): Boolean {
+        for (i in group.childCount - 1 downTo 0) {
+            val child = group.getChildAt(i)
+            if (child.visibility != View.VISIBLE) continue
+            val cx = x + group.scrollX - child.left - child.translationX
+            val cy = y + group.scrollY - child.top - child.translationY
+            if (cx < 0 || cy < 0 || cx > child.width || cy > child.height) continue
+            if (child is android.widget.SeekBar || child is android.widget.HorizontalScrollView) return true
+            if (child is android.view.ViewGroup && draggableAt(child, cx, cy)) return true
+        }
+        return false
     }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
