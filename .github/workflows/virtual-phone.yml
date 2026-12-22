@@ -1,0 +1,54 @@
+name: Téléphone virtuel
+
+# Lance Kairo sur un téléphone Android virtuel, joue un scénario de gestes et renvoie des images dans le journal.
+# Les artefacts ne sont pas téléchargeables depuis la session : les images sortent en texte (base64), à décoder.
+on:
+  workflow_dispatch:
+    inputs:
+      screen:
+        description: "cover (1080x2640, écran extérieur) ou inner (2176x1812, écran intérieur)"
+        default: cover
+      fps:
+        description: "Images par seconde extraites des vidéos"
+        default: "10"
+      script:
+        description: "Scénario (tap X Y, swipe x1 y1 x2 y2 ms, hold X Y ms, key, pause, shot NOM, rec NOM SEC / rec_end NOM, ui)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Compiler l'APK
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Installer ffmpeg
+        run: sudo apt-get install -y ffmpeg >/dev/null
+      - name: Autoriser KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Jouer le scénario
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          SCREEN: ${{ inputs.screen }}
+          FPS: ${{ inputs.fps }}
+          SCENARIO: ${{ inputs.script }}
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash .github/bench/run.sh
