@@ -30,6 +30,7 @@ import com.n4ssd.kairolauncher.home.closeOverlay
 import com.n4ssd.kairolauncher.home.folderFace
 import com.n4ssd.kairolauncher.home.folderLabelShadow
 import com.n4ssd.kairolauncher.home.folderPreview
+import com.n4ssd.kairolauncher.home.folderGlass
 import com.n4ssd.kairolauncher.home.glassTint
 import com.n4ssd.kairolauncher.home.launch
 import com.n4ssd.kairolauncher.home.openFolder
