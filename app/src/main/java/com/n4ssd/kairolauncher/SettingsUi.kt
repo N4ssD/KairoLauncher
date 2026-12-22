@@ -72,6 +72,7 @@ import com.n4ssd.kairolauncher.model.scheduleName
 import com.n4ssd.kairolauncher.settings.COLORS
 import com.n4ssd.kairolauncher.settings.ICON_PACK_PAGE
 import com.n4ssd.kairolauncher.settings.backupPage
+import com.n4ssd.kairolauncher.settings.heroPreview
 import com.n4ssd.kairolauncher.settings.badgesPage
 import com.n4ssd.kairolauncher.settings.colorsLink
 import com.n4ssd.kairolauncher.settings.colorsPage
@@ -1174,13 +1175,13 @@ fun SettingsActivity.panel(list: LinearLayout, title: String?, rows: List<View>)
     )
 }
 
-/** The settings page's ground: the surface, with a soft glow of the accent in its top right corner. */
+/** The settings page's ground: the surface, with a visible halo of the accent in its top right corner. */
 private fun SettingsActivity.pageGlow(): Drawable =
     GradientDrawable().apply {
         gradientType = GradientDrawable.RADIAL_GRADIENT
-        setGradientCenter(0.9f, 0f)
-        gradientRadius = 520 * dp
-        colors = intArrayOf(blend(m3.surface, m3.primary, 0.22f), m3.surface)
+        setGradientCenter(0.9f, 0.04f)
+        gradientRadius = 460 * dp
+        colors = intArrayOf(blend(m3.surface, m3.primary, 0.3f), blend(m3.surface, m3.primary, 0.1f), m3.surface)
     }
 
 /** The ink of a legend: the accent, lightened toward the text so it reads on every theme. */
@@ -1251,57 +1252,10 @@ private fun SettingsActivity.hero(): View {
                         16f,
                     ).apply { setPadding(0, (4 * dp).toInt(), 0, (12 * dp).toInt()) },
                 )
-                addView(GridPreview(context, cols, minOf(rows, 2), pages, m3.onSurface), LinearLayout.LayoutParams(-1, -2))
+                addView(heroPreview(cols, minOf(rows, 2), pages), LinearLayout.LayoutParams(-1, -2))
             },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = (12 * dp).toInt() },
         )
-    }
-}
-
-/** A miniature of the home grid ([cols] by [rows] cells) with the page dots under it; the first page is the long dot. */
-private class GridPreview(
-    context: android.content.Context,
-    private val cols: Int,
-    private val rows: Int,
-    private val pages: Int,
-    private val ink: Int,
-) : View(context) {
-    private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-    private val box = android.graphics.RectF()
-
-    private val d = resources.displayMetrics.density
-    private val gap = 7 * d
-
-    private fun cellFor(w: Int) = minOf((w - gap * (cols - 1)) / cols, 40 * d)
-
-    override fun onMeasure(widthSpec: Int, heightSpec: Int) {
-        val w = MeasureSpec.getSize(widthSpec)
-        setMeasuredDimension(w, (rows * (cellFor(w) + gap) + 14 * d).toInt())
-    }
-
-    override fun onDraw(canvas: android.graphics.Canvas) {
-        val cell = cellFor(width)
-        val gridW = cell * cols + gap * (cols - 1)
-        val left = (width - gridW) / 2
-        paint.color = (ink and 0xFFFFFF) or 0x24000000
-        for (r in 0 until rows)
-            for (c in 0 until cols) {
-                val x = left + c * (cell + gap)
-                val y = r * (cell + gap)
-                box.set(x, y, x + cell, y + cell)
-                canvas.drawRoundRect(box, cell * 0.28f, cell * 0.28f, paint)
-            }
-        val dots = pages.coerceAtMost(9)
-        val dotY = rows * (cell + gap) + 4 * d + 3.5f * d
-        val total = (dots - 1) * 12 * d + 18 * d
-        var x = (width - total) / 2
-        for (i in 0 until dots) {
-            val w = if (i == 0) 18 * d else 7 * d
-            paint.color = if (i == 0) ink else (ink and 0xFFFFFF) or 0x80000000.toInt()
-            box.set(x, dotY - 3.5f * d, x + w, dotY + 3.5f * d)
-            canvas.drawRoundRect(box, 3.5f * d, 3.5f * d, paint)
-            x += w + 5 * d
-        }
     }
 }
 

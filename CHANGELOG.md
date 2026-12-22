@@ -5,6 +5,12 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.31.0
+- Aperçu de l'en-tête des réglages : il montre maintenant tes vraies icônes, dans la forme que tu as choisie (formes
+  prédéfinies ou forme personnalisée), page par page. Tu peux le faire glisser à gauche ou à droite : les pages bougent
+  avec l'effet de défilement choisi, et les points de page suivent le doigt.
+- Fond des réglages : le halo lumineux en haut à droite est nettement plus visible (couleur d'accent).
+
 ## 1.29.6
 - Bouton d'épingle de l'aperçu des feuilles : il était coupé sur le bord droit (rogné par la marge intérieure de la
   zone d'aperçu). Il est maintenant entier, à 8 dp du coin, dans toutes les feuilles qui ont un aperçu.
