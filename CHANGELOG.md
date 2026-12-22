@@ -5,10 +5,13 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.36.1
+
+- Un effet de la barre du tiroir qui ne servait pas est retiré, avec son réglage.
+
 ## 1.36.0
 
 - La barre de recherche de l’accueil (et de la page Maintenant) a une lumière qui fait le tour de son bord.
-- Verre liquide sur la barre de recherche du tiroir : ses bords déforment les applis qui passent dessous (Android 13 et plus).
 - Toucher un endroit vide de l’accueil fait onduler les icônes.
 - Brancher le chargeur fait monter des anneaux de lumière avec le niveau de batterie.
 - Une icône retirée de l’accueil part en poussière.

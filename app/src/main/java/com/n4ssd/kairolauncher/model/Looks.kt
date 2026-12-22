@@ -660,7 +660,6 @@ val LOOKS =
             listOf("auto", "dark", "light"),
             listOf(R.string.drawerTheme_auto, R.string.drawerTheme_dark, R.string.drawerTheme_light),
         ),
-        onOff(DRAWER, "drawerGlass", R.string.set_drawerGlass, true, R.string.set_drawerGlass_info),
         percent(DRAWER, "drawerAlpha", R.string.set_drawerAlpha, "100"),
         onOff(DRAWER, "drawerFrost", R.string.set_drawerFrost, false, R.string.set_drawerFrost_info),
         // As Nova's drawer animation (T1-16): how the drawer comes in when it opens.
@@ -1260,7 +1259,6 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                         "drawerStyle+drawerAlpha+drawerTheme+drawerFrost",
                         "drawerCols+drawerRows+drawerGridLand+drawerIconSize+drawerLabels+drawerLabelSize",
                         "drawerSearch+pullToSearch+showKeyboard",
-                        "drawerGlass",
                         "drawerAnim",
                     ),
                 R.string.sec_drawer_browsing to

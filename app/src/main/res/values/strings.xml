@@ -1542,8 +1542,6 @@
     <string name="restore_done">Restore complete</string>
     <string name="set_searchBeam">Light around the search bar</string>
     <string name="set_searchBeam_info">A light goes round the rim of the bar</string>
-    <string name="set_drawerGlass">Liquid glass on the drawer’s bar</string>
-    <string name="set_drawerGlass_info">The rim of the bar bends the apps passing under it (Android 13 and up)</string>
     <string name="set_tapWave">Wave on touch</string>
     <string name="set_tapWave_info">Tapping an empty spot of home ripples the icons</string>
     <string name="set_chargeWave">Charging wave</string>

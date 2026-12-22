@@ -178,7 +178,6 @@
             "frequent",
             "pullToSearch",
             "showKeyboard",
-            "drawerGlass",
             "fastScroll",
             "drawerInfinite"
           ],
@@ -1519,26 +1518,6 @@
             "90",
             "100"
           ]
-        },
-        "drawerGlass": {
-          "default": "on",
-          "x-names": {
-            "off": "Off",
-            "on": "On"
-          },
-          "anyOf": [
-            {
-              "enum": [
-                "on",
-                "off"
-              ]
-            },
-            {
-              "type": "boolean"
-            }
-          ],
-          "description": "App drawer. Values: on (On), off (Off).",
-          "title": "Liquid glass on the drawer’s bar"
         },
         "drawerFrost": {
           "default": "off",

@@ -1522,8 +1522,6 @@
     <string name="restore_done">Restauration terminée</string>
     <string name="set_searchBeam">Lumière autour de la barre de recherche</string>
     <string name="set_searchBeam_info">Une lumière fait le tour du bord de la barre</string>
-    <string name="set_drawerGlass">Verre liquide sur la barre du tiroir</string>
-    <string name="set_drawerGlass_info">Les bords de la barre déforment les applis qui passent dessous (Android 13 et plus)</string>
     <string name="set_tapWave">Onde au toucher</string>
     <string name="set_tapWave_info">Toucher un endroit vide de l’accueil fait onduler les icônes</string>
     <string name="set_chargeWave">Onde de recharge</string>
