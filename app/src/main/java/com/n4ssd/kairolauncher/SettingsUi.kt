@@ -3,6 +3,7 @@ package com.n4ssd.kairolauncher
 import android.widget.TextView
 import android.content.ComponentName
 import android.content.Intent
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.provider.Settings
 import android.text.Editable
@@ -123,10 +124,10 @@ import com.n4ssd.kairolauncher.settings.sheetToggle
 import com.n4ssd.kairolauncher.settings.tabsLink
 import com.n4ssd.kairolauncher.settings.tabsPage
 import com.n4ssd.kairolauncher.ui.PANEL_RADIUS
-import com.n4ssd.kairolauncher.ui.PANEL_REST
 import com.n4ssd.kairolauncher.ui.Toggle
-import com.n4ssd.kairolauncher.ui.housing
 import com.n4ssd.kairolauncher.ui.iconButton
+import com.n4ssd.kairolauncher.ui.blend
+import com.n4ssd.kairolauncher.ui.glass
 import com.n4ssd.kairolauncher.ui.legend
 import com.n4ssd.kairolauncher.ui.listItem
 import com.n4ssd.kairolauncher.ui.readAsSwitch
@@ -140,16 +141,23 @@ import org.json.JSONObject
 // value opens a dialog; a change only marks home stale, and home is built again once, when it shows
 // (MainActivity.onStart).
 
+/** A settings category: its icon, its one-line description and the tint of its icon tile (one hue per theme). */
+private class CategoryInfo(val icon: String, val info: Int, val tint: Int)
+
+private const val TINT_SCREEN = 0xFF7C8CFF.toInt()
+private const val TINT_STYLE = 0xFFECA06E.toInt()
+private const val TINT_GESTURES = 0xFF64C8AA.toInt()
+
 private val CATEGORY_INFO =
     mapOf(
-        HOME to ("home" to R.string.cat_home),
-        DRAWER to ("apps" to R.string.cat_drawer),
-        FOLDERS to ("folder" to R.string.cat_folders),
-        LOOK to ("palette" to R.string.cat_look),
-        BADGES to ("badge" to R.string.cat_badges),
-        GESTURES to ("gesture" to R.string.cat_gestures),
-        NOW to ("sun" to R.string.cat_now),
-        SEARCH_GROUP to ("search" to R.string.cat_search),
+        HOME to CategoryInfo("home", R.string.cat_home, TINT_SCREEN),
+        DRAWER to CategoryInfo("grid2", R.string.cat_drawer, TINT_SCREEN),
+        FOLDERS to CategoryInfo("folders", R.string.cat_folders, TINT_SCREEN),
+        LOOK to CategoryInfo("palette", R.string.cat_look, TINT_STYLE),
+        BADGES to CategoryInfo("dotcircle", R.string.cat_badges, TINT_STYLE),
+        GESTURES to CategoryInfo("hand", R.string.cat_gestures, TINT_GESTURES),
+        NOW to CategoryInfo("radar", R.string.cat_now, TINT_STYLE),
+        SEARCH_GROUP to CategoryInfo("search", R.string.cat_search, TINT_GESTURES),
     )
 
 // Launcher pages under settings home, beside the categories.
@@ -805,7 +813,7 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
         ins
     }
     window.navigationBarColor = if (fade) android.graphics.Color.TRANSPARENT else m3.surface
-    panel.setBackgroundColor(m3.surface)
+    panel.background = pageGlow()
     panel.isClickable = true
     panel.tag = back
     // Drop any previous pages still fading out so rapid navigation never leaks view trees in pages.
@@ -939,7 +947,7 @@ private fun slidePages(pages: android.view.ViewGroup, top: View, under: View, fo
 private fun SettingsActivity.settingsHome(page: LinearLayout): (String) -> Unit {
     val results = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-    list.addView(nameplate())
+    list.addView(hero())
     page.addView(results)
     page.addView(list)
     val search = { q: String ->
@@ -981,21 +989,14 @@ private fun SettingsActivity.settingsHome(page: LinearLayout): (String) -> Unit 
                 )
         }
     }
-    fun optionCount(name: String) =
-        (SECTIONS[name].orEmpty().flatMap { it.second } +
-                // The Dock page sits under Home but is counted with it.
-                (if (name == HOME) SECTIONS[DOCK_GROUP].orEmpty().flatMap { it.second } else emptyList()))
-            .flatMap { it.split('+') }
-            .count { !it.startsWith("@") }
     fun category(name: String) =
-        CATEGORY_INFO.getValue(name).let { (icon, info) ->
+        CATEGORY_INFO.getValue(name).let { c ->
             listItem(
-                symbol(icon, m3.onPrimaryContainer),
+                symbol(c.icon, blend(c.tint, m3.onSurface, 0.55f)),
                 getString(GROUP_TITLES.getValue(name)),
-                getString(info).let { i ->
-                    optionCount(name).takeIf { it > 0 }?.let { n -> getString(R.string.cat_count, i, n) } ?: i
-                },
+                getString(c.info),
                 tonalIcon = true,
+                tint = c.tint,
             ) {
                 showPage(name)
             }
@@ -1016,31 +1017,34 @@ private fun SettingsActivity.settingsHome(page: LinearLayout): (String) -> Unit 
         getString(R.string.panel_launcher),
         listOf(
             listItem(
-                symbol("globe", m3.onPrimaryContainer),
+                symbol("globe", m3.onSurfaceVariant),
                 getString(R.string.language),
                 L10n.currentLanguageTag(this)?.let(L10n::nativeLanguageName) ?: getString(R.string.language_system),
                 tonalIcon = true,
+                tint = m3.onSurfaceVariant,
             ) {
                 pickLanguage()
             },
             listItem(
-                symbol("archive", m3.onPrimaryContainer),
+                symbol("floppy", m3.onSurfaceVariant),
                 getString(R.string.backup_restore),
                 getString(R.string.backup_restore_info),
                 tonalIcon = true,
+                tint = m3.onSurfaceVariant,
             ) {
                 showPage(BACKUP)
             },
             listItem(
-                symbol("shield", m3.onPrimaryContainer),
+                symbol("shield", m3.onSurfaceVariant),
                 getString(R.string.permissions),
                 getString(R.string.permissions_info),
                 tonalIcon = true,
+                tint = m3.onSurfaceVariant,
             ) {
                 showPage(PERMISSIONS)
             },
             listItem(
-                symbol("home", m3.onPrimaryContainer),
+                symbol("homecheck", m3.onSurfaceVariant),
                 getString(R.string.default_home),
                 getString(
                     if (runCatching { home.launcherApps.hasShortcutHostPermission() }.getOrDefault(false))
@@ -1048,14 +1052,15 @@ private fun SettingsActivity.settingsHome(page: LinearLayout): (String) -> Unit 
                     else R.string.default_home_info,
                 ),
                 tonalIcon = true,
+                tint = m3.onSurfaceVariant,
             ) {
                 runCatching { startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) }
                     .onFailure { toast(R.string.no_app_handles) }
             },
-            listItem(symbol("refresh", m3.onPrimaryContainer), getString(R.string.restart), null, tonalIcon = true) {
+            listItem(symbol("refresh", m3.onSurfaceVariant), getString(R.string.restart), null, tonalIcon = true, tint = m3.onSurfaceVariant) {
                 restartHome()
             },
-            listItem(symbol("info", m3.onPrimaryContainer), getString(R.string.about), null, tonalIcon = true) {
+            listItem(symbol("info", m3.onSurfaceVariant), getString(R.string.about), null, tonalIcon = true, tint = m3.onSurfaceVariant) {
                 dialog()
                     .setTitle(R.string.app_name)
                     .setIcon(R.mipmap.ic_launcher)
@@ -1092,26 +1097,26 @@ private fun SettingsActivity.pickLanguage() {
 private val SettingsActivity.versionName
     get() = packageManager.getPackageInfo(packageName, 0).versionName
 
-/** Rows on one raised face, divided by hairlines, under a printed legend: one panel of the appliance. */
+/** Rows on one glass card, divided by hairlines, under a tracked legend: one panel of the settings. */
 fun SettingsActivity.panel(list: LinearLayout, title: String?, rows: List<View>) {
     if (title != null)
         list.addView(
-            legend(title, 12f).apply {
+            legend(title, 11f, legendInk()).apply {
+                letterSpacing = 0.12f
                 setPaddingRelative((32 * dp).toInt(), (20 * dp).toInt(), (16 * dp).toInt(), (8 * dp).toInt())
             },
         )
     list.addView(
         LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            housing(this, PANEL_RADIUS * dp)
-            elevation = PANEL_REST * dp
+            background = glass(PANEL_RADIUS * dp)
             clipToOutline = true
             setPadding(0, (4 * dp).toInt(), 0, (4 * dp).toInt())
             rows.forEachIndexed { i, row ->
-                // The hairline starts under the text, past a row's icon well.
+                // The hairline starts under the text, past a row's icon tile.
                 if (i > 0)
                     addView(
-                        View(context).apply { setBackgroundColor(m3.outlineVariant) },
+                        View(context).apply { setBackgroundColor((m3.onSurface and 0xFFFFFF) or 0x1A000000) },
                         LinearLayout.LayoutParams(-1, maxOf(1, (dp / 2).roundToInt())).apply {
                             marginStart =
                                 ((if ((rows[i - 1] as? LinearLayout)?.getChildAt(0) is ImageView) 72 else 16) * dp)
@@ -1133,45 +1138,139 @@ fun SettingsActivity.panel(list: LinearLayout, title: String?, rows: List<View>)
     )
 }
 
-/** The rating plate at the top of settings: the name and version, printed on a raised face. */
-private fun SettingsActivity.nameplate() =
-    LinearLayout(this).apply {
-        gravity = Gravity.CENTER_VERTICAL
-        housing(this, PANEL_RADIUS * dp)
-        elevation = PANEL_REST * dp
-        setPadding((20 * dp).toInt(), (20 * dp).toInt(), (20 * dp).toInt(), (20 * dp).toInt())
+private val SettingsActivity.versionName
+    get() = packageManager.getPackageInfo(packageName, 0).versionName
+
+/** The settings page's ground: the surface, with a soft glow of the accent in its top right corner. */
+private fun SettingsActivity.pageGlow(): Drawable =
+    GradientDrawable().apply {
+        gradientType = GradientDrawable.RADIAL_GRADIENT
+        setGradientCenter(0.9f, 0f)
+        gradientRadius = 520 * dp
+        colors = intArrayOf(blend(m3.surface, m3.primary, 0.22f), m3.surface)
+    }
+
+/** The ink of a legend: the accent, lightened toward the text so it reads on every theme. */
+internal fun SettingsActivity.legendInk() = blend(m3.primary, m3.onSurface, 0.3f)
+
+/**
+ * The top of settings: the name and version beside the launcher's icon, then a glass card summing up the screen being
+ * edited, with a miniature of its grid and its pages.
+ */
+private fun SettingsActivity.hero(): View {
+    val inner = store.screen == Screen.INNER
+    val cols = (looks.str("cols").toIntOrNull() ?: 5).coerceIn(2, 12)
+    val rows = (looks.str("rows").toIntOrNull() ?: 6).coerceIn(2, 12)
+    val pages = home.pageLayout.pages
+    return LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding((24 * dp).toInt(), (8 * dp).toInt(), (24 * dp).toInt(), (4 * dp).toInt())
+        addView(
+            LinearLayout(context).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                addView(
+                    LinearLayout(context).apply {
+                        orientation = LinearLayout.VERTICAL
+                        addView(text(getString(R.string.version, versionName), 12f, m3.onSurfaceVariant))
+                        addView(
+                            text(getString(R.string.app_name), 34f).apply {
+                                typeface =
+                                    android.graphics.Typeface.create(
+                                        "sans-serif-light",
+                                        android.graphics.Typeface.NORMAL,
+                                    )
+                                letterSpacing = -0.02f
+                            },
+                        )
+                    },
+                    LinearLayout.LayoutParams(0, -2, 1f),
+                )
+                addView(
+                    ImageView(context).apply {
+                        setImageResource(R.mipmap.ic_launcher)
+                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                    },
+                    LinearLayout.LayoutParams((56 * dp).toInt(), (56 * dp).toInt()),
+                )
+            },
+            LinearLayout.LayoutParams(-1, -2),
+        )
         addView(
             LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
+                background = glass(PANEL_RADIUS * dp, m3.primary, 0x29)
+                setPadding((16 * dp).toInt(), (14 * dp).toInt(), (16 * dp).toInt(), (14 * dp).toInt())
                 addView(
-                    text(getString(R.string.app_name), 34f).apply {
-                        typeface =
-                            android.graphics.Typeface.create("sans-serif-light", android.graphics.Typeface.NORMAL)
-                        letterSpacing = -0.02f
-                    },
+                    text(
+                        "●  " + getString(R.string.screen_editing, getString(if (inner) R.string.screen_inner else R.string.screen_cover)),
+                        12f,
+                        legendInk(),
+                    ),
                 )
                 addView(
-                    legend(getString(R.string.version, versionName), 11f, m3.onSurfaceVariant).apply {
-                        setPadding(0, (6 * dp).toInt(), 0, 0)
-                    },
+                    text(
+                        getString(
+                            R.string.hero_summary,
+                            cols,
+                            rows,
+                            resources.getQuantityString(R.plurals.hero_pages, pages, pages),
+                        ),
+                        16f,
+                    ).apply { setPadding(0, (4 * dp).toInt(), 0, (12 * dp).toInt()) },
                 )
+                addView(GridPreview(context, cols, minOf(rows, 2), pages, m3.onSurface), LinearLayout.LayoutParams(-1, -2))
             },
-            LinearLayout.LayoutParams(0, -2, 1f),
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = (12 * dp).toInt() },
         )
-        addView(
-            ImageView(context).apply {
-                setImageResource(R.mipmap.ic_launcher)
-                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            },
-            LinearLayout.LayoutParams((64 * dp).toInt(), (64 * dp).toInt()).apply {
-                marginStart = (16 * dp).toInt()
-            },
-        )
-        layoutParams =
-            LinearLayout.LayoutParams(-1, -2).apply {
-                setMargins((16 * dp).toInt(), (8 * dp).toInt(), (16 * dp).toInt(), (4 * dp).toInt())
-            }
     }
+}
+
+/** A miniature of the home grid ([cols] by [rows] cells) with the page dots under it; the first page is the long dot. */
+private class GridPreview(
+    context: android.content.Context,
+    private val cols: Int,
+    private val rows: Int,
+    private val pages: Int,
+    private val ink: Int,
+) : View(context) {
+    private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private val box = android.graphics.RectF()
+
+    private val d = resources.displayMetrics.density
+    private val gap = 7 * d
+
+    private fun cellFor(w: Int) = minOf((w - gap * (cols - 1)) / cols, 40 * d)
+
+    override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+        val w = MeasureSpec.getSize(widthSpec)
+        setMeasuredDimension(w, (rows * (cellFor(w) + gap) + 14 * d).toInt())
+    }
+
+    override fun onDraw(canvas: android.graphics.Canvas) {
+        val cell = cellFor(width)
+        val gridW = cell * cols + gap * (cols - 1)
+        val left = (width - gridW) / 2
+        paint.color = (ink and 0xFFFFFF) or 0x24000000
+        for (r in 0 until rows)
+            for (c in 0 until cols) {
+                val x = left + c * (cell + gap)
+                val y = r * (cell + gap)
+                box.set(x, y, x + cell, y + cell)
+                canvas.drawRoundRect(box, cell * 0.28f, cell * 0.28f, paint)
+            }
+        val dots = pages.coerceAtMost(9)
+        val dotY = rows * (cell + gap) + 4 * d + 3.5f * d
+        val total = (dots - 1) * 12 * d + 18 * d
+        var x = (width - total) / 2
+        for (i in 0 until dots) {
+            val w = if (i == 0) 18 * d else 7 * d
+            paint.color = if (i == 0) ink else (ink and 0xFFFFFF) or 0x80000000.toInt()
+            box.set(x, dotY - 3.5f * d, x + w, dotY + 3.5f * d)
+            canvas.drawRoundRect(box, 3.5f * d, 3.5f * d, paint)
+            x += w + 5 * d
+        }
+    }
+}
 
 /** Android 17 ignores `icon_blacklist`'s `clock` token, so Hide the status bar clock is hidden on API 37+. */
 private fun SettingsActivity.shows(c: Choice) = c.key != "hideClock" || android.os.Build.VERSION.SDK_INT < 37

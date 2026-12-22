@@ -28,10 +28,10 @@ import com.n4ssd.kairolauncher.KairoActivity
 import com.n4ssd.kairolauncher.model.Choice
 import com.n4ssd.kairolauncher.model.choiceName
 import com.n4ssd.kairolauncher.ui.attachStickyStage
+import com.n4ssd.kairolauncher.ui.glass
 import com.n4ssd.kairolauncher.ui.stagePinButton
 import com.n4ssd.kairolauncher.ui.SHEET_STAGE
 import com.n4ssd.kairolauncher.ui.Toggle
-import com.n4ssd.kairolauncher.ui.housingFace
 import com.n4ssd.kairolauncher.ui.listItem
 import com.n4ssd.kairolauncher.ui.pressable
 import com.n4ssd.kairolauncher.ui.readAsSwitch
@@ -831,13 +831,8 @@ fun SettingsActivity.sheetPreviewStage(
 fun SettingsActivity.sheetPanel(rows: List<View>): View =
     LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        background = if (m3.housing) housingFace(m3.raised, 18 * dp) else rounded(m3.surfaceContainer, 18 * dp)
+        background = glass(18 * dp)
         clipToOutline = true
-        outlineProvider =
-            object : android.view.ViewOutlineProvider() {
-                override fun getOutline(v: View, o: android.graphics.Outline) =
-                    o.setRoundRect(0, 0, v.width, v.height, 18 * dp)
-            }
         rows.forEachIndexed { i, row ->
             if (i > 0) {
                 addView(

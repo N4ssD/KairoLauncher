@@ -351,6 +351,38 @@ class Symbol(private val name: String, private val color: Int, private val size:
                     cubicTo(6f, 6f, 10f, 6f, 11.5f, 12f)
                     cubicTo(13f, 18f, 17f, 18f, 21f, 7f)
                 }
+            "grid2" -> {
+                rect(4f, 4f, 10.5f, 10.5f, 1.5f)
+                rect(13.5f, 4f, 20f, 10.5f, 1.5f)
+                rect(4f, 13.5f, 10.5f, 20f, 1.5f)
+                rect(13.5f, 13.5f, 20f, 20f, 1.5f)
+            }
+            "folders" -> {
+                rect(3f, 9f, 15f, 20f, 2f)
+                poly(7f, 9f, 7f, 6.5f, 8.5f, 5f, 12f, 5f, 13.5f, 7f, 19.5f, 7f, 21f, 8.5f, 21f, 14.5f, 19.5f, 16f, 18f, 16f)
+            }
+            "radar" -> {
+                circle(12f, 12f, 9f)
+                line(12f, 12f, 18f, 6.5f)
+                dot(12f, 12f, 1.4f)
+            }
+            "hand" -> {
+                rect(9.5f, 3f, 13.5f, 13f, 2f)
+                rect(6f, 11.5f, 18f, 21f, 3f)
+            }
+            "dotcircle" -> {
+                circle(12f, 12f, 9f)
+                dot(12f, 12f, 3f)
+            }
+            "homecheck" -> {
+                poly(4f, 10.5f, 12f, 4f, 20f, 10.5f, 20f, 20f, 4f, 20f, close = true)
+                poly(9f, 14.5f, 11.2f, 16.7f, 15.2f, 12.3f)
+            }
+            "floppy" -> {
+                rect(4f, 4f, 20f, 20f, 2f)
+                rect(8f, 4f, 16f, 9f, 0.5f)
+                rect(7f, 13f, 17f, 20f, 1f)
+            }
             "tabs" -> {
                 rect(3f, 5f, 21f, 19f, 2f)
                 line(3f, 9.5f, 21f, 9.5f)

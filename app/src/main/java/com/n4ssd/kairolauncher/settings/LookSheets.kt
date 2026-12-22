@@ -52,7 +52,7 @@ import com.n4ssd.kairolauncher.model.scheduleTime
 import com.n4ssd.kairolauncher.model.withoutCustomIcons
 import com.n4ssd.kairolauncher.panel
 import com.n4ssd.kairolauncher.showPage
-import com.n4ssd.kairolauncher.ui.housingFace
+import com.n4ssd.kairolauncher.ui.glass
 import com.n4ssd.kairolauncher.ui.legend
 import com.n4ssd.kairolauncher.ui.listItem
 import com.n4ssd.kairolauncher.ui.onColor
@@ -348,8 +348,7 @@ fun SettingsActivity.iconPackPage(list: LinearLayout) {
     ): View {
         val bg =
             if (active) rounded(m3.raised, 18 * dp, m3.on, 2f * dp)
-            else if (m3.housing) housingFace(m3.surfaceContainer, 18 * dp)
-            else rounded(m3.surfaceContainer, 18 * dp, m3.outlineVariant, dp)
+            else glass(18 * dp)
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             val pad = (12 * dp).roundToInt()

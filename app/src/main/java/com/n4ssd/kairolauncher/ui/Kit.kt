@@ -82,6 +82,7 @@ fun KairoActivity.listItem(
     trailing: View? = null,
     dense: Boolean = false,
     tonalIcon: Boolean = false,
+    tint: Int = m3.primary,
     appIcon: Boolean = false,
     summaryLines: Int = 10,
     onClick: ((View) -> Unit)?,
@@ -105,12 +106,10 @@ fun KairoActivity.listItem(
                     if (tonalIcon) {
                         scaleType = ImageView.ScaleType.CENTER
                         background =
-                            if (m3.housing) well(20 * dp)
-                            else
-                                GradientDrawable().apply {
-                                    shape = GradientDrawable.OVAL
-                                    setColor(m3.primaryContainer)
-                                }
+                            GradientDrawable().apply {
+                                cornerRadius = 12 * dp
+                                setColor((tint and 0xFFFFFF) or 0x40000000)
+                            }
                     }
                 },
                 LinearLayout.LayoutParams(
@@ -361,9 +360,19 @@ fun KairoActivity.housingFace(color: Int, radius: Float, dark: Boolean = m3.dark
             setLayerInset(1, i, i, i, i)
         }
 
-/** A settings panel's face (the panels and the nameplate): its corner radius and its resting elevation, in dp. */
+/** The corner radius of a settings card, in dp. */
 const val PANEL_RADIUS = 24f
-const val PANEL_REST = 2f
+
+/**
+ * The glass face of a settings card: [tint] (the ink by default) at [fill]/255 over whatever is behind it, edged by a
+ * hairline of the same tint.
+ */
+fun KairoActivity.glass(radius: Float, tint: Int = m3.onSurface, fill: Int = 0x12): Drawable =
+    GradientDrawable().apply {
+        cornerRadius = radius
+        setColor((tint and 0xFFFFFF) or (fill shl 24))
+        setStroke(maxOf(1, (dp / 2).roundToInt()), (tint and 0xFFFFFF) or 0x29000000)
+    }
 
 /** Raised housing (dock, menus, folder windows): a machined face and a soft shadow under it. */
 fun KairoActivity.housing(v: View, radius: Float, color: Int = m3.raised) {

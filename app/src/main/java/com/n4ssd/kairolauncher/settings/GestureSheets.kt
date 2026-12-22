@@ -24,6 +24,7 @@ import com.n4ssd.kairolauncher.model.actionName
 import com.n4ssd.kairolauncher.model.choiceOf
 import com.n4ssd.kairolauncher.model.urlAction
 import com.n4ssd.kairolauncher.ui.housingFace
+import com.n4ssd.kairolauncher.ui.glass
 import com.n4ssd.kairolauncher.ui.listItem
 import com.n4ssd.kairolauncher.ui.pressable
 import com.n4ssd.kairolauncher.ui.rounded
@@ -304,8 +305,7 @@ private fun SettingsActivity.openGestureActionSheet(c: Choice) {
                                     )
                                     val bg =
                                         if (selected) rounded(m3.raised, 14 * dp, m3.on, 2f * dp)
-                                        else if (m3.housing) housingFace(m3.surfaceContainer, 14 * dp)
-                                        else rounded(m3.surfaceContainer, 14 * dp, m3.outlineVariant, dp)
+                                        else glass(14 * dp)
                                     background = pressable(bg, 14 * dp)
                                     radioAccessibility(selected)
                                     contentDescription = getString(labelRes)

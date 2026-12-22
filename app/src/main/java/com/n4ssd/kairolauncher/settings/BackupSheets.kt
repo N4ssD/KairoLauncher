@@ -37,7 +37,7 @@ import com.n4ssd.kairolauncher.model.RestoreParts
 import com.n4ssd.kairolauncher.model.decodeBackup
 import com.n4ssd.kairolauncher.restoreBackup
 import com.n4ssd.kairolauncher.toastMissing
-import com.n4ssd.kairolauncher.ui.housingFace
+import com.n4ssd.kairolauncher.ui.glass
 import com.n4ssd.kairolauncher.ui.pressable
 import com.n4ssd.kairolauncher.ui.rounded
 import com.n4ssd.kairolauncher.ui.text
@@ -754,8 +754,7 @@ private fun SettingsActivity.twoUpActionCards(left: ActionCardSpec, right: Actio
         listOf(left, right).forEachIndexed { idx, spec ->
             val bg =
                 if (spec.accentBorder) rounded(m3.raised, 14 * dp, m3.on, 1.5f * dp)
-                else if (m3.housing) housingFace(m3.raised, 14 * dp)
-                else rounded(m3.raised, 14 * dp, m3.outlineVariant, dp)
+                else glass(14 * dp)
             val card =
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
