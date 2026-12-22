@@ -5,6 +5,11 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.29.1
+- Retour en arrière dans les réglages : la page qui part restait presque immobile puis disparaissait d'un coup en fin
+  de mouvement, ce qui faisait une secousse, surtout en enchaînant les pages. Elle part maintenant en douceur, du début
+  à la fin.
+
 ## 1.29.0
 - Menu d'appui long plus compact et qui ne cache plus l'icône. Il n'a plus d'en-tête (le nom reste sous l'icône) et ses
   actions (Modifier, Retirer, Infos, Désinst., Plus) tiennent sur une seule ligne : environ un tiers de la hauteur de

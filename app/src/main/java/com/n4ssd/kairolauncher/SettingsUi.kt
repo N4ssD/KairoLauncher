@@ -853,8 +853,10 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
         // A setting changed, or the page is refreshed: at once.
         restoring || samePage -> pages.removeView(old)
         // Back: the page slides away to the end while the parent, a little to the side, settles into place under it.
+        // The page leaves on an ease in and out: a curve that only sped up at the end left it standing, then gone in
+        // two frames, which read as a jolt (worse when tapping through pages quickly).
         backward -> {
-            val out = android.view.animation.PathInterpolator(0.3f, 0f, 0.8f, 0.15f)
+            val out = android.view.animation.PathInterpolator(0.4f, 0f, 0.2f, 1f)
             val settle = android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f)
             panel.translationX = -shift * 0.6f
             panel.alpha = 0.6f
