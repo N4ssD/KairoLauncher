@@ -43,6 +43,7 @@ class SearchMorph(private val a: MainActivity) {
         anim = null
         ghost?.let { (a.window.decorView as ViewGroup).overlay.remove(it) }
         ghost = null
+        a.drawerOrNull?.barHeld = false
         pill?.alpha = 1f
         field?.alpha = 1f
         pill = null
@@ -108,8 +109,10 @@ class SearchMorph(private val a: MainActivity) {
         field = f
         p.alpha = 0f
         f.alpha = 0f
+        a.drawer.barHeld = true
         run(from, { if (f.width > 0 && f.isShown) screen(f) else from }, 420, OvershootInterpolator(1.1f)) {
             // The drawer's own bar takes over from the copy.
+            a.drawer.barHeld = false
             f.animate().alpha(1f).setDuration(120).start()
             ghost?.animate()?.alpha(0f)?.setDuration(120)?.withEndAction { clear() }?.start()
             p.alpha = 1f
@@ -133,6 +136,7 @@ class SearchMorph(private val a: MainActivity) {
         field = f
         p.alpha = 0f
         f.alpha = 0f
+        a.drawer.barHeld = true
         run(from, { screen(p) }, 380, DecelerateInterpolator(1.6f)) {
             p.alpha = 1f
             ghost?.animate()?.alpha(0f)?.setDuration(100)?.withEndAction { clear() }?.start()

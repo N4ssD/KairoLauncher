@@ -5,6 +5,12 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.17.3
+- Correction : quand on touche la barre de recherche de l'accueil, la barre du tiroir restait visible pendant que la
+  copie de la barre volait vers elle, d'où deux barres et deux « Rechercher » superposés. L'ouverture du tiroir
+  remettait la barre visible à chaque image ; elle reste maintenant cachée tant que la copie voyage, à l'ouverture
+  comme à la fermeture.
+
 ## 1.17.2
 - Retrait des six styles d'ouverture ajoutés plus tôt (Ressort, Porte, Livre, Profondeur, Lueur, Remontée), de leurs
   animations, de leurs aperçus, et du réglage « Vitesse d'ouverture » qui ne servait qu'à eux. Restent Par défaut du

@@ -677,6 +677,12 @@ class Drawer(private val a: MainActivity) {
     /** The search bar as the search morph finds it: null before the drawer has been built. */
     internal fun searchField(): View? = if (::searchBar.isInitialized) searchBar else null
 
+    /**
+     * The search morph has the bar's place while its copy travels: the bar stays invisible, whatever the opening or
+     * closing writes to the drawer's children (see [DrawerMotion.setProgress], which sets every one's alpha).
+     */
+    internal var barHeld = false
+
     /** Focuses search with the keyboard up, showing the bar first when it's turned off. */
     internal fun focusSearch() {
         searchBar.visibility = View.VISIBLE
