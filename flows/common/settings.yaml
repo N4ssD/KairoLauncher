@@ -4,8 +4,8 @@ appId: com.n4ssd.kairolauncher
 - repeat:
     times: 3
     while:
-      notVisible: "Home screen"
+      notVisible: "Home"
     commands:
       - tapOn: "Kairo"   # the settings icon a fresh layout puts top right
       - waitForAnimationToEnd
-- assertVisible: "Home screen"
+- assertVisible: "Home"

@@ -22,7 +22,7 @@ tags: [edits]
 - back
 - back
 - runFlow: common/settings.yaml
-- tapOn: "App drawer"
+- tapOn: "Drawer"
 - scrollUntilVisible:
     element: "Folders"
 - tapOn: "Folders"

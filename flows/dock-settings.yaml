@@ -4,7 +4,7 @@ tags: [edits]
 ---
 - runFlow: common/fresh.yaml
 - runFlow: common/settings.yaml
-- tapOn: "Home screen"
+- tapOn: "Home"
 - scrollUntilVisible: { element: { text: "Dock" }, direction: DOWN, timeout: 90000 }   # a page inside Home screen
 - tapOn: "Dock"
 - assertVisible: "Dock icons"

@@ -5,7 +5,7 @@ appId: com.n4ssd.kairolauncher
 - runFlow: common/drawer.yaml
 - tapOn: "More options"
 - tapOn: "Launcher settings"
-- evalScript: ${output.sections = ["Home screen", "App drawer", "Folders", "Search", "Gestures & inputs", "Now page", "Notification badges", "Look & feel"]}
+- evalScript: ${output.sections = ["Home", "Drawer", "Folders", "Search", "Gestures", "Now page", "Badges", "Appearance"]}
 - repeat:
     times: 8
     commands:
@@ -14,8 +14,8 @@ appId: com.n4ssd.kairolauncher
       - tapOn: "${output.s}"
       - assertVisible: { text: "${output.s}", below: "Back" }
       - back
-- scrollUntilVisible: { element: { text: "Backup & restore" }, direction: DOWN, timeout: 90000 }
-- tapOn: "Backup & restore"
+- scrollUntilVisible: { element: { text: "Backup" }, direction: DOWN, timeout: 90000 }
+- tapOn: "Backup"
 - assertVisible: "Save a backup"
 - back
 - back

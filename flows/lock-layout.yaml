@@ -4,7 +4,7 @@ tags: [edits]
 ---
 - runFlow: common/fresh.yaml
 - runFlow: common/settings.yaml
-- tapOn: "Home screen"
+- tapOn: "Home"
 - scrollUntilVisible: { element: { text: "Lock layout" }, direction: DOWN, timeout: 90000 }
 - tapOn: "Lock layout"
 - back
@@ -13,7 +13,7 @@ tags: [edits]
 - assertNotVisible: "(?i)remove"
 - back
 - runFlow: common/settings.yaml
-- tapOn: "Home screen"
+- tapOn: "Home"
 - scrollUntilVisible: { element: { text: "Lock layout" }, direction: DOWN, timeout: 90000 }
 - tapOn: "Lock layout"
 - back

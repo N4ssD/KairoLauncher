@@ -5,5 +5,5 @@ appId: com.n4ssd.kairolauncher
 - runFlow: common/drawer.yaml
 - tapOn: "More options"
 - tapOn: "Launcher settings"
-- assertVisible: "Home screen"
+- assertVisible: "Home"
 - back

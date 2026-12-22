@@ -7,7 +7,7 @@ tags: [edits]
 - assertNotVisible: { text: "Clock", below: "Chrome" }
 - back
 - runFlow: common/settings.yaml
-- tapOn: "App drawer"
+- tapOn: "Drawer"
 - tapOn: "App drawer style"
 - tapOn: "List"
 - back
