@@ -595,57 +595,6 @@ fun SettingsActivity.visualRadioList(
     return sheetPanel(rows)
 }
 
-/**
- * Recessed-well + raised-key tab bar for 2-tab composite sheets (e.g. Grid | Padding, Size | Font & color).
- * Deliberately styled differently from [segmentedControl] so two pill bars never look identical on one sheet.
- */
-fun SettingsActivity.sheetTabs(tabs: List<String>, chosen: Int, onPick: (Int) -> Unit): View =
-    LinearLayout(this).apply {
-        background = if (m3.housing) well(14 * dp) else rounded(m3.well, 14 * dp)
-        val p = (4 * dp).roundToInt()
-        setPadding(p, p, p, p)
-        isBaselineAligned = false
-        tabs.forEachIndexed { i, label ->
-            val selected = i == chosen
-            val bg =
-                if (selected) {
-                    if (m3.housing) housingFace(m3.raised, 11 * dp) else rounded(m3.raised, 11 * dp)
-                } else null
-            addView(
-                text(label, 14f, if (selected) m3.onSurface else m3.onSurfaceVariant, medium = selected).apply {
-                    gravity = Gravity.CENTER
-                    minimumHeight = (48 * dp).roundToInt()
-                    setPadding(
-                        (8 * dp).roundToInt(),
-                        (4 * dp).roundToInt(),
-                        (8 * dp).roundToInt(),
-                        (4 * dp).roundToInt(),
-                    )
-                    background = pressable(bg, 11 * dp)
-                    isSelected = selected
-                    if (selected) elevation = 1.5f * dp
-                    accessibilityDelegate =
-                        object : View.AccessibilityDelegate() {
-                            override fun onInitializeAccessibilityNodeInfo(
-                                v: View,
-                                info: android.view.accessibility.AccessibilityNodeInfo,
-                            ) {
-                                super.onInitializeAccessibilityNodeInfo(v, info)
-                                info.isSelected = selected
-                            }
-                        }
-                    setOnClickListener {
-                        if (i != chosen) {
-                            tick()
-                            onPick(i)
-                        }
-                    }
-                },
-                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f),
-            )
-        }
-    }
-
 /** Reusable SeekBar control inside composite sheets with tick marks and live value readout. */
 fun KairoActivity.sheetSlider(
     title: CharSequence,
@@ -722,6 +671,25 @@ fun KairoActivity.sheetSlider(
     }
 }
 
+/**
+ * The state each sheet switch was last built in, and when one was last tapped: a switch built again just after a tap
+ * (the sheet was rebuilt, or the tap changed another switch) starts from the state it was in and moves to the new one.
+ */
+private object ToggleMemory {
+    private val seen = HashMap<String, Boolean>()
+    private var tappedAt = 0L
+
+    fun tapped() {
+        tappedAt = android.os.SystemClock.uptimeMillis()
+    }
+
+    /** The state [key] was in before, if it has changed from it right after a tap; null otherwise. */
+    fun before(key: String, now: Boolean): Boolean? {
+        val was = seen.put(key, now)
+        return was.takeIf { it != null && it != now && android.os.SystemClock.uptimeMillis() - tappedAt < 1500 }
+    }
+}
+
 /** Reusable Toggle row inside composite sheets with Switch accessibility and AA-safe disabled copy. */
 fun KairoActivity.sheetToggle(
     title: CharSequence,
@@ -730,7 +698,11 @@ fun KairoActivity.sheetToggle(
     enabled: Boolean = true,
     onToggle: (Boolean) -> Unit,
 ): View {
-    val toggle = Toggle(this, checked)
+    // A sheet is often built again when a switch is tapped; the switch comes up where it was and moves from there.
+    val key = title.toString()
+    val before = ToggleMemory.before(key, checked)
+    val toggle = Toggle(this, before ?: checked)
+    if (before != null) toggle.post { toggle.checked = checked }
     return listItem(
             null,
             title,
@@ -739,6 +711,7 @@ fun KairoActivity.sheetToggle(
             onClick =
                 if (enabled) {
                     {
+                        ToggleMemory.tapped()
                         toggle.checked = !toggle.checked
                         toggle.tick()
                         onToggle(toggle.checked)
@@ -876,24 +849,6 @@ fun SettingsActivity.sheetPanel(rows: List<View>): View =
                 )
             }
             addView(row, LinearLayout.LayoutParams(-1, -2))
-        }
-    }
-
-/**
- * Fixed-height container for multi-tab bottom sheets: measures every tab page (`measureAllChildren = true`) and toggles
- * visibility, so switching tabs never resizes or shifts the sheet under the user's finger even when tabs differ in
- * content height.
- */
-fun SettingsActivity.sheetTabDeck(pages: List<View>, active: Int): FrameLayout =
-    FrameLayout(this).apply {
-        measureAllChildren = true
-        pages.forEachIndexed { i, page ->
-            val shown = i == active
-            page.visibility = if (shown) View.VISIBLE else View.INVISIBLE
-            page.importantForAccessibility =
-                if (shown) View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
-                else View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-            addView(page, FrameLayout.LayoutParams(-1, -2))
         }
     }
 

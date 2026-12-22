@@ -42,6 +42,9 @@ object ControlMotion {
             else -> 1f to 1f
         }
 
+    /** How far a page or a pill has glided at [t] (0 to 1 of its time): on the spring, or at once when motion is off. */
+    fun glide(mode: String, t: Float): Float = if (mode == OFF) 1f else spring(t)
+
     /** One value's progress, for what has no ends (a colour, a size): eased like the move. */
     fun progress(mode: String, t: Float): Float = if (mode == OFF) 1f else easeOut(t)
 

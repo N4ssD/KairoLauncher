@@ -5,6 +5,14 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.24.0
+- Interrupteurs des feuilles de réglages : quand la feuille se reconstruit après un appui, l'interrupteur repart de son
+  ancien état et glisse au lieu de sauter.
+- Feuilles à deux ou trois onglets (grille, marges, taille, police, dossiers, formes d'icônes, gestes…) : le contenu
+  glisse d'un onglet à l'autre et la touche de l'onglet choisi glisse avec lui. On peut aussi swiper sur le contenu :
+  la page suit le doigt, résiste au bout, et se pose avec le ressort. Réglé, comme le reste, par « Mouvement des
+  interrupteurs et sélecteurs ».
+
 ## 1.23.1
 - Nettoyage : une variable inutilisée retirée du dessin des bulles.
 

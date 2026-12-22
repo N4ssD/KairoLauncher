@@ -436,7 +436,7 @@ fun SettingsActivity.drawerGridIconsRow(): View {
         }
         rebuildLand()
 
-        val deck = sheetTabDeck(listOf(sheetPanel(listOf(colsSlider, rowsSlider)), landSlot), tab)
+        val deck = sheetTabDeck(listOf(sheetPanel(listOf(colsSlider, rowsSlider)), landSlot), tab, paired = false)
         val tabsHolder = FrameLayout(this)
 
         fun rebuildTabs() {
@@ -445,15 +445,11 @@ fun SettingsActivity.drawerGridIconsRow(): View {
                 sheetTabs(
                     listOf(getString(R.string.drawer_grid_portrait), getString(R.string.drawer_grid_landscape)),
                     tab,
+                    deck,
                 ) {
                     tab = it
                     if (it == 1) rebuildLand()
-                    for (i in 0 until deck.childCount) deck.getChildAt(i).apply {
-                        visibility = if (i == it) View.VISIBLE else View.INVISIBLE
-                        importantForAccessibility =
-                            if (i == it) View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
-                            else View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-                    }
+                    deck.show(it)
                     rebuildTabs()
                     preview.invalidate()
                 },
