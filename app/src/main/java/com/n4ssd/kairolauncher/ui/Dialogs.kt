@@ -260,9 +260,10 @@ private fun KairoActivity.growIntoBand(window: android.view.Window, decor: View,
     decor.getLocationOnScreen(at)
     val band = at[1] - statusTop - (8 * dp).toInt()
     if (band < 24 * dp) return
-    if (need < (decor.height + band) * 0.7f) return
+    if (need < (decor.height + band / 2) * 0.7f) return
     window.addFlags(
         WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
     )
-    window.setLayout(window.attributes.width, decor.height + band)
+    // Only half of it: a sheet that reached right up under the status bar looked too tall.
+    window.setLayout(window.attributes.width, decor.height + band / 2)
 }
