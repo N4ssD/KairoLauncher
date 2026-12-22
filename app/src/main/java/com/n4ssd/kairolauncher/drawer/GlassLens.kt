@@ -11,7 +11,6 @@ import android.graphics.drawable.LayerDrawable
 import android.view.View
 import android.view.ViewTreeObserver
 import android.widget.AbsListView
-import androidx.annotation.RequiresApi
 
 /**
  * The rim of a pill of glass: near the edge it shows what is under it pulled towards the middle, red and blue a little
@@ -47,7 +46,7 @@ half4 main(float2 p) {
  * Liquid glass on the drawer's search bar (Android 13 and up): the row the list cuts off next to [bar] carries on under
  * it, bent by the rim. [grid] is the list, [below] whether the bar sits under it or over it.
  */
-@RequiresApi(33)
+@android.annotation.TargetApi(33)
 internal class GlassLens(
     private val bar: View,
     private val grid: AbsListView,
