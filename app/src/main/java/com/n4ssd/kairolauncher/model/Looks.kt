@@ -1043,8 +1043,16 @@ val LOOKS =
         onOff(LOOK, "pressFloat", R.string.set_pressFloat, true, R.string.set_pressFloat_info),
         onOff(LOOK, "smoothHz", R.string.set_smoothHz, true, R.string.set_smoothHz_info),
         onOff(LOOK, "liquid", R.string.set_liquid, false, R.string.set_liquid_info),
-        // The long-press menu comes out of its icon as a drop (owner: "Oui jadore", 2026-12-22).
-        onOff(LOOK, "gooMenu", R.string.set_gooMenu, true, R.string.set_gooMenu_info),
+        // How the long-press menu comes out of its icon: the owner's "Oui jadore" (drop) and "jaime bien, rajoute sa"
+        // (glass unfold), 2026-12-22. A new style is one more value here, its name, and an entry in MENU_REVEALS.
+        Choice(
+            LOOK,
+            "menuReveal",
+            R.string.set_menuReveal,
+            "unfold",
+            listOf("unfold", "goo", "plain"),
+            listOf(R.string.menuReveal_unfold, R.string.menuReveal_goo, R.string.menuReveal_plain),
+        ),
         // How switches, selectors, the drawer's tab pill and the search filters move (owner: "Oui jadore", then "sa doit
         // etre possible de changer leffet quon choisit ou desactiver", 2026-12-22).
         Choice(
@@ -1273,8 +1281,8 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                 R.string.sec_icons to
                     listOf("iconPack+themedIcons+autogen", "shape+reshape+normalize+iconShadow+legacyIcons"),
                 R.string.sec_colors_night to listOf("accent", "@colors", "nightMode+nightStart+nightEnd"),
-                R.string.sec_oneui to
-                    listOf("pressFloat", "blur", "smoothHz", "dropSettle", "liquid", "controlMotion", "gooMenu"),
+                R.string.sec_motion to
+                    listOf("pressFloat", "blur", "smoothHz", "dropSettle", "liquid", "controlMotion", "menuReveal"),
                 R.string.sec_effects to
                     listOf(
                         "dragZoom", "wiggle",
@@ -1363,6 +1371,10 @@ class Looks(context: Context, screen: Screen = context.homeScreen()) {
             if (getString("homeButton", null) == "default") edit().putString("homeButton", "defaultpage").apply()
             // folderNames grew from on/off to off/top/bottom; legacy "on" sits at the bottom as before.
             if (getString("folderNames", null) == "on") edit().putString("folderNames", "bottom").apply()
+            // The long-press menu's drop on/off became a choice of how it comes out: on is the drop, off the plain one.
+            getString("gooMenu", null)?.let {
+                edit().remove("gooMenu").putString("menuReveal", if (it == "on") "goo" else "plain").apply()
+            }
         }
 
     /**

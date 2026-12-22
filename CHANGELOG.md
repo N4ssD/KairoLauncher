@@ -5,6 +5,15 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.26.0
+- Nouveau style d'appui long : le « Dépliage en verre ». Le menu sort du bord de l'icône : sa forme grandit dans une
+  direction sur un ressort vif et dans l'autre sur un ressort plus lent, il arrive un peu du côté de l'icône, puis ses
+  lignes apparaissent l'une après l'autre en sortant d'un flou. C'est le style par défaut.
+- L'interrupteur « Menu d'appui long en goutte » devient le choix « Animation du menu d'appui long » : Dépliage en
+  verre, Goutte (l'ancien) ou Simple (le menu qui grandit sur un ressort). Un ancien réglage « goutte » reste « Goutte »,
+  « sans goutte » devient « Simple ». Les styles sont dans une liste unique, prête à en recevoir d'autres.
+- La section « Animations façon One UI » s'appelle maintenant « Mouvements & animations ».
+
 ## 1.25.1
 - Les sélecteurs à pastille (Taille des pastilles, etc.) montrent de nouveau tous leurs libellés : ceux qui n'étaient pas
   choisis s'affichaient en sombre sur fond sombre.

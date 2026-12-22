@@ -752,20 +752,12 @@ class HomeMenus(private val a: MainActivity) {
         a.afterLayout(card) {
             if (!card.isAttachedToWindow) return@afterLayout
             card.visibility = View.VISIBLE
-            if (lift && android.os.Build.VERSION.SDK_INT >= 31 && a.looks.on("gooMenu")) {
-                val tint = if (a.viewBlur) a.frostTint() else a.m3.raised
-                GooReveal(a, anchor, RectF(x.toFloat(), y.toFloat(), (x + w).toFloat(), (y + h).toFloat()), tint or 0xFF000000.toInt())
-                    .play(shade, card)
-                return@afterLayout
-            }
             if (lift) {
-                card.pivotX = (ax - x + aw / 2).toFloat()
-                card.pivotY = if (up) 0f else card.height.toFloat()
-                card.scaleX = 0.4f
-                card.scaleY = 0.4f
-                card.alpha = 0f
-                card.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(300).setInterpolator(spring).start()
-                return@afterLayout
+                val tint = if (a.viewBlur) a.frostTint() else a.m3.raised
+                val to = RectF(x.toFloat(), y.toFloat(), (x + w).toFloat(), (y + h).toFloat())
+                val radius = (if (look == "square") 8 else 24) * a.dp
+                MENU_REVEALS.getValue(a.looks.str("menuReveal"))
+                    .play(RevealSpot(a, anchor, to, card, content, shade, up, tint, radius, (ax - x + aw / 2).toFloat()))
             }
         }
         // Makes the card fit its content again (Edit or More unfolding): it grows towards the free side. Once laid out,

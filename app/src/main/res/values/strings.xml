@@ -1166,7 +1166,7 @@
 
     <!-- Look & feel consolidated sheets -->
     <string name="sec_colors_night">Colors &amp; night mode</string>
-    <string name="sec_oneui">One UI style animations</string>
+    <string name="sec_motion">Motion &amp; animations</string>
     <string name="sec_effects">Visual effects</string>
     <string name="sheet_icon_shape_style">Icon shape &amp; style</string>
     <string name="reset_icons">Undo custom icons</string>
@@ -1510,8 +1510,10 @@
     <string name="set_controlMotion">Button, switch and selector motion</string>
     <string name="controlMotion_stretch">Liquid stretch</string>
     <string name="controlMotion_spring">Spring</string>
-    <string name="set_gooMenu">Long-press menu as a drop</string>
-    <string name="set_gooMenu_info">The menu comes out of the icon like a drop of liquid (Android 12 and later)</string>
+    <string name="set_menuReveal">Long-press menu animation</string>
+    <string name="menuReveal_unfold">Glass unfold</string>
+    <string name="menuReveal_goo">Drop</string>
+    <string name="menuReveal_plain">Plain</string>
     <string name="searchAnim_glass">Glass</string>
     <string name="set_badgeRoll">Rolling number</string>
     <string name="set_badgeRoll_info">The number rolls up or down when it changes, instead of changing at once</string>

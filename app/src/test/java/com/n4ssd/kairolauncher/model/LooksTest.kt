@@ -150,6 +150,12 @@ class LooksTest {
         }
     }
 
+    /** A long-press menu style with no value in its setting (or the other way round) would never be reachable. */
+    @Test
+    fun everyMenuRevealStyleHasItsValueAndEveryValueItsStyle() {
+        assertEquals(LOOKS_BY_KEY.getValue("menuReveal").values.toSet(), com.n4ssd.kairolauncher.home.MENU_REVEALS.keys)
+    }
+
     /**
      * Settings must not grow without end (CLAUDE.md). A new setting replaces or merges an old one; raising
      * [SETTINGS_BUDGET] needs the owner's yes, said in the commit message. Gestures are one row per input, so exempt.

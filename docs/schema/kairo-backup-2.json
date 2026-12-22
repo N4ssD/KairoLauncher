@@ -298,9 +298,9 @@
             "dropSettle",
             "liquid",
             "controlMotion",
-            "gooMenu"
+            "menuReveal"
           ],
-          "title": "One UI style animations"
+          "title": "Motion & animations"
         },
         {
           "keys": [
@@ -6651,25 +6651,20 @@
           "description": "Notification badges. Values: on (On), off (Off).",
           "title": "Glass badges"
         },
-        "gooMenu": {
-          "default": "on",
+        "menuReveal": {
+          "default": "unfold",
           "x-names": {
-            "off": "Off",
-            "on": "On"
+            "unfold": "Glass unfold",
+            "goo": "Drop",
+            "plain": "Plain"
           },
-          "anyOf": [
-            {
-              "enum": [
-                "on",
-                "off"
-              ]
-            },
-            {
-              "type": "boolean"
-            }
-          ],
-          "description": "Look & feel. Values: on (On), off (Off).",
-          "title": "Long-press menu as a drop"
+          "description": "Look & feel. Values: unfold (Glass unfold), goo (Drop), plain (Plain).",
+          "title": "Long-press menu animation",
+          "enum": [
+            "unfold",
+            "goo",
+            "plain"
+          ]
         },
         "badgeRoll": {
           "default": "on",
