@@ -153,7 +153,24 @@ class EditorActivity : SettingsActivity() {
         val h = running() ?: return@Runnable
         h.rebuild()
         h.stale = false
-        root.postDelayed({ showPart() }, 60)
+        root.postDelayed({
+            showPart()
+            follow()
+        }, 60)
+    }
+
+    /** The dock or the bar may have moved with the change: the panel and the places go by where they are now. */
+    private fun follow() {
+        root.postDelayed({
+            panelBox?.let { panel ->
+                if (target == EDIT_DOCK) {
+                    (panel.layoutParams as FrameLayout.LayoutParams).bottomMargin =
+                        root.height - dockTop() + (8 * dp).roundToInt()
+                    panel.requestLayout()
+                }
+            }
+            for (i in 0 until root.childCount) root.getChildAt(i).invalidate()
+        }, 200)
     }
 
     private fun running() = MainActivity.running?.get()?.takeUnless { it.isDestroyed }
