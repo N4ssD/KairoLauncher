@@ -679,15 +679,11 @@ class HomeMenus(private val a: MainActivity) {
                     },
                 )
             }
-        // Home dims, the icon lifts with a spring, and the menu springs out of it (nothing moves with animations off).
+        // The icon lifts with a spring and the menu comes out of it; nothing else on screen moves (nothing moves with animations off).
         val lift = android.animation.ValueAnimator.areAnimatorsEnabled()
         val spring = android.view.animation.OvershootInterpolator(1.4f)
-        // "Fluid press": the icon rises, casts its weight and floats a little while held, and home (wallpaper too)
-        // sinks back with a bounce; from the drawer only the icon moves, as nothing of home is under it.
+        // "Fluid press": the icon rises, casts its weight and floats a little while held; only the icon moves.
         val float = lift && a.looks.on("pressFloat")
-        val recede =
-            float && a.drawerOrNull?.visible != true &&
-                generateSequence(anchorView?.parent as? View) { it.parent as? View }.any { it === a.content }
         val rise = -6 * a.dp
         var floating: android.animation.ValueAnimator? = null
         val held = anchorView?.parent as? IconView
@@ -711,14 +707,7 @@ class HomeMenus(private val a: MainActivity) {
                     addUpdateListener { anchorView.translationY = rise + kotlin.math.sin(it.animatedValue as Float) * 1.5f * a.dp }
                     start()
                 }
-        if (recede) a.homeMotion.move(0.94f, 1f, 320, android.view.animation.OvershootInterpolator(1.6f), around = anchorView)
         if (lift) {
-            shade.setBackgroundColor(0)
-            android.animation.ValueAnimator.ofInt(0, 0x66).apply {
-                duration = 220
-                addUpdateListener { shade.setBackgroundColor((it.animatedValue as Int shl 24) or 0x0A0C12) }
-                start()
-            }
             val big = if (float) 1.2f else 1.12f
             anchorView?.animate()?.scaleX(big)?.scaleY(big)?.translationY(if (float) rise else 0f)?.setDuration(260)
                 ?.setInterpolator(spring)?.start()
@@ -738,7 +727,6 @@ class HomeMenus(private val a: MainActivity) {
                     }
                     if (lift) anchorView?.animate()?.scaleX(1f)?.scaleY(1f)?.translationY(0f)?.setDuration(220)
                         ?.setInterpolator(android.view.animation.OvershootInterpolator(1.8f))?.start()
-                    if (recede) a.homeMotion.move(1f, 1f, 300, android.view.animation.OvershootInterpolator(1.4f))
                     shade.animate().alpha(0f).setDuration(120).withEndAction(done).start()
                 },
                 // Closes where it is: Samsung's blur can't follow the card into the root's overlay layer.
@@ -749,7 +737,6 @@ class HomeMenus(private val a: MainActivity) {
                 held?.held = false
                 (anchorView as? com.n4ssd.kairolauncher.icons.IconImage)?.lift = 0f
                 if (lift) anchorView?.apply { scaleX = 1f; scaleY = 1f; translationY = 0f }
-                if (recede) a.homeMotion.move(1f, 1f, 0, android.view.animation.LinearInterpolator())
                 if (a.drag.homeState == HomeState.OVERVIEW) a.drag.setHomeState(HomeState.NORMAL)
             },
         )

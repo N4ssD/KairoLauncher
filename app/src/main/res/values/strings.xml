@@ -1495,7 +1495,7 @@
     <string name="drawer_frost_unused">No effect with the Glass style or at 100% opacity</string>
     <string name="set_dropSettle">Icons settle with a small bounce</string>
     <string name="set_pressFloat">Fluid long press</string>
-    <string name="set_pressFloat_info">The icon sinks gradually under the finger, then on a long press rises with a shadow and floats, and home with the wallpaper sinks back with a bounce</string>
+    <string name="set_pressFloat_info">The icon sinks gradually under the finger, then on a long press rises with a shadow and floats; nothing else on screen moves</string>
     <string name="set_dropSettle_info">When you drop an icon or widget it settles with a slight bounce</string>
     <string name="set_smoothHz">Maximum smoothness</string>
     <string name="set_smoothHz_info">Asks for the screen\'s highest refresh rate (120 Hz) while animating. Uses a little more battery</string>

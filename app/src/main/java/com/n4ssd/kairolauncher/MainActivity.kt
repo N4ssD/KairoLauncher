@@ -395,7 +395,6 @@ class MainActivity : KairoActivity() {
         get() = looks.dockBg().floats
 
     val depth = Depth(this)
-    val homeMotion = com.n4ssd.kairolauncher.home.HomeMotion(this)
     val chrome = HomeChrome(this)
     val nowAhead = NowAhead(this)
     val glance = Glance(this)

@@ -5,6 +5,11 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.22.0
+- Appui long : le zoom et le dézoom de l'accueil et du fond d'écran, et l'assombrissement derrière le menu, sont
+  retirés. Seule l'icône bouge (elle s'enfonce, se soulève avec une ombre, rebondit et flotte), et le menu sort
+  toujours d'elle comme une goutte. Le réglage « Appui long fluide » ne règle plus que l'icône.
+
 ## 1.21.2
 - Pastilles de notification : le chiffre qui roule a son propre réglage (« Chiffre qui roule »), séparé des badges en
   verre. On peut garder le verre sans l'animation, ou l'animation sans le verre.
