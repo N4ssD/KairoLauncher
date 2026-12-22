@@ -5,6 +5,11 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.16.1
+- La profondeur à l'ouverture des applis (1.15.0) ne se déclenchait pas quand l'appli était lancée depuis le tiroir
+  ou depuis un dossier ouvert, donc dans la plupart des cas. Elle s'applique maintenant à tout l'écran, quel que soit
+  l'endroit d'où l'appli est lancée : accueil, tiroir ou dossier.
+
 ## 1.16.0
 - Appui long dans l'esprit de One UI 9, dans le réglage « Appui long fluide » : sous le doigt l'icône s'enfonce peu à
   peu (jusqu'à 94 %) au lieu de ne réagir qu'à la confirmation, puis elle se soulève avec son rebond et projette une

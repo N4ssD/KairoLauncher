@@ -93,8 +93,7 @@ class HomeMotion(private val a: MainActivity) {
         }
     }
 
-    private fun wanted() =
-        a.looks.on("appZoom") && a.looks.str("launchAnim") != "none" && a.drawerOrNull?.visible != true && a.overlay == null
+    private fun wanted() = a.looks.on("appZoom") && a.looks.str("launchAnim") != "none"
 
     /** How far home sits behind the app opening: 0 at rest, 1 under it. */
     private var depth = 0f
@@ -109,7 +108,8 @@ class HomeMotion(private val a: MainActivity) {
      */
     private fun applyDepth(d: Float) {
         depth = d
-        val c = a.content
+        // The whole screen, not only home's pages: an app opened from the drawer or from a folder sinks what it leaves.
+        val c = a.root
         val s = 1f - 0.05f * d
         c.scaleX = s
         c.scaleY = s
