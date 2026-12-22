@@ -341,7 +341,7 @@ class HomeMenus(private val a: MainActivity) {
                 suggest(app, kept)
             }
         val store = if (shown("store")) storePage(app) else null
-        val uninstall = shown("uninstall") && !isSystemApp(app)
+        val uninstall = shown("uninstall")
         if (more.isNotEmpty() || store != null || uninstall) buttons += Triple("more", a.getString(R.string.menu_more), toggleMore)
         val at =
             screenRect(anchor).apply {
@@ -380,7 +380,10 @@ class HomeMenus(private val a: MainActivity) {
                         fun half(sym: String, title: String, click: () -> Unit) =
                             pill(sym, title, click).also { pair.addView(it, LinearLayout.LayoutParams(0, -2, 1f)) }
                         if (store != null) half("download", a.getString(R.string.tile_store)) { startAny(store) }
-                        if (uninstall) half("delete", a.getString(R.string.uninstall)) { a.uninstall(app) }
+                        if (uninstall)
+                            half("delete", a.getString(if (a.removable(app)) R.string.uninstall else R.string.disable_app)) {
+                                a.uninstall(app)
+                            }
                         addView(pair)
                     }
                 }
@@ -1051,9 +1054,6 @@ class HomeMenus(private val a: MainActivity) {
         a.drawerOrNull?.refresh()
         if (!on) a.snackbar(a.getString(R.string.not_suggested, a.repo.label(app))) { suggest(app, true) }
     }
-
-    private fun isSystemApp(a: App) =
-        a.info.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM != 0
 
     private fun toggleHidden(key: String) {
         val hidden = a.repo.spaces.hidden

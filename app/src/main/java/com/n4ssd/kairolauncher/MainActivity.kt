@@ -1808,6 +1808,9 @@ class MainActivity : KairoActivity() {
             // system has already deleted its widgets.
             override fun onPackageRemoved(pkg: String, user: UserHandle) {
                 cutTouch()
+                // Nothing of it stays: its name and icon, its place in the drawer, its pin, its count.
+                store.forgetApp(pkg, repo.serial(user))
+                drawerOrNull?.invalidate()
                 reloadItems()
                 editLayout(redraw = false, automatic = true) { l ->
                     l.copy(
@@ -2253,7 +2256,22 @@ class MainActivity : KairoActivity() {
         }
     }
 
+    /** Whether [a] can be uninstalled: a system app that was never updated can only be turned off. */
+    fun removable(a: App): Boolean {
+        val f = a.info.applicationInfo.flags
+        return f and android.content.pm.ApplicationInfo.FLAG_SYSTEM == 0 ||
+            f and android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP != 0
+    }
+
+    /**
+     * Uninstalls [a]; a system app that can't be, opens its info page, where Android's own Disable is. What Kairo kept
+     * about an app goes when it is gone (see [Store.forgetApp]).
+     */
     fun uninstall(a: App) {
+        if (!removable(a)) {
+            runCatching { launcherApps.startAppDetailsActivity(a.info.componentName, a.info.user, null, null) }
+            return
+        }
         startActivity(
             Intent(Intent.ACTION_DELETE, Uri.parse("package:${a.pkg}")).putExtra(Intent.EXTRA_USER, a.info.user),
         )

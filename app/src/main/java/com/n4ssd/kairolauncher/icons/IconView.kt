@@ -258,15 +258,6 @@ class IconImage(context: Context, icon: Drawable, private val shadow: Boolean, v
 
     /** The liquid effect's mesh while a finger stretches this icon (see [LiquidFx]); null at rest. */
     var liquid: LiquidMesh? = null
-        set(v) {
-            field = v
-            if (v == null) {
-                liquidBmp = null
-                liquidIcon = null
-            }
-        }
-    private var liquidBmp: android.graphics.Bitmap? = null
-    private var liquidIcon: Drawable? = null
     private val liquidPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
 
     override fun onAttachedToWindow() {
@@ -279,16 +270,8 @@ class IconImage(context: Context, icon: Drawable, private val shadow: Boolean, v
         super.onDetachedFromWindow()
     }
 
-    /** The icon through its mesh: its picture, drawn once to a bitmap, laid over the points as the springs moved them. */
-    private fun drawLiquid(canvas: Canvas, l: Int, t: Int, s: Int, m: LiquidMesh) {
-        var bmp = liquidBmp
-        if (bmp == null || bmp.width != s || liquidIcon !== icon) {
-            bmp = android.graphics.Bitmap.createBitmap(s, s, android.graphics.Bitmap.Config.ARGB_8888)
-            icon.setBounds(0, 0, s, s)
-            icon.draw(Canvas(bmp))
-            liquidBmp = bmp
-            liquidIcon = icon
-        }
+    /** The icon through its mesh: its picture, laid over the points as the springs moved them. */
+    private fun drawLiquid(canvas: Canvas, l: Int, t: Int, s: Int, m: LiquidMesh, bmp: android.graphics.Bitmap) {
         val n = LiquidMesh.N
         for (i in 0..n) for (j in 0..n) {
             val p = i * (n + 1) + j
@@ -355,7 +338,8 @@ class IconImage(context: Context, icon: Drawable, private val shadow: Boolean, v
             }
         }
         val mesh = liquid
-        if (mesh != null) drawLiquid(canvas, l, t, s, mesh)
+        val picture = if (mesh != null) LiquidFx.cached(icon, s) else null
+        if (mesh != null && picture != null) drawLiquid(canvas, l, t, s, mesh, picture)
         else {
             icon.setBounds(l, t, l + s, t + s)
             if (swayX == 0f && swayY == 0f) icon.draw(canvas) else drawSwayed(canvas, l, t, s)

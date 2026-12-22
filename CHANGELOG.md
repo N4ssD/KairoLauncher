@@ -5,6 +5,15 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.11.2
+- Effet liquide corrigé : les icônes ne disparaissent plus quand le doigt passe. Sur Android 15 et plus, l'image d'une
+  icône ne pouvait pas être copiée comme avant et s'affichait vide pendant l'étirement. Elle est maintenant préparée
+  par le moteur d'affichage, une à la fois, un peu avant que le doigt n'arrive.
+- Désinstaller est proposé pour toutes les applications dans « Plus d'options ». Une application système qu'on ne peut
+  pas désinstaller affiche « Désactiver » et ouvre sa page d'infos.
+- Quand une application est désinstallée, Kairo oublie tout ce qu'il gardait d'elle : nom et icône personnalisés,
+  masquage, épingle, place dans le tiroir, onglets et dossiers, compteur de lancements.
+
 ## 1.11.1
 - Fermeture des dossiers : plus de temps mort. La fenêtre disparaît en même temps que la dernière appli arrive, et
   l'icône du dossier réagit à ce moment-là au lieu d'attendre la fin de tout.

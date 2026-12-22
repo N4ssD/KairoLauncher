@@ -1511,4 +1511,5 @@
     <string name="set_folderCloseEnd">Fin de la fermeture</string>
     <string name="closeEnd_membrane">Membrane</string>
     <string name="closeEnd_push">Rebond (push)</string>
+    <string name="disable_app">Désactiver</string>
 </resources>

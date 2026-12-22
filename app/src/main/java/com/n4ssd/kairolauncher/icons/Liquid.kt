@@ -30,6 +30,39 @@ class LiquidMesh {
  * animations off.
  */
 object LiquidFx : Choreographer.FrameCallback {
+    /** The icons as pictures for the mesh, by drawable and size: made once, as a window draws them (see [pictureOf]). */
+    private data class Key(val icon: android.graphics.drawable.Drawable, val s: Int)
+
+    private val pictures = android.util.LruCache<Key, android.graphics.Bitmap>(48)
+    private val failed = HashSet<Key>()
+
+    /** [icon] as a [s] px picture, or null when it isn't made yet (it is, at most one a frame, see [prepare]). */
+    fun cached(icon: android.graphics.drawable.Drawable, s: Int): android.graphics.Bitmap? = pictures.get(Key(icon, s))
+
+    /**
+     * Makes [img]'s picture now. Hardware icons (Android 15+) can't be drawn on a bitmap's own canvas, which left the
+     * icon blank while it was stretched, so it goes through the renderer a window uses (see [snapshot]).
+     */
+    fun prepare(img: IconImage): Boolean {
+        val s = minOf(img.width, img.height)
+        val icon = img.icon
+        val key = Key(icon, s)
+        if (s <= 0 || key in failed) return false
+        if (pictures.get(key) != null) return true
+        val old = android.graphics.Rect(icon.bounds)
+        val bmp =
+            runCatching {
+                    snapshot(s, s) {
+                        icon.setBounds(0, 0, s, s)
+                        icon.draw(it)
+                    }
+                }
+                .getOrNull()
+        icon.bounds = old
+        if (bmp == null) failed += key else pictures.put(key, bmp)
+        return bmp != null
+    }
+
     /** The setting, read when home comes back to the front. */
     var enabled = false
 
@@ -76,6 +109,7 @@ object LiquidFx : Choreographer.FrameCallback {
         val s = minOf(img.width, img.height)
         if (s <= 0 || !img.isAttachedToWindow) return
         val len = hypot(dirX, dirY).takeIf { it > 1e-3f } ?: return
+        if (!prepare(img)) return
         val ux = dirX / len
         val uy = dirY / len
         val m = img.liquid ?: LiquidMesh().also { img.liquid = it }
@@ -103,6 +137,7 @@ object LiquidFx : Choreographer.FrameCallback {
         val dt = if (last == 0L) 1f / 60f else ((frameTimeNanos - last) / 1e9f).coerceIn(0.001f, 1f / 30f)
         last = frameTimeNanos
         var busy = touching
+        var budget = 1 // pictures made this frame: one is a few milliseconds, so a sweep over many icons doesn't stall
         for (img in images) {
             val s = minOf(img.width, img.height)
             var mesh = img.liquid
@@ -115,7 +150,13 @@ object LiquidFx : Choreographer.FrameCallback {
             val reach = 110f * dens
             val cx = at[0] + img.width / 2f
             val cy = at[1] + img.height / 2f
-            val near = touching && hypot(fx - cx, fy - cy) < reach + s * 0.7f
+            val dist = hypot(fx - cx, fy - cy)
+            // Ahead of the finger, so the picture is ready when it arrives; an icon without one just isn't stretched.
+            if (touching && mesh == null && budget > 0 && dist < reach * 2.2f && cached(img.icon, s) == null) {
+                budget--
+                prepare(img)
+            }
+            val near = touching && dist < reach + s * 0.7f && cached(img.icon, s) != null
             if (mesh == null && !near) continue
             if (mesh == null) mesh = LiquidMesh().also { img.liquid = it }
             if (step(mesh, s, cx, cy, dt, touching, reach, dens)) busy = true

@@ -555,6 +555,37 @@ class Store(private val context: Context, val screen: Screen = context.homeScree
         }
     }
 
+    /**
+     * Everything kept about an uninstalled app ([pkg] in profile [serial]), so nothing of it lingers: its name and icon,
+     * its hiding, pin and place in the drawer and in tabs and folders, its launch count and its "Don't suggest".
+     */
+    fun forgetApp(pkg: String, serial: Long) {
+        fun mine(key: String) = parseAppKey(key)?.let { it.first == pkg && it.third == serial } == true
+        for (k in listOf("hidden", "favourites", "drawerOrder")) {
+            val all = strings(k)
+            val kept = all.filterNot(::mine)
+            if (kept.size != all.size) putStrings(k, kept)
+        }
+        val custom = obj("custom")
+        val gone = custom.keys().asSequence().filter(::mine).toList()
+        if (gone.isNotEmpty()) {
+            gone.forEach(custom::remove)
+            putObj("custom", custom)
+        }
+        val counts = launches()
+        val counted = counts.keys().asSequence().filter(::mine).toList()
+        if (counted.isNotEmpty()) {
+            counted.forEach(counts::remove)
+            saveLaunches(counts)
+        }
+        unsuggested().filterNot(::mine).toSet().let { kept ->
+            if (kept.size != unsuggested().size) usage.edit().putStringSet("unsuggested", kept).apply()
+        }
+        val groups = groups()
+        val cleaned = groups.map { g -> g.copy(apps = g.apps.filterNot(::mine), order = g.order.filterNot(::mine)) }
+        if (cleaned != groups) data.edit().putString("groups", groupsToJson(cleaned)).apply()
+    }
+
     /** How often each app (by key) was opened. */
     fun launches() = runCatching { JSONObject(usage.getString("launches", "{}")!!) }.getOrElse { JSONObject() }
 

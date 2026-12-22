@@ -1531,4 +1531,5 @@
     <string name="set_folderCloseEnd">End of closing</string>
     <string name="closeEnd_membrane">Membrane</string>
     <string name="closeEnd_push">Push</string>
+    <string name="disable_app">Disable</string>
 </resources>
