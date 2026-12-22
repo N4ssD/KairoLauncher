@@ -5,6 +5,9 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.23.1
+- Nettoyage : une variable inutilisée retirée du dessin des bulles.
+
 ## 1.23.0
 - Un seul réglage, « Mouvement des interrupteurs et sélecteurs » (Look & feel), qui remplace « Interrupteurs et
   sélecteurs liquides » : Étirement liquide (comme avant), Ressort (la pastille glisse d'un bloc, avec le ressort de

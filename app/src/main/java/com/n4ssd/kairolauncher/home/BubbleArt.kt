@@ -185,7 +185,6 @@ class BubbleIcon(
         val c0 = colors[0]
         val c1 = colors[1]
         val c2 = colors[2]
-        val c3 = colors[3]
         paint.reset()
         paint.isAntiAlias = true
         when (style) {
