@@ -261,6 +261,9 @@ class MainActivity : KairoActivity() {
         private set
 
     lateinit var dock: Workspace
+
+    /** The home screen's search bar, while it has one. */
+    var searchView: View? = null
         private set
 
     lateinit var dockPages: List<CellLayout>
@@ -638,6 +641,7 @@ class MainActivity : KairoActivity() {
         drawerOrNull?.hide(animate = false)
         _drawer = null
         lastDrawerInsets = null
+        searchView = null
         deferredItems = emptyList()
         deferredRender?.let {
             if (hasRoot) root.removeCallbacks(it)

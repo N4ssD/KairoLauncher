@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.RenderEffect
 import android.graphics.Shader
@@ -13,6 +14,7 @@ import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
 import android.view.animation.DecelerateInterpolator
+import android.view.animation.LinearInterpolator
 import android.view.animation.OvershootInterpolator
 import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
@@ -21,7 +23,11 @@ import com.n4ssd.kairolauncher.SettingsActivity
 import com.n4ssd.kairolauncher.ui.blend
 import com.n4ssd.kairolauncher.ui.text
 import com.n4ssd.kairolauncher.ui.tick
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.roundToInt
+import kotlin.math.sin
 import kotlin.math.sign
 
 /**
@@ -32,6 +38,10 @@ import kotlin.math.sign
  */
 private const val BOX_W = 216f
 private const val BOX_H = 48f
+
+/** How long the value's drop wobbles (s), and how many points draw its outline then. */
+private const val WAVE_END = 1.1f
+private const val WAVE_POINTS = 96
 
 /** Where the drops sit for [value], in the box: minus's left, value's left and width, plus's left. All are 48 high. */
 private fun dropsFor(value: Int, min: Int, max: Int): FloatArray {
@@ -97,11 +107,68 @@ private class LiquidStepper(
     private val now = FloatArray(4)
     private var moving: ValueAnimator? = null
 
+    /** Seconds into the value's wobble ([WAVE_END] at rest), and which way it was stepped. */
+    private var waveAt = WAVE_END
+    private var waveDir = 1f
+    private var waving: ValueAnimator? = null
+
     private val liquid =
         object : View(a) {
             // Tinted with the accent: in the settings' own tone the drops all but vanished against the card.
             private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = blend(a.m3.surfaceHighest, a.m3.primary, 0.3f) }
             private val rect = RectF()
+
+            private val path = Path()
+
+            /** The value's drop while it wobbles: squashed and stretched like elastic, a ripple running round it. */
+            private fun wavy(canvas: Canvas) {
+                val t = waveAt
+                val fade = exp(-4.2f * t)
+                val swing = fade * sin(2f * PI.toFloat() * 2.6f * t)
+                val r = BOX_H / 2
+                val straight = (now[2] - BOX_H).coerceAtLeast(0f)
+                val half = straight / 2
+                val arc = PI.toFloat() * r
+                val length = 2 * straight + 2 * arc
+                val cx = now[1] + now[2] / 2 + waveDir * 7f * swing
+                path.rewind()
+                for (i in 0 until WAVE_POINTS) {
+                    val u = i * length / WAVE_POINTS
+                    val x: Float
+                    val y: Float
+                    val nx: Float
+                    val ny: Float
+                    if (u < straight) {
+                        x = u - half
+                        y = -r
+                        nx = 0f
+                        ny = -1f
+                    } else if (u < straight + arc) {
+                        val g = -PI.toFloat() / 2 + (u - straight) / r
+                        nx = cos(g)
+                        ny = sin(g)
+                        x = half + r * nx
+                        y = r * ny
+                    } else if (u < 2 * straight + arc) {
+                        x = half - (u - straight - arc)
+                        y = r
+                        nx = 0f
+                        ny = 1f
+                    } else {
+                        val g = PI.toFloat() / 2 + (u - 2 * straight - arc) / r
+                        nx = cos(g)
+                        ny = sin(g)
+                        x = -half + r * nx
+                        y = r * ny
+                    }
+                    val ripple = fade * 5.5f * sin(i * 8f * PI.toFloat() / WAVE_POINTS - waveDir * t * 26f)
+                    val px = pad + (cx + (x + nx * ripple) * (1 + 0.2f * swing)) * unit
+                    val py = pad + (r + (y + ny * ripple) * (1 - 0.3f * swing)) * unit
+                    if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
+                }
+                path.close()
+                canvas.drawPath(path, paint)
+            }
 
             override fun onDraw(canvas: Canvas) {
                 fun drop(x: Float, w: Float) {
@@ -109,7 +176,7 @@ private class LiquidStepper(
                     canvas.drawRoundRect(rect, BOX_H / 2 * unit, BOX_H / 2 * unit, paint)
                 }
                 drop(now[0], BOX_H)
-                drop(now[1], now[2])
+                if (waveAt < WAVE_END) wavy(canvas) else drop(now[1], now[2])
                 drop(now[3], BOX_H)
             }
         }
@@ -233,10 +300,33 @@ private class LiquidStepper(
                     start()
                 }
         } else place(to)
+        wobble(direction)
         hide(minus, next <= min, true)
         hide(plus, next >= max, true)
         roll(next, direction)
         describe()
+    }
+
+    /** The value's drop and its number wobble like elastic and settle. */
+    private fun wobble(direction: Float) {
+        waving?.cancel()
+        if (!ValueAnimator.areAnimatorsEnabled()) return
+        waveDir = direction
+        waving =
+            ValueAnimator.ofFloat(0f, WAVE_END).apply {
+                duration = (WAVE_END * 1000).toLong()
+                interpolator = LinearInterpolator()
+                addUpdateListener {
+                    waveAt = it.animatedValue as Float
+                    val swing = if (waveAt < WAVE_END) exp(-4.2f * waveAt) * sin(2f * PI.toFloat() * 2.6f * waveAt) else 0f
+                    for (tv in rolls) {
+                        tv.scaleX = 1 + 0.22f * swing
+                        tv.scaleY = 1 - 0.26f * swing
+                    }
+                    liquid.invalidate()
+                }
+                start()
+            }
     }
 
     /** The new number comes in from below when it grows and from above when it shrinks, the old one leaves the other way. */

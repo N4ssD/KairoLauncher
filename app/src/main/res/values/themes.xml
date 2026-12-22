@@ -20,4 +20,10 @@
     <style name="KairoDialogApplianceDark" parent="android:Theme.Material.Dialog.Alert">
         <item name="android:colorAccent">#7DB862</item>
     </style>
+    <!-- The editor: see-through over home. -->
+    <style name="KairoEditor" parent="android:Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@style/NoWindowAnimation</item>
+    </style>
 </resources>

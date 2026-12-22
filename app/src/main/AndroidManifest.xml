@@ -131,6 +131,13 @@
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Home's parts changed on home itself: see-through, in home's own task. -->
+        <activity
+            android:name=".settings.EditorActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@style/KairoEditor" />
+
         <!-- An icon pack's icons, picked from Edit. In a task of its own for the same reason as settings (#100). -->
         <activity
             android:name=".IconGridActivity"

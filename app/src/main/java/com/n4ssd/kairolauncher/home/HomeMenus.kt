@@ -1,5 +1,9 @@
 package com.n4ssd.kairolauncher.home
 
+import com.n4ssd.kairolauncher.model.isDock
+import com.n4ssd.kairolauncher.settings.openEditor
+import com.n4ssd.kairolauncher.settings.EDIT_FOLDER
+import com.n4ssd.kairolauncher.settings.EDIT_DOCK
 import android.accessibilityservice.AccessibilityService
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
@@ -103,6 +107,9 @@ class HomeMenus(private val a: MainActivity) {
             tiles += Triple(sym, title, click)
         }
         val item = payload as? Item
+        if (item != null && !item.folder && isDock(item.page)) tile("settings", a.getString(R.string.editor_edit_dock)) {
+            a.openEditor(EDIT_DOCK)
+        }
         val app = a.drag.appOf(payload)
         // Popup actions (popupItems): the optional tiles each show on home, in the drawer, or both.
         val place = if (payload is App || payload is GroupChild) "drawer" else "home"
@@ -398,6 +405,7 @@ class HomeMenus(private val a: MainActivity) {
         stayOpen += toggleEdit
         stayOpen += toggleMore
         buttons += Triple("edit", a.getString(R.string.edit), toggleEdit)
+        buttons += Triple("settings", a.getString(R.string.editor_edit_folders)) { a.openEditor(EDIT_FOLDER) }
         buttons += Triple("close", a.getString(R.string.remove)) { a.removeItem(item); a.render() }
         val more = a.folderActions(item)
         if (more.isNotEmpty()) buttons += Triple("more", a.getString(R.string.menu_more), toggleMore)
@@ -1237,8 +1245,15 @@ class HomeMenus(private val a: MainActivity) {
     fun homeMenu(
         at: Rect = Rect(a.lastDown.x.toInt(), a.lastDown.y.toInt(), a.lastDown.x.toInt(), a.lastDown.y.toInt()),
     ) {
+        // A long press on the dock offers the dock's own settings.
+        val onDock =
+            a.looks.dockOn &&
+                android.graphics.Rect().let { a.dock.getGlobalVisibleRect(it) && it.contains(at.centerX(), at.centerY()) }
         val entries =
             listOf(
+                    if (onDock)
+                        Triple("edit", a.getString(R.string.editor_edit_dock)) { a.openEditor(EDIT_DOCK) }
+                    else Triple("edit", a.getString(R.string.editor_customize)) { a.openEditor() },
                     Triple("image", a.getString(R.string.wallpaper)) { perform("wallpaper") },
                     Triple("widgets", a.getString(R.string.widgets)) { a.widgetFlow.pickWidget() },
                     Triple("add", a.getString(R.string.menu_add)) { addShortcutMenu() },
@@ -1254,7 +1269,7 @@ class HomeMenus(private val a: MainActivity) {
                 )
                 .filter { !a.locked || it.first !in listOf("widgets", "add", "clock") }
         showMenu(at, narrow = entries.size <= 4) {
-            addActions(entries, 4, lead = setOf("image", "widgets", "settings"))
+            addActions(entries, 4, lead = setOf("edit", "widgets", "settings"))
         }
     }
 

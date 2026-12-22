@@ -78,36 +78,25 @@ import com.n4ssd.kairolauncher.settings.colorsLink
 import com.n4ssd.kairolauncher.settings.colorsPage
 import com.n4ssd.kairolauncher.settings.confirmRestoreFile
 import com.n4ssd.kairolauncher.settings.dockAfterLaunchRow
-import com.n4ssd.kairolauncher.settings.dockBackgroundRow
-import com.n4ssd.kairolauncher.settings.dockIconsLayoutRow
 import com.n4ssd.kairolauncher.settings.drawerAnimRow
 import com.n4ssd.kairolauncher.settings.drawerFastScrollRow
 import com.n4ssd.kairolauncher.settings.drawerFrequentRow
-import com.n4ssd.kairolauncher.settings.drawerGridIconsRow
 import com.n4ssd.kairolauncher.settings.drawerSearchRow
 import com.n4ssd.kairolauncher.settings.drawerSortRow
-import com.n4ssd.kairolauncher.settings.drawerStyleOpacityRow
-import com.n4ssd.kairolauncher.settings.folderGridRow
-import com.n4ssd.kairolauncher.settings.folderIconRow
-import com.n4ssd.kairolauncher.settings.folderLabelsRow
 import com.n4ssd.kairolauncher.settings.pickColor
 import com.n4ssd.kairolauncher.ui.attachStickyStage
 import com.n4ssd.kairolauncher.ui.rounded
-import com.n4ssd.kairolauncher.settings.folderWindowRow
 import com.n4ssd.kairolauncher.settings.foldersLink
 import com.n4ssd.kairolauncher.settings.foldersPage
 import com.n4ssd.kairolauncher.settings.gestureActionRow
 import com.n4ssd.kairolauncher.settings.hideAppsMenu
 import com.n4ssd.kairolauncher.settings.homeDefaultPageRow
 import com.n4ssd.kairolauncher.settings.homeFirstRow
-import com.n4ssd.kairolauncher.settings.homeGridPaddingRow
-import com.n4ssd.kairolauncher.settings.homeIconsLabelsRow
 import com.n4ssd.kairolauncher.settings.homeIndicatorRow
 import com.n4ssd.kairolauncher.settings.homeOrientationRow
 import com.n4ssd.kairolauncher.settings.homePagesRow
 import com.n4ssd.kairolauncher.settings.homeScreenRow
 import com.n4ssd.kairolauncher.settings.nowTitleRow
-import com.n4ssd.kairolauncher.settings.homeSearchBarRow
 import com.n4ssd.kairolauncher.settings.homeStatusBarRow
 import com.n4ssd.kairolauncher.settings.homeTransitionRow
 import com.n4ssd.kairolauncher.settings.homeWallpaperScrollRow
@@ -123,6 +112,12 @@ import com.n4ssd.kairolauncher.settings.popupItemsRow
 import com.n4ssd.kairolauncher.settings.popupStyleRow
 import com.n4ssd.kairolauncher.settings.searchEngineRow
 import com.n4ssd.kairolauncher.settings.sheetToggle
+import com.n4ssd.kairolauncher.settings.editorRow
+import com.n4ssd.kairolauncher.settings.EDIT_FOLDER
+import com.n4ssd.kairolauncher.settings.EDIT_DRAWER
+import com.n4ssd.kairolauncher.settings.EDIT_DOCK
+import com.n4ssd.kairolauncher.settings.EDIT_SEARCH
+import com.n4ssd.kairolauncher.settings.EDIT_ICONS
 import com.n4ssd.kairolauncher.settings.tabsLink
 import com.n4ssd.kairolauncher.settings.tabsPage
 import com.n4ssd.kairolauncher.ui.PANEL_RADIUS
@@ -222,7 +217,7 @@ fun MainActivity.showSettings(
 }
 
 @Suppress("DEPRECATION")
-class SettingsActivity : KairoActivity() {
+open class SettingsActivity : KairoActivity() {
     // ponytail: reads the launcher's live state (apps, drawer, widgets) from the activity under it. Brought back alone
     // after the process died, settings just closes (onCreate); a store-backed app model would let it stand alone.
     override val home
@@ -255,8 +250,9 @@ class SettingsActivity : KairoActivity() {
         back?.let { leftAt.putAll(it.leftAt) }
         store = h.store
         looks = h.looks
-        applyOrientation()
         recolor()
+        if (buildOwn(state)) return
+        applyOrientation()
         // The system bars and the keyboard pad the pages; the window's surface colour runs on under them. Dialogs dim
         // the whole window (root), bars included.
         pages =
@@ -297,11 +293,17 @@ class SettingsActivity : KairoActivity() {
         if (openedName != null && openedFile != null) openBackup(openedName, openedFile)
     }
 
+    /** A window of its own instead of the settings pages ([EditorActivity]). */
+    protected open fun buildOwn(state: android.os.Bundle?) = false
+
+    /** [c] was just saved ([applyChoice]). */
+    open fun applied(c: Choice?) {}
+
     /**
      * A setting changed: home is built again when it shows unless [reload] says it reads the setting when used, and
      * this page now, in the new colours and where it was.
      */
-    fun changed(reload: Reload = Reload.REBUILD) {
+    open fun changed(reload: Reload = Reload.REBUILD) {
         val h = MainActivity.running?.get()?.takeUnless { it.isDestroyed } ?: return finish()
         if (reload == Reload.REBUILD) h.stale = true
         applyOrientation()
@@ -310,7 +312,7 @@ class SettingsActivity : KairoActivity() {
         refresh()
     }
 
-    fun refresh() = page?.let { showPage(it, scroll?.scrollY ?: 0, restoring = true) }
+    open fun refresh(): Unit? = page?.let { showPage(it, scroll?.scrollY ?: 0, restoring = true) }
 
     override fun onResume() {
         super.onResume()
@@ -1308,7 +1310,12 @@ private fun SettingsActivity.hero(): View {
 /** Android 17 ignores `icon_blacklist`'s `clock` token, so Hide the status bar clock is hidden on API 37+. */
 private fun SettingsActivity.shows(c: Choice) = c.key != "hideClock" || android.os.Build.VERSION.SDK_INT < 37
 
-internal fun SettingsActivity.settingsCategory(group: String, list: LinearLayout, only: Set<Int>? = null) {
+internal fun SettingsActivity.settingsCategory(
+    group: String,
+    list: LinearLayout,
+    only: Set<Int>? = null,
+    keys: List<String>? = null,
+) {
     val choices = LOOKS.filter { it.group == group && shows(it) }
     fun pickNamed(c: Choice) {
         val names = c.values.indices.map { choiceName(c, it) }
@@ -1380,9 +1387,9 @@ internal fun SettingsActivity.settingsCategory(group: String, list: LinearLayout
     fun link(key: String): View? =
         when (key) {
             // Consolidated Home screen rows (HomeSheets.kt)
-            "cols+rows+subgrid+pageMargin" -> homeGridPaddingRow()
-            "iconSize+labels+labelSize+labelColor+labelFont+labelLines+labelShadow" -> homeIconsLabelsRow()
-            "searchBar+searchStyle+searchIcons+searchColor" -> homeSearchBarRow()
+            "cols+rows+subgrid+pageMargin" -> editorRow(R.string.sheet_grid_padding, EDIT_ICONS, 0)
+            "iconSize+labels+labelSize+labelColor+labelFont+labelLines+labelShadow" -> editorRow(R.string.sheet_icons_labels, EDIT_ICONS, 2)
+            "searchBar+searchStyle+searchIcons+searchColor" -> editorRow(R.string.sheet_home_search_bar, EDIT_SEARCH, 0)
             "@screen" -> homeScreenRow()
             "@nowTitle" -> nowTitleRow()
             "@pages" -> homePagesRow().apply { tag = "pages" }
@@ -1403,22 +1410,22 @@ internal fun SettingsActivity.settingsCategory(group: String, list: LinearLayout
                     showPage(DOCK_GROUP)
                 }
             // Consolidated Dock subpage rows (HomeSheets.kt)
-            "dockCols+dockPages+dockIconSize+dockLabels+dockPadding" -> dockIconsLayoutRow()
-            "dockBg+dockColor+dockAlpha+dockShadow" -> dockBackgroundRow()
+            "dockCols+dockPages+dockIconSize+dockLabels+dockPadding" -> editorRow(R.string.sheet_dock_icons, EDIT_DOCK, 1)
+            "dockBg+dockColor+dockAlpha+dockShadow" -> editorRow(R.string.set_dockBg, EDIT_DOCK, 0)
             "dockAfterLaunch" -> dockAfterLaunchRow()
             // Consolidated App drawer rows (DrawerSheets.kt)
-            "drawerStyle+drawerAlpha+drawerTheme+drawerFrost" -> drawerStyleOpacityRow()
-            "drawerCols+drawerRows+drawerGridLand+drawerIconSize+drawerLabels+drawerLabelSize" -> drawerGridIconsRow()
+            "drawerStyle+drawerAlpha+drawerTheme+drawerFrost" -> editorRow(R.string.sheet_drawer_style, EDIT_DRAWER, 0)
+            "drawerCols+drawerRows+drawerGridLand+drawerIconSize+drawerLabels+drawerLabelSize" -> editorRow(R.string.sheet_drawer_grid, EDIT_DRAWER, 1)
             "drawerSearch+pullToSearch+showKeyboard" -> drawerSearchRow()
             "drawerAnim" -> drawerAnimRow()
             "drawerSort" -> drawerSortRow()
             "frequent" -> drawerFrequentRow()
             "fastScroll" -> drawerFastScrollRow()
             // Consolidated Folders rows (FolderSheets.kt)
-            "folderPreview+folderBg+folderClip+folderFirstBig+folderIconColor" -> folderIconRow()
-            "folderWindow+folderScroll+folderColor+folderAlpha+folderRadius" -> folderWindowRow()
-            "folderCols+folderRows" -> folderGridRow()
-            "folderIconSize+folderNames+folderLabelSize+folderLabelFont+folderLabelColor" -> folderLabelsRow()
+            "folderPreview+folderBg+folderClip+folderFirstBig+folderIconColor" -> editorRow(R.string.sec_folder_icon, EDIT_FOLDER, 0)
+            "folderWindow+folderScroll+folderColor+folderAlpha+folderRadius" -> editorRow(R.string.set_folderWindow, EDIT_FOLDER, 2)
+            "folderCols+folderRows" -> editorRow(R.string.sheet_folder_grid, EDIT_FOLDER, 3)
+            "folderIconSize+folderNames+folderLabelSize+folderLabelFont+folderLabelColor" -> editorRow(R.string.sheet_icons_labels, EDIT_FOLDER, 4)
             // Consolidated Look & feel rows (LookSheets.kt)
             "iconPack+themedIcons+autogen" -> lookIconPackRow()
             "shape+reshape+normalize+iconShadow+legacyIcons" -> lookIconShapeRow()
@@ -1443,6 +1450,8 @@ internal fun SettingsActivity.settingsCategory(group: String, list: LinearLayout
             "@colors" -> colorsLink()
             else -> byKey[key]?.let(::row)
         }?.apply { if (tag == null) tag = key }
+    // The editor over home asks for single rows.
+    if (keys != null) return keys.mapNotNull(::link).forEach(list::addView)
     val sections = SECTIONS[group] ?: return panel(list, null, choices.map(::row))
     for ((title, keys) in sections) if (only == null || title in only) keys
         .mapNotNull(::link)
@@ -1731,6 +1740,7 @@ internal fun SettingsActivity.applyChoice(c: Choice, value: String) {
         else -> looks[c] = value
     }
     if (c.reload == Reload.REBUILD) h.stale = true
+    applied(c)
     val perm =
         when {
             value == "on" && c.key in listOf("contactSearch", "nowContacts") ->
