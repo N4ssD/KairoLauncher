@@ -220,7 +220,7 @@ class LooksTest {
         val live = LOOKS.filter { it.reload == Reload.LIVE }.map { it.key }.toSet()
         assertEquals(
             GESTURE_KEYS.toSet() - setOf("g_swipeUp", "g_swipeRight") +
-                setOf("homeButton", "homeFirst", "longMenu", "haptics"),
+                setOf("homeButton", "homeFirst", "longMenu", "haptics", "resumeSettings"),
             live,
         )
     }
