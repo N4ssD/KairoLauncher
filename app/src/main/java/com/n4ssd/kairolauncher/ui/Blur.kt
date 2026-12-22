@@ -1,9 +1,13 @@
 package com.n4ssd.kairolauncher.ui
 
 import android.view.View
+import android.view.ViewGroup
 import com.n4ssd.kairolauncher.MainActivity
 
 private var semFailed = false
+
+/** The radius and tint each view is blurred with, for [BlurPane] to take over. */
+private val blurred = java.util.WeakHashMap<View, Pair<Int, Int>>()
 
 /** Samsung's view blur: SemBlurInfo.Builder(mode), its setters and build(), and View.semSetBlurInfo. */
 private class SemBlur(
@@ -42,6 +46,7 @@ private val SEM_BLUR: SemBlur? by lazy {
 fun View.semBlur(radius: Int, tint: Int, corner: Float) {
     if (semFailed) return
     val s = SEM_BLUR ?: return
+    if (radius <= 0) blurred.remove(this) else blurred[this] = radius to tint
     runCatching {
         s.set.invoke(
             this,
@@ -65,3 +70,55 @@ val MainActivity.canViewBlur
 /** True when a single view (a menu card, the dock) can blur what's behind it: Samsung's view blur. */
 val MainActivity.viewBlur
     get() = looks.on("blur") && canViewBlur
+
+/**
+ * Stands in for [card]'s blur while its shape is animated. Samsung's blur covers a view's whole layout bounds, whatever
+ * its outline clips: a window growing out of an icon showed its full-size blur before itself. So the blur moves to a
+ * pane under the card, whose bounds [frame] moves with the shape, and [end] hands it back.
+ */
+class BlurPane private constructor(private val card: View, private val host: ViewGroup, private val radius: Int, private val tint: Int) {
+    private val pane = View(card.context)
+    private val box = android.graphics.Rect()
+    private var round = -1f
+
+    init {
+        card.semBlur(0, 0, 0f)
+        // A layout pass would put the pane back to nothing: it takes its place again.
+        pane.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> place() }
+        host.addView(pane, host.indexOfChild(card), ViewGroup.LayoutParams(0, 0))
+    }
+
+    /** The shape now, in the card's parent's coordinates. */
+    fun frame(left: Int, top: Int, right: Int, bottom: Int, corner: Float, alpha: Float) {
+        box.set(left, top, right, bottom)
+        place()
+        pane.alpha = alpha
+        // The corner is part of the blur's description: rebuilt only when it has moved by a pixel or more.
+        if (kotlin.math.abs(corner - round) >= 1f) {
+            round = corner
+            pane.semBlur(radius, tint, corner)
+        }
+    }
+
+    private fun place() {
+        pane.left = box.left
+        pane.top = box.top
+        pane.right = box.right
+        pane.bottom = box.bottom
+    }
+
+    fun end(corner: Float) {
+        card.semBlur(radius, tint, corner)
+        pane.semBlur(0, 0, 0f)
+        host.removeView(pane)
+    }
+
+    companion object {
+        /** Null when [card] isn't blurred. */
+        fun under(card: View): BlurPane? {
+            val (radius, tint) = blurred[card] ?: return null
+            val host = card.parent as? ViewGroup ?: return null
+            return BlurPane(card, host, radius, tint)
+        }
+    }
+}

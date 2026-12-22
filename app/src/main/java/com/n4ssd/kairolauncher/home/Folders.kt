@@ -41,6 +41,7 @@ import com.n4ssd.kairolauncher.model.editLayout
 import com.n4ssd.kairolauncher.model.labelOrder
 import com.n4ssd.kairolauncher.model.takeFromFolder
 import com.n4ssd.kairolauncher.settings.appSwitches
+import com.n4ssd.kairolauncher.ui.BlurPane
 import com.n4ssd.kairolauncher.ui.confirm
 import com.n4ssd.kairolauncher.ui.iconButton
 import com.n4ssd.kairolauncher.ui.luminance
@@ -605,6 +606,7 @@ private fun MainActivity.reveal(
         val inPreview: Boolean,
     )
     var flies = emptyList<Fly>()
+    var pane: BlurPane? = null
     fun frame() {
         val k = 1 - f
         for (fl in flies) fl.v.apply {
@@ -625,8 +627,18 @@ private fun MainActivity.reveal(
                     iconFill and 0xFFFFFF or ((1 - f) * android.graphics.Color.alpha(iconFill)).roundToInt().shl(24),
                 )
         card.invalidateOutline()
+        // The blur grows and shrinks with the window: the same rectangle as the outline, in the parent's terms.
+        pane?.frame(
+            lerp(sx, card.left.toFloat()).roundToInt(),
+            lerp(sy, card.top + card.translationY).roundToInt(),
+            lerp(sx + side, card.right.toFloat()).roundToInt(),
+            lerp(sy + side, card.bottom + card.translationY).roundToInt(),
+            lerp(startCorner, corner),
+            card.alpha,
+        )
     }
     fun begin() {
+        pane = BlurPane.under(card)
         flies =
             (0 until grid.childCount).mapNotNull { i ->
                 val v = grid.getChildAt(i) as? IconView ?: return@mapNotNull null
@@ -669,6 +681,7 @@ private fun MainActivity.reveal(
                 object : AnimatorListenerAdapter() {
                     override fun onAnimationEnd(animation: Animator) {
                         if (open) {
+                            pane?.end(corner)
                             card.clipToOutline = false
                             card.outlineProvider = ViewOutlineProvider.BACKGROUND
                             card.backgroundTintList = null

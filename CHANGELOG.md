@@ -5,6 +5,10 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.34.2
+- Dossiers en verre : à l'ouverture (et à la fermeture en fondu vers l'icône), le flou grandit avec la fenêtre au lieu
+  d'apparaître d'un coup à sa taille finale.
+
 ## 1.34.1
 - Réglages : le halo reste en haut de la page et part avec le défilement au lieu de suivre.
 - Réglages : la zone sombre qui apparaît en descendant monte jusqu'en haut de l'écran, derrière l'heure et la batterie.
