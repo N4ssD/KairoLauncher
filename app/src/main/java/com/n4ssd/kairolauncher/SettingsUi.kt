@@ -14,7 +14,6 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import com.n4ssd.kairolauncher.drawer.EASE
 import com.n4ssd.kairolauncher.home.granted
 import com.n4ssd.kairolauncher.home.readForReview
 import com.n4ssd.kairolauncher.home.showImport
@@ -834,25 +833,33 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
         old == null -> {}
         // A setting changed, or the page is refreshed: at once.
         restoring || samePage -> pages.removeView(old)
-        // The parent stays put under it.
+        // Back: the page slides away to the end while the parent, a little to the side, settles into place under it.
         backward -> {
+            val out = android.view.animation.PathInterpolator(0.3f, 0f, 0.8f, 0.15f)
+            val settle = android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f)
+            panel.translationX = -shift * 0.6f
+            panel.alpha = 0.6f
+            panel.animate().translationX(0f).alpha(1f).setDuration(280).setInterpolator(settle).start()
             old.animate()
                 .alpha(0f)
-                .translationX(shift)
-                .setDuration(150)
-                .setInterpolator(EASE)
+                .translationX(shift * 3)
+                .setDuration(240)
+                .setInterpolator(out)
                 .withEndAction { pages.removeView(old) }
                 .start()
         }
+        // Forward: the new page comes in from the end and settles; the one it covers drifts back, fading, instead of
+        // standing still under it (that stillness read as a jerk).
         else -> {
+            val settle = android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f)
             panel.alpha = 0f
-            panel.translationX = shift
-            panel
-                .animate()
-                .alpha(1f)
-                .translationX(0f)
-                .setDuration(150)
-                .setInterpolator(EASE)
+            panel.translationX = shift * 3
+            panel.animate().alpha(1f).translationX(0f).setDuration(280).setInterpolator(settle).start()
+            old.animate()
+                .alpha(0.4f)
+                .translationX(-shift * 0.6f)
+                .setDuration(280)
+                .setInterpolator(settle)
                 .withEndAction { pages.removeView(old) }
                 .start()
         }

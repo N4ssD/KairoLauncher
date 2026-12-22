@@ -746,6 +746,8 @@ private fun MainActivity.pullIntoIcon(card: View, grid: ViewGroup, anchor: Rect,
         done()
         return
     }
+    // The membrane's picture is made now, before anything moves, not when the apps land (a hitch at the climax).
+    if (looks.str("folderCloseEnd") != "push") (tile as? IconView)?.image?.let { LiquidFx.prepare(it) }
     // Close speed: fast, normal or slow, for every style here.
     val k = when (looks.str("folderCloseSpeed")) { "fast" -> 0.7f; "slow" -> 1.5f; else -> 1f }
     fun finishAfter(ms: Long, landAt: Float = 1f, run: (Float) -> Unit = {}) =
@@ -779,13 +781,15 @@ private fun MainActivity.pullIntoIcon(card: View, grid: ViewGroup, anchor: Rect,
         card.pivotX = ax - r.left
         card.pivotY = ay - r.top
         // Gone a moment after the last app lands, which is also when the icon takes them in: no pause between.
-        val total = longest + (70 * k).toLong()
-        val ease = android.view.animation.PathInterpolator(0.65f, 0f, 0.35f, 1f)
+        val total = longest + (60 * k).toLong()
+        // Faster all the way in, as the apps are: it reaches the icon at speed with the last of them, never slowing to
+        // a stop (an ease-in-out left it hanging there, nearly gone, for the last 90 ms).
+        val pull = android.view.animation.AccelerateInterpolator(1.35f)
         finishAfter((total / k).toLong(), ((longest - 40 * k) / total).coerceIn(0.3f, 1f)) { p ->
-            val s = 1f - 0.82f * ease.getInterpolation(p)
+            val s = 1f - 0.82f * pull.getInterpolation(p)
             card.scaleX = s
             card.scaleY = s
-            card.alpha = 1f - ((p - 0.5f) / 0.5f).coerceIn(0f, 1f)
+            card.alpha = 1f - ((p - 0.4f) / 0.6f).coerceIn(0f, 1f)
         }
     }
     if (style == "drop") {
@@ -818,8 +822,8 @@ private fun MainActivity.pullIntoIcon(card: View, grid: ViewGroup, anchor: Rect,
             val r = homeMenus.screenRect(v.image)
             v.pivotX = v.image.left + v.image.width / 2f
             v.pivotY = v.image.top + v.image.height / 2f
-            val delay = (45L * n.coerceAtMost(8) * k).toLong()
-            val dur = (340 * k).toLong()
+            val delay = (30L * n.coerceAtMost(8) * k).toLong()
+            val dur = (300 * k).toLong()
             v.animate()
                 .translationXBy(ax - r.exactCenterX())
                 .translationYBy(ay - r.exactCenterY())
@@ -828,7 +832,7 @@ private fun MainActivity.pullIntoIcon(card: View, grid: ViewGroup, anchor: Rect,
                 .alpha(0f)
                 .setStartDelay(delay)
                 .setDuration(dur)
-                .setInterpolator(android.view.animation.AnticipateInterpolator(2.2f))
+                .setInterpolator(android.view.animation.AnticipateInterpolator(1f))
                 .start()
             longest = maxOf(longest, delay + dur)
         }

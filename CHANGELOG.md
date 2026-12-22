@@ -5,6 +5,13 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.11.3
+- Fermeture « Aimant » sans temps mort : la fenêtre accélère jusqu'à l'icône au lieu de ralentir à la fin, elle
+  arrive avec la dernière application, et l'ensemble passe d'environ 770 ms à 600 ms (recul plus court, départs plus
+  rapprochés). L'image de la membrane est préparée avant le début, pas à l'arrivée, pour éviter tout à-coup.
+- Changement de page dans les réglages plus fluide : la nouvelle page arrive en glissant et se pose en douceur, et la
+  page recouverte s'éloigne en s'estompant au lieu de rester figée dessous. Même mouvement inversé au retour.
+
 ## 1.11.2
 - Effet liquide corrigé : les icônes ne disparaissent plus quand le doigt passe. Sur Android 15 et plus, l'image d'une
   icône ne pouvait pas être copiée comme avant et s'affichait vide pendant l'étirement. Elle est maintenant préparée
