@@ -854,45 +854,59 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
         old == null -> {}
         // A setting changed, or the page is refreshed: at once.
         restoring || samePage -> pages.removeView(old)
-        // The page on top stays opaque and slides on one curve; the one under it only drifts a little, never faded:
-        // two see-through pages at once showed both titles on top of each other and read as a shake.
+        // Depth: the page on top is opaque and slides over the other, which steps back (smaller, dimmed) and never fades.
         else -> slidePages(pages, top = if (backward) old else panel, under = if (backward) panel else old, forward = !backward, dp = dp, side = side)
     }
 }
 
-/** Page motion, from the open-source motion-ui "page transition" push: drawer ease for the way in, a calmer one out. */
+/** Held between two taps: a page tapped through quickly carries on from where it is. */
 private var pageMotion: android.animation.ValueAnimator? = null
+
+private const val DEPTH_SCALE = 0.06f
+private const val DEPTH_DIM = 0.45f
 
 private fun slidePages(pages: android.view.ViewGroup, top: View, under: View, forward: Boolean, dp: Float, side: Float) {
     val drawer = android.view.animation.PathInterpolator(0.32f, 0.72f, 0f, 1f)
-    val leave = android.view.animation.PathInterpolator(0.3f, 0f, 0.6f, 1f)
-    val travel = 56 * dp * side
-    val drift = -24 * dp * side
-    // From where they are now: a page caught mid-slide by a quick second tap carries on from there, without a jump.
+    val drift = -28 * dp * side
+    val width = pages.width.toFloat().coerceAtLeast(1f)
+    // From where they are now, so a quick second tap does not jump.
     val topX = top.translationX
-    val topA = top.alpha
     val underX = under.translationX
-    if (forward) {
-        top.translationX = travel
-        top.alpha = 0f
-    } else under.translationX = drift
+    for (v in arrayOf(top, under)) {
+        v.scaleX = 1f
+        v.scaleY = 1f
+        v.foreground = null
+    }
+    val dim = android.graphics.drawable.ColorDrawable(android.graphics.Color.BLACK).also { it.alpha = 0 }
+    under.foreground = dim
+    top.outlineProvider = android.view.ViewOutlineProvider.BOUNDS
+    top.elevation = 16 * dp
+    top.alpha = 1f
+    if (forward) top.translationX = width * side
+    else {
+        under.translationX = drift
+        under.scaleX = 1 - DEPTH_SCALE
+        under.scaleY = 1 - DEPTH_SCALE
+        dim.alpha = (255 * DEPTH_DIM).toInt()
+    }
     val gone = if (forward) under else top
     val anim = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
-        duration = if (forward) 340 else 280
+        duration = if (forward) 400 else 360
         interpolator = android.view.animation.LinearInterpolator()
         addUpdateListener {
-            val t = it.animatedFraction
+            val e = drawer.getInterpolation(it.animatedFraction)
+            // "depth": 0 = the page lies flat, 1 = it has stepped back.
+            val depth = if (forward) e else 1 - e
             if (forward) {
-                val e = drawer.getInterpolation(t)
-                top.translationX = travel * (1 - e)
-                top.alpha = minOf(1f, t / 0.3f)
+                top.translationX = width * side * (1 - e)
                 under.translationX = underX + (drift - underX) * e
             } else {
-                val e = leave.getInterpolation(t)
-                top.translationX = topX + (travel - topX) * e
-                top.alpha = topA * (1f - ((t - 0.4f) / 0.6f).coerceIn(0f, 1f))
-                under.translationX = drift * (1 - drawer.getInterpolation(t))
+                top.translationX = topX + (width * side - topX) * e
+                under.translationX = drift * (1 - e)
             }
+            under.scaleX = 1 - DEPTH_SCALE * depth
+            under.scaleY = under.scaleX
+            dim.alpha = (255 * DEPTH_DIM * depth).toInt()
         }
         addListener(
             object : android.animation.AnimatorListenerAdapter() {
@@ -904,12 +918,15 @@ private fun slidePages(pages: android.view.ViewGroup, top: View, under: View, fo
 
                 override fun onAnimationEnd(a: android.animation.Animator) {
                     if (cancelled) return
-                    under.translationX = 0f
-                    top.translationX = 0f
-                    top.alpha = 1f
                     pages.removeView(gone)
-                    // The page that stays is the one on top (forward) or the one that was under (back).
-                    (if (forward) top else under).alpha = 1f
+                    for (v in arrayOf(top, under)) {
+                        v.translationX = 0f
+                        v.scaleX = 1f
+                        v.scaleY = 1f
+                        v.foreground = null
+                        v.elevation = 0f
+                        v.alpha = 1f
+                    }
                 }
             },
         )

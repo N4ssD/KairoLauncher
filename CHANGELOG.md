@@ -5,6 +5,11 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.29.3
+- Transition entre pages des réglages « en profondeur » : la nouvelle page arrive par-dessus, opaque et avec une ombre,
+  sur une courbe douce ; la page d'avant recule un peu en s'assombrissant, sans jamais s'effacer. Au retour, c'est
+  l'inverse. Elle remplace celle de la 1.29.2.
+
 ## 1.29.2
 - Transition entre pages des réglages refaite sur le modèle « page transition » de motion-ui : la page du dessus reste
   opaque et glisse sur une seule courbe douce, celle du dessous recule à peine, sans fondu. Plus de titres superposés
