@@ -5,6 +5,12 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.17.1
+- Correction : avec un style d'ouverture comme « Glissement vers la gauche » ou « Fondu », l'accueil sortait de l'écran
+  (ou disparaissait) dès le lancement, donc la profondeur (flou, assombrissement, recul) ne se voyait jamais. Quand
+  « Profondeur à l'ouverture et à la fermeture des applis » est activé, l'accueil reste en place sous l'appli avec
+  tous les styles d'ouverture, et la profondeur se joue dessous.
+
 ## 1.17.0
 - Le style de lancement « Profondeur » est la façon de se rapprocher de One UI 9 : l'appli apparaît en fondu avec un
   léger zoom (94 % à 100 %, 200, 320 ou 480 ms selon la vitesse) pendant que l'accueil se floute, s'assombrit et recule

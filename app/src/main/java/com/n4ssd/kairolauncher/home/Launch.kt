@@ -160,22 +160,26 @@ fun MainActivity.launchOptions(v: View?): Bundle? {
     } ?: oldLaunchOptions(v, anim)
 }
 
-private fun MainActivity.oldLaunchOptions(v: View?, anim: String): Bundle? =
-    when (anim) {
+private fun MainActivity.oldLaunchOptions(v: View?, anim: String): Bundle? {
+    // Home sinks into depth under the app, so it has to stay where it is: the windows' own exits (Slide left sent it
+    // off to the right, Fade faded it out) would take it away before the depth could be seen.
+    val homeExit = if (looks.on("appZoom")) R.anim.launch_stay_normal else null
+    return when (anim) {
         "zoom" -> v?.let { ActivityOptions.makeScaleUpAnimation(it, 0, 0, it.width, it.height).toBundle() }
         "reveal" -> v?.let { ActivityOptions.makeClipRevealAnimation(it, 0, 0, it.width, it.height).toBundle() }
         "circle" -> {
             v?.let(::circleFrom)
             ActivityOptions.makeCustomAnimation(this, R.anim.circle_in, R.anim.stay).toBundle()
         }
-        "fade" -> ActivityOptions.makeCustomAnimation(this, android.R.anim.fade_in, android.R.anim.fade_out).toBundle()
+        "fade" -> ActivityOptions.makeCustomAnimation(this, android.R.anim.fade_in, homeExit ?: android.R.anim.fade_out).toBundle()
         "slideUp" -> ActivityOptions.makeCustomAnimation(this, R.anim.slide_up_in, R.anim.stay).toBundle()
         "slideLeft" ->
-            ActivityOptions.makeCustomAnimation(this, android.R.anim.slide_in_left, android.R.anim.slide_out_right)
+            ActivityOptions.makeCustomAnimation(this, android.R.anim.slide_in_left, homeExit ?: android.R.anim.slide_out_right)
                 .toBundle()
         "none" -> ActivityOptions.makeCustomAnimation(this, 0, 0).toBundle()
         else -> null
     }
+}
 
 /** The Circle disc's animator while the disc is over home. */
 private var circle: ValueAnimator? = null
