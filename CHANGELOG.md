@@ -5,6 +5,10 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.40.6
+
+- Tiroir : plus de clignotement quand le clavier s’ouvre ou se ferme (la barre et les applis passaient une image à leur place finale avant de bouger).
+
 ## 1.40.5
 
 - Tiroir : la barre de recherche **suit le clavier** quand il monte et descend, au lieu de sauter. La liste des applis et

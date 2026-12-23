@@ -1222,7 +1222,8 @@ class Drawer(private val a: MainActivity) {
      */
     fun applyInsets(l: Int, t: Int, r: Int, b: Int, keyboard: Int) {
         this.keyboard = keyboard
-        root.setPadding(l, t + if (housing) (sheetGap + gripArea).toInt() else 0, r, b)
+        // While the keyboard moves, the bottom follows it frame by frame instead.
+        root.setPadding(l, t + if (housing) (sheetGap + gripArea).toInt() else 0, r, ride?.aim(b) ?: b)
     }
 
     /**

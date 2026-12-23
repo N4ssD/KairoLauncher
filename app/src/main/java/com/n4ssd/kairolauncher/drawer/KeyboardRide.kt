@@ -8,8 +8,9 @@ import android.view.WindowInsetsAnimation
  * Carries [host]'s bottom padding with the keyboard, frame by frame, so the search bar stays on it and the list shrinks
  * and grows along instead of jumping to where it will end up.
  *
- * The insets arrive at their final value before the keyboard moves (the host pads itself by them as usual); this puts
- * the padding back where it was and walks it there with the keyboard's own animation.
+ * The insets arrive at their final value before the keyboard moves. The host must not pad itself by them then: a frame
+ * can be drawn before the animation starts, and it would show the end of the move. It hands that value to [aim], which
+ * holds it back, and the padding walks there with the keyboard's own animation.
  */
 @android.annotation.TargetApi(30)
 internal class KeyboardRide(private val host: View) :
@@ -24,18 +25,15 @@ internal class KeyboardRide(private val host: View) :
     override fun onPrepare(animation: WindowInsetsAnimation) {
         if (animation.typeMask and WindowInsets.Type.ime() == 0) return
         from = host.paddingBottom
+        to = from
         riding = true
     }
 
-    override fun onStart(
-        animation: WindowInsetsAnimation,
-        bounds: WindowInsetsAnimation.Bounds,
-    ): WindowInsetsAnimation.Bounds {
-        if (animation.typeMask and WindowInsets.Type.ime() != 0) {
-            to = host.paddingBottom
-            pad(from)
-        }
-        return bounds
+    /** The bottom padding the insets ask for: returns the one to apply now, which is the present one while riding. */
+    fun aim(bottom: Int): Int {
+        if (!riding) return bottom
+        to = bottom
+        return host.paddingBottom
     }
 
     override fun onProgress(insets: WindowInsets, running: MutableList<WindowInsetsAnimation>): WindowInsets {
