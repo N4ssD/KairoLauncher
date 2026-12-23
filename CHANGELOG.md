@@ -5,6 +5,13 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.42.0
+
+- Fenêtres de réglage : un bouton **œil** en haut à droite montre ton **vrai écran** ; la fenêtre descend après des ondes de couleur. Il remplace le glissement vers le haut.
+- Sur le vrai écran, **tout est bloqué** sauf la **flèche** en haut à droite (ondes rouges), et la barre du haut est cachée. La flèche, ou Retour, ramène la fenêtre.
+- Glisser la fenêtre vers le haut ne fait plus que l’étirer un peu, comme un élastique ; vers le bas, elle se ferme toujours en gardant tes choix.
+- Corrections : plus de flash noir ni d’écran d’accueil qui passe derrière quand on vient des réglages, plus de mélange pendant l’animation, et les boutons ✕ ✓ ne cachent plus de réglages.
+
 ## 1.41.0
 
 - Fenêtres de réglage : un glissement **vers le haut** montre ton **vrai écran** (fond, widgets, applis, dock) avec tes changements en cours ; il grandit depuis l’aperçu et suit le doigt. Un glissement vers le bas, ou Retour, ramène les réglages. Il remplace l’ancien agrandissement de l’aperçu.

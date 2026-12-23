@@ -1484,6 +1484,8 @@
     <string name="panel_pad_updown">Haut et bas</string>
     <string name="panel_look_home">Icônes de l’accueil</string>
     <string name="panel_now">Radar</string>
+    <string name="panel_see">Voir le vrai écran</string>
+    <string name="panel_see_back">Revenir à la fenêtre</string>
     <string name="panel_find">Recherche</string>
     <string name="panel_opening">Ouverture</string>
     <string name="panel_gestures">Gestes</string>

@@ -114,6 +114,15 @@ class Symbol(private val name: String, private val color: Int, private val size:
                 poly(11f, 6f, 5f, 12f, 11f, 18f)
             }
             "right" -> poly(9f, 6f, 15f, 12f, 9f, 18f)
+            "return" -> {
+                path {
+                    moveTo(5f, 9f)
+                    lineTo(14f, 9f)
+                    cubicTo(21f, 9f, 21f, 19f, 14f, 19f)
+                    lineTo(9f, 19f)
+                }
+                poly(9f, 5f, 5f, 9f, 9f, 13f)
+            }
             "up" -> {
                 line(12f, 19f, 12f, 5f)
                 poly(6f, 11f, 12f, 5f, 18f, 11f)

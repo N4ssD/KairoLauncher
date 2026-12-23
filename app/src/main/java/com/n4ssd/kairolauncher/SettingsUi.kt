@@ -247,6 +247,7 @@ open class SettingsActivity : KairoActivity() {
         looks = h.looks
         recolor()
         if (buildOwn(state)) return
+        window.setFormat(android.graphics.PixelFormat.TRANSLUCENT)
         applyOrientation()
         // The system bars and the keyboard pad the pages; the window's surface colour runs on under them. Dialogs dim
         // the whole window (root), bars included.
@@ -291,24 +292,17 @@ open class SettingsActivity : KairoActivity() {
     /** A panel was opened from this page ([panelRow]). */
     var reopened = false
 
-    private var ownBackground: android.graphics.drawable.Drawable? = null
-
     /**
-     * [on]: this page lets what is under it show, for a window over it that shows the real screen; off puts it back.
-     * Android 11 and later.
+     * A window over this page may show the real screen: from here on home stays drawn under the page, which still looks
+     * the same until [fade] takes it away. Android 11 and later.
      */
-    internal fun giveWay(on: Boolean) {
-        if (android.os.Build.VERSION.SDK_INT < 30 || isDestroyed) return
-        if (on) {
-            ownBackground = window.decorView.background
-            window.setFormat(android.graphics.PixelFormat.TRANSLUCENT)
-            window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0))
-            setTranslucent(true)
-        } else {
-            window.setBackgroundDrawable(ownBackground)
-            setTranslucent(false)
-        }
-        window.decorView.alpha = if (on) 0f else 1f
+    internal fun seeThrough(on: Boolean) {
+        if (android.os.Build.VERSION.SDK_INT >= 30 && !isDestroyed) setTranslucent(on)
+    }
+
+    /** How much of this page is left in front of home, 0 to 1 (only after [seeThrough]). */
+    internal fun fade(left: Float) {
+        window.decorView.alpha = left
     }
 
     /** A window of its own instead of the settings pages ([PanelActivity]). */

@@ -6,16 +6,9 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.Path
-import android.graphics.RecordingCanvas
-import android.graphics.Rect
-import android.graphics.RenderEffect
-import android.graphics.RenderNode
-import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
-import android.os.Build
 import android.view.Gravity
 import android.view.View
 import android.view.animation.DecelerateInterpolator
@@ -27,32 +20,24 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * The foot of a settings window: two small glass buttons floating over what scrolls behind them. On Android 12 and up
- * that is really blurred; before, the glass is nearly solid. A tap squashes the button like a drop of water and
- * throws a few droplets of its colour.
+ * The foot of a settings window: what scrolls, and under it a strip of its own with two small buttons, so that they never
+ * hide a setting. A tap squashes the button like a drop of water and throws a few droplets of its colour.
  *
- * [back] is the window's own colour, which the blur is laid on, [glass] the face of a button.
+ * [glass] is the face of a button, [line] its edge.
  */
-class GlassDock(context: Context, private val back: Int, private val glass: Int, private val line: Int) :
-    FrameLayout(context) {
+class GlassDock(context: Context, private val glass: Int, private val line: Int) : FrameLayout(context) {
     private class Key(val view: ImageView, val color: Int) {
         /** How far its droplets have flown, 0 to 1; -1 when there are none. */
         var splash = -1f
     }
 
-    /** Room under the buttons, down to the screen's edge, that the content shows through too. */
+    /** Room under the buttons, down to the screen's edge. */
     var lift = 0
 
     private val d = resources.displayMetrics.density
     private val keys = mutableListOf<Key>()
-    private var scroll: View? = null
     private var busy = false
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val path = Path()
-    private val box = Rect()
-    private val blurs by lazy {
-        if (Build.VERSION.SDK_INT >= 31) Blurs(8 * d) else null
-    }
 
     init {
         setWillNotDraw(false)
@@ -60,11 +45,14 @@ class GlassDock(context: Context, private val back: Int, private val glass: Int,
         clipToPadding = false
     }
 
-    /** What the buttons float over. */
-    fun under(content: View) {
-        scroll = content
-        addView(content, LayoutParams(-1, -1))
-        content.setOnScrollChangeListener { _, _, _, _, _ -> invalidate() }
+    /** What the buttons sit under; it stops [strip] short of the bottom and fades out there. */
+    fun over(content: View, strip: Int) {
+        content.isVerticalFadingEdgeEnabled = true
+        content.setFadingEdgeLength((24 * d).roundToInt())
+        // A frame of its own cuts what scrolls at its edge: this one lets the droplets fly out.
+        val frame = FrameLayout(context)
+        frame.addView(content, LayoutParams(-1, -1))
+        addView(frame, LayoutParams(-1, -1).apply { bottomMargin = strip })
     }
 
     /** A button at the [end] or the start; [act] runs once its drop has been seen. */
@@ -77,7 +65,7 @@ class GlassDock(context: Context, private val back: Int, private val glass: Int,
         val face =
             GradientDrawable().apply {
                 cornerRadius = 17 * d
-                setColor(glass and 0xFFFFFF or ((if (Build.VERSION.SDK_INT >= 31) 0x55 else 0xEB) shl 24))
+                setColor(glass)
                 setStroke(d.roundToInt(), line and 0xFFFFFF or (0x40 shl 24))
             }
         val side = (INSET_X * d).roundToInt()
@@ -122,7 +110,7 @@ class GlassDock(context: Context, private val back: Int, private val glass: Int,
             .apply {
                 duration = 750
                 addUpdateListener {
-                    // The blur and the droplets are drawn here, not by the button.
+                    // The droplets are drawn here, not by the button.
                     val t = (it.currentPlayTime - 120) / 650f
                     key.splash = if (t in 0f..1f) t else -1f
                     invalidate()
@@ -142,14 +130,7 @@ class GlassDock(context: Context, private val back: Int, private val glass: Int,
     }
 
     override fun dispatchDraw(canvas: Canvas) {
-        val content = scroll
-        val blur = blurs
-        if (Build.VERSION.SDK_INT >= 31 && blur != null && content != null && canvas.isHardwareAccelerated) {
-            blur.draw(canvas, content, drawingTime)
-            for (k in keys) drawChild(canvas, k.view, drawingTime)
-        } else {
-            super.dispatchDraw(canvas)
-        }
+        super.dispatchDraw(canvas)
         for (k in keys) droplets(canvas, k)
     }
 
@@ -167,58 +148,6 @@ class GlassDock(context: Context, private val back: Int, private val glass: Int,
         repeat(6) {
             val a = (it * 60 - 90) * PI / 180
             canvas.drawCircle(x + (cos(a) * 36 * d * far).toFloat(), y + (sin(a) * 30 * d * far).toFloat(), 4 * d * size, paint)
-        }
-    }
-
-    /** The pill of a button where it is now, squashed or not. */
-    private fun pill(v: View, into: Rect) {
-        val x = (v.left + v.right) / 2f
-        val y = (v.top + v.bottom) / 2f
-        val w = (v.width / 2f - INSET_X * d) * v.scaleX
-        val h = (v.height / 2f - INSET_Y * d) * v.scaleY
-        into.set((x - w).roundToInt(), (y - h).roundToInt(), (x + w).roundToInt(), (y + h).roundToInt())
-    }
-
-    /** The content is kept in one node, drawn once sharp and once more, blurred, behind each button. */
-    @android.annotation.TargetApi(31)
-    private inner class Blurs(private val radius: Float) {
-        private val content = RenderNode("dock")
-        private val nodes = mutableListOf<RenderNode>()
-
-        fun draw(canvas: Canvas, child: View, time: Long) {
-            content.setPosition(0, 0, width, height)
-            val c: RecordingCanvas = content.beginRecording()
-            drawChild(c, child, time)
-            content.endRecording()
-            canvas.drawRenderNode(content)
-            keys.forEachIndexed { i, k ->
-                if (i == nodes.size) {
-                    nodes += RenderNode("key").apply { setRenderEffect(RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP)) }
-                }
-                pill(k.view, box)
-                if (box.isEmpty) return@forEachIndexed
-                val node = nodes[i]
-                node.setPosition(box)
-                val n = node.beginRecording()
-                n.drawColor(back)
-                n.translate(-box.left.toFloat(), -box.top.toFloat())
-                n.drawRenderNode(content)
-                node.endRecording()
-                path.reset()
-                val r = box.height() / 2f
-                path.addRoundRect(
-                    box.left.toFloat(), box.top.toFloat(), box.right.toFloat(), box.bottom.toFloat(), r, r, Path.Direction.CW,
-                )
-                // A soft shade keeps the glass apart from a row of the same colour.
-                paint.color = back
-                paint.setShadowLayer(8 * d, 0f, 3 * d, 0x73000000)
-                canvas.drawPath(path, paint)
-                paint.clearShadowLayer()
-                canvas.save()
-                canvas.clipPath(path)
-                canvas.drawRenderNode(node)
-                canvas.restore()
-            }
         }
     }
 

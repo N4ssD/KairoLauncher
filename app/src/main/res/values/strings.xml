@@ -1502,6 +1502,8 @@
     <string name="panel_pad_updown">Top and bottom</string>
     <string name="panel_look_home">Home icons</string>
     <string name="panel_now">Radar</string>
+    <string name="panel_see">See the real screen</string>
+    <string name="panel_see_back">Back to the window</string>
     <string name="panel_find">Search</string>
     <string name="panel_opening">Opening</string>
     <string name="panel_gestures">Gestures</string>
