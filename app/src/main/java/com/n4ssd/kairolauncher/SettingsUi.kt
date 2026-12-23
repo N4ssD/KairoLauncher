@@ -108,6 +108,8 @@ import com.n4ssd.kairolauncher.settings.popupItemsRow
 import com.n4ssd.kairolauncher.settings.popupStyleRow
 import com.n4ssd.kairolauncher.settings.searchEngineRow
 import com.n4ssd.kairolauncher.settings.sheetToggle
+import com.n4ssd.kairolauncher.settings.ONE_PAGE
+import com.n4ssd.kairolauncher.settings.leftForPanel
 import com.n4ssd.kairolauncher.settings.panelRow
 import com.n4ssd.kairolauncher.settings.PANEL_SEARCH
 import com.n4ssd.kairolauncher.settings.PANEL_ICONS
