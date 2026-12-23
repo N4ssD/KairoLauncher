@@ -539,7 +539,7 @@ class PanelActivity : SettingsActivity() {
             view.contentDescription = name
             view.isSelected = chosen
             view.setOnClickListener {
-                tick()
+                view.tick()
                 tap()
             }
             dots.addView(view, LinearLayout.LayoutParams(px(42), px(42)).apply { marginEnd = px(6) })
