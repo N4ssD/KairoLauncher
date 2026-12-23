@@ -5,6 +5,11 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.43.0
+
+- Fenêtres de réglage : en faisant défiler, l’**aperçu rétrécit** en suivant le doigt et laisse plus de place aux réglages ; il regrandit en remontant.
+- **✕ ✓ flottent de nouveau** sur les réglages, avec le flou derrière ; le dernier réglage remonte au-dessus des boutons.
+
 ## 1.42.0
 
 - Fenêtres de réglage : un bouton **œil** en haut à droite montre ton **vrai écran** ; la fenêtre descend après des ondes de couleur. Il remplace le glissement vers le haut.

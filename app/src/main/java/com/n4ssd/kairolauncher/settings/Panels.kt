@@ -456,7 +456,7 @@ class PanelActivity : SettingsActivity() {
 
     private fun draw() {
         if (root.height == 0) return
-        val scrolled = controls?.scrollY ?: 0
+        val scrolled = maxOf(controls?.scrollY ?: 0, keep)
         root.removeAllViews()
         val dim =
             View(this).apply {
@@ -496,6 +496,9 @@ class PanelActivity : SettingsActivity() {
     }
 
     private var sheet: View? = null
+
+    /** How much of the picture was folded away when the tab changed: the next one opens folded as much. */
+    private var keep = 0
     private var rising: ValueAnimator? = null
     private var below = 1f
 
@@ -555,10 +558,13 @@ class PanelActivity : SettingsActivity() {
                     val scrolled = old?.scrollY ?: 0
                     tab = it
                     controls = null
+                    keep = minOf(scrolled, fold)
                     draw()
+                    val kept = keep
+                    keep = 0
                     val new = controls
                     val rows = new?.getChildAt(0) as? ViewGroup
-                    if (gone != null && new != null && rows != null) dropIn(gone, scrolled, new, rows)
+                    if (gone != null && new != null && rows != null) dropIn(gone, scrolled - kept, new, rows)
                 }
             fun rowsOf(t: Tab) =
                 LinearLayout(context).apply {
@@ -572,35 +578,60 @@ class PanelActivity : SettingsActivity() {
             val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
             fun tall(v: View) = v.apply { measure(wide, free) }.measuredHeight
             val tallest = tabs.maxOf { tall(if (it === tabs[tab]) rows else rowsOf(it)) }
-            // The buttons' own strip: nothing ever goes under them.
+            // The buttons' height at the foot: the last control scrolls up above them.
             val foot = px(54)
             // What the screen leaves to the picture and the controls together.
             val room = root.height - insetTop - getChildAt(0).let(::tall) - tall(segments) - px(8 + 10 + 6) - foot - edge
             // The controls have theirs first, down to a picture that can still be read; the picture takes the rest.
             val picture = (room - tallest).coerceIn(minOf(px(150), room / 2), px(280))
             val fixed = minOf(tallest, px(520), room - picture)
-            addView(shown, LinearLayout.LayoutParams(-1, picture))
-            addView(segments, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(10) })
+            // Scrolling folds the picture down to this, and the controls get what it leaves.
+            fold = (picture - px(96)).coerceAtLeast(0)
+            val head = picture + px(10) + tall(segments) + px(6)
+            val view = fixed + foot + edge
+            val was = minOf(maxOf(controls?.scrollY ?: 0, keep), fold)
+            val top =
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setBackgroundColor(m3.surfaceContainer)
+                    isClickable = true
+                    setPadding(0, 0, 0, px(6))
+                    addView(shown, LinearLayout.LayoutParams(-1, picture - was))
+                    addView(segments, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(10) })
+                }
+            var dock: View? = null
+            // The controls scroll under the picture and the tabs, one for one with the finger, and behind the buttons.
             val scroll =
                 object : ScrollView(context) {
-                    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) =
-                        super.onMeasure(
-                            widthMeasureSpec,
-                            MeasureSpec.makeMeasureSpec(fixed, MeasureSpec.EXACTLY),
-                        )
+                    override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
+                        super.onScrollChanged(l, t, oldl, oldt)
+                        val height = picture - t.coerceIn(0, fold)
+                        if (shown.layoutParams.height != height) {
+                            shown.layoutParams = shown.layoutParams.apply { this.height = height }
+                        }
+                        dock?.invalidate()
+                    }
                 }
-            rows.setPadding(0, 0, 0, px(8))
+            scroll.isVerticalScrollBarEnabled = false
+            rows.setPadding(0, head, 0, foot + edge)
+            // A short tab opened on a folded picture keeps it folded.
+            rows.minimumHeight = head + view + was
             scroll.addView(rows)
             controls = scroll
-            // The droplets of the buttons fly past them.
+            val stage = FrameLayout(context)
+            stage.addView(scroll, FrameLayout.LayoutParams(-1, -1))
+            stage.addView(top, FrameLayout.LayoutParams(-1, -2))
+            // The droplets of the buttons fly past the window's sides.
             clipChildren = false
             clipToPadding = false
-            addView(
-                footer(scroll, edge),
-                LinearLayout.LayoutParams(-1, fixed + foot + edge).apply { topMargin = px(6) },
-            )
+            val footed = footer(stage, edge)
+            dock = footed
+            addView(footed, LinearLayout.LayoutParams(-1, head + view))
         }
     }
+
+    /** How far the picture can fold. */
+    private var fold = 0
 
     private fun master(c: Choice): View {
         val toggle = Toggle(this, looks[c] == "on")
@@ -741,13 +772,13 @@ class PanelActivity : SettingsActivity() {
         eye?.calm()
     }
 
-    /** ✕ and ✓, in their own strip below [under]. */
+    /** ✕ and ✓, floating over [under]. */
     private fun footer(under: View, edge: Int): View {
         val night = onColor(m3.surfaceContainer) == android.graphics.Color.WHITE
         val red = if (night) 0xFFFF6B6B.toInt() else 0xFFC62828.toInt()
         val green = if (night) 0xFF5FD38A.toInt() else 0xFF1B7F45.toInt()
-        val dock = GlassDock(this, m3.surfaceHighest, m3.onSurface)
-        dock.over(under, px(54) + edge)
+        val dock = GlassDock(this, m3.surfaceContainer, m3.surfaceHighest, m3.onSurface)
+        dock.under(under)
         dock.lift = edge
         dock.key(symbol("close", red), red, getString(R.string.cancel), false) {
             if (!isFinishing) {
