@@ -38,7 +38,7 @@ internal class PanelPreview(
         clip.addRoundRect(box, 20 * dp, 20 * dp, Path.Direction.CW)
         canvas.save()
         canvas.clipPath(clip)
-        // A tall picture is the same drawing, larger.
+        // A picture given more room is the same drawing, larger.
         val scale = minOf(height / (150 * dp), width / (260 * dp)).coerceAtLeast(1f)
         canvas.scale(scale, scale)
         val w = width / scale

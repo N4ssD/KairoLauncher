@@ -48,7 +48,7 @@ import kotlin.math.sqrt
  */
 
 /** A spring's step response [s] seconds after it was let go: 0 at the start, 1 at rest. */
-private fun spring(s: Float, stiffness: Float, damping: Float, mass: Float): Float {
+internal fun spring(s: Float, stiffness: Float, damping: Float, mass: Float): Float {
     val w0 = sqrt(stiffness / mass)
     val zeta = damping / (2 * sqrt(stiffness * mass))
     if (zeta >= 1f) return 1 - (1 + w0 * s) * exp(-w0 * s)
@@ -531,6 +531,47 @@ class Spotlight private constructor(private val v: View, colour: Int, private va
             if (!a.setting("spotlight")) return null
             val colour = blend(a.m3.primary, -1, 0.35f) and 0x00FFFFFF or 0x3D000000
             return Spotlight(v, colour, corner, 175 * a.dp).also { v.foreground = it }
+        }
+    }
+}
+
+/**
+ * A tab's content changing, as a drop let go: the rows that leave shrink away, those that come swell into place one after
+ * the other on motion-ui's SPRING_BOUNCE. [gone] is the old content, scrolled by [scrolled], drawn over [into].
+ */
+internal fun dropIn(gone: View, scrolled: Int, into: ViewGroup, rows: ViewGroup) {
+    if (!ValueAnimator.areAnimatorsEnabled()) return
+    (gone.parent as? ViewGroup)?.removeView(gone)
+    into.overlay.add(gone)
+    gone.translationY = -scrolled.toFloat()
+    val faces = (0 until rows.childCount).map { rows.getChildAt(it) }
+    val alphas = faces.map { it.alpha }
+    faces.forEach { it.alpha = 0f }
+    val last = minOf(faces.size, 8)
+    clock(
+        710L + 50L * last,
+        done = {
+            into.overlay.remove(gone)
+            faces.forEachIndexed { j, v ->
+                v.alpha = alphas[j]
+                v.scaleX = 1f
+                v.scaleY = 1f
+            }
+        },
+    ) { s ->
+        val out = (s / 0.14f).coerceAtMost(1f)
+        gone.alpha = 1 - out
+        gone.pivotX = gone.width / 2f
+        gone.pivotY = scrolled + into.height / 2f
+        gone.scaleX = 1 - 0.08f * out
+        gone.scaleY = gone.scaleX
+        faces.forEachIndexed { j, v ->
+            val t = s - 0.11f - minOf(j, last) * 0.05f
+            v.alpha = alphas[j] * (t / 0.1f).coerceIn(0f, 1f)
+            v.pivotX = v.width / 2f
+            v.pivotY = v.height / 2f
+            v.scaleX = 0.7f + 0.3f * spring(t.coerceAtLeast(0f), 300f, 18f, 0.8f)
+            v.scaleY = 0.7f + 0.3f * spring((t - 0.04f).coerceAtLeast(0f), 300f, 18f, 0.8f)
         }
     }
 }

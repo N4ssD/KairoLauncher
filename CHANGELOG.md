@@ -5,6 +5,11 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.41.0
+
+- Fenêtres de réglage : un glissement **vers le haut** montre ton **vrai écran** (fond, widgets, applis, dock) avec tes changements en cours ; il grandit depuis l’aperçu et suit le doigt. Un glissement vers le bas, ou Retour, ramène les réglages. Il remplace l’ancien agrandissement de l’aperçu.
+- Fenêtres de réglage : en changeant d’onglet, le contenu arrive en **goutte élastique**.
+
 ## 1.40.6
 
 - Tiroir : plus de clignotement quand le clavier s’ouvre ou se ferme (la barre et les applis passaient une image à leur place finale avant de bouger).

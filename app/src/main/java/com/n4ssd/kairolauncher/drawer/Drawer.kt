@@ -1499,6 +1499,12 @@ class Drawer(private val a: MainActivity) {
         motion.settle(open = true)
     }
 
+    /** Open at once, with no keyboard: what a settings window shows of it behind itself. */
+    fun openNow() {
+        prepare()
+        motion.openNow()
+    }
+
     /** Opens the drawer directly onto [targetTab] (e.g. `"private"` from a gesture or action shortcut, #149). */
     fun showTab(targetTab: String) {
         restoreScroll = -1

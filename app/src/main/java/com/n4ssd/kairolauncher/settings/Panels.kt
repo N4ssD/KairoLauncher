@@ -1,16 +1,11 @@
 package com.n4ssd.kairolauncher.settings
 
-import com.n4ssd.kairolauncher.ui.Toggle
-import com.n4ssd.kairolauncher.PARENT
-import com.n4ssd.kairolauncher.model.NOW
-import com.n4ssd.kairolauncher.model.FOLDERS
-import com.n4ssd.kairolauncher.model.DRAWER
-import com.n4ssd.kairolauncher.model.DOCK_GROUP
 import android.animation.ValueAnimator
 import android.content.Intent
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.RectF
 import android.os.Bundle
 import android.text.SpannableStringBuilder
 import android.view.Gravity
@@ -23,14 +18,19 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import com.n4ssd.kairolauncher.MainActivity
+import com.n4ssd.kairolauncher.PARENT
 import com.n4ssd.kairolauncher.R
-import com.n4ssd.kairolauncher.home.NOW_TITLE
 import com.n4ssd.kairolauncher.SettingsActivity
 import com.n4ssd.kairolauncher.applyChoice
+import com.n4ssd.kairolauncher.home.NOW_TITLE
 import com.n4ssd.kairolauncher.model.Choice
 import com.n4ssd.kairolauncher.model.DEFAULT_DOCK_PAGE
+import com.n4ssd.kairolauncher.model.DOCK_GROUP
 import com.n4ssd.kairolauncher.model.DOCK_PAD_X_STEPS
 import com.n4ssd.kairolauncher.model.DOCK_PAD_Y_STEPS
+import com.n4ssd.kairolauncher.model.DRAWER
+import com.n4ssd.kairolauncher.model.FOLDERS
+import com.n4ssd.kairolauncher.model.NOW
 import com.n4ssd.kairolauncher.model.PADDING_STEPS
 import com.n4ssd.kairolauncher.model.Reload
 import com.n4ssd.kairolauncher.model.SEARCH_BUTTONS
@@ -43,13 +43,17 @@ import com.n4ssd.kairolauncher.model.searchIconsValue
 import com.n4ssd.kairolauncher.settingsCategory
 import com.n4ssd.kairolauncher.ui.GlassDock
 import com.n4ssd.kairolauncher.ui.SearchBeam
+import com.n4ssd.kairolauncher.ui.Toggle
+import com.n4ssd.kairolauncher.ui.dropIn
 import com.n4ssd.kairolauncher.ui.listItem
 import com.n4ssd.kairolauncher.ui.onColor
 import com.n4ssd.kairolauncher.ui.pressable
 import com.n4ssd.kairolauncher.ui.rounded
+import com.n4ssd.kairolauncher.ui.spring
 import com.n4ssd.kairolauncher.ui.symbol
 import com.n4ssd.kairolauncher.ui.text
 import com.n4ssd.kairolauncher.ui.tick
+import java.lang.ref.WeakReference
 import kotlin.math.roundToInt
 
 const val PANEL_SEARCH = "search"
@@ -65,6 +69,7 @@ fun SettingsActivity.panelRow(target: String): View {
     val holds = TABS.getValue(target).joinToString(" · ") { getString(it.name) }
     return listItem(symbol(sign, m3.onPrimaryContainer), getString(title), holds, tonalIcon = true) {
         reopened = true
+        PanelActivity.behind = WeakReference(this)
         startActivity(Intent(this, PanelActivity::class.java).putExtra("target", target))
     }
 }
@@ -102,9 +107,11 @@ internal fun SettingsActivity.leftForPanel(page: String, focus: String?): Boolea
     when {
         target != null -> {
             reopened = true
-            startActivity(Intent(this, PanelActivity::class.java).putExtra("target", target).putExtra("focus", focus))
             // Nothing to show underneath, or the page below would only send back here.
-            if (this.page == null || PARENT[this.page] == page) finish()
+            val alone = this.page == null || PARENT[this.page] == page
+            PanelActivity.behind = if (alone) null else WeakReference(this)
+            startActivity(Intent(this, PanelActivity::class.java).putExtra("target", target).putExtra("focus", focus))
+            if (alone) finish()
         }
         this is PanelActivity -> {
             reopened = true
@@ -298,6 +305,11 @@ private val ROWS =
  * a light going round. Changes are kept as they are made; ✕ and Back put them back.
  */
 class PanelActivity : SettingsActivity() {
+    companion object {
+        /** The settings page the window was opened over, if any: it steps aside for the real screen. */
+        internal var behind: WeakReference<SettingsActivity>? = null
+    }
+
     private var target = PANEL_SEARCH
     private var tab = 0
     private val before = HashMap<Choice, String>()
@@ -307,8 +319,11 @@ class PanelActivity : SettingsActivity() {
     private var preview: View? = null
     private var controls: ScrollView? = null
 
-    /** Pulled up: the picture takes the whole screen, over its tabs and ✕ ✓; the controls wait underneath. */
-    private var tall = false
+    /** How far the window has given way to the real screen: 0 the settings, 1 nothing but home. */
+    private var real = 0f
+    private var screen: RealScreen? = null
+    private var gliding: ValueAnimator? = null
+    private var scrim: View? = null
 
     override fun buildOwn(state: Bundle?): Boolean {
         // Folded or turned: the other screen has its own settings, so the panel closes on what was chosen.
@@ -401,7 +416,13 @@ class PanelActivity : SettingsActivity() {
         finish()
     }
 
-    override fun handleBack() = cancel()
+    /** Back from the real screen returns to the settings; from the settings it cancels. */
+    override fun handleBack() = if (real > 0f) glide(0f) else cancel()
+
+    override fun onStop() {
+        super.onStop()
+        leaveReal()
+    }
 
     override fun backPreview(progress: Float) {}
 
@@ -413,27 +434,28 @@ class PanelActivity : SettingsActivity() {
         if (root.height == 0) return
         val scrolled = controls?.scrollY ?: 0
         root.removeAllViews()
-        root.addView(
+        val dim =
             View(this).apply {
                 setBackgroundColor(0x66000000)
                 contentDescription = getString(R.string.cancel)
                 setOnClickListener { cancel() }
-            },
-            FrameLayout.LayoutParams(-1, -1),
-        )
+            }
+        scrim = dim
+        root.addView(dim, FrameLayout.LayoutParams(-1, -1))
+        screen?.let { root.addView(it, FrameLayout.LayoutParams(-1, -1)) }
         val panel = panel()
         root.addView(
             panel,
             FrameLayout.LayoutParams(minOf(root.width, px(520)), -2, Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM).apply {
                 // Never under the status bar.
                 topMargin = insetTop
-                if (tall) height = -1
             },
         )
         controls?.let { s -> s.post { s.scrollTo(0, scrolled) } }
         sheet = panel
         // How far down the panel still is is kept apart from the view: the insets draw it again while it rises.
         panel.translationY = below * root.height
+        if (screen != null) panel.post { setReal(real) }
         if (rising == null)
             rising =
                 ValueAnimator.ofFloat(1f, 0f).apply {
@@ -458,9 +480,9 @@ class PanelActivity : SettingsActivity() {
         val picture = (free - px(200)).coerceIn(px(88), px(280))
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            // Unless it is tall, what scrolls goes down to the screen's edge, behind the buttons.
+            // What scrolls goes down to the screen's edge, behind the buttons.
             val edge = px(10) + insetBottom
-            setPadding(px(14), px(8), px(14), if (tall) edge else 0)
+            setPadding(px(14), px(8), px(14), 0)
             background =
                 android.graphics.drawable.GradientDrawable().apply {
                     setColor(m3.surfaceContainer)
@@ -495,7 +517,7 @@ class PanelActivity : SettingsActivity() {
             val shown = PanelPreview(this@PanelActivity, target) { tab }
             preview = shown
             pulls(shown, sheet)
-            addView(shown, if (tall) LinearLayout.LayoutParams(-1, 0, 1f) else LinearLayout.LayoutParams(-1, picture))
+            addView(shown, LinearLayout.LayoutParams(-1, picture))
             addView(
                 liquidSegments(
                     tabs.map { getString(it.name) },
@@ -503,9 +525,15 @@ class PanelActivity : SettingsActivity() {
                     true,
                     tabs.map { it.sign },
                 ) {
+                    val old = controls
+                    val gone = old?.getChildAt(0)
+                    val scrolled = old?.scrollY ?: 0
                     tab = it
                     controls = null
                     draw()
+                    val new = controls
+                    val rows = new?.getChildAt(0) as? ViewGroup
+                    if (gone != null && new != null && rows != null) dropIn(gone, scrolled, new, rows)
                 },
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(10) },
             )
@@ -545,8 +573,8 @@ class PanelActivity : SettingsActivity() {
             clipChildren = false
             clipToPadding = false
             addView(
-                footer(if (tall) null else scroll, if (tall) 0 else edge),
-                LinearLayout.LayoutParams(-1, if (tall) foot else fixed + foot + edge).apply { if (!tall) topMargin = px(6) },
+                footer(scroll, edge),
+                LinearLayout.LayoutParams(-1, fixed + foot + edge).apply { topMargin = px(6) },
             )
         }
     }
@@ -565,8 +593,8 @@ class PanelActivity : SettingsActivity() {
     }
 
     /**
-     * A drag on [handle] moves [sheet]: up makes it tall, down brings a tall one back, or closes it with what was
-     * chosen kept, as ✓ does.
+     * A drag on [handle] moves [sheet]: up gives way to the real screen, down closes it with what was chosen kept, as ✓
+     * does.
      */
     private fun pulls(handle: View, sheet: View) {
         var from = 0f
@@ -576,38 +604,116 @@ class PanelActivity : SettingsActivity() {
                 MotionEvent.ACTION_DOWN -> {
                     from = e.rawY
                     sheet.animate().cancel()
+                    gliding?.cancel()
                 }
-                MotionEvent.ACTION_MOVE -> sheet.translationY = if (moved > 0) moved else moved / 6
-                MotionEvent.ACTION_UP -> {
-                    val far = 56 * dp
-                    when {
-                        moved < -far && !tall -> {
-                            tall = true
-                            v.tick()
-                            draw()
-                        }
-                        moved > far && tall -> {
-                            tall = false
-                            v.tick()
-                            draw()
-                        }
-                        moved > far * 1.6f -> sheet.animate().translationY(sheet.height.toFloat()).setDuration(180).withEndAction { finish() }
-                        else -> sheet.animate().translationY(0f).setDuration(180)
-                    }
-                }
-                MotionEvent.ACTION_CANCEL -> sheet.animate().translationY(0f).setDuration(180)
+                MotionEvent.ACTION_MOVE ->
+                    if (moved < -8 * dp && enterReal()) setReal((-moved / reach()).coerceAtMost(1f))
+                    else if (real > 0f) setReal(0f)
+                    else sheet.translationY = if (moved > 0) moved else moved / 6
+                MotionEvent.ACTION_UP ->
+                    if (real > 0f) {
+                        val up = moved < -56 * dp
+                        if (up) v.tick()
+                        glide(if (up) 1f else 0f)
+                    } else if (moved > 90 * dp)
+                        sheet.animate().translationY(sheet.height.toFloat()).setDuration(180).withEndAction { finish() }
+                    else sheet.animate().translationY(0f).setDuration(180)
+                MotionEvent.ACTION_CANCEL ->
+                    if (real > 0f) glide(0f) else sheet.animate().translationY(0f).setDuration(180)
             }
             true
         }
     }
 
-    /** ✕ and ✓, floating over [under] when there is something to float over. */
-    private fun footer(under: View?, edge: Int): View {
+    /** How far a finger goes for the whole way between the window and the real screen. */
+    private fun reach() = root.height * 0.45f
+
+    /** Puts the real screen behind the window, ready to grow out of the picture; false if home is gone. */
+    private fun enterReal(): Boolean {
+        if (screen != null) return true
+        val home = MainActivity.running?.get()?.takeUnless { it.isDestroyed } ?: return false
+        val picture = preview ?: return false
+        val at = IntArray(2).also { picture.getLocationInWindow(it) }
+        val top = at[1] - (sheet?.translationY ?: 0f)
+        val shown = RealScreen(this, home, target, RectF(at[0].toFloat(), top, at[0].toFloat() + picture.width, top + picture.height))
+        shown.setOnTouchListener(backDown())
+        shown.contentDescription = getString(R.string.cancel)
+        screen = shown
+        behind?.get()?.giveWay(true)
+        root.addView(shown, root.indexOfChild(scrim) + 1, FrameLayout.LayoutParams(-1, -1))
+        return true
+    }
+
+    /** A swipe down on the real screen brings the settings back. */
+    private fun backDown(): View.OnTouchListener {
+        var from = 0f
+        return View.OnTouchListener { v, e ->
+            val moved = e.rawY - from
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    // Behind the window it's only there to be seen: taps go on to cancel.
+                    if (real == 0f) return@OnTouchListener false
+                    from = e.rawY
+                    gliding?.cancel()
+                }
+                MotionEvent.ACTION_MOVE -> setReal(1f - (moved / reach()).coerceIn(0f, 1f))
+                MotionEvent.ACTION_UP -> {
+                    val down = moved > 56 * dp
+                    if (down) v.tick()
+                    glide(if (down) 0f else 1f)
+                }
+                MotionEvent.ACTION_CANCEL -> glide(1f)
+            }
+            true
+        }
+    }
+
+    private fun setReal(v: Float) {
+        if (v > 0f) screen?.show()
+        real = v
+        screen?.progress = v
+        scrim?.alpha = if (screen == null) 1f else 0f
+        sheet?.let {
+            it.translationY = v * it.height
+            it.alpha = 1f - (v * 2.2f).coerceAtMost(1f)
+        }
+    }
+
+    /** Finishes the way to [to] on motion-ui's SPRING_GENTLE. */
+    private fun glide(to: Float) {
+        gliding?.cancel()
+        val from = real
+        gliding =
+            ValueAnimator.ofFloat(0f, 0.7f).apply {
+                duration = 700
+                interpolator = null
+                addUpdateListener {
+                    val t = it.animatedValue as Float
+                    setReal(if (t >= 0.7f) to else (from + (to - from) * spring(t, 180f, 24f, 1f)).coerceIn(0f, 1f))
+                    if (t >= 0.7f && to == 0f) screen?.rest()
+                }
+                start()
+            }
+    }
+
+    /** The window goes out of sight: home and the page below get back what was theirs. */
+    private fun leaveReal() {
+        val shown = screen ?: return
+        gliding?.cancel()
+        screen = null
+        shown.rest()
+        behind?.get()?.giveWay(false)
+        root.removeView(shown)
+        setReal(0f)
+    }
+
+    /** ✕ and ✓, floating over [under]. */
+    private fun footer(under: View, edge: Int): View {
         val night = onColor(m3.surfaceContainer) == android.graphics.Color.WHITE
         val red = if (night) 0xFFFF6B6B.toInt() else 0xFFC62828.toInt()
         val green = if (night) 0xFF5FD38A.toInt() else 0xFF1B7F45.toInt()
         val dock = GlassDock(this, m3.surfaceContainer, m3.surfaceHighest, m3.onSurface)
-        under?.let { dock.under(it) }
+        dock.under(under)
         dock.lift = edge
         dock.key(symbol("close", red), red, getString(R.string.cancel), false) {
             if (!isFinishing) {

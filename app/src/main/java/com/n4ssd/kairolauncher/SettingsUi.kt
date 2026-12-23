@@ -291,6 +291,26 @@ open class SettingsActivity : KairoActivity() {
     /** A panel was opened from this page ([panelRow]). */
     var reopened = false
 
+    private var ownBackground: android.graphics.drawable.Drawable? = null
+
+    /**
+     * [on]: this page lets what is under it show, for a window over it that shows the real screen; off puts it back.
+     * Android 11 and later.
+     */
+    internal fun giveWay(on: Boolean) {
+        if (android.os.Build.VERSION.SDK_INT < 30 || isDestroyed) return
+        if (on) {
+            ownBackground = window.decorView.background
+            window.setFormat(android.graphics.PixelFormat.TRANSLUCENT)
+            window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0))
+            setTranslucent(true)
+        } else {
+            window.setBackgroundDrawable(ownBackground)
+            setTranslucent(false)
+        }
+        window.decorView.alpha = if (on) 0f else 1f
+    }
+
     /** A window of its own instead of the settings pages ([PanelActivity]). */
     protected open fun buildOwn(state: android.os.Bundle?) = false
 
