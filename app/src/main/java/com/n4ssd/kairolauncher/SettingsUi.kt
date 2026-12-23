@@ -78,10 +78,8 @@ import com.n4ssd.kairolauncher.settings.colorsLink
 import com.n4ssd.kairolauncher.settings.colorsPage
 import com.n4ssd.kairolauncher.settings.confirmRestoreFile
 import com.n4ssd.kairolauncher.settings.dockAfterLaunchRow
-import com.n4ssd.kairolauncher.settings.drawerAnimRow
 import com.n4ssd.kairolauncher.settings.drawerFastScrollRow
 import com.n4ssd.kairolauncher.settings.drawerFrequentRow
-import com.n4ssd.kairolauncher.settings.drawerSearchRow
 import com.n4ssd.kairolauncher.settings.drawerSortRow
 import com.n4ssd.kairolauncher.settings.pickColor
 import com.n4ssd.kairolauncher.ui.attachStickyStage
@@ -96,7 +94,6 @@ import com.n4ssd.kairolauncher.settings.homeIndicatorRow
 import com.n4ssd.kairolauncher.settings.homeOrientationRow
 import com.n4ssd.kairolauncher.settings.homePagesRow
 import com.n4ssd.kairolauncher.settings.homeScreenRow
-import com.n4ssd.kairolauncher.settings.nowTitleRow
 import com.n4ssd.kairolauncher.settings.homeStatusBarRow
 import com.n4ssd.kairolauncher.settings.homeTransitionRow
 import com.n4ssd.kairolauncher.settings.homeWallpaperScrollRow
@@ -112,6 +109,7 @@ import com.n4ssd.kairolauncher.settings.popupItemsRow
 import com.n4ssd.kairolauncher.settings.popupStyleRow
 import com.n4ssd.kairolauncher.settings.searchEngineRow
 import com.n4ssd.kairolauncher.settings.sheetToggle
+import com.n4ssd.kairolauncher.settings.PANEL_NOW
 import com.n4ssd.kairolauncher.settings.panelRow
 import com.n4ssd.kairolauncher.settings.PANEL_FOLDER
 import com.n4ssd.kairolauncher.settings.PANEL_DRAWER
@@ -1361,7 +1359,7 @@ internal fun SettingsActivity.settingsCategory(
     fun row(c: Choice): View =
         when {
             c.values.toSet() == setOf("on", "off") -> {
-                if (c.key in listOf("dockBehindNav", "dockOverlay", "dockInfinite") && !looks.dockOn) {
+                if (c.key in listOf("dockOverlay", "dockInfinite") && !looks.dockOn) {
                     sheetToggle(
                         getString(c.title),
                         getString(R.string.dock_off_unused),
@@ -1402,15 +1400,16 @@ internal fun SettingsActivity.settingsCategory(
                 panelRow(PANEL_ICONS)
             "searchBar+searchStyle+searchIcons+searchColor+searchBeam" ->
                 panelRow(PANEL_SEARCH)
-            "dockBg+dockColor+dockAlpha+dockShadow+dockCols+dockIconSize+dockLabels+dockPadding+dockPages+dockPos" ->
+            "dockBg+dockColor+dockAlpha+dockShadow+dockCols+dockIconSize+dockLabels+dockPadding+dockPages+dockPos+dockBehindNav" ->
                 panelRow(PANEL_DOCK)
-            "drawerStyle+drawerAlpha+drawerTheme+drawerFrost+drawerCols+drawerRows+drawerGridLand+drawerIconSize+drawerLabels+drawerLabelSize" ->
+            "drawerStyle+drawerAlpha+drawerTheme+drawerFrost+drawerCols+drawerRows+drawerGridLand+drawerIconSize+drawerLabels+drawerLabelSize+drawerSearch+pullToSearch+showKeyboard+drawerBarStyle+drawerAnim" ->
                 panelRow(PANEL_DRAWER)
+            "nowStyle+nowAlpha+nowTime+@nowTitle" ->
+                panelRow(PANEL_NOW)
             "folderPreview+folderClip+folderFirstBig+folderIconColor+folderBg+folderWindow+folderGlass+folderScroll+folderColor+folderAlpha+folderRadius+folderCols+folderRows+folderIconSize+folderNames+folderLabelSize+folderLabelFont+folderLabelColor" ->
                 panelRow(PANEL_FOLDER)
             // Consolidated Home screen rows (HomeSheets.kt)
             "@screen" -> homeScreenRow()
-            "@nowTitle" -> nowTitleRow()
             "@pages" -> homePagesRow().apply { tag = "pages" }
             "@defaultPage" -> homeDefaultPageRow().apply { tag = "defaultPage" }
             "indicator+indicatorColor" -> homeIndicatorRow()
@@ -1430,8 +1429,6 @@ internal fun SettingsActivity.settingsCategory(
                 }
             "dockAfterLaunch" -> dockAfterLaunchRow()
             // Consolidated App drawer rows (DrawerSheets.kt)
-            "drawerSearch+pullToSearch+showKeyboard" -> drawerSearchRow()
-            "drawerAnim" -> drawerAnimRow()
             "drawerSort" -> drawerSortRow()
             "frequent" -> drawerFrequentRow()
             "fastScroll" -> drawerFastScrollRow()

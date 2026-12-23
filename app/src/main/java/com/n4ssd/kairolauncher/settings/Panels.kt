@@ -16,6 +16,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import com.n4ssd.kairolauncher.MainActivity
 import com.n4ssd.kairolauncher.R
+import com.n4ssd.kairolauncher.home.NOW_TITLE
 import com.n4ssd.kairolauncher.SettingsActivity
 import com.n4ssd.kairolauncher.applyChoice
 import com.n4ssd.kairolauncher.model.Choice
@@ -47,6 +48,7 @@ const val PANEL_DOCK = "dock"
 const val PANEL_ICONS = "icons"
 const val PANEL_DRAWER = "drawer"
 const val PANEL_FOLDER = "folder"
+const val PANEL_NOW = "now"
 
 /** The settings row that opens the panel [target]: its sign, its name and what its tabs hold. */
 fun SettingsActivity.panelRow(target: String): View {
@@ -68,6 +70,7 @@ private val TITLES =
         PANEL_ICONS to R.string.panel_icons,
         PANEL_DRAWER to R.string.group_drawer,
         PANEL_FOLDER to R.string.panel_folders,
+        PANEL_NOW to R.string.panel_now,
     )
 
 /** Each panel's row on its settings page: its name and its sign. */
@@ -78,6 +81,7 @@ private val ENTRIES =
         PANEL_ICONS to (R.string.panel_look_home to "apps"),
         PANEL_DRAWER to (R.string.panel_look_drawer to "apps"),
         PANEL_FOLDER to (R.string.panel_look_folder to "folder"),
+        PANEL_NOW to (R.string.panel_look_now to "show"),
     )
 
 private val TABS =
@@ -93,7 +97,7 @@ private val TABS =
             listOf(
                 Tab(R.string.panel_back, "shape_card", "dockBg", "dockColor", "dockAlpha", "dockShadow"),
                 Tab(R.string.panel_icons, "apps", "dockCols", "dockIconSize", "dockLabels", "@dockPadding"),
-                Tab(R.string.panel_pages, "carousel", "dockPages", "@dockPage", "dockPos"),
+                Tab(R.string.panel_pages, "carousel", "dockPages", "@dockPage", "dockPos", "dockBehindNav"),
             ),
         PANEL_ICONS to
             listOf(
@@ -106,6 +110,13 @@ private val TABS =
                 Tab(R.string.panel_style, "palette", "drawerStyle", "drawerTheme", "drawerAlpha", "drawerFrost"),
                 Tab(R.string.panel_grid, "apps", "drawerCols", "drawerRows", "drawerGridLand", "drawerIconSize"),
                 Tab(R.string.panel_names, "letters", "drawerLabels", "drawerLabelSize"),
+                Tab(R.string.panel_find, "search", "drawerSearch", "pullToSearch", "showKeyboard", "drawerBarStyle"),
+                Tab(R.string.panel_opening, "play", "drawerAnim"),
+            ),
+        PANEL_NOW to
+            listOf(
+                Tab(R.string.panel_style, "palette", "nowStyle", "nowAlpha"),
+                Tab(R.string.panel_title, "letters", "nowTime", "@nowTitle"),
             ),
         PANEL_FOLDER to
             listOf(
@@ -159,6 +170,9 @@ private val SIGNS =
             ),
         "folderWindow" to mapOf("popup" to "window", "bottom" to "screen_below", "fullscreen" to "full"),
         "folderScroll" to mapOf("vertical" to "vertical", "horizontal" to "horizontal"),
+        "drawerSearch" to mapOf("style" to "refresh", "off" to "none", "top" to "screen_top", "bottom" to "screen_bottom"),
+        "drawerAnim" to mapOf("slide" to "up", "zoom" to "resize", "fade" to "half"),
+        "nowStyle" to mapOf("plain" to "rows_list", "cards" to "shape_card"),
     )
 
 /** The rows that wear a sign, with the short word next to it (none: the sign says it alone). */
@@ -178,6 +192,7 @@ private val ROWS =
         "dockPages" to ("carousel" to R.string.panel_pages),
         "dockAlpha" to ("drop" to R.string.panel_opacity),
         "drawerAlpha" to ("drop" to R.string.panel_opacity),
+        "nowAlpha" to ("drop" to R.string.panel_opacity),
         "folderAlpha" to ("drop" to R.string.panel_opacity),
         "labelSize" to ("letters" to null),
         "labelLines" to ("lines" to R.string.panel_lines),
@@ -200,6 +215,7 @@ class PanelActivity : SettingsActivity() {
     private var tab = 0
     private val before = HashMap<Choice, String>()
     private var dockPageBefore = 0
+    private var nowTitleBefore: String? = null
     private var lastBarPlace = "bottom"
     private var preview: View? = null
     private var controls: ScrollView? = null
@@ -223,6 +239,7 @@ class PanelActivity : SettingsActivity() {
             choiceOf(key)?.let { before[it] = looks[it] }
         }
         dockPageBefore = store.data.getInt(DEFAULT_DOCK_PAGE, 0)
+        nowTitleBefore = store.data.getString(NOW_TITLE, null)
         looks.str("searchBar").takeIf { it != "off" }?.let { lastBarPlace = it }
         root = FrameLayout(this)
         setContentView(root)
@@ -274,6 +291,8 @@ class PanelActivity : SettingsActivity() {
         for ((c, v) in before) if (looks[c] != v) looks[c] = v
         if (store.data.getInt(DEFAULT_DOCK_PAGE, 0) != dockPageBefore)
             store.data.edit().putInt(DEFAULT_DOCK_PAGE, dockPageBefore).apply()
+        if (store.data.getString(NOW_TITLE, null) != nowTitleBefore)
+            store.data.edit().putString(NOW_TITLE, nowTitleBefore).apply()
         MainActivity.running?.get()?.takeUnless { it.isDestroyed }?.stale = true
         finish()
     }
@@ -421,6 +440,10 @@ class PanelActivity : SettingsActivity() {
             "@pageMargin" -> return pageMargin(list)
             "@dockPadding" -> return dockPadding(list)
             "@dockPage" -> return dockPage(list)
+            "@nowTitle" -> {
+                list.addView(nowTitleRow())
+                return
+            }
         }
         val c = choiceOf(key) ?: return
         val value = looks[c]
@@ -432,8 +455,27 @@ class PanelActivity : SettingsActivity() {
                 list.addView(caption(getString(c.title)))
                 tiles(list, key, c.values, c.values.indices.map { choiceName(c, it) }, value) { applyChoice(c, it) }
             }
-            toggle(c) ->
-                list.addView(sheetToggle(word, checked = value == "on", icon = sign) { applyChoice(c, if (it) "on" else "off") })
+            toggle(c) -> {
+                // Said, and greyed, when what it acts on is switched off.
+                val unused =
+                    when {
+                        key == "showKeyboard" && looks.str("drawerSearch") == "off" -> R.string.drawer_search_off_unused
+                        key == "dockBehindNav" && !looks.dockOn -> R.string.dock_off_unused
+                        else -> 0
+                    }
+                val note = if (unused != 0) unused else if (row == null) c.info else 0
+                list.addView(
+                    sheetToggle(
+                        word,
+                        if (note != 0) getString(note) else null,
+                        checked = value == "on",
+                        enabled = unused == 0,
+                        icon = sign,
+                    ) {
+                        applyChoice(c, if (it) "on" else "off")
+                    },
+                )
+            }
             c.values.any { it.startsWith("#") } -> colors(list, c, value)
             stepped(c) ->
                 list.addView(

@@ -5,6 +5,12 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.40.2
+
+- Un seul bouton d'apparence par page. **Tiroir** : la recherche, le style de la barre et l'animation d'ouverture sont
+  des onglets de « Apparence du tiroir ». **Dock** : « derrière la barre de navigation » est dans l'onglet Pages.
+  **Radar** : style, opacité, teinte et titre sont dans « Apparence du Radar ».
+
 ## 1.40.1
 
 - « Modifier » et « Plus » du menu d'une appli ne sont plus coupés : le menu passe de l'autre côté de l'icône quand il y a plus de place.

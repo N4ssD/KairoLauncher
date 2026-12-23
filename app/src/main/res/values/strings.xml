@@ -1057,7 +1057,6 @@
     <string name="status_bar_shadow_dark">Shown with a shadow · Dark icons</string>
     <string name="dock_off_unused">Not used while dock is off</string>
     <string name="sample_clock_date">Mon, 7 Dec</string>
-    <string name="sheet_drawer_search">Drawer search</string>
     <string name="drawer_fast_scroll_pages">Not used in Horizontal pages</string>
     <string name="drawer_arrange_manual_hint">Drag apps into your preferred order</string>
     <string name="drawer_search_off_unused">Not used while search bar is off</string>
@@ -1508,4 +1507,9 @@
     <string name="panel_look_home">Home icons</string>
     <string name="panel_look_drawer">Drawer look</string>
     <string name="panel_look_folder">Folder look</string>
+    <string name="panel_now">Radar</string>
+    <string name="panel_look_now">Radar look</string>
+    <string name="panel_find">Search</string>
+    <string name="panel_opening">Opening</string>
+    <string name="panel_title">Title</string>
 </resources>

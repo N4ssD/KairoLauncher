@@ -8,6 +8,8 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.view.View
 import com.n4ssd.kairolauncher.SettingsActivity
+import com.n4ssd.kairolauncher.home.nowTitle
+import com.n4ssd.kairolauncher.home.NOW_TITLE
 import com.n4ssd.kairolauncher.model.dockBg
 import com.n4ssd.kairolauncher.model.dockPaddingOf
 import com.n4ssd.kairolauncher.model.drawerStyle
@@ -49,6 +51,7 @@ internal class PanelPreview(
                 grid(canvas, 0f, 0f, w, h, looks.cols, 3, iconSide(looks.str("iconSize")), looks.on("labels"), looks.color("labelColor"))
             PANEL_DRAWER -> drawer(canvas, w, h)
             PANEL_FOLDER -> folder(canvas, w, h)
+            PANEL_NOW -> now(canvas, w, h)
         }
         canvas.restore()
     }
@@ -173,7 +176,41 @@ internal class PanelPreview(
                 sample(canvas, 30 * dp, row * (i + 0.5f), minOf(row * 0.7f, 28 * dp), i)
                 if (names) fill(canvas, 58 * dp, row * (i + 0.5f) - 3 * dp, w * (0.55f + 0.08f * (i % 3)), row * (i + 0.5f) + 3 * dp, 3 * dp, ink)
             }
-        } else grid(canvas, 0f, 0f, w, h, looks.int("drawerCols"), 3, iconSide(looks.str("drawerIconSize")), names, ink)
+        }
+        // The search bar where it will sit; "style" keeps the drawer style's own place.
+        val chosen = looks.str("drawerSearch")
+        val place = if (chosen != "style") chosen else if (style == "glass" || style == "housing") "bottom" else "top"
+        val bar = 24 * dp
+        if (style != "list") {
+            val top = if (place == "top") bar + 10 * dp else 0f
+            val bottom = if (place == "bottom") h - bar - 10 * dp else h
+            grid(canvas, 0f, top, w, bottom - top, looks.int("drawerCols"), 3, iconSide(looks.str("drawerIconSize")), names, ink)
+        }
+        if (place == "off") return
+        val at = if (place == "top") 6 * dp else h - bar - 6 * dp
+        fill(canvas, 14 * dp, at, w - 14 * dp, at + bar, bar / 2, settings.m3.surfaceHighest)
+        val icon = com.n4ssd.kairolauncher.icons.Symbol("search", settings.m3.primary, (14 * dp).toInt())
+        icon.setBounds((24 * dp).toInt(), (at + 5 * dp).toInt(), (38 * dp).toInt(), (at + 19 * dp).toInt())
+        icon.draw(canvas)
+    }
+
+    /** The Radar page: its title, then its cards, or plain lines, on its own backdrop. */
+    private fun now(canvas: Canvas, w: Float, h: Float) {
+        fill(canvas, 0f, 0f, w, h, 0f, alpha(settings.m3.surface, looks.int("nowAlpha")))
+        if (looks.on("nowTime")) fill(canvas, 0f, 0f, w, h, 0f, 0x33FF9A4D)
+        paint.color = settings.m3.onSurface
+        paint.textSize = 16 * dp
+        val own = settings.store.data.getString(NOW_TITLE, null)?.trim().orEmpty()
+        canvas.drawText(own.ifEmpty { settings.nowTitle() }, 14 * dp, 26 * dp, paint)
+        val cards = looks.str("nowStyle") == "cards"
+        val step = (h - 40 * dp) / 3
+        for (i in 0 until 3) {
+            val top = 38 * dp + i * step
+            if (cards) fill(canvas, 10 * dp, top, w - 10 * dp, top + step - 6 * dp, 10 * dp, settings.m3.surfaceHighest)
+            sample(canvas, 30 * dp, top + (step - 6 * dp) / 2, minOf(step * 0.5f, 20 * dp), i)
+            val middle = top + (step - 6 * dp) / 2
+            fill(canvas, 48 * dp, middle - 3 * dp, w * (0.5f + 0.1f * i), middle + 3 * dp, 3 * dp, settings.m3.onSurfaceVariant)
+        }
     }
 
     /** The folder as home shows it and its window open: one over the other, or side by side on a low picture. */

@@ -1257,8 +1257,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                 R.string.sec_layout_appearance to
                     listOf(
                         "dock",
-                        "dockBg+dockColor+dockAlpha+dockShadow+dockCols+dockIconSize+dockLabels+dockPadding+dockPages+dockPos",
-                        "dockBehindNav",
+                        "dockBg+dockColor+dockAlpha+dockShadow+dockCols+dockIconSize+dockLabels+dockPadding+dockPages+dockPos+dockBehindNav",
                     ),
                 R.string.sec_dock_behavior to
                     listOf("swipeIndicator", "dockOverlay", "dockInfinite", "dockAfterLaunch"),
@@ -1267,10 +1266,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
             listOf(
                 R.string.sec_drawer_appearance to
                     listOf(
-                        "drawerStyle+drawerAlpha+drawerTheme+drawerFrost+drawerCols+drawerRows+drawerGridLand+drawerIconSize+drawerLabels+drawerLabelSize",
-                        "drawerSearch+pullToSearch+showKeyboard",
-                        "drawerBarStyle",
-                        "drawerAnim",
+                        "drawerStyle+drawerAlpha+drawerTheme+drawerFrost+drawerCols+drawerRows+drawerGridLand+drawerIconSize+drawerLabels+drawerLabelSize+drawerSearch+pullToSearch+showKeyboard+drawerBarStyle+drawerAnim",
                     ),
                 R.string.sec_drawer_browsing to
                     listOf("drawerSort", "frequent", "fillFromBottom", "fastScroll", "drawerInfinite"),
@@ -1326,7 +1322,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
         NOW to
             listOf(
                 R.string.sec_general to listOf("nowPage", "@colors"),
-                R.string.sec_now_look to listOf("nowStyle", "nowAlpha", "nowTime", "@nowTitle"),
+                R.string.sec_now_look to listOf("nowStyle+nowAlpha+nowTime+@nowTitle"),
                 R.string.sec_now_brief to
                     listOf("nowBrief", "nowBriefSentence", "nowBriefEvents", "nowBriefAlarm", "nowBriefNotifs", "nowBriefBattery"),
                 R.string.sec_cards to

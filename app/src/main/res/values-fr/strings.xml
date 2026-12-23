@@ -1058,7 +1058,6 @@
     <string name="status_bar_shadow_dark">Affichée avec une ombre · Icônes sombres</string>
     <string name="dock_off_unused">Inutilisé lorsque le dock est désactivé</string>
     <string name="sample_clock_date">lun. 7 déc.</string>
-    <string name="sheet_drawer_search">Recherche du tiroir</string>
     <string name="drawer_fast_scroll_pages">Inutilisé en pages horizontales</string>
     <string name="drawer_arrange_manual_hint">Faire glisser les applications dans l’ordre souhaité</string>
     <string name="drawer_search_off_unused">Inutilisé lorsque la barre de recherche est désactivée</string>
@@ -1490,4 +1489,9 @@
     <string name="panel_look_home">Icônes de l’accueil</string>
     <string name="panel_look_drawer">Apparence du tiroir</string>
     <string name="panel_look_folder">Apparence du dossier</string>
+    <string name="panel_now">Radar</string>
+    <string name="panel_look_now">Apparence du Radar</string>
+    <string name="panel_find">Recherche</string>
+    <string name="panel_opening">Ouverture</string>
+    <string name="panel_title">Titre</string>
 </resources>
