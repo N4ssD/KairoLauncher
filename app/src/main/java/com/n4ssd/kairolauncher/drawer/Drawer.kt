@@ -448,7 +448,7 @@ val EASE = android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f)
 
 /** The app drawer overlay. Built once per activity; [refresh] rebuilds its contents. */
 /** How many apps a search lists before its More apps row. */
-private const val SEARCH_APPS = 4
+private const val SEARCH_APPS = 3
 
 /** What the results can be narrowed to. */
 private val SEARCH_FILTERS =
