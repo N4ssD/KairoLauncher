@@ -103,17 +103,12 @@ import com.n4ssd.kairolauncher.settings.lookIconPackRow
 import com.n4ssd.kairolauncher.settings.lookIconShapeRow
 import com.n4ssd.kairolauncher.settings.lookNightModeRow
 import com.n4ssd.kairolauncher.settings.lookWiggleRow
-import com.n4ssd.kairolauncher.settings.nowPage
 import com.n4ssd.kairolauncher.settings.pickTheme
 import com.n4ssd.kairolauncher.settings.popupItemsRow
 import com.n4ssd.kairolauncher.settings.popupStyleRow
 import com.n4ssd.kairolauncher.settings.searchEngineRow
 import com.n4ssd.kairolauncher.settings.sheetToggle
-import com.n4ssd.kairolauncher.settings.PANEL_NOW
 import com.n4ssd.kairolauncher.settings.panelRow
-import com.n4ssd.kairolauncher.settings.PANEL_FOLDER
-import com.n4ssd.kairolauncher.settings.PANEL_DRAWER
-import com.n4ssd.kairolauncher.settings.PANEL_DOCK
 import com.n4ssd.kairolauncher.settings.PANEL_SEARCH
 import com.n4ssd.kairolauncher.settings.PANEL_ICONS
 import com.n4ssd.kairolauncher.settings.tabsLink
@@ -160,7 +155,7 @@ const val BACKUP = "Backup"
 const val PERMISSIONS = "Permissions"
 
 /** Colors sits under Look & feel and Dock under Home screen, as in Nova; Tabs and Folders under App drawer. */
-private val PARENT =
+internal val PARENT =
     mapOf(
         COLORS to LOOK,
         ICON_PACK_PAGE to LOOK,
@@ -547,6 +542,8 @@ private var focusing: String? = null
 
 @Suppress("DEPRECATION")
 fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean = false, focus: String? = null) {
+    // Dock, drawer, folders and Radar are a panel each; the panel's own lists (tabs, colours…) are pages.
+    if (leftForPanel(page, focus)) return
     focusing = focus?.let { FOCUS_TARGET[it] ?: it }
     // Page to page, the old page stays until the new one covers it.
     val old = panel
@@ -562,7 +559,6 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
     when (page) {
         "" -> search = settingsHome(list)
         BADGES -> badgesPage(list)
-        NOW -> nowPage(list)
         COLORS -> colorsPage(list, restoring)
         ICON_PACK_PAGE -> iconPackPage(list)
         BACKUP -> backupPage(list)
@@ -669,7 +665,7 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
             title.visibility = View.VISIBLE
             screenTag.visibility = View.VISIBLE
             searchButton?.visibility = View.VISIBLE
-        } else if (page == "") finish() else PARENT[page].orEmpty().let { showPage(it, leftAt[it] ?: 0) }
+        } else if (page == "" || page == intent.getStringExtra(ONE_PAGE)) finish() else PARENT[page].orEmpty().let { showPage(it, leftAt[it] ?: 0) }
     }
     // How far the title is unfolded (0 folded, 1 fully shown): see below, "Unfoldable title".
     var expandF = 0f
@@ -1400,14 +1396,6 @@ internal fun SettingsActivity.settingsCategory(
                 panelRow(PANEL_ICONS)
             "searchBar+searchStyle+searchIcons+searchColor+searchBeam" ->
                 panelRow(PANEL_SEARCH)
-            "dockBg+dockColor+dockAlpha+dockShadow+dockCols+dockIconSize+dockLabels+dockPadding+dockPages+dockPos+dockBehindNav" ->
-                panelRow(PANEL_DOCK)
-            "drawerStyle+drawerAlpha+drawerTheme+drawerFrost+drawerCols+drawerRows+drawerGridLand+drawerIconSize+drawerLabels+drawerLabelSize+drawerSearch+pullToSearch+showKeyboard+drawerBarStyle+drawerAnim" ->
-                panelRow(PANEL_DRAWER)
-            "nowStyle+nowAlpha+nowTime+@nowTitle" ->
-                panelRow(PANEL_NOW)
-            "folderPreview+folderClip+folderFirstBig+folderIconColor+folderBg+folderWindow+folderGlass+folderScroll+folderColor+folderAlpha+folderRadius+folderCols+folderRows+folderIconSize+folderNames+folderLabelSize+folderLabelFont+folderLabelColor" ->
-                panelRow(PANEL_FOLDER)
             // Consolidated Home screen rows (HomeSheets.kt)
             "@screen" -> homeScreenRow()
             "@pages" -> homePagesRow().apply { tag = "pages" }

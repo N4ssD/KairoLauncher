@@ -11,6 +11,8 @@ les mêmes correctifs.
   le cadre des résultats bougent avec elle.
 - Menus de modification : la fenêtre garde **la même hauteur** d'un onglet à l'autre.
 - Icônes de l’accueil et dock : des **traits montrent les marges** sur l'aperçu, et bougent avec + et −.
+- **Dock, tiroir, dossiers et Radar en un seul écran** : un appui ouvre la fenêtre avec l'aperçu et tous les réglages, sans page intermédiaire.
+- Les fenêtres de modification **montent avec un rebond** à l'ouverture.
 
 ## 1.40.4
 

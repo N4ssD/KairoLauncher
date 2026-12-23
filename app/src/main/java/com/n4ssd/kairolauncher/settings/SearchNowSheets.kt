@@ -101,98 +101,25 @@ private fun SettingsActivity.askSearchTemplate(current: String, onPicked: (Strin
     }
 }
 
-private val NOW_CARD_KEYS = listOf("nowClock", "nowMedia", "nowCalendar", "nowContacts", "nowApps")
+internal val NOW_CARD_KEYS = listOf("nowClock", "nowMedia", "nowCalendar", "nowContacts", "nowApps")
 
-fun SettingsActivity.nowPage(list: LinearLayout) {
-    val master = choiceOf("nowPage")!!
+/** The Radar page's cards, greyed while the page is off, and how to order them. */
+internal fun SettingsActivity.nowCardRows(list: LinearLayout) {
     val nowOn = looks.on("nowPage")
-
-    val masterRow =
-        sheetToggle(
-                title = getString(master.title),
-                summary = getString(if (nowOn) R.string.now_page_on_info else R.string.set_nowPage_info),
-                checked = nowOn,
-                enabled = true,
-            ) { on ->
-                applyChoice(master, if (on) "on" else "off")
-                refresh()
-            }
-            .apply { tag = master.key }
-    panel(list, null, listOf(masterRow, colorsLink()))
-    // Look (style, opacity, time tint, title) and the daily summary: plain sections, as on the other pages.
-    settingsCategory(NOW, list, setOf(R.string.sec_now_look, R.string.sec_now_brief))
-
-    val cardRows = NOW_CARD_KEYS.flatMap { key ->
+    if (!nowOn) list.addView(text(getString(R.string.now_cards_unused), 13f, m3.onSurfaceVariant))
+    for (key in NOW_CARD_KEYS) {
         val c = choiceOf(key)!!
         val summary = if (c.info != 0) getString(c.info) else null
-        listOfNotNull(
-            sheetToggle(
-                    title = getString(c.title),
-                    summary = summary,
-                    checked = looks[c] == "on",
-                    enabled = nowOn,
-                ) { on ->
-                    applyChoice(c, if (on) "on" else "off")
-                }
-                .apply { tag = c.key },
-            if (key == "nowMedia") hiddenMediaRow(nowOn) else null,
-        )
-    }
-
-    if (nowOn) {
-        panel(list, getString(R.string.sec_cards), cardRows)
-    } else {
         list.addView(
-            legend(getString(R.string.sec_cards), 12f).apply {
-                setPaddingRelative((32 * dp).toInt(), (20 * dp).toInt(), (16 * dp).toInt(), (8 * dp).toInt())
+            sheetToggle(getString(c.title), summary, checked = looks[c] == "on", enabled = nowOn) { on ->
+                applyChoice(c, if (on) "on" else "off")
             },
         )
-        list.addView(
-            LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                background =
-                    if (m3.housing) well(PANEL_RADIUS * dp)
-                    else rounded(m3.well, PANEL_RADIUS * dp, m3.outlineVariant, dp)
-                clipToOutline = true
-                setPadding(0, (4 * dp).roundToInt(), 0, (4 * dp).roundToInt())
-                addView(
-                    text(getString(R.string.now_cards_unused), 13f, m3.onSurfaceVariant).apply {
-                        setPaddingRelative(
-                            (16 * dp).roundToInt(),
-                            (10 * dp).roundToInt(),
-                            (16 * dp).roundToInt(),
-                            (6 * dp).roundToInt(),
-                        )
-                    },
-                )
-                cardRows.forEachIndexed { i, row ->
-                    if (i > 0) {
-                        addView(
-                            View(context).apply { setBackgroundColor(m3.outlineVariant) },
-                            LinearLayout.LayoutParams(-1, maxOf(1, (dp / 2).roundToInt())).apply {
-                                marginStart = (16 * dp).roundToInt()
-                                marginEnd = (16 * dp).roundToInt()
-                            },
-                        )
-                    }
-                    addView(row)
-                }
-            },
-            LinearLayout.LayoutParams(-1, -2).apply {
-                setMargins((16 * dp).roundToInt(), 0, (16 * dp).roundToInt(), (8 * dp).roundToInt())
-            },
-        )
+        if (key == "nowMedia") hiddenMediaRow(nowOn)?.let(list::addView)
     }
-
     list.addView(
         text(getString(R.string.now_cards_info), 13f, m3.onSurfaceVariant).apply {
-            setPaddingRelative(
-                (24 * dp).roundToInt(),
-                (6 * dp).roundToInt(),
-                (24 * dp).roundToInt(),
-                (12 * dp).roundToInt(),
-            )
-            tag = "@nowCards"
+            setPadding((12 * dp).roundToInt(), (6 * dp).roundToInt(), (12 * dp).roundToInt(), (8 * dp).roundToInt())
         },
     )
 }
