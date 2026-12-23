@@ -1,7 +1,5 @@
 package com.n4ssd.kairolauncher.home
 
-import com.n4ssd.kairolauncher.settings.EDIT_SEARCH
-import com.n4ssd.kairolauncher.settings.openEditor
 import android.graphics.Color
 import android.view.Gravity
 import android.view.View
@@ -33,9 +31,7 @@ const val SEARCH_SEE_THROUGH = 128
  * Search bar on the home screen, an Appliance part: a raised housing pill with a machined rim, the glyph and label
  * printed on it, and the mic as a key sunk in a round well. Tap opens drawer search, the mic starts voice search.
  */
-fun MainActivity.searchBar(): View = searchBarView().also { searchView = it }
-
-private fun MainActivity.searchBarView(): View {
+fun MainActivity.searchBar(): View {
     val height = 52 * dp
     widgetFlow.searchBarWidgetView()?.let { hosted ->
         return FrameLayout(this).apply {
@@ -184,7 +180,6 @@ internal fun MainActivity.searchBarMenu() {
     val hasWidget = widgetFlow.searchBarWidgetId.let { it > 0 && awm.getAppWidgetInfo(it) != null }
     val items =
         buildList<Pair<String, () -> Unit>> {
-            add(getString(R.string.editor_edit_bar) to { openEditor(EDIT_SEARCH) })
             add(getString(R.string.search_bar_replace) to { widgetFlow.pickWidget(target = WidgetTarget.SEARCH_BAR) })
             if (hasWidget)
                 add(

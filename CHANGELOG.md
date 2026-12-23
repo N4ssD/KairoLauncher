@@ -5,6 +5,12 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.39.0
+
+- **Nouveaux panneaux de réglage** pour la barre de recherche, le dock, les icônes, le tiroir et les dossiers : un aperçu, des onglets à icônes, les réglages, puis ✕ et ✓, avec une lumière autour. ✕ ou Retour défait les changements.
+- La modification sur l’écran d’accueil (1.38) est retirée, avec « Personnaliser » et les « Modifier… » des menus.
+- Les boutons − + gardent leur ondulation élastique.
+
 ## 1.38.1
 
 - Correction : « Personnaliser » (ou « Modifier le dock ») est bien dans le menu de l’appui long sur le vide.

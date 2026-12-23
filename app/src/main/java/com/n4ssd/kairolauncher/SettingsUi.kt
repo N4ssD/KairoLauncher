@@ -112,12 +112,12 @@ import com.n4ssd.kairolauncher.settings.popupItemsRow
 import com.n4ssd.kairolauncher.settings.popupStyleRow
 import com.n4ssd.kairolauncher.settings.searchEngineRow
 import com.n4ssd.kairolauncher.settings.sheetToggle
-import com.n4ssd.kairolauncher.settings.editorRow
-import com.n4ssd.kairolauncher.settings.EDIT_FOLDER
-import com.n4ssd.kairolauncher.settings.EDIT_DRAWER
-import com.n4ssd.kairolauncher.settings.EDIT_DOCK
-import com.n4ssd.kairolauncher.settings.EDIT_SEARCH
-import com.n4ssd.kairolauncher.settings.EDIT_ICONS
+import com.n4ssd.kairolauncher.settings.panelRow
+import com.n4ssd.kairolauncher.settings.PANEL_FOLDER
+import com.n4ssd.kairolauncher.settings.PANEL_DRAWER
+import com.n4ssd.kairolauncher.settings.PANEL_DOCK
+import com.n4ssd.kairolauncher.settings.PANEL_SEARCH
+import com.n4ssd.kairolauncher.settings.PANEL_ICONS
 import com.n4ssd.kairolauncher.settings.tabsLink
 import com.n4ssd.kairolauncher.settings.tabsPage
 import com.n4ssd.kairolauncher.ui.PANEL_RADIUS
@@ -293,7 +293,10 @@ open class SettingsActivity : KairoActivity() {
         if (openedName != null && openedFile != null) openBackup(openedName, openedFile)
     }
 
-    /** A window of its own instead of the settings pages ([EditorActivity]). */
+    /** A panel was opened from this page ([panelRow]). */
+    var reopened = false
+
+    /** A window of its own instead of the settings pages ([PanelActivity]). */
     protected open fun buildOwn(state: android.os.Bundle?) = false
 
     /** [c] was just saved ([applyChoice]). */
@@ -322,6 +325,13 @@ open class SettingsActivity : KairoActivity() {
         if (h == null || h.isDestroyed) {
             finish()
             return
+        }
+        // Back from a panel, which may have changed the panels' own colours.
+        if (reopened) {
+            reopened = false
+            recolor()
+            bars()
+            refresh()
         }
         // Back from the Android page that grants one: show its new state. (Not on the first resume: it was just built.)
         val searching = panel?.findViewWithTag<EditText>("settingsSearch")?.visibility == View.VISIBLE
@@ -1387,9 +1397,9 @@ internal fun SettingsActivity.settingsCategory(
     fun link(key: String): View? =
         when (key) {
             // Consolidated Home screen rows (HomeSheets.kt)
-            "cols+rows+subgrid+pageMargin" -> editorRow(R.string.sheet_grid_padding, EDIT_ICONS, 0)
-            "iconSize+labels+labelSize+labelColor+labelFont+labelLines+labelShadow" -> editorRow(R.string.sheet_icons_labels, EDIT_ICONS, 2)
-            "searchBar+searchStyle+searchIcons+searchColor" -> editorRow(R.string.sheet_home_search_bar, EDIT_SEARCH, 0)
+            "cols+rows+subgrid+pageMargin" -> panelRow(R.string.sheet_grid_padding, PANEL_ICONS, 0)
+            "iconSize+labels+labelSize+labelColor+labelFont+labelLines+labelShadow" -> panelRow(R.string.sheet_icons_labels, PANEL_ICONS, 2)
+            "searchBar+searchStyle+searchIcons+searchColor" -> panelRow(R.string.sheet_home_search_bar, PANEL_SEARCH, 0)
             "@screen" -> homeScreenRow()
             "@nowTitle" -> nowTitleRow()
             "@pages" -> homePagesRow().apply { tag = "pages" }
@@ -1410,22 +1420,22 @@ internal fun SettingsActivity.settingsCategory(
                     showPage(DOCK_GROUP)
                 }
             // Consolidated Dock subpage rows (HomeSheets.kt)
-            "dockCols+dockPages+dockIconSize+dockLabels+dockPadding" -> editorRow(R.string.sheet_dock_icons, EDIT_DOCK, 1)
-            "dockBg+dockColor+dockAlpha+dockShadow" -> editorRow(R.string.set_dockBg, EDIT_DOCK, 0)
+            "dockCols+dockPages+dockIconSize+dockLabels+dockPadding" -> panelRow(R.string.sheet_dock_icons, PANEL_DOCK, 1)
+            "dockBg+dockColor+dockAlpha+dockShadow" -> panelRow(R.string.set_dockBg, PANEL_DOCK, 0)
             "dockAfterLaunch" -> dockAfterLaunchRow()
             // Consolidated App drawer rows (DrawerSheets.kt)
-            "drawerStyle+drawerAlpha+drawerTheme+drawerFrost" -> editorRow(R.string.sheet_drawer_style, EDIT_DRAWER, 0)
-            "drawerCols+drawerRows+drawerGridLand+drawerIconSize+drawerLabels+drawerLabelSize" -> editorRow(R.string.sheet_drawer_grid, EDIT_DRAWER, 1)
+            "drawerStyle+drawerAlpha+drawerTheme+drawerFrost" -> panelRow(R.string.sheet_drawer_style, PANEL_DRAWER, 0)
+            "drawerCols+drawerRows+drawerGridLand+drawerIconSize+drawerLabels+drawerLabelSize" -> panelRow(R.string.sheet_drawer_grid, PANEL_DRAWER, 1)
             "drawerSearch+pullToSearch+showKeyboard" -> drawerSearchRow()
             "drawerAnim" -> drawerAnimRow()
             "drawerSort" -> drawerSortRow()
             "frequent" -> drawerFrequentRow()
             "fastScroll" -> drawerFastScrollRow()
             // Consolidated Folders rows (FolderSheets.kt)
-            "folderPreview+folderBg+folderClip+folderFirstBig+folderIconColor" -> editorRow(R.string.sec_folder_icon, EDIT_FOLDER, 0)
-            "folderWindow+folderScroll+folderColor+folderAlpha+folderRadius" -> editorRow(R.string.set_folderWindow, EDIT_FOLDER, 2)
-            "folderCols+folderRows" -> editorRow(R.string.sheet_folder_grid, EDIT_FOLDER, 3)
-            "folderIconSize+folderNames+folderLabelSize+folderLabelFont+folderLabelColor" -> editorRow(R.string.sheet_icons_labels, EDIT_FOLDER, 4)
+            "folderPreview+folderBg+folderClip+folderFirstBig+folderIconColor" -> panelRow(R.string.sec_folder_icon, PANEL_FOLDER, 0)
+            "folderWindow+folderScroll+folderColor+folderAlpha+folderRadius" -> panelRow(R.string.set_folderWindow, PANEL_FOLDER, 2)
+            "folderCols+folderRows" -> panelRow(R.string.sheet_folder_grid, PANEL_FOLDER, 3)
+            "folderIconSize+folderNames+folderLabelSize+folderLabelFont+folderLabelColor" -> panelRow(R.string.sheet_icons_labels, PANEL_FOLDER, 4)
             // Consolidated Look & feel rows (LookSheets.kt)
             "iconPack+themedIcons+autogen" -> lookIconPackRow()
             "shape+reshape+normalize+iconShadow+legacyIcons" -> lookIconShapeRow()
@@ -1450,7 +1460,7 @@ internal fun SettingsActivity.settingsCategory(
             "@colors" -> colorsLink()
             else -> byKey[key]?.let(::row)
         }?.apply { if (tag == null) tag = key }
-    // The editor over home asks for single rows.
+    // A panel asks for single rows.
     if (keys != null) return keys.mapNotNull(::link).forEach(list::addView)
     val sections = SECTIONS[group] ?: return panel(list, null, choices.map(::row))
     for ((title, keys) in sections) if (only == null || title in only) keys

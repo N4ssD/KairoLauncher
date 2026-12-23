@@ -446,6 +446,130 @@ class Symbol(private val name: String, private val color: Int, private val size:
                 c.drawOval(RectF(8f, 3f, 16f, 21f), paint.apply { style = Paint.Style.STROKE })
                 line(3f, 12f, 21f, 12f)
             }
+            "letters" -> {
+                poly(5f, 8f, 5f, 5f, 19f, 5f, 19f, 8f)
+                line(12f, 5f, 12f, 19f)
+                line(9f, 19f, 15f, 19f)
+            }
+            "letter_k" -> {
+                line(7f, 4f, 7f, 20f)
+                poly(17f, 4f, 7f, 13f)
+                line(10.5f, 10f, 18f, 20f)
+            }
+            "none" -> {
+                circle(12f, 12f, 8f)
+                line(6.5f, 17.5f, 17.5f, 6.5f)
+            }
+            "shape_rect" -> rect(3f, 8f, 21f, 16f, 0f)
+            "shape_rounded" -> rect(4f, 6f, 20f, 18f, 5f)
+            "shape_pill" -> rect(3f, 8f, 21f, 16f, 4f, filled = true)
+            "shape_square" -> rect(4f, 4f, 20f, 20f, 2f)
+            "shape_disc" -> dot(12f, 12f, 8f)
+            "shape_card" -> {
+                rect(3f, 6f, 21f, 18f, 3f)
+                line(3f, 11f, 21f, 11f)
+            }
+            "border" -> circle(12f, 12f, 8f)
+            "platform" -> {
+                circle(12f, 9f, 4f)
+                arc(3f, 6f, 21f, 20f, 0f, 180f)
+            }
+            "glass" -> {
+                rect(3f, 8f, 21f, 16f, 4f)
+                line(8f, 14f, 11f, 10f)
+                line(13f, 14f, 15f, 11f)
+            }
+            "half" -> {
+                rect(4f, 4f, 20f, 20f, 2f)
+                line(12f, 4f, 12f, 20f)
+                line(4f, 12f, 20f, 12f)
+            }
+            "apps_fine" -> {
+                rect(4f, 4f, 20f, 20f, 2f)
+                for (v in floatArrayOf(9.3f, 14.7f)) {
+                    line(v, 4f, v, 20f)
+                    line(4f, v, 20f, v)
+                }
+            }
+            "columns" -> for (x in floatArrayOf(3f, 9.5f, 16f)) rect(x, 4f, x + 5f, 20f, 1.5f)
+            "rows_stack" -> for (y in floatArrayOf(3f, 9.5f, 16f)) rect(4f, y, 20f, y + 5f, 1.5f)
+            "rows_list" -> for (y in floatArrayOf(6f, 12f, 18f)) {
+                dot(4.5f, y, 1.3f)
+                line(9f, y, 20f, y)
+            }
+            "lines" -> {
+                line(4f, 8f, 20f, 8f)
+                line(4f, 13f, 20f, 13f)
+                line(4f, 18f, 13f, 18f)
+            }
+            "drop" ->
+                path {
+                    moveTo(12f, 3f)
+                    quadTo(18f, 10f, 18f, 14f)
+                    arcTo(RectF(6f, 8f, 18f, 20f), 0f, 180f)
+                    quadTo(6f, 10f, 12f, 3f)
+                    close()
+                }
+            "corner" ->
+                path {
+                    moveTo(4f, 20f)
+                    lineTo(4f, 11f)
+                    quadTo(4f, 4f, 11f, 4f)
+                    lineTo(20f, 4f)
+                }
+            "shadow" -> {
+                rect(4f, 4f, 17f, 17f, 3f)
+                poly(20f, 9f, 20f, 20f, 9f, 20f)
+            }
+            "frost" -> for (x in floatArrayOf(6f, 12f, 18f)) for (y in floatArrayOf(6f, 12f, 18f)) dot(x, y, 1.4f)
+            "screen_top", "screen_bottom", "screen_above", "screen_below" -> {
+                rect(5f, 2f, 19f, 22f, 3f)
+                val y = when (name) { "screen_top" -> 4.5f; "screen_bottom" -> 12f; "screen_above" -> 14.5f; else -> 18f }
+                rect(8f, y, 16f, y + 2f, 1f, filled = true)
+                if (name != "screen_top") line(8f, if (name == "screen_below") 16f else 18.5f, 16f, if (name == "screen_below") 16f else 18.5f)
+            }
+            "screen_right" -> {
+                rect(5f, 2f, 19f, 22f, 3f)
+                rect(14f, 6f, 16.5f, 18f, 1f, filled = true)
+            }
+            "window" -> {
+                rect(3f, 4f, 21f, 20f, 3f)
+                line(3f, 9f, 21f, 9f)
+            }
+            "full" -> {
+                poly(4f, 9f, 4f, 4f, 9f, 4f)
+                poly(15f, 4f, 20f, 4f, 20f, 9f)
+                poly(20f, 15f, 20f, 20f, 15f, 20f)
+                poly(9f, 20f, 4f, 20f, 4f, 15f)
+            }
+            "vertical" -> {
+                line(12f, 4f, 12f, 20f)
+                poly(8f, 8f, 12f, 4f, 16f, 8f)
+                poly(8f, 16f, 12f, 20f, 16f, 16f)
+            }
+            "horizontal" -> {
+                line(4f, 12f, 20f, 12f)
+                poly(8f, 8f, 4f, 12f, 8f, 16f)
+                poly(16f, 8f, 20f, 12f, 16f, 16f)
+            }
+            "sides" -> {
+                line(3f, 4f, 3f, 20f)
+                line(21f, 4f, 21f, 20f)
+                line(7f, 12f, 17f, 12f)
+                poly(10f, 9f, 7f, 12f, 10f, 15f)
+                poly(14f, 9f, 17f, 12f, 14f, 15f)
+            }
+            "fan" -> {
+                rect(9f, 6f, 15f, 20f, 2f)
+                poly(7f, 18f, 3f, 9f, 7f, 7.5f)
+                poly(17f, 7.5f, 21f, 9f, 17f, 18f)
+            }
+            "radial" -> {
+                dot(12f, 4.5f, 2.2f)
+                dot(19.5f, 12f, 2.2f)
+                dot(12f, 19.5f, 2.2f)
+                dot(4.5f, 12f, 2.2f)
+            }
             else -> dot(12f, 12f, 4f)
         }
         canvas.restore()

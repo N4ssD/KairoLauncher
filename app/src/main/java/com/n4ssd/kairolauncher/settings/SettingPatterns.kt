@@ -177,7 +177,7 @@ fun SettingsActivity.segmentedControl(
     chosen: Int,
     enabled: Boolean = true,
     onPick: (Int) -> Unit,
-): View = liquidSegments(options, chosen, enabled, onPick)
+): View = liquidSegments(options, chosen, enabled, onPick = onPick)
 
 /** Pattern #04 wrapped as a panel row with title, 2–3 item segmented bar, and optional helper [summary] below. */
 fun SettingsActivity.segmentedRow(
@@ -610,6 +610,7 @@ fun KairoActivity.sheetToggle(
     summary: CharSequence? = null,
     checked: Boolean,
     enabled: Boolean = true,
+    icon: android.graphics.drawable.Drawable? = null,
     onToggle: (Boolean) -> Unit,
 ): View {
     // A sheet is often built again when a switch is tapped; the switch comes up where it was and moves from there.
@@ -618,7 +619,7 @@ fun KairoActivity.sheetToggle(
     val toggle = Toggle(this, before ?: checked)
     if (before != null) toggle.post { toggle.checked = checked }
     return listItem(
-            null,
+            icon,
             title,
             summary,
             trailing = toggle,

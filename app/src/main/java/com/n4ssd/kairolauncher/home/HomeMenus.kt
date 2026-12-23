@@ -1,10 +1,5 @@
 package com.n4ssd.kairolauncher.home
 
-import com.n4ssd.kairolauncher.model.isDock
-import com.n4ssd.kairolauncher.settings.openEditor
-import com.n4ssd.kairolauncher.settings.EDIT_FOLDER
-import com.n4ssd.kairolauncher.settings.EDIT_PICK
-import com.n4ssd.kairolauncher.settings.EDIT_DOCK
 import android.accessibilityservice.AccessibilityService
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
@@ -108,9 +103,6 @@ class HomeMenus(private val a: MainActivity) {
             tiles += Triple(sym, title, click)
         }
         val item = payload as? Item
-        if (item != null && !item.folder && isDock(item.page)) tile("settings", a.getString(R.string.editor_edit_dock)) {
-            a.openEditor(EDIT_DOCK)
-        }
         val app = a.drag.appOf(payload)
         // Popup actions (popupItems): the optional tiles each show on home, in the drawer, or both.
         val place = if (payload is App || payload is GroupChild) "drawer" else "home"
@@ -406,7 +398,6 @@ class HomeMenus(private val a: MainActivity) {
         stayOpen += toggleEdit
         stayOpen += toggleMore
         buttons += Triple("edit", a.getString(R.string.edit), toggleEdit)
-        buttons += Triple("settings", a.getString(R.string.editor_edit_folders)) { a.openEditor(EDIT_FOLDER) }
         buttons += Triple("close", a.getString(R.string.remove)) { a.removeItem(item); a.render() }
         val more = a.folderActions(item)
         if (more.isNotEmpty()) buttons += Triple("more", a.getString(R.string.menu_more), toggleMore)
@@ -1070,8 +1061,6 @@ class HomeMenus(private val a: MainActivity) {
     fun homeOverview(animate: Boolean = true) {
         closeMenu()
         val row = LinearLayout(a)
-        // Read before the dock steps aside: a hold on the dock offers the dock's own screen.
-        val onDock = pressedOnDock(a.lastDown.x.toInt(), a.lastDown.y.toInt())
         // The main buttons sit in a row of four, and More is a link under them, as in Samsung's page editor.
         val more =
             a.text(a.getString(R.string.home_more), 14f, a.looks.color("labelColor")).apply {
@@ -1087,7 +1076,7 @@ class HomeMenus(private val a: MainActivity) {
                 addView(row, LinearLayout.LayoutParams(-1, -2))
                 addView(more, LinearLayout.LayoutParams(-2, -2))
             }
-        homeButtons(row, more, onDock)
+        homeButtons(row, more)
         val shade =
             FrameLayout(a).apply {
                 // Off the buttons, touches go to the shrunk pages: swipe between them, tap one to open it, hold one to
@@ -1126,16 +1115,12 @@ class HomeMenus(private val a: MainActivity) {
     }
 
     /** [homeOverview]'s main buttons, into [row]. */
-    private fun homeButtons(row: LinearLayout, more: View, onDock: Boolean): Unit {
-        more.setOnClickListener { homeMore(row, more, onDock) }
+    private fun homeButtons(row: LinearLayout, more: View): Unit {
+        more.setOnClickListener { homeMore(row, more) }
         more.visibility = View.VISIBLE
         fillHomeRow(
             row,
             listOf(
-                    Triple("edit", a.getString(if (onDock) R.string.editor_edit_dock else R.string.editor_customize)) {
-                        closeMenu()
-                        a.openEditor(if (onDock) EDIT_DOCK else EDIT_PICK)
-                    },
                     Triple("image", a.getString(R.string.wallpaper)) {
                         closeMenu()
                         perform("wallpaper")
@@ -1161,12 +1146,12 @@ class HomeMenus(private val a: MainActivity) {
      * More: the same row turns into Back, Shortcuts, Clock and Lock, in the same style and place, so nothing new lands
      * on the page. Back turns it into the main buttons again; an action, a tap outside or the Back key closes it all.
      */
-    private fun homeMore(row: LinearLayout, more: View, onDock: Boolean): Unit {
+    private fun homeMore(row: LinearLayout, more: View): Unit {
         more.visibility = View.INVISIBLE
         fillHomeRow(
             row,
             buildList {
-                add(Triple("back", a.getString(R.string.back)) { homeButtons(row, more, onDock) })
+                add(Triple("back", a.getString(R.string.back)) { homeButtons(row, more) })
                 if (!a.locked) {
                     add(
                         Triple("add", a.getString(R.string.menu_add)) {
@@ -1248,20 +1233,12 @@ class HomeMenus(private val a: MainActivity) {
         a.addItem(Item(0, 0, 0, a.looks.cols * a.sub, a.sub, action = "clock"))
     }
 
-    private fun pressedOnDock(x: Int, y: Int) =
-        a.looks.dockOn && android.graphics.Rect().let { a.dock.getGlobalVisibleRect(it) && it.contains(x, y) }
-
     /** Home's own menu at [at]: the finger, or the middle of the screen for the Menu key, which has no place. */
     fun homeMenu(
         at: Rect = Rect(a.lastDown.x.toInt(), a.lastDown.y.toInt(), a.lastDown.x.toInt(), a.lastDown.y.toInt()),
     ) {
-        // A long press on the dock offers the dock's own settings.
-        val onDock = pressedOnDock(at.centerX(), at.centerY())
         val entries =
             listOf(
-                    if (onDock)
-                        Triple("edit", a.getString(R.string.editor_edit_dock)) { a.openEditor(EDIT_DOCK) }
-                    else Triple("edit", a.getString(R.string.editor_customize)) { a.openEditor() },
                     Triple("image", a.getString(R.string.wallpaper)) { perform("wallpaper") },
                     Triple("widgets", a.getString(R.string.widgets)) { a.widgetFlow.pickWidget() },
                     Triple("add", a.getString(R.string.menu_add)) { addShortcutMenu() },
@@ -1277,7 +1254,7 @@ class HomeMenus(private val a: MainActivity) {
                 )
                 .filter { !a.locked || it.first !in listOf("widgets", "add", "clock") }
         showMenu(at, narrow = entries.size <= 4) {
-            addActions(entries, 4, lead = setOf("edit", "widgets", "settings"))
+            addActions(entries, 4, lead = setOf("image", "widgets", "settings"))
         }
     }
 

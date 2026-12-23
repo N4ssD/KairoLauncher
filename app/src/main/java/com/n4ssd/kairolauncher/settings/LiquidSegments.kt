@@ -50,6 +50,7 @@ internal fun SettingsActivity.liquidSegments(
     options: List<String>,
     chosen: Int,
     enabled: Boolean,
+    signs: List<String>? = null,
     onPick: (Int) -> Unit,
 ): View {
     val fill = tabFill()
@@ -110,7 +111,9 @@ internal fun SettingsActivity.liquidSegments(
     options.forEachIndexed { i, label ->
         val selected = i == chosen
         val tv =
-            text(label, 13.5f, if (selected && enabled) onColor(fill) else m3.onSurface, medium = true).apply {
+            text(
+                if (signs == null) label else tabLabel(signs[i], label.takeIf { selected }, (22 * dp).roundToInt()),
+                13.5f, if (selected && enabled) onColor(fill) else m3.onSurface, medium = true).apply {
                 gravity = Gravity.CENTER
                 minimumHeight = (48 * dp).roundToInt()
                 setPaddingRelative(
@@ -121,6 +124,7 @@ internal fun SettingsActivity.liquidSegments(
                 )
                 background = if (enabled) pressable(null, 20 * dp) else null
                 isEnabled = enabled
+                if (signs != null) contentDescription = label
                 radioAccessibility(selected)
                 if (enabled) squeezeOnTouch()
                 setOnClickListener {
@@ -132,7 +136,7 @@ internal fun SettingsActivity.liquidSegments(
                 }
             }
         texts += tv
-        labels.addView(tv, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+        labels.addView(tv, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, if (signs != null && selected) 2.4f else 1f))
     }
     bar.addView(labels, FrameLayout.LayoutParams(-1, -2))
     recolor()
