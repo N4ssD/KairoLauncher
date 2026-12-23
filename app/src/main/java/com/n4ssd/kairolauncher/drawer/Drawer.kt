@@ -447,6 +447,19 @@ private const val APP_VIEW = "app"
 val EASE = android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f)
 
 /** The app drawer overlay. Built once per activity; [refresh] rebuilds its contents. */
+/** How many apps a search lists before its More apps row. */
+private const val SEARCH_APPS = 4
+
+/** What the results can be narrowed to. */
+private val SEARCH_FILTERS =
+    listOf(
+        "all" to R.string.search_filter_all,
+        "apps" to R.string.search_filter_apps,
+        "contacts" to R.string.search_filter_contacts,
+        "settings" to R.string.search_filter_settings,
+        "web" to R.string.search_filter_web,
+    )
+
 class Drawer(private val a: MainActivity) {
     internal sealed class Entry {
         class AppE(val app: App) : Entry()
@@ -608,6 +621,22 @@ class Drawer(private val a: MainActivity) {
             setFadingEdgeLength((32 * a.dp).toInt())
             overScrollMode = View.OVER_SCROLL_NEVER
         }
+    /** A search's results, in place of the grid and the pages. */
+    private val results by lazy { SearchList(a, bottomBar) }
+    /** What [entries] holds while searching, kept apart for the two columns and the line of web keys. */
+    private var found1 = listOf<Entry>()
+    private var found2 = listOf<Entry>()
+    private var foundWeb = listOf<Entry>()
+    /** A result's row: the icon, its name beside it. */
+    private val hitStyle by lazy {
+        iconStyle.run {
+            IconStyle((34 * a.dp).toInt(), true, 15f, m3.onSurface, false, iconShadow, horizontal = true, font = font, lines = 1)
+        }
+    }
+    /** A web key: the icon alone. */
+    private val webStyle by lazy {
+        hitStyle.run { IconStyle(sizePx, false, labelSize, labelColor, false, iconShadow, font = font) }
+    }
     /** Shown when a search matches no app or contact. */
     private val empty =
         a.text("", 15f, m3.onSurfaceVariant).apply {
@@ -796,22 +825,12 @@ class Drawer(private val a: MainActivity) {
     private var searchFilter = "all"
 
     /** The filter the chips last showed chosen, so only a filter just picked springs up. */
-    private var shownFilter = "all"
-
-    /** [pop]: the chip has just been chosen, so it springs up to size (see [ControlMotion]). */
-    private fun chip(label: String, selected: Boolean, pop: Boolean = false, onClick: () -> Unit) =
-        a.text(label, 13f, if (selected) m3.onPrimary else m3.onSurface, medium = selected).apply {
-            if (pop && ControlMotion.mode(a.looks) != ControlMotion.OFF && android.animation.ValueAnimator.areAnimatorsEnabled()) {
-                scaleX = 0.86f
-                scaleY = 0.86f
-                post {
-                    animate().scaleX(1f).scaleY(1f).setDuration(320)
-                        .setInterpolator(android.view.animation.OvershootInterpolator(2.4f)).start()
-                }
-            }
+    
+    private fun chip(label: String, onClick: () -> Unit) =
+        a.text(label, 13f, m3.onSurface).apply {
             val h = (13 * a.dp).toInt()
             setPadding(h, (7 * a.dp).toInt(), h, (7 * a.dp).toInt())
-            background = a.pressable(a.rounded(if (selected) m3.primary else m3.surfaceContainer, 18 * a.dp), 18 * a.dp, m3.onSurface)
+            background = a.pressable(a.rounded(m3.surfaceContainer, 18 * a.dp), 18 * a.dp, m3.onSurface)
             maxLines = 1
             setOnClickListener { onClick() }
         }
@@ -841,14 +860,14 @@ class Drawer(private val a: MainActivity) {
     private fun clearGlass() {
         if (!glassed) return
         glassed = false
-        grid.background = null
-        grid.semBlur(0, 0, 0f)
+        results.background = null
+        results.semBlur(0, 0, 0f)
     }
 
     /** The results come in as the Opening animation setting says, when a search starts (nothing typed before). */
     private fun animateSearchIn() {
         val kind = a.looks.str("searchAnim")
-        val views = listOf<View>(grid, previewBox)
+        val views = listOf<View>(results)
         for (v in views) {
             v.animate().cancel()
             v.alpha = 1f
@@ -860,18 +879,18 @@ class Drawer(private val a: MainActivity) {
         if (kind == "off" || !android.animation.ValueAnimator.areAnimatorsEnabled()) return
         val ease = android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f)
         if (kind == "glass") {
-            // A pane of glass opens out of the search bar: it widens and drops as it fades in, results on it.
+            // A pane of glass opens out of the search bar: it widens and grows as it fades in, results on it.
             glassed = true
-            a.frost(grid, 24 * a.dp)
-            grid.pivotX = grid.width / 2f
-            grid.pivotY = 0f
-            grid.alpha = 0f
-            grid.scaleX = 0.94f
-            grid.scaleY = 0.6f
-            grid.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(340)
-                .setInterpolator(android.view.animation.OvershootInterpolator(0.8f)).start()
-            previewBox.alpha = 0f
-            previewBox.animate().alpha(1f).setStartDelay(120).setDuration(200).setInterpolator(ease).start()
+            a.frost(results, 24 * a.dp)
+            results.alpha = 0f
+            results.scaleX = 0.94f
+            results.scaleY = 0.6f
+            results.post {
+                results.pivotX = results.width / 2f
+                results.pivotY = if (bottomBar) results.height.toFloat() else 0f
+                results.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(340)
+                    .setInterpolator(android.view.animation.OvershootInterpolator(0.8f)).start()
+            }
             return
         }
         for (v in views) {
@@ -889,7 +908,7 @@ class Drawer(private val a: MainActivity) {
         }
     }
 
-    /** Rebuilt whenever the results change: the best hit, the filters, or the recent searches. */
+    /** The recent searches, while nothing is typed. */
     private fun updatePreview() {
         previewBox.removeAllViews()
         val q = search.text.toString().trim()
@@ -899,101 +918,18 @@ class Drawer(private val a: MainActivity) {
                 previewBox.addView(
                     chipRow(
                         recents.map { r ->
-                            chip("\u21BB  $r", false) {
+                            chip("\u21BB  $r") {
                                 search.setText(r)
                                 search.setSelection(r.length)
                             }
                         } +
-                            chip(a.getString(R.string.search_clear_recent), false) {
+                            chip(a.getString(R.string.search_clear_recent)) {
                                 a.store.saveRecentSearches(emptyList())
                                 updatePreview()
                             },
                     ),
                 )
-        } else {
-            val best = (entries.firstOrNull { it is Entry.AppE } as? Entry.AppE)?.app
-            if (best != null && a.looks.on("searchBest") && (searchFilter == "all" || searchFilter == "apps")) {
-                val side = (16 * a.dp).toInt()
-                val label = a.repo.label(best)
-                val shown =
-                    android.text.SpannableString(label).apply {
-                        if (label.startsWith(q, true))
-                            setSpan(
-                                android.text.style.ForegroundColorSpan(m3.primary),
-                                0,
-                                q.length.coerceAtMost(label.length),
-                                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
-                            )
-                    }
-                val compact = keyboard > 0
-                val iconSide = ((if (compact) 36 else 56) * a.dp).toInt()
-                previewBox.addView(
-                    LinearLayout(a).apply {
-                        gravity = Gravity.CENTER_VERTICAL
-                        background = a.rounded(m3.surfaceContainer, 22 * a.dp)
-                        val v = if (compact) (8 * a.dp).toInt() else side
-                        setPadding(side, v, side, v)
-                        if (compact) {
-                            background = a.pressable(background, 22 * a.dp, m3.onSurface)
-                            setOnClickListener { open(Entry.AppE(best), null) }
-                        }
-                        addView(
-                            android.widget.ImageView(a).apply { setImageDrawable(a.repo.icon(best)) },
-                            LinearLayout.LayoutParams(iconSide, iconSide).apply { marginEnd = side },
-                        )
-                        addView(
-                            LinearLayout(a).apply {
-                                orientation = LinearLayout.VERTICAL
-                                if (!compact)
-                                    addView(a.text(a.getString(R.string.search_best), 11f, m3.primary, medium = true).apply { letterSpacing = 0.07f })
-                                addView(a.text(shown, if (compact) 16f else 19f, m3.onSurface, medium = true).apply { maxLines = 1 })
-                                if (!compact) addView(
-                                    LinearLayout(a).apply {
-                                        setPadding(0, (8 * a.dp).toInt(), 0, 0)
-                                        addView(
-                                            chip(a.getString(R.string.search_best_open), true) { open(Entry.AppE(best), null) },
-                                            LinearLayout.LayoutParams(-2, -2).apply { marginEnd = (8 * a.dp).toInt() },
-                                        )
-                                        addView(
-                                            chip(a.getString(R.string.search_best_info), false) {
-                                                runCatching {
-                                                    a.startActivity(
-                                                        Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                                                            .setData(android.net.Uri.parse("package:${best.pkg}"))
-                                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                                                    )
-                                                }
-                                            },
-                                        )
-                                    },
-                                )
-                            },
-                            LinearLayout.LayoutParams(0, -2, 1f),
-                        )
-                    },
-                    LinearLayout.LayoutParams(-1, -2).apply { setMargins(side, (6 * a.dp).toInt(), side, (4 * a.dp).toInt()) },
-                )
-            }
-            if (a.looks.on("searchFilters"))
-                previewBox.addView(
-                    chipRow(
-                        listOf(
-                            "all" to R.string.search_filter_all,
-                            "apps" to R.string.search_filter_apps,
-                            "contacts" to R.string.search_filter_contacts,
-                            "settings" to R.string.search_filter_settings,
-                            "web" to R.string.search_filter_web,
-                        )
-                            .map { (k, n) ->
-                                chip(a.getString(n), searchFilter == k, pop = searchFilter == k && searchFilter != shownFilter) {
-                                    searchFilter = k
-                                    refresh()
-                                }
-                            },
-                    ),
-                )
         }
-        shownFilter = searchFilter
         previewBox.visibility = if (previewBox.childCount > 0) View.VISIBLE else View.GONE
     }
 
@@ -1162,6 +1098,12 @@ class Drawer(private val a: MainActivity) {
                     content.addView(grid)
                 }
                 content.addView(
+                    results,
+                    FrameLayout.LayoutParams(-1, -2, if (bottomBar) Gravity.BOTTOM else Gravity.TOP).apply {
+                        setMargins(pad / 2, pad / 4, pad / 2, pad / 4)
+                    },
+                )
+                content.addView(
                     empty,
                     FrameLayout.LayoutParams(-1, -2, Gravity.CENTER).apply { setMargins(pad * 2, 0, pad * 2, 0) },
                 )
@@ -1238,6 +1180,7 @@ class Drawer(private val a: MainActivity) {
                 (root.hits(content, x, y) && pager.isShown || pageIndicator?.let { root.hits(it, x, y) } == true) ->
                 PullFrom.LIST
             root.hits(content, x, y) && grid.isShown && !grid.canScrollVertically(-1) -> PullFrom.LIST
+            root.hits(content, x, y) && results.isShown && !results.canScrollVertically(-1) -> PullFrom.LIST
             else -> PullFrom.NONE
         }
 
@@ -1279,10 +1222,7 @@ class Drawer(private val a: MainActivity) {
      * is the keyboard's, which the row height must not follow.
      */
     fun applyInsets(l: Int, t: Int, r: Int, b: Int, keyboard: Int) {
-        // The best hit takes a single line while the keyboard is up, so the results keep their room.
-        val turned = (keyboard > 0) != (this.keyboard > 0)
         this.keyboard = keyboard
-        if (turned && search.text.isNotBlank()) root.post { updatePreview() }
         root.setPadding(l, t + if (housing) (sheetGap + gripArea).toInt() else 0, r, b)
     }
 
@@ -1903,7 +1843,6 @@ class Drawer(private val a: MainActivity) {
         shown = base + listOf(tab, rawQ)
         val q = rawQ.trim()
         if (q.isNotEmpty() && !wasSearching) animateSearchIn()
-        val searchEnded = q.isEmpty() && wasSearching
         wasSearching = q.isNotEmpty()
         if (!wasSearching) clearGlass()
         val lists =
@@ -1931,12 +1870,12 @@ class Drawer(private val a: MainActivity) {
                 val s = searcher()
                 // Hidden apps can be found by name while they stay out of the list (#135).
                 val sq = searchForm(q)
-                // As Nova: one row of apps, its last cell a key that shows the rest (T2-SE-03).
+                // As Nova: a few apps, the last row a key that shows the rest (T2-SE-03).
                 val apps =
                     oneRow(
                         s.quick(q) +
                             searchOrderNormalized(lists.searchable, { it.second }, sq).map { Entry.AppE(it.first) },
-                        gridCols,
+                        SEARCH_APPS,
                         allAppsFor == q,
                     ) { more ->
                         Entry.ActionE(
@@ -1985,12 +1924,17 @@ class Drawer(private val a: MainActivity) {
                 val alive = a.lifetime.token()
                 s.later(q, lists.shownInSearch, iconStyle.sizePx) { hits, people ->
                     if (!alive() || (hits.isEmpty() && people.isEmpty())) return@later
-                    entries = keep("apps", apps + hits) + keep("settings", settings) + keep("contacts", people) + keep("web", web)
-                    if (entries.any { it !is Entry.WebE }) empty.visibility = View.GONE
-                    updatePreview()
+                    found1 = keep("apps", apps + hits)
+                    found2 = keep("settings", settings) + keep("contacts", people)
+                    foundWeb = keep("web", web)
+                    entries = found1 + found2 + foundWeb
+                    if (found1.isNotEmpty() || found2.isNotEmpty()) empty.visibility = View.GONE
                     showEntries()
                 }
-                keep("apps", apps) + keep("settings", settings) + keep("web", web)
+                found1 = keep("apps", apps)
+                found2 = keep("settings", settings)
+                foundWeb = keep("web", web)
+                found1 + found2 + foundWeb
             } else {
                 found?.cancel()
                 searchFilter = "all"
@@ -2002,13 +1946,12 @@ class Drawer(private val a: MainActivity) {
             if (q.isEmpty()) lists.frequentList else emptyList(),
             if (q.isEmpty()) lists.shortcutList else emptyList(),
         )
-        // Results read from the top, apps first, right under the best hit and the filters: stacked from the bottom, the
-        // keyboard's short list hid the apps behind them, and without it a hole was left in the middle.
-        grid.isStackFromBottom = stackFromBottom && q.isEmpty()
+        grid.isStackFromBottom = stackFromBottom
         // No index for a list that fits on one screen: the bar would have nothing to jump to.
         index.visibility = if (q.isEmpty() && entries.size > cols * rows) View.VISIBLE else View.GONE
         empty.text = a.getString(R.string.no_apps_match, q)
-        empty.visibility = if (q.isNotEmpty() && entries.none { it !is Entry.WebE }) View.VISIBLE else View.GONE
+        empty.visibility =
+            if (q.isNotEmpty() && found1.isEmpty() && found2.isEmpty() && searchFilter != "web") View.VISIBLE else View.GONE
         // The user's tabs with Work at its place among them, hidden tabs counted so hiding one doesn't move Work.
         buildTabs(groups, lists.tabOrder, lists.privateTab, q.isEmpty())
         // Locked, the centred lock takes over; the bar (state, install, lock) is for the open space.
@@ -2019,11 +1962,9 @@ class Drawer(private val a: MainActivity) {
         if (privateBar.visibility == View.VISIBLE) buildPrivateBar()
         val prefetchStart = if (restoreScroll >= 0 && q.isEmpty() && !forgetScroll) adapter.lead + restoreScroll else 0
         showEntries()
-        if (q.isNotEmpty()) grid.setSelection(0)
-        else if (searchEnded && stackFromBottom) grid.setSelection(adapter.count - 1)
         // Queue a modest lookahead only *after* GridView lays out and queues visible cells, so off-screen prefetches
         // never jump ahead of the visible viewport.
-        if (style != DrawerStyle.PAGES || q.isNotEmpty()) {
+        if (style != DrawerStyle.PAGES && q.isEmpty()) {
             a.afterLayout(grid) {
                 if (prefetchGen == pGen && visible && !flinging) {
                     val start =
@@ -2082,7 +2023,8 @@ class Drawer(private val a: MainActivity) {
             else if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
         }
         // As showEntries: pages, or the list. Not isShown, which is false as the drawer opens, before its root shows.
-        if (style == DrawerStyle.PAGES && pager.visibility == View.VISIBLE) walk(pager) else grid.invalidateViews()
+        if (search.text.isNotBlank()) showResults()
+        else if (style == DrawerStyle.PAGES && pager.visibility == View.VISIBLE) walk(pager) else grid.invalidateViews()
         walk(frequentRow)
     }
 
@@ -2366,14 +2308,16 @@ class Drawer(private val a: MainActivity) {
 
     /** Puts [entries] on show. The paged style has pages for its apps and a scrolling list for a query's results. */
     private fun showEntries() {
-        val list = style != DrawerStyle.PAGES || search.text.isNotBlank()
-        if (style == DrawerStyle.PAGES) {
-            // Each search starts at its first result, not where the last one was left.
-            if (list && grid.visibility != View.VISIBLE) forgetScroll = true
-            grid.visibility = if (list) View.VISIBLE else View.GONE
-            pager.visibility = if (list) View.GONE else View.VISIBLE
+        val searching = search.text.isNotBlank()
+        val list = style != DrawerStyle.PAGES
+        results.visibility = if (searching) View.VISIBLE else View.GONE
+        grid.visibility = if (list && !searching) View.VISIBLE else View.GONE
+        if (!list) pager.visibility = if (searching) View.GONE else View.VISIBLE
+        pageIndicator?.suppressed = searching
+        if (searching) {
+            showResults()
+            return
         }
-        pageIndicator?.suppressed = list
         if (list) {
             if (grid.adapter == null) grid.adapter = adapter
             adapter.notifyDataSetChanged()
@@ -2385,6 +2329,100 @@ class Drawer(private val a: MainActivity) {
             buildPages()
         }
     }
+
+    /**
+     * One surface, a row for each result, the best one by the bar. A wide screen shows the apps in one column and
+     * everything else beside them. The web and its likes share one line of keys, at the far end from the bar.
+     */
+    private fun showResults() {
+        val q = search.text.toString().trim()
+        val wide = a.resources.configuration.screenWidthDp >= 600
+        // Asked for by the Web filter, the web's keys are rows like any other.
+        val webRows = searchFilter == "web"
+        val best = entries.firstOrNull()?.takeIf { a.looks.on("searchBest") }
+        fun hits(list: List<Entry>): List<Pair<Any, View>> =
+            list.map { e ->
+                val key = hitKey(e)
+                key to hitRow(e, key, e === best)
+            }
+        fun title(name: Int): Pair<Any, View> =
+            "title$name" to
+                a.text(a.getString(name), 12f, m3.onSurfaceVariant, medium = true).apply {
+                    setPadding((14 * a.dp).toInt(), (8 * a.dp).toInt(), 0, (4 * a.dp).toInt())
+                }
+        // Built best first, then turned over for a bar at the bottom: the best result ends up against it.
+        fun column(name: Int, list: List<Pair<Any, View>>, tail: Pair<Any, View>?): List<Pair<Any, View>> {
+            val rows = list + listOfNotNull(tail)
+            if (rows.isEmpty()) return rows
+            val body = if (bottomBar) rows.asReversed() else rows
+            return if (wide) listOf(title(name)) + body else body
+        }
+        val web = if (webRows || foundWeb.isEmpty()) null else "web" to webLine(q)
+        val asRows = if (webRows) foundWeb else emptyList()
+        val columns =
+            if (wide)
+                listOf(
+                    column(R.string.search_elsewhere, hits(found2 + asRows), web),
+                    column(R.string.search_filter_apps, hits(found1), null),
+                )
+            else {
+                val all = hits(found1 + found2 + asRows) + listOfNotNull(web)
+                listOf(if (bottomBar) all.asReversed() else all)
+            }
+        results.show(columns, glide = a.looks.str("searchAnim") != "off")
+    }
+
+    private fun hitKey(e: Entry): Any =
+        when (e) {
+            is Entry.AppE -> e.app.key
+            is Entry.FolderE -> "folder:" + e.group.name
+            is Entry.ContactE -> e.uri
+            is Entry.WebE -> "web"
+            is Entry.ActionE -> "action:" + e.label
+        }
+
+    private fun hitRow(e: Entry, key: Any, best: Boolean): View {
+        val old = results.old(key) as? LinearLayout
+        val icon = entryView(e, recycled = old?.getChildAt(0), style = hitStyle)
+        (icon.parent as? ViewGroup)?.removeView(icon)
+        // The row takes the taps, so all its width answers.
+        icon.isClickable = false
+        return (old ?: LinearLayout(a)).apply {
+            removeAllViews()
+            gravity = Gravity.CENTER_VERTICAL
+            val side = (12 * a.dp).toInt()
+            setPadding(side, 0, side, 0)
+            minimumHeight = (52 * a.dp).toInt()
+            val shape = if (best) a.rounded(m3.surfaceContainer, 16 * a.dp) else null
+            background = a.pressable(shape, 16 * a.dp, m3.onSurface)
+            addView(icon, LinearLayout.LayoutParams(0, (48 * a.dp).toInt(), 1f))
+            if (best) addView(a.text(a.getString(R.string.search_best_open), 13f, m3.primary, medium = true))
+            contentDescription = icon.contentDescription
+            setOnClickListener { open(e, icon) }
+            onHold { longPress(e, icon) }
+        }
+    }
+
+    private fun webLine(q: String): View =
+        LinearLayout(a).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            val side = (12 * a.dp).toInt()
+            setPadding(side, 0, side, 0)
+            addView(
+                a.text(a.getString(R.string.search_on_web, q), 14f, m3.onSurfaceVariant).apply {
+                    maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                },
+                LinearLayout.LayoutParams(0, -2, 1f),
+            )
+            val key = (48 * a.dp).toInt()
+            for (e in foundWeb) {
+                val icon = entryView(e, style = webStyle)
+                if (e is Entry.ActionE) icon.contentDescription = e.spoken ?: e.label
+                icon.setOnClickListener { open(e, it) }
+                addView(icon, LinearLayout.LayoutParams(key, key))
+            }
+        }
 
     private fun buildPages() {
         val page =
@@ -2499,14 +2537,14 @@ class Drawer(private val a: MainActivity) {
                 }
                 v
             }
-            is Entry.FolderE -> folderView(e.group, prefetch = deferLoad != null)
+            is Entry.FolderE -> folderView(e.group, style, prefetch = deferLoad != null)
             // Short label so the query survives the one-line ellipsis; the globe says "web".
             is Entry.WebE ->
                 IconView(
                     a,
                     a.getString(R.string.search_web_for, e.query),
                     GlyphIcon(m3.primaryContainer, m3.onPrimaryContainer, symbol = "globe"),
-                    iconStyle,
+                    style,
                     badgeStyle,
                     "",
                 )
@@ -2515,12 +2553,12 @@ class Drawer(private val a: MainActivity) {
                     a,
                     e.name,
                     e.photo ?: GlyphIcon(m3.primaryContainer, m3.onPrimaryContainer, text = e.name.take(1).uppercase()),
-                    iconStyle,
+                    style,
                     badgeStyle,
                     "",
                 )
             is Entry.ActionE ->
-                IconView(a, e.label, e.icon, iconStyle, badgeStyle, "").apply {
+                IconView(a, e.label, e.icon, style, badgeStyle, "").apply {
                     e.spoken?.let { contentDescription = it }
                 }
         }
@@ -2529,7 +2567,7 @@ class Drawer(private val a: MainActivity) {
         folderPreview(a.looks.str("folderPreview"), MAX_FOLDER_PREVIEW, a.looks.on("folderFirstBig")).size
 
     /** Bind only drawn slots, keeping every member for badges. Never open an APK or decode a bitmap during scroll. */
-    private fun folderView(group: Group, prefetch: Boolean): IconView {
+    private fun folderView(group: Group, style: IconStyle, prefetch: Boolean): IconView {
         val apps = folderApps(group)
         val keys = apps.map { a.repo.badgeKey(it.pkg, it.serial) }.distinct().joinToString("|")
         // A folder with a picture of its own wears it, not the preview of its apps.
@@ -2538,7 +2576,7 @@ class Drawer(private val a: MainActivity) {
             val first = apps.firstOrNull()
             val face = own ?: first?.let { a.repo.cachedIcon(it) }
             if (own != null || (group.icon == "first" && first != null)) {
-                val view = IconView(a, group.name, face ?: placeholder, iconStyle, badgeStyle, keys)
+                val view = IconView(a, group.name, face ?: placeholder, style, badgeStyle, keys)
                 if (showBadges) a.badges.show(view.image, keys)
                 accessibleActions(view, { a.homeMenus.showPopup(view, group) })
                 if (face == null && first != null) {
@@ -2553,7 +2591,7 @@ class Drawer(private val a: MainActivity) {
             }
         }
         val icons = MutableList(minOf(previewLimit, apps.size)) { a.repo.cachedIcon(apps[it]) ?: placeholder }
-        val view = IconView(a, group.name, a.folderFace(icons, m3.surfaceHigh, group.name, group.icon.removePrefix("bubble:").takeIf { group.icon.startsWith("bubble:") } ?: "", apps.size), iconStyle, badgeStyle, keys)
+        val view = IconView(a, group.name, a.folderFace(icons, m3.surfaceHigh, group.name, group.icon.removePrefix("bubble:").takeIf { group.icon.startsWith("bubble:") } ?: "", apps.size), style, badgeStyle, keys)
         if (showBadges) a.badges.show(view.image, keys)
         accessibleActions(view, { a.homeMenus.showPopup(view, group) })
         if (icons.none { it === placeholder }) return view
@@ -2680,6 +2718,16 @@ class Drawer(private val a: MainActivity) {
                         act()
                     },
                 )
+            // While something is typed, the menu is what to show of the results.
+            if (search.text.isNotBlank() && a.looks.on("searchFilters")) {
+                for ((kind, name) in SEARCH_FILTERS)
+                    row(if (searchFilter == kind) "check" else "search", a.getString(name)) {
+                        searchFilter = kind
+                        refresh()
+                    }
+                row("settings", a.getString(R.string.launcher_settings)) { settings() }
+                return@showMenu
+            }
             row(
                 if (showHidden) "hide" else "show",
                 a.getString(if (showHidden) R.string.hidden_hide else R.string.hidden_show),

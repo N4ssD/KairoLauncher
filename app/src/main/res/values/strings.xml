@@ -1323,15 +1323,13 @@
     <string name="set_barFadeAlpha">Bar opacity</string>
 
     <string name="sec_search_preview">Results preview</string>
-    <string name="set_searchBest">Best result card</string>
-    <string name="set_searchBest_info">The first app found, large, with Open and Info</string>
-    <string name="set_searchFilters">Quick filters</string>
-    <string name="set_searchFilters_info">Apps, contacts, settings or web only</string>
+    <string name="set_searchBest">Highlight the best result</string>
+    <string name="set_searchBest_info">Marked, against the search bar, with Open</string>
+    <string name="set_searchFilters">Filters in the ⋮ menu</string>
+    <string name="set_searchFilters_info">While searching: apps, contacts, settings or web only</string>
     <string name="set_searchRecents">Recent searches</string>
     <string name="set_searchRecents_info">Your last searches, under the bar, while nothing is typed</string>
-    <string name="search_best">BEST RESULT</string>
     <string name="search_best_open">Open</string>
-    <string name="search_best_info">Info</string>
     <string name="search_clear_recent">Clear</string>
     <string name="search_filter_all">All</string>
     <string name="search_filter_apps">Apps</string>
@@ -1512,4 +1510,6 @@
     <string name="panel_find">Search</string>
     <string name="panel_opening">Opening</string>
     <string name="panel_title">Title</string>
+    <string name="search_elsewhere">Elsewhere</string>
+    <string name="search_on_web">Search “%1$s”</string>
 </resources>

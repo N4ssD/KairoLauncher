@@ -6710,7 +6710,7 @@
             }
           ],
           "description": "Search. Values: on (On), off (Off).",
-          "title": "Best result card"
+          "title": "Highlight the best result"
         },
         "searchFilters": {
           "default": "on",
@@ -6730,7 +6730,7 @@
             }
           ],
           "description": "Search. Values: on (On), off (Off).",
-          "title": "Quick filters"
+          "title": "Filters in the ⋮ menu"
         },
         "searchRecents": {
           "default": "on",

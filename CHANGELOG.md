@@ -5,6 +5,14 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.40.3
+
+- Recherche du tiroir refaite : **une seule liste**, une ligne par résultat, le meilleur surligné contre la barre avec
+  « Ouvrir ». Plus rien ne se superpose. Le web, Maps, YouTube et le Play Store tiennent sur une seule ligne.
+  Déplié : les applis à droite, le reste (réglages, contacts, web) à gauche.
+- La grande carte du meilleur résultat disparaît ; les filtres passent dans le menu ⋮ pendant une recherche.
+- Les lignes glissent à leur place à chaque lettre.
+
 ## 1.40.2
 
 - Un seul bouton d'apparence par page. **Tiroir** : la recherche, le style de la barre et l'animation d'ouverture sont

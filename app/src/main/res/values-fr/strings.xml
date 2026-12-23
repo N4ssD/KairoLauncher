@@ -1305,15 +1305,13 @@
     <string name="set_barFadeAlpha">Opacité de la barre</string>
 
     <string name="sec_search_preview">Aperçu des résultats</string>
-    <string name="set_searchBest">Carte du meilleur résultat</string>
-    <string name="set_searchBest_info">La première appli trouvée, en grand, avec Ouvrir et Infos</string>
-    <string name="set_searchFilters">Filtres rapides</string>
-    <string name="set_searchFilters_info">Seulement les applis, les contacts, les réglages ou le web</string>
+    <string name="set_searchBest">Meilleur résultat mis en avant</string>
+    <string name="set_searchBest_info">Surligné, contre la barre de recherche, avec Ouvrir</string>
+    <string name="set_searchFilters">Filtres dans le menu ⋮</string>
+    <string name="set_searchFilters_info">Pendant une recherche : applis, contacts, réglages ou web seulement</string>
     <string name="set_searchRecents">Recherches récentes</string>
     <string name="set_searchRecents_info">Tes dernières recherches, sous la barre, quand rien n’est tapé</string>
-    <string name="search_best">MEILLEUR RÉSULTAT</string>
     <string name="search_best_open">Ouvrir</string>
-    <string name="search_best_info">Infos</string>
     <string name="search_clear_recent">Effacer</string>
     <string name="search_filter_all">Tout</string>
     <string name="search_filter_apps">Applis</string>
@@ -1494,4 +1492,6 @@
     <string name="panel_find">Recherche</string>
     <string name="panel_opening">Ouverture</string>
     <string name="panel_title">Titre</string>
+    <string name="search_elsewhere">Ailleurs</string>
+    <string name="search_on_web">Chercher « %1$s »</string>
 </resources>
