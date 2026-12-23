@@ -806,7 +806,8 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
                 header.background =
                     android.graphics.drawable.GradientDrawable(
                         android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                        intArrayOf(rgb or (a shl 24), rgb or ((a * 0.7f).toInt() shl 24), rgb),
+                        // Held behind the title and only then fading, so what scrolls under never mixes with it.
+                        intArrayOf(rgb or (a shl 24), rgb or (a shl 24), rgb or (a shl 24), rgb or (a shl 24), rgb),
                     )
                 // At the top there is nothing to veil, and the veil would hide the page's halo: it comes in as the
                 // page scrolls under the bar.
@@ -1870,7 +1871,7 @@ fun KairoActivity.restoreBackup(
             if (result.rejected.isEmpty()) success(R.string.restore_done)
             restart()
         }
-        .onFailure { toast(R.string.restore_failed, it.message) }
+        .onFailure { alert(getString(R.string.restore_failed, it.message)) }
 }
 
 /** One line of the review: a name and what it holds. [signal] marks the one that needs a step from the user later. */

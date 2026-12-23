@@ -1198,18 +1198,18 @@ fun KairoActivity.askName(title: String, extra: View? = null, onName: (String) -
                 )
             }
         }
-    sheet()
-        .setTitle(title)
-        .setView(box)
-        .setPositiveButton(R.string.ok) { _, _ -> input.text.toString().trim().takeIf { it.isNotEmpty() }?.let(onName) }
-        .setNegativeButton(R.string.cancel, null)
-        .show()
-    // Ready to type, as Nova's name dialogs: the field focused and the keyboard up.
+    val dialog =
+        sheet()
+            .setTitle(title)
+            .setView(box)
+            .setPositiveButton(R.string.ok) { _, _ -> input.text.toString().trim().takeIf { it.isNotEmpty() }?.let(onName) }
+            .setNegativeButton(R.string.cancel, null)
+            .create()
+    // Ready to type, as Nova's name dialogs: the field focused and the keyboard up, asked of the window itself so it
+    // comes once the window has the focus.
     input.requestFocus()
-    input.postDelayed(
-        { getSystemService(android.view.inputmethod.InputMethodManager::class.java).showSoftInput(input, 0) },
-        150,
-    )
+    dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
+    dialog.show()
 }
 
 private fun KairoActivity.askFolderName(onCreate: (String, Boolean) -> Unit) {

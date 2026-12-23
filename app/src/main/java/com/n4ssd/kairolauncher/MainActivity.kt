@@ -961,6 +961,10 @@ class MainActivity : KairoActivity() {
     /** The pages with what sits under them: indicator, swipe arrow, and in portrait the dock. */
     private var arrowStrip: View? = null
 
+    /** A search bar under the pages and outside the dock: it fades with the dock in the home overview. */
+    var lowSearchBar: View? = null
+        private set
+
     /**
      * The dock's icon size as it shows, in dp: no more than fits across one of [cols] dock cells ([fitIcon]'s air), so
      * a large size on a full dock doesn't leave the dock taller than its icons. Settings asks it for a size not saved
@@ -1007,6 +1011,7 @@ class MainActivity : KairoActivity() {
                     LinearLayout.LayoutParams(-1, (14 * dp).toInt()),
                 )
             arrowStrip = null
+            lowSearchBar = null
             if (looks.on("swipeIndicator"))
                 addView(
                     FrameLayout(context).apply {
@@ -1031,7 +1036,7 @@ class MainActivity : KairoActivity() {
                     },
                     LinearLayout.LayoutParams(-1, (20 * dp).toInt()),
                 )
-            if (dockSide && search in listOf("dockAbove", "dockBelow")) addView(searchBar())
+            if (dockSide && search in listOf("dockAbove", "dockBelow")) addView(searchBar().also { lowSearchBar = it })
             if (!dockSide)
                 addView(
                     dockBox,
@@ -1040,7 +1045,7 @@ class MainActivity : KairoActivity() {
                             setMargins((14 * dp).toInt(), (4 * dp).toInt(), (14 * dp).toInt(), (10 * dp).toInt())
                     },
                 )
-            if (search == "bottom") addView(searchBar())
+            if (search == "bottom") addView(searchBar().also { lowSearchBar = it })
             // Spring-loaded, the page is a card: holding a drag beside it turns the page, as the edge of a full page
             // does.
             setOnDragListener { v, e ->

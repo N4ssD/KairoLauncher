@@ -477,7 +477,7 @@ private fun SettingsActivity.confirmRestoreAuto(file: File, saved: String, onRes
                     h.repinShortcuts()
                     restartHome()
                 }
-                .onFailure { toast(getString(R.string.restore_failed, it.message)) }
+                .onFailure { alert(getString(R.string.restore_failed, it.message)) }
         }
         .setNegativeButton(R.string.cancel, null)
         .show()

@@ -5,6 +5,16 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.40.1
+
+- « Modifier » et « Plus » du menu d'une appli ne sont plus coupés : le menu passe de l'autre côté de l'icône quand il y a plus de place.
+- Menu d'accueil : la barre de recherche s'efface et ne cache plus « Plus ».
+- Nom d'un onglet ou d'un dossier : le clavier s'ouvre tout seul.
+- Restauration impossible : le message s'affiche en entier.
+- Nom du thème « Appliance » corrigé (gris froid, bleu pervenche).
+- Réglages : le texte ne se mélange plus au titre en défilant.
+- Recherche du tiroir : les résultats commencent sous les filtres, applis en premier, sans grand vide ; clavier ouvert, le meilleur résultat tient sur une ligne.
+
 ## 1.40.0
 
 - **Un seul bouton par menu** (icônes, barre de recherche, dock, tiroir, dossiers) : il ouvre le panneau, qui contient tous les réglages.

@@ -582,9 +582,9 @@ class HomeMenus(private val a: MainActivity) {
         // room, shortened so it scrolls. [up]: the menu is below, its arrow pointing up.
         val roomAbove = anchor.top - margin - a.insets.top
         val roomBelow = a.root.height - a.insets.bottom - margin - (anchor.bottom + margin)
-        val up = full > roomAbove && roomBelow > roomAbove
+        var up = full > roomAbove && roomBelow > roomAbove
         val h = minOf(full, maxOf(if (up) roomBelow else roomAbove, (96 * a.dp).toInt()))
-        val y = if (up) anchor.bottom + margin else anchor.top - margin - h
+        var y = if (up) anchor.bottom + margin else anchor.top - margin - h
         // As Nova: an arrow joins the menu to its anchor, in the menu's own glass (or housing) with its hairline edge.
         // Its base overlaps the panel by the edge's width, covering the edge there so the two read as one shape.
         // ponytail: on Samsung's blur the arrow is the glass tint without the blur behind it; close, not identical.
@@ -752,7 +752,20 @@ class HomeMenus(private val a: MainActivity) {
             val from = lp.height
             val topLimit = a.insets.top
             val bottomLimit = a.root.height - a.insets.bottom - margin
-            // Anchored to the icon on one side and never growing over it: past the room that side has, it scrolls.
+            // Anchored to the icon and never growing over it. Unfolded past the room on its side, it moves to the other
+            // side of the icon when that has more; past that, it scrolls.
+            val here = if (up) bottomLimit - y else y + h - topLimit
+            val there = if (up) anchor.top - margin - topLimit else bottomLimit - (anchor.bottom + margin)
+            if (wanted > here && there > here) {
+                y = if (up) anchor.top - margin - h else anchor.bottom + margin
+                up = !up
+                arrow.layoutParams = (arrow.layoutParams as FrameLayout.LayoutParams).apply {
+                    topMargin = if (up) y - ah else y + h - seam
+                }
+                arrow.invalidate()
+                // The same height on the new side still has to move there.
+                card.layoutParams = lp.apply { topMargin = if (up) y else y + h - from }
+            }
             val room = if (up) bottomLimit - y else y + h - topLimit
             val to = minOf(wanted, maxOf(room, (96 * a.dp).toInt()))
             fun placed(v: Int): Int {

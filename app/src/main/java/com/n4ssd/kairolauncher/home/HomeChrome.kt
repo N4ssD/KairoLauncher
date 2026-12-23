@@ -325,6 +325,7 @@ class HomeChrome(private val a: MainActivity) {
     private fun applyChromeAlpha(alpha: Float) {
         if (a.dockBox.alpha != alpha) a.dockBox.alpha = alpha
         if (a.indicator.alpha != alpha) a.indicator.alpha = alpha
+        a.lowSearchBar?.let { if (it.alpha != alpha) it.alpha = alpha }
     }
 
     private fun resetStrayTransforms(v: View) {

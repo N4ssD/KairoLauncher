@@ -383,6 +383,11 @@ abstract class KairoActivity : Activity() {
 
     fun toast(id: Int, vararg args: Any?) = toast(getString(id, *args))
 
+    /** A message too long for the pill, which keeps two lines: shown whole until OK. */
+    fun alert(message: String) {
+        dialog().setMessage(message).setPositiveButton(R.string.ok, null).show()
+    }
+
     private fun computeNight(): Boolean {
         val sys = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         val cal = Calendar.getInstance()

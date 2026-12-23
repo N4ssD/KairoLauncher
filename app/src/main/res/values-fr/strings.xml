@@ -196,7 +196,7 @@
     <string name="badges_dots">Points</string>
     <string name="badges_numeric">Points numériques</string>
     <string name="badges_dynamic">Dynamique (image de la notification)</string>
-    <string name="accent_appliance">Appliance (gris chaud, orange signal)</string>
+    <string name="accent_appliance">Appliance (gris froid, bleu pervenche)</string>
     <string name="accent_amoled">Noir AMOLED (couleurs du fond d’écran sur noir)</string>
     <string name="color_system">Couleurs du fond d’écran</string>
     <string name="effect_simple">Simple</string>

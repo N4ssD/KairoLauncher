@@ -925,21 +925,29 @@ class Drawer(private val a: MainActivity) {
                                 android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
                             )
                     }
+                val compact = keyboard > 0
+                val iconSide = ((if (compact) 36 else 56) * a.dp).toInt()
                 previewBox.addView(
                     LinearLayout(a).apply {
                         gravity = Gravity.CENTER_VERTICAL
                         background = a.rounded(m3.surfaceContainer, 22 * a.dp)
-                        setPadding(side, side, side, side)
+                        val v = if (compact) (8 * a.dp).toInt() else side
+                        setPadding(side, v, side, v)
+                        if (compact) {
+                            background = a.pressable(background, 22 * a.dp, m3.onSurface)
+                            setOnClickListener { open(Entry.AppE(best), null) }
+                        }
                         addView(
                             android.widget.ImageView(a).apply { setImageDrawable(a.repo.icon(best)) },
-                            LinearLayout.LayoutParams((56 * a.dp).toInt(), (56 * a.dp).toInt()).apply { marginEnd = side },
+                            LinearLayout.LayoutParams(iconSide, iconSide).apply { marginEnd = side },
                         )
                         addView(
                             LinearLayout(a).apply {
                                 orientation = LinearLayout.VERTICAL
-                                addView(a.text(a.getString(R.string.search_best), 11f, m3.primary, medium = true).apply { letterSpacing = 0.07f })
-                                addView(a.text(shown, 19f, m3.onSurface, medium = true).apply { maxLines = 1 })
-                                addView(
+                                if (!compact)
+                                    addView(a.text(a.getString(R.string.search_best), 11f, m3.primary, medium = true).apply { letterSpacing = 0.07f })
+                                addView(a.text(shown, if (compact) 16f else 19f, m3.onSurface, medium = true).apply { maxLines = 1 })
+                                if (!compact) addView(
                                     LinearLayout(a).apply {
                                         setPadding(0, (8 * a.dp).toInt(), 0, 0)
                                         addView(
@@ -1271,7 +1279,10 @@ class Drawer(private val a: MainActivity) {
      * is the keyboard's, which the row height must not follow.
      */
     fun applyInsets(l: Int, t: Int, r: Int, b: Int, keyboard: Int) {
+        // The best hit takes a single line while the keyboard is up, so the results keep their room.
+        val turned = (keyboard > 0) != (this.keyboard > 0)
         this.keyboard = keyboard
+        if (turned && search.text.isNotBlank()) root.post { updatePreview() }
         root.setPadding(l, t + if (housing) (sheetGap + gripArea).toInt() else 0, r, b)
     }
 
@@ -1892,6 +1903,7 @@ class Drawer(private val a: MainActivity) {
         shown = base + listOf(tab, rawQ)
         val q = rawQ.trim()
         if (q.isNotEmpty() && !wasSearching) animateSearchIn()
+        val searchEnded = q.isEmpty() && wasSearching
         wasSearching = q.isNotEmpty()
         if (!wasSearching) clearGlass()
         val lists =
@@ -1990,8 +2002,9 @@ class Drawer(private val a: MainActivity) {
             if (q.isEmpty()) lists.frequentList else emptyList(),
             if (q.isEmpty()) lists.shortcutList else emptyList(),
         )
-        // Glass and housing: search results sit just above the bottom search bar, under the thumb.
-        grid.isStackFromBottom = stackFromBottom || bottomBar && q.isNotEmpty()
+        // Results read from the top, apps first, right under the best hit and the filters: stacked from the bottom, the
+        // keyboard's short list hid the apps behind them, and without it a hole was left in the middle.
+        grid.isStackFromBottom = stackFromBottom && q.isEmpty()
         // No index for a list that fits on one screen: the bar would have nothing to jump to.
         index.visibility = if (q.isEmpty() && entries.size > cols * rows) View.VISIBLE else View.GONE
         empty.text = a.getString(R.string.no_apps_match, q)
@@ -2006,6 +2019,8 @@ class Drawer(private val a: MainActivity) {
         if (privateBar.visibility == View.VISIBLE) buildPrivateBar()
         val prefetchStart = if (restoreScroll >= 0 && q.isEmpty() && !forgetScroll) adapter.lead + restoreScroll else 0
         showEntries()
+        if (q.isNotEmpty()) grid.setSelection(0)
+        else if (searchEnded && stackFromBottom) grid.setSelection(adapter.count - 1)
         // Queue a modest lookahead only *after* GridView lays out and queues visible cells, so off-screen prefetches
         // never jump ahead of the visible viewport.
         if (style != DrawerStyle.PAGES || q.isNotEmpty()) {

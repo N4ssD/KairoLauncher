@@ -5880,7 +5880,7 @@
           "default": "appliance",
           "x-names": {
             "#E53935": "Red",
-            "appliance": "Appliance (warm grey, signal orange)",
+            "appliance": "Appliance (cool grey, periwinkle blue)",
             "#9E9E9E": "Grey",
             "#FB8C00": "Orange",
             "#FFFFFF": "White",
@@ -5924,7 +5924,7 @@
               "type": "string"
             }
           ],
-          "description": "Look & feel. Values: appliance (Appliance (warm grey, signal orange)), system (Wallpaper colors; System colors on Android 12+), wallpaper (Wallpaper), amoled (AMOLED Black (wallpaper colours on black)), #FFFFFF (White), #000000 (Black), #9E9E9E (Grey), #212121 (Charcoal), #E53935 (Red), #FB8C00 (Orange), #FDD835 (Yellow), #43A047 (Green), #00897B (Teal), #1E88E5 (Blue), #3949AB (Indigo), #8E24AA (Purple), #D81B60 (Pink).",
+          "description": "Look & feel. Values: appliance (Appliance (cool grey, periwinkle blue)), system (Wallpaper colors; System colors on Android 12+), wallpaper (Wallpaper), amoled (AMOLED Black (wallpaper colours on black)), #FFFFFF (White), #000000 (Black), #9E9E9E (Grey), #212121 (Charcoal), #E53935 (Red), #FB8C00 (Orange), #FDD835 (Yellow), #43A047 (Green), #00897B (Teal), #1E88E5 (Blue), #3949AB (Indigo), #8E24AA (Purple), #D81B60 (Pink).",
           "title": "Theme color"
         },
         "labelColor": {
@@ -6587,7 +6587,7 @@
           "title": "Transparent bar"
         },
         "barFadeAlpha": {
-          "default": "90",
+          "default": "100",
           "x-names": {
             "0": "0%",
             "10": "10%",

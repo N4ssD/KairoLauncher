@@ -998,7 +998,7 @@ val LOOKS =
         percent(LOOK, "iconAnimPower", R.string.set_iconAnimPower, "50"),
         // The settings' top bar: see-through, the page scrolls under it and fades out of view (SettingsUi.kt).
         onOff(LOOK, "barFade", R.string.set_barFade, true, R.string.set_barFade_info),
-        percent(LOOK, "barFadeAlpha", R.string.set_barFadeAlpha, "90"),
+        percent(LOOK, "barFadeAlpha", R.string.set_barFadeAlpha, "100"),
         onOff(LOOK, "homeGroups", R.string.set_homeGroups, true, R.string.set_homeGroups_info),
         // Leaving settings for home to see an effect, and opening them again, lands on the page and spot left.
         onOff(
