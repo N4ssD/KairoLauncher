@@ -240,6 +240,7 @@ class PanelActivity : SettingsActivity() {
 
     /** A setting was saved: the picture follows, and the controls that don't move by themselves are drawn again. */
     override fun applied(c: Choice?) {
+        if (c?.key == "drawerTheme") recolor()
         preview?.invalidate()
         // Steppers and switches carry their own motion, and drawing them again would start it over.
         if (c == null || !(stepped(c) || (toggle(c) && c.key != "searchBar") || c.key in listOf("pageMargin", "dockPadding")))
