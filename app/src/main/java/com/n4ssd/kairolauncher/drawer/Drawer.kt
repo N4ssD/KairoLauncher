@@ -637,12 +637,6 @@ class Drawer(private val a: MainActivity) {
     private val webStyle by lazy {
         hitStyle.run { IconStyle(sizePx, false, labelSize, labelColor, false, iconShadow, font = font) }
     }
-    /** Shown when a search matches no app or contact. */
-    private val empty =
-        a.text("", 15f, m3.onSurfaceVariant).apply {
-            gravity = Gravity.CENTER
-            visibility = View.GONE
-        }
     /** Glass style: a tint over the blurred home screen and a frosted search bar with a hairline edge. */
     internal val glass = style == DrawerStyle.GLASS
     /** Appliance housing: an opaque warm-grey body, a recessed search slot at the bottom and a letter index. */
@@ -880,8 +874,9 @@ class Drawer(private val a: MainActivity) {
         val ease = android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f)
         if (kind == "glass") {
             // A pane of glass opens out of the search bar: it widens and grows as it fades in, results on it.
-            glassed = true
-            a.frost(results, 24 * a.dp)
+            // Where the bar's panel already holds the results, the pane is that panel: a second one would lie on it.
+            glassed = BAR_STYLES[a.looks.str("drawerBarStyle")]?.grows != true
+            if (glassed) a.frost(results, 24 * a.dp)
             results.alpha = 0f
             results.scaleX = 0.94f
             results.scaleY = 0.6f
@@ -1100,12 +1095,8 @@ class Drawer(private val a: MainActivity) {
                 content.addView(
                     results,
                     FrameLayout.LayoutParams(-1, -2, if (bottomBar) Gravity.BOTTOM else Gravity.TOP).apply {
-                        setMargins(pad / 2, pad / 4, pad / 2, pad / 4)
+                        setMargins(pad, pad / 4, pad, pad / 4)
                     },
-                )
-                content.addView(
-                    empty,
-                    FrameLayout.LayoutParams(-1, -2, Gravity.CENTER).apply { setMargins(pad * 2, 0, pad * 2, 0) },
                 )
                 if (letterIndex) content.addView(index, FrameLayout.LayoutParams((28 * a.dp).toInt(), -1, Gravity.END))
                 if (bottomControls) addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -1130,6 +1121,7 @@ class Drawer(private val a: MainActivity) {
                                 bottomBar,
                                 barStyle,
                                 m3.surfaceHighest,
+                                m3.onSurface,
                                 barColor == null,
                                 a.dp,
                             ) {
@@ -1928,7 +1920,6 @@ class Drawer(private val a: MainActivity) {
                     found2 = keep("settings", settings) + keep("contacts", people)
                     foundWeb = keep("web", web)
                     entries = found1 + found2 + foundWeb
-                    if (found1.isNotEmpty() || found2.isNotEmpty()) empty.visibility = View.GONE
                     showEntries()
                 }
                 found1 = keep("apps", apps)
@@ -1949,9 +1940,6 @@ class Drawer(private val a: MainActivity) {
         grid.isStackFromBottom = stackFromBottom
         // No index for a list that fits on one screen: the bar would have nothing to jump to.
         index.visibility = if (q.isEmpty() && entries.size > cols * rows) View.VISIBLE else View.GONE
-        empty.text = a.getString(R.string.no_apps_match, q)
-        empty.visibility =
-            if (q.isNotEmpty() && found1.isEmpty() && found2.isEmpty() && searchFilter != "web") View.VISIBLE else View.GONE
         // The user's tabs with Work at its place among them, hidden tabs counted so hiding one doesn't move Work.
         buildTabs(groups, lists.tabOrder, lists.privateTab, q.isEmpty())
         // Locked, the centred lock takes over; the bar (state, install, lock) is for the open space.
@@ -2357,16 +2345,26 @@ class Drawer(private val a: MainActivity) {
             val body = if (bottomBar) rows.asReversed() else rows
             return if (wide) listOf(title(name)) + body else body
         }
+        // Said at the far end from the bar, over the web's keys.
+        val none =
+            if (found1.isNotEmpty() || found2.isNotEmpty() || webRows) null
+            else
+                "none" to
+                    a.text(a.getString(R.string.no_apps_match, q), 14f, m3.onSurfaceVariant).apply {
+                        gravity = Gravity.CENTER_VERTICAL
+                        minimumHeight = (48 * a.dp).toInt()
+                        setPadding((16 * a.dp).toInt(), 0, (16 * a.dp).toInt(), 0)
+                    }
         val web = if (webRows || foundWeb.isEmpty()) null else "web" to webLine(q)
         val asRows = if (webRows) foundWeb else emptyList()
         val columns =
             if (wide)
                 listOf(
                     column(R.string.search_elsewhere, hits(found2 + asRows), web),
-                    column(R.string.search_filter_apps, hits(found1), null),
+                    column(R.string.search_filter_apps, hits(found1), none),
                 )
             else {
-                val all = hits(found1 + found2 + asRows) + listOfNotNull(web)
+                val all = hits(found1 + found2 + asRows) + listOfNotNull(none, web)
                 listOf(if (bottomBar) all.asReversed() else all)
             }
         results.show(columns, glide = a.looks.str("searchAnim") != "off")
@@ -2390,7 +2388,7 @@ class Drawer(private val a: MainActivity) {
         return (old ?: LinearLayout(a)).apply {
             removeAllViews()
             gravity = Gravity.CENTER_VERTICAL
-            val side = (12 * a.dp).toInt()
+            val side = (10 * a.dp).toInt()
             setPadding(side, 0, side, 0)
             minimumHeight = (48 * a.dp).toInt()
             val shape = if (best) a.rounded(m3.surfaceContainer, 16 * a.dp) else null
@@ -2406,7 +2404,7 @@ class Drawer(private val a: MainActivity) {
     private fun webLine(q: String): View =
         LinearLayout(a).apply {
             gravity = Gravity.CENTER_VERTICAL
-            val side = (12 * a.dp).toInt()
+            val side = (16 * a.dp).toInt()
             setPadding(side, 0, side, 0)
             addView(
                 a.text(a.getString(R.string.search_on_web, q), 14f, m3.onSurfaceVariant).apply {

@@ -41,11 +41,13 @@ internal class BarPanel(
     private val below: Boolean,
     private val style: BarStyle,
     color: Int,
+    ink: Int,
     private val hideBar: Boolean,
     private val dp: Float,
     private val typing: () -> Boolean,
 ) : ViewTreeObserver.OnPreDrawListener, View.OnAttachStateChangeListener {
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
+    private val rule = Paint().apply { this.color = ink and 0xFFFFFF or 0x1F000000 }
     private val rect = RectF()
     private val beam = if (style.light) SearchBeam(host, 24 * dp, 2 * dp) else null
 
@@ -142,6 +144,8 @@ internal class BarPanel(
         if (!place() || height <= bar.height + 1) return
         fill.alpha = (255 * bar.alpha).toInt()
         canvas.drawRoundRect(rect, 24 * dp, 24 * dp, fill)
+        // A hairline parts the results from the field.
+        canvas.drawRect(rect.left + 16 * dp, barEdge, rect.right - 16 * dp, barEdge + dp, rule)
     }
 
     /** Over everything: the light, once the drawer has settled. */

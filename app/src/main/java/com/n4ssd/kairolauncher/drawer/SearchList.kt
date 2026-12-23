@@ -47,7 +47,7 @@ internal class SearchList(context: Context, private val fromBottom: Boolean) : S
                         view.animate().cancel()
                         view.translationY = 0f
                         view.alpha = 1f
-                        addView(view)
+                        addView(view, rowParams())
                         next[key] = view
                     }
                 }
@@ -70,6 +70,12 @@ internal class SearchList(context: Context, private val fromBottom: Boolean) : S
                 }
             },
         )
+    }
+
+    /** Each row keeps clear of the card's edges, its highlight with it. */
+    private fun rowParams(): LinearLayout.LayoutParams {
+        val inset = (6 * resources.displayMetrics.density).toInt()
+        return LinearLayout.LayoutParams(-1, -2).apply { setMargins(inset, 0, inset, 0) }
     }
 
     private fun screenTop(v: View): Int {

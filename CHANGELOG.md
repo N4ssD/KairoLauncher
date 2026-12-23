@@ -5,6 +5,11 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.40.4
+
+- Recherche : **un seul cadre**, de la largeur de la barre, avec les résultats dedans. La ligne surlignée ne déborde
+  plus, « rien trouvé » est une ligne du cadre, et la lumière fait le tour de ce cadre.
+
 ## 1.40.3
 
 - Recherche du tiroir refaite : **une seule liste**, une ligne par résultat, le meilleur surligné contre la barre avec
