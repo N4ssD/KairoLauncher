@@ -304,8 +304,8 @@ class PanelActivity : SettingsActivity() {
     private fun panel(): LinearLayout {
         val tabs = TABS.getValue(target)
         // A short screen (the cover screen lying down) gets a smaller picture, so the controls keep some room.
-        val short = root.height < px(640)
-        val picture = if (short) px(96) else px(168)
+        val short = root.height < px(760)
+        val picture = if (short) px(if (root.height < px(560)) 88 else 124) else px(168)
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(px(14), px(8), px(14), px(10) + insetBottom)
@@ -348,7 +348,7 @@ class PanelActivity : SettingsActivity() {
                     for (k in tabs[tab].keys) rows(this, k)
                 }
             // What is left of the screen once the rest of the panel has its place.
-            val most = maxOf(px(150), minOf(px(380), root.height - insetTop - insetBottom - picture - px(220)))
+            val most = maxOf(px(150), minOf(px(520), root.height - insetTop - insetBottom - picture - px(208)))
             val scroll =
                 object : ScrollView(context) {
                     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) =
