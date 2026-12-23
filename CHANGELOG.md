@@ -8,6 +8,7 @@ les mêmes correctifs.
 ## 1.40.6
 
 - Tiroir : plus de clignotement quand le clavier s’ouvre ou se ferme (la barre et les applis passaient une image à leur place finale avant de bouger).
+- Fenêtres de réglage : ✕ et ✓ sont deux **petits boutons de verre** qui flottent sur les réglages, floutés derrière (Android 12 et plus), croix rouge et coche verte. Un appui les écrase comme une goutte et lâche des éclaboussures.
 
 ## 1.40.5
 

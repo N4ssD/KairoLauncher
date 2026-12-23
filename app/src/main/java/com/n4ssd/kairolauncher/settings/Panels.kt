@@ -41,6 +41,7 @@ import com.n4ssd.kairolauncher.model.dockPaddingOf
 import com.n4ssd.kairolauncher.model.paddingOf
 import com.n4ssd.kairolauncher.model.searchIconsValue
 import com.n4ssd.kairolauncher.settingsCategory
+import com.n4ssd.kairolauncher.ui.GlassDock
 import com.n4ssd.kairolauncher.ui.SearchBeam
 import com.n4ssd.kairolauncher.ui.listItem
 import com.n4ssd.kairolauncher.ui.onColor
@@ -457,7 +458,9 @@ class PanelActivity : SettingsActivity() {
         val picture = (free - px(200)).coerceIn(px(88), px(280))
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(px(14), px(8), px(14), px(10) + insetBottom)
+            // Unless it is tall, what scrolls goes down to the screen's edge, behind the buttons.
+            val edge = px(10) + insetBottom
+            setPadding(px(14), px(8), px(14), if (tall) edge else 0)
             background =
                 android.graphics.drawable.GradientDrawable().apply {
                     setColor(m3.surfaceContainer)
@@ -528,12 +531,23 @@ class PanelActivity : SettingsActivity() {
             val scroll =
                 object : ScrollView(context) {
                     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) =
-                        super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(fixed, MeasureSpec.EXACTLY))
+                        super.onMeasure(
+                            widthMeasureSpec,
+                            MeasureSpec.makeMeasureSpec(fixed + px(54) + edge, MeasureSpec.EXACTLY),
+                        )
                 }
+            // The last row can be brought up above the floating buttons.
+            val foot = px(54)
+            rows.setPadding(0, 0, 0, foot + edge)
             scroll.addView(rows)
             controls = scroll
-            if (!tall) addView(scroll, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(6) })
-            addView(footer())
+            // The droplets of the floating buttons fly past them.
+            clipChildren = false
+            clipToPadding = false
+            addView(
+                footer(if (tall) null else scroll, if (tall) 0 else edge),
+                LinearLayout.LayoutParams(-1, if (tall) foot else fixed + foot + edge).apply { if (!tall) topMargin = px(6) },
+            )
         }
     }
 
@@ -587,28 +601,28 @@ class PanelActivity : SettingsActivity() {
         }
     }
 
-    private fun footer(): View =
-        LinearLayout(this).apply {
-            setPadding(px(4), px(8), px(4), 0)
-            fun button(sign: String, name: Int, filled: Boolean, tap: () -> Unit): View {
-                val fill = if (filled) m3.primary else m3.surfaceHighest
-                return ImageView(context).apply {
-                    setImageDrawable(symbol(sign, onColor(fill)))
-                    scaleType = ImageView.ScaleType.CENTER
-                    background = pressable(rounded(fill, 23 * dp), 23 * dp)
-                    contentDescription = getString(name)
-                    isClickable = true
-                    setOnClickListener {
-                        tick()
-                        tap()
-                    }
-                }
+    /** ✕ and ✓, floating over [under] when there is something to float over. */
+    private fun footer(under: View?, edge: Int): View {
+        val night = onColor(m3.surfaceContainer) == android.graphics.Color.WHITE
+        val red = if (night) 0xFFFF6B6B.toInt() else 0xFFC62828.toInt()
+        val green = if (night) 0xFF5FD38A.toInt() else 0xFF1B7F45.toInt()
+        val dock = GlassDock(this, m3.surfaceContainer, m3.surfaceHighest, m3.onSurface)
+        under?.let { dock.under(it) }
+        dock.lift = edge
+        dock.key(symbol("close", red), red, getString(R.string.cancel), false) {
+            if (!isFinishing) {
+                dock.tick()
+                cancel()
             }
-            val size = { LinearLayout.LayoutParams(px(66), px(46)) }
-            addView(button("close", R.string.cancel, false) { cancel() }, size())
-            addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
-            addView(button("check", R.string.ok, true) { finish() }, size())
         }
+        dock.key(symbol("check", green), green, getString(R.string.ok), true) {
+            if (!isFinishing) {
+                dock.tick()
+                finish()
+            }
+        }
+        return dock
+    }
 
     private fun toggle(c: Choice) = c.values.toSet() == setOf("on", "off")
 
