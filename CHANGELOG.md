@@ -5,6 +5,10 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.39.1
+
+- Correction des nouveaux panneaux : la barre d’onglets prenait toute la hauteur et cachait les réglages.
+
 ## 1.39.0
 
 - **Nouveaux panneaux de réglage** pour la barre de recherche, le dock, les icônes, le tiroir et les dossiers : un aperçu, des onglets à icônes, les réglages, puis ✕ et ✓, avec une lumière autour. ✕ ou Retour défait les changements.

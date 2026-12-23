@@ -54,7 +54,17 @@ internal fun SettingsActivity.liquidSegments(
     onPick: (Int) -> Unit,
 ): View {
     val fill = tabFill()
-    val bar = FrameLayout(this)
+    // Never taller than its labels: under a bounded height the pill's plain View would ask for all of it.
+    val bar =
+        object : FrameLayout(this) {
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) =
+                super.onMeasure(
+                    widthMeasureSpec,
+                    if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.AT_MOST)
+                        MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+                    else heightMeasureSpec,
+                )
+        }
     val labels = LinearLayout(this)
     val pillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (enabled) fill else m3.surfaceHighest }
     val pill = RectF()

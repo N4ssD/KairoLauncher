@@ -289,7 +289,10 @@ class PanelActivity : SettingsActivity() {
         val panel = panel()
         root.addView(
             panel,
-            FrameLayout.LayoutParams(minOf(root.width, px(520)), -2, Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM),
+            FrameLayout.LayoutParams(minOf(root.width, px(520)), -2, Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM).apply {
+                // Never under the status bar.
+                topMargin = insetTop
+            },
         )
         controls?.let { s -> s.post { s.scrollTo(0, scrolled) } }
         if (entering) {
@@ -660,7 +663,11 @@ internal fun tabLabel(sign: String, name: String?, size: Int): CharSequence {
 }
 
 private class SignSpan(private val sign: String, private val size: Int) : android.text.style.ReplacementSpan() {
-    override fun getSize(paint: Paint, text: CharSequence?, start: Int, end: Int, fm: Paint.FontMetricsInt?) = size
+    override fun getSize(paint: Paint, text: CharSequence?, start: Int, end: Int, fm: Paint.FontMetricsInt?): Int {
+        // A sign that is the whole label must give the line its height itself, or the line has none.
+        if (fm != null) paint.getFontMetricsInt(fm)
+        return size
+    }
 
     override fun draw(
         canvas: Canvas,
