@@ -8,7 +8,9 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.view.View
 import com.n4ssd.kairolauncher.SettingsActivity
+import com.n4ssd.kairolauncher.model.dockBg
 import com.n4ssd.kairolauncher.model.dockPaddingOf
+import com.n4ssd.kairolauncher.model.drawerStyle
 
 private val SAMPLES = intArrayOf(0xFFE0704A.toInt(), 0xFF3F9E8D.toInt(), 0xFF5A77B5.toInt(), 0xFFC99A3A.toInt(), 0xFF8A62A8.toInt())
 
@@ -92,7 +94,7 @@ internal class PanelPreview(
         val top = h * 0.58f - padY * dp * 0.2f
         val bottom = h - 8 * dp - padY * dp * 0.2f
         val side = 10 * dp + padX * dp * 0.3f
-        val kind = looks.str("dockBg")
+        val kind = looks.dockBg().key
         if (kind != "none") {
             val color = if (looks.str("dockColor") == "system") settings.m3.surfaceHighest else looks.color("dockColor")
             val radius =
@@ -157,7 +159,7 @@ internal class PanelPreview(
     }
 
     private fun drawer(canvas: Canvas, w: Float, h: Float) {
-        val style = looks.str("drawerStyle")
+        val style = looks.drawerStyle().key
         fill(canvas, 0f, 0f, w, h, 0f, alpha(settings.m3.surface, looks.int("drawerAlpha")))
         val names = looks.on("drawerLabels")
         val ink = settings.m3.onSurface
