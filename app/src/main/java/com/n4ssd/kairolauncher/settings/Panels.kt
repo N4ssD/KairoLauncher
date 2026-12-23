@@ -73,7 +73,6 @@ fun SettingsActivity.panelRow(target: String): View {
     return listItem(symbol(sign, m3.onPrimaryContainer), getString(title), holds, tonalIcon = true) {
         reopened = true
         PanelActivity.behind = WeakReference(this)
-        seeThrough(true)
         startActivity(Intent(this, PanelActivity::class.java).putExtra("target", target))
     }
 }
@@ -114,7 +113,6 @@ internal fun SettingsActivity.leftForPanel(page: String, focus: String?): Boolea
             // Nothing to show underneath, or the page below would only send back here.
             val alone = this.page == null || PARENT[this.page] == page
             PanelActivity.behind = if (alone) null else WeakReference(this)
-            if (!alone) seeThrough(true)
             startActivity(Intent(this, PanelActivity::class.java).putExtra("target", target).putExtra("focus", focus))
             if (alone) finish()
         }
@@ -443,11 +441,6 @@ class PanelActivity : SettingsActivity() {
         leaveReal()
     }
 
-    override fun onDestroy() {
-        if (isFinishing) behind?.get()?.seeThrough(false)
-        super.onDestroy()
-    }
-
     override fun backPreview(progress: Float) {}
 
     override fun backPreviewEnd(animated: Boolean) {}
@@ -714,8 +707,13 @@ class PanelActivity : SettingsActivity() {
         arrow.scaleY = 0f
         arrow.animate().scaleX(1f).scaleY(1f).setStartDelay(350).setDuration(300).setInterpolator(OvershootInterpolator())
         statusBar(false)
-        glide(1f)
+        // Only now may home show through the page below: asked any sooner, Samsung flashes it as the window opens.
+        behind?.get()?.seeThrough(true)
+        root.postDelayed(reveal, 120)
     }
+
+    /** The window leaves once the page below has had the time to become see-through. */
+    private val reveal = Runnable { glide(1f) }
 
     private fun statusBar(shown: Boolean) {
         if (android.os.Build.VERSION.SDK_INT >= 30) {
@@ -744,6 +742,7 @@ class PanelActivity : SettingsActivity() {
 
     /** Slides to [to] on motion-ui's SPRING_GENTLE; back at 0, home and the window are as before. */
     private fun glide(to: Float) {
+        root.removeCallbacks(reveal)
         gliding?.cancel()
         val from = real
         gliding =
@@ -763,12 +762,14 @@ class PanelActivity : SettingsActivity() {
     private fun leaveReal() {
         val cover = shield ?: return
         shield = null
+        root.removeCallbacks(reveal)
         gliding?.cancel()
         screen?.rest()
         screen = null
         root.removeView(cover)
         statusBar(true)
         setReal(0f)
+        behind?.get()?.seeThrough(false)
         eye?.calm()
     }
 

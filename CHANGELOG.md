@@ -5,6 +5,10 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.43.1
+
+- Ouvrir une fenêtre de réglage ne fait plus **apparaître l’accueil** un instant par-dessus la page des réglages.
+
 ## 1.43.0
 
 - Fenêtres de réglage : en faisant défiler, l’**aperçu rétrécit** en suivant le doigt et laisse plus de place aux réglages ; il regrandit en remontant.
