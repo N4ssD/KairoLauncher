@@ -2392,10 +2392,10 @@ class Drawer(private val a: MainActivity) {
             gravity = Gravity.CENTER_VERTICAL
             val side = (12 * a.dp).toInt()
             setPadding(side, 0, side, 0)
-            minimumHeight = (52 * a.dp).toInt()
+            minimumHeight = (48 * a.dp).toInt()
             val shape = if (best) a.rounded(m3.surfaceContainer, 16 * a.dp) else null
             background = a.pressable(shape, 16 * a.dp, m3.onSurface)
-            addView(icon, LinearLayout.LayoutParams(0, (48 * a.dp).toInt(), 1f))
+            addView(icon, LinearLayout.LayoutParams(0, (44 * a.dp).toInt(), 1f))
             if (best) addView(a.text(a.getString(R.string.search_best_open), 13f, m3.primary, medium = true))
             contentDescription = icon.contentDescription
             setOnClickListener { open(e, icon) }
@@ -2416,6 +2416,7 @@ class Drawer(private val a: MainActivity) {
                 LinearLayout.LayoutParams(0, -2, 1f),
             )
             val key = (48 * a.dp).toInt()
+            minimumHeight = key
             for (e in foundWeb) {
                 val icon = entryView(e, style = webStyle)
                 if (e is Entry.ActionE) icon.contentDescription = e.spoken ?: e.label
@@ -2725,7 +2726,6 @@ class Drawer(private val a: MainActivity) {
                         searchFilter = kind
                         refresh()
                     }
-                row("settings", a.getString(R.string.launcher_settings)) { settings() }
                 return@showMenu
             }
             row(
