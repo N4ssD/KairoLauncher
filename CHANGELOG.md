@@ -5,6 +5,11 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.40.5
+
+- Tiroir : la barre de recherche **suit le clavier** quand il monte et descend, au lieu de sauter. La liste des applis et
+  le cadre des résultats bougent avec elle.
+
 ## 1.40.4
 
 - Recherche : **un seul cadre**, de la largeur de la barre, avec les résultats dedans. La ligne surlignée ne déborde

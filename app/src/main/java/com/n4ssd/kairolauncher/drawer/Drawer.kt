@@ -677,6 +677,9 @@ class Drawer(private val a: MainActivity) {
 
     /** How much of the bottom inset is the keyboard's: see [applyInsets]. */
     private var keyboard = 0
+
+    /** Walks the drawer with a moving keyboard (Android 11+). */
+    private var ride: KeyboardRide? = null
     private val index = LetterIndex()
     /** Search bar → Colour, when it sets one: the bar here wears it too, opacity and all, as the Now page's (#168). */
     private val barColor = if (a.looks.str("searchColor") == "system") null else a.looks.color("searchColor")
@@ -989,7 +992,9 @@ class Drawer(private val a: MainActivity) {
                     val list: View = if (style == DrawerStyle.PAGES) pager else grid
                     val had = cells.rowHeight > 0
                     val area = MeasureSpec.getSize(heightSpec) - list.paddingTop - list.paddingBottom
-                    val changed = cells.measure(area, keyboard, searching())
+                    // A keyboard on its way down still takes some of the area: rows aren't measured from that.
+                    val taken = if (ride?.riding == true) maxOf(keyboard, 1) else keyboard
+                    val changed = cells.measure(area, taken, searching())
                     // The pages keep their rows' height whatever the keyboard leaves; this area clips the rest.
                     if (style == DrawerStyle.PAGES && cells.rowHeight > 0)
                         pager.layoutParams.height = rows * cells.rowHeight
@@ -1034,6 +1039,8 @@ class Drawer(private val a: MainActivity) {
                     else if (glass) android.graphics.drawable.ColorDrawable(a.glassTint(a.viewBlur, m3.dark, ownBg))
                     else a.panelBg(a.looks.int("drawerAlpha"), 0f, m3.surface)
                 visibility = View.GONE
+                if (android.os.Build.VERSION.SDK_INT >= 30)
+                    setWindowInsetsAnimationCallback(KeyboardRide(this).also { ride = it })
                 setOnDragListener(a.drag.passDrag)
                 isClickable = true
                 val pad = (16 * a.dp).toInt()
