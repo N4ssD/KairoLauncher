@@ -10,6 +10,8 @@ les mêmes correctifs.
 - Un seul bouton d'apparence par page. **Tiroir** : la recherche, le style de la barre et l'animation d'ouverture sont
   des onglets de « Apparence du tiroir ». **Dock** : « derrière la barre de navigation » est dans l'onglet Pages.
   **Radar** : style, opacité, teinte et titre sont dans « Apparence du Radar ».
+- La poignée des panneaux répond : glisse vers le haut pour agrandir l'aperçu, vers le bas pour revenir, puis pour
+  fermer en gardant tes changements.
 
 ## 1.40.1
 

@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.os.Bundle
 import android.text.SpannableStringBuilder
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.OvershootInterpolator
@@ -220,6 +221,9 @@ class PanelActivity : SettingsActivity() {
     private var preview: View? = null
     private var controls: ScrollView? = null
 
+    /** Pulled up: the picture takes the whole screen, over its tabs and ✕ ✓; the controls wait underneath. */
+    private var tall = false
+
     override fun buildOwn(state: Bundle?): Boolean {
         // Folded or turned: the other screen has its own settings, so the panel closes on what was chosen.
         if (state != null) {
@@ -323,6 +327,7 @@ class PanelActivity : SettingsActivity() {
             FrameLayout.LayoutParams(minOf(root.width, px(520)), -2, Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM).apply {
                 // Never under the status bar.
                 topMargin = insetTop
+                if (tall) height = -1
             },
         )
         controls?.let { s -> s.post { s.scrollTo(0, scrolled) } }
@@ -348,18 +353,26 @@ class PanelActivity : SettingsActivity() {
                 }
             foreground = SearchBeam(this, 28 * dp, 2 * dp)
             isClickable = true
+            val sheet = this
             addView(
-                View(context).apply { background = rounded(m3.outline, 2 * dp) },
-                LinearLayout.LayoutParams(px(40), px(4)).apply { gravity = Gravity.CENTER_HORIZONTAL },
-            )
-            addView(
-                text(getString(TITLES.getValue(target)), 19f, m3.onSurface, medium = true).apply {
-                    setPadding(px(4), px(10), 0, px(10))
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(
+                        View(context).apply { background = rounded(m3.outline, 2 * dp) },
+                        LinearLayout.LayoutParams(px(40), px(4)).apply { gravity = Gravity.CENTER_HORIZONTAL },
+                    )
+                    addView(
+                        text(getString(TITLES.getValue(target)), 19f, m3.onSurface, medium = true).apply {
+                            setPadding(px(4), px(10), 0, px(10))
+                        },
+                    )
+                    pulls(this, sheet)
                 },
             )
             val shown = PanelPreview(this@PanelActivity, target) { tab }
             preview = shown
-            addView(shown, LinearLayout.LayoutParams(-1, picture))
+            pulls(shown, sheet)
+            addView(shown, if (tall) LinearLayout.LayoutParams(-1, 0, 1f) else LinearLayout.LayoutParams(-1, picture))
             addView(
                 liquidSegments(
                     tabs.map { getString(it.name) },
@@ -387,8 +400,45 @@ class PanelActivity : SettingsActivity() {
                 }
             scroll.addView(rows)
             controls = scroll
-            addView(scroll, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(6) })
+            if (!tall) addView(scroll, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(6) })
             addView(footer())
+        }
+    }
+
+    /**
+     * A drag on [handle] moves [sheet]: up makes it tall, down brings a tall one back, or closes it with what was
+     * chosen kept, as ✓ does.
+     */
+    private fun pulls(handle: View, sheet: View) {
+        var from = 0f
+        handle.setOnTouchListener { v, e ->
+            val moved = e.rawY - from
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    from = e.rawY
+                    sheet.animate().cancel()
+                }
+                MotionEvent.ACTION_MOVE -> sheet.translationY = if (moved > 0) moved else moved / 6
+                MotionEvent.ACTION_UP -> {
+                    val far = 56 * dp
+                    when {
+                        moved < -far && !tall -> {
+                            tall = true
+                            v.tick()
+                            draw()
+                        }
+                        moved > far && tall -> {
+                            tall = false
+                            v.tick()
+                            draw()
+                        }
+                        moved > far * 1.6f -> sheet.animate().translationY(sheet.height.toFloat()).setDuration(180).withEndAction { finish() }
+                        else -> sheet.animate().translationY(0f).setDuration(180)
+                    }
+                }
+                MotionEvent.ACTION_CANCEL -> sheet.animate().translationY(0f).setDuration(180)
+            }
+            true
         }
     }
 
