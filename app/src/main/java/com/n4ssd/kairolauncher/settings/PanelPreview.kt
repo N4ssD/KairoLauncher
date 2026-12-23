@@ -1,18 +1,21 @@
 package com.n4ssd.kairolauncher.settings
 
 import android.graphics.Canvas
+import android.graphics.DashPathEffect
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
 import android.view.View
+import com.n4ssd.kairolauncher.MainActivity
 import com.n4ssd.kairolauncher.SettingsActivity
 import com.n4ssd.kairolauncher.home.nowTitle
 import com.n4ssd.kairolauncher.home.NOW_TITLE
 import com.n4ssd.kairolauncher.model.dockBg
 import com.n4ssd.kairolauncher.model.dockPaddingOf
 import com.n4ssd.kairolauncher.model.drawerStyle
+import com.n4ssd.kairolauncher.model.paddingOf
 
 private val SAMPLES = intArrayOf(0xFFE0704A.toInt(), 0xFF3F9E8D.toInt(), 0xFF5A77B5.toInt(), 0xFFC99A3A.toInt(), 0xFF8A62A8.toInt())
 
@@ -47,8 +50,7 @@ internal class PanelPreview(
         when (target) {
             PANEL_SEARCH -> search(canvas, w, h)
             PANEL_DOCK -> dock(canvas, w, h)
-            PANEL_ICONS ->
-                grid(canvas, 0f, 0f, w, h, looks.cols, 3, iconSide(looks.str("iconSize")), looks.on("labels"), looks.color("labelColor"))
+            PANEL_ICONS -> icons(canvas, w, h)
             PANEL_DRAWER -> drawer(canvas, w, h)
             PANEL_FOLDER -> folder(canvas, w, h)
             PANEL_NOW -> now(canvas, w, h)
@@ -93,6 +95,33 @@ internal class PanelPreview(
             sample(canvas, cx, cy, side, c + r * 2)
             if (names) fill(canvas, cx - side / 2, cy + side / 2 + 3 * dp, cx + side / 2, cy + side / 2 + 6 * dp, 2 * dp, ink)
         }
+    }
+
+    /** The icons inside Page padding, in the same proportion as on home; the grid's tab draws where it ends. */
+    private fun icons(canvas: Canvas, w: Float, h: Float) {
+        val screen = resources.displayMetrics
+        val (slotW, slotH) = MainActivity.running?.get()?.pageSlot() ?: (screen.widthPixels to screen.heightPixels)
+        val (x, t, b) = paddingOf(looks.str("pageMargin"))
+        // Held to a quarter of the slot, as Workspace does.
+        val left = w * (x * dp).toInt().coerceAtMost(slotW / 4) / slotW
+        val top = h * (t * dp).toInt().coerceAtMost(slotH / 4) / slotH
+        val bottom = h - h * (b * dp).toInt().coerceAtMost(slotH / 4) / slotH
+        grid(canvas, left, top, w - 2 * left, bottom - top, looks.cols, 3, iconSide(looks.str("iconSize")), looks.on("labels"), looks.color("labelColor"))
+        if (tab() != 0) return
+        val shade = 0x338AB4FF
+        fill(canvas, 0f, 0f, left, h, 0f, shade)
+        fill(canvas, w - left, 0f, w, h, 0f, shade)
+        fill(canvas, left, 0f, w - left, top, 0f, shade)
+        fill(canvas, left, bottom, w - left, h, 0f, shade)
+        // With no margin the line still shows, just inside the edge.
+        val edge = dp
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 1.5f * dp
+        paint.color = 0xFFB4C2FF.toInt()
+        paint.pathEffect = DashPathEffect(floatArrayOf(5 * dp, 4 * dp), 0f)
+        canvas.drawRect(maxOf(left, edge), maxOf(top, edge), minOf(w - left, w - edge), minOf(bottom, h - edge), paint)
+        paint.pathEffect = null
+        paint.style = Paint.Style.FILL
     }
 
     private fun dock(canvas: Canvas, w: Float, h: Float) {

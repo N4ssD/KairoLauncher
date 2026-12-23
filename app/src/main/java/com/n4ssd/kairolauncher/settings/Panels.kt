@@ -386,17 +386,29 @@ class PanelActivity : SettingsActivity() {
                 },
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(10) },
             )
-            val rows =
+            fun rowsOf(t: Tab) =
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
-                    for (k in tabs[tab].keys) rows(this, k)
+                    for (k in t.keys) rows(this, k)
                 }
+            val rows = rowsOf(tabs[tab])
             // What is left of the screen once the rest of the panel has its place.
             val most = maxOf(px(150), minOf(px(520), free - picture))
+            // Every tab gets the height of the tallest one, so changing tab leaves the panel where it is.
+            val inside = minOf(root.width, px(520)) - px(28)
+            val fixed =
+                tabs.maxOf {
+                    val probe = if (it === tabs[tab]) rows else rowsOf(it)
+                    probe.measure(
+                        View.MeasureSpec.makeMeasureSpec(inside, View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                    )
+                    probe.measuredHeight
+                }.coerceAtMost(most)
             val scroll =
                 object : ScrollView(context) {
                     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) =
-                        super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(most, MeasureSpec.AT_MOST))
+                        super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(fixed, MeasureSpec.EXACTLY))
                 }
             scroll.addView(rows)
             controls = scroll

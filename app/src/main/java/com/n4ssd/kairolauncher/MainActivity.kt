@@ -257,6 +257,10 @@ class MainActivity : KairoActivity() {
     lateinit var workspace: Workspace
         private set
 
+    /** A home page's slot in px, once home is laid out. */
+    fun pageSlot(): Pair<Int, Int>? =
+        if (::workspace.isInitialized && workspace.width > 0) workspace.width to workspace.height else null
+
     lateinit var pages: List<CellLayout>
         private set
 
