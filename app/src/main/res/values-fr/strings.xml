@@ -1027,8 +1027,6 @@
     <string name="sec_drawer_appearance">Apparence &amp; disposition</string>
     <string name="sec_drawer_browsing">Navigation &amp; tri</string>
     <string name="sec_drawer_groups">Groupes &amp; applications</string>
-    <string name="sheet_grid_padding">Grille &amp; marges</string>
-    <string name="sheet_icons_labels">Icônes &amp; libellés</string>
     <string name="sheet_home_search_bar">Barre de recherche de l’accueil</string>
     <string name="indicator_tap_preview">Appuyer sur l’aperçu pour changer de page · Page %1$d sur 3</string>
     <string name="indicator_plain_info">Points identiques ; la page active s’illumine</string>
@@ -1058,11 +1056,8 @@
     <string name="status_bar_shadow_auto">Affichée avec une ombre · Icônes auto</string>
     <string name="status_bar_shadow_light">Affichée avec une ombre · Icônes claires</string>
     <string name="status_bar_shadow_dark">Affichée avec une ombre · Icônes sombres</string>
-    <string name="sheet_dock_icons">Icônes &amp; marges</string>
     <string name="dock_off_unused">Inutilisé lorsque le dock est désactivé</string>
     <string name="sample_clock_date">lun. 7 déc.</string>
-    <string name="sheet_drawer_style">Style &amp; opacité du tiroir</string>
-    <string name="sheet_drawer_grid">Grille &amp; icônes</string>
     <string name="sheet_drawer_search">Recherche du tiroir</string>
     <string name="drawer_fast_scroll_pages">Inutilisé en pages horizontales</string>
     <string name="drawer_arrange_manual_hint">Faire glisser les applications dans l’ordre souhaité</string>
@@ -1078,7 +1073,6 @@
     <string name="sec_folder_appearance">Apparence</string>
     <string name="sec_folder_interaction">Interaction</string>
     <string name="folder_sample_name">Travail</string>
-    <string name="sheet_folder_grid">Colonnes &amp; lignes</string>
     <string name="badges_numeric_short">Numérique</string>
     <string name="badges_dynamic_short">Dynamique</string>
     <string name="badge_sample_messages">Messages</string>
@@ -1492,4 +1486,8 @@
     <string name="panel_pad_top">Haut</string>
     <string name="panel_pad_bottom">Bas</string>
     <string name="panel_pad_updown">Haut et bas</string>
+    <string name="panel_look_dock">Apparence du dock</string>
+    <string name="panel_look_home">Icônes de l’accueil</string>
+    <string name="panel_look_drawer">Apparence du tiroir</string>
+    <string name="panel_look_folder">Apparence du dossier</string>
 </resources>

@@ -48,12 +48,15 @@ const val PANEL_ICONS = "icons"
 const val PANEL_DRAWER = "drawer"
 const val PANEL_FOLDER = "folder"
 
-/** A settings row that opens the panel [target] on its [tab]. */
-fun SettingsActivity.panelRow(title: Int, target: String, tab: Int): View =
-    listItem(null, getString(title)) {
+/** The settings row that opens the panel [target]: its sign, its name and what its tabs hold. */
+fun SettingsActivity.panelRow(target: String): View {
+    val (title, sign) = ENTRIES.getValue(target)
+    val holds = TABS.getValue(target).joinToString(" · ") { getString(it.name) }
+    return listItem(symbol(sign, m3.onPrimaryContainer), getString(title), holds, tonalIcon = true) {
         reopened = true
-        startActivity(Intent(this, PanelActivity::class.java).putExtra("target", target).putExtra("tab", tab))
+        startActivity(Intent(this, PanelActivity::class.java).putExtra("target", target))
     }
+}
 
 /** A tab: its name, its sign, and what it holds: settings' keys and the panel's own "@" rows. */
 private class Tab(val name: Int, val sign: String, vararg val keys: String)
@@ -65,6 +68,16 @@ private val TITLES =
         PANEL_ICONS to R.string.panel_icons,
         PANEL_DRAWER to R.string.group_drawer,
         PANEL_FOLDER to R.string.panel_folders,
+    )
+
+/** Each panel's row on its settings page: its name and its sign. */
+private val ENTRIES =
+    mapOf(
+        PANEL_SEARCH to (R.string.sheet_home_search_bar to "search"),
+        PANEL_DOCK to (R.string.panel_look_dock to "dock"),
+        PANEL_ICONS to (R.string.panel_look_home to "apps"),
+        PANEL_DRAWER to (R.string.panel_look_drawer to "apps"),
+        PANEL_FOLDER to (R.string.panel_look_folder to "folder"),
     )
 
 private val TABS =
@@ -98,7 +111,7 @@ private val TABS =
             listOf(
                 Tab(R.string.panel_preview, "show", "folderPreview", "folderClip", "folderFirstBig", "folderIconColor"),
                 Tab(R.string.panel_back, "shape_disc", "folderBg"),
-                Tab(R.string.panel_window, "window", "folderWindow", "folderScroll", "folderColor", "folderAlpha", "folderRadius"),
+                Tab(R.string.panel_window, "window", "folderWindow", "folderGlass", "folderScroll", "folderColor", "folderAlpha", "folderRadius"),
                 Tab(R.string.panel_grid, "apps", "folderCols", "folderRows"),
                 Tab(
                     R.string.panel_names,
@@ -198,7 +211,6 @@ class PanelActivity : SettingsActivity() {
             return true
         }
         target = intent.getStringExtra("target") ?: PANEL_SEARCH
-        tab = intent.getIntExtra("tab", 0)
         for (t in TABS.getValue(target)) for (k in t.keys) {
             val key =
                 when (k) {
@@ -303,9 +315,9 @@ class PanelActivity : SettingsActivity() {
 
     private fun panel(): LinearLayout {
         val tabs = TABS.getValue(target)
-        // A short screen (the cover screen lying down) gets a smaller picture, so the controls keep some room.
-        val short = root.height < px(760)
-        val picture = if (short) px(if (root.height < px(560)) 88 else 124) else px(168)
+        // The picture takes all the screen can give it, and leaves the controls a few rows.
+        val free = root.height - insetTop - insetBottom - px(208)
+        val picture = (free - px(200)).coerceIn(px(88), px(280))
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(px(14), px(8), px(14), px(10) + insetBottom)
@@ -348,7 +360,7 @@ class PanelActivity : SettingsActivity() {
                     for (k in tabs[tab].keys) rows(this, k)
                 }
             // What is left of the screen once the rest of the panel has its place.
-            val most = maxOf(px(150), minOf(px(520), root.height - insetTop - insetBottom - picture - px(208)))
+            val most = maxOf(px(150), minOf(px(520), free - picture))
             val scroll =
                 object : ScrollView(context) {
                     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) =

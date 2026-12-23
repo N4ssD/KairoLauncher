@@ -5,6 +5,12 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.40.0
+
+- **Un seul bouton par menu** (icônes, barre de recherche, dock, tiroir, dossiers) : il ouvre le panneau, qui contient tous les réglages.
+- Doublons retirés des pages : « Lumière autour », « Position du dock » et « Verre de la fenêtre » sont dans les panneaux.
+- **Aperçu bien plus grand** dans les panneaux.
+
 ## 1.39.1
 
 - Correction des nouveaux panneaux : la barre d’onglets prenait toute la hauteur et cachait les réglages.

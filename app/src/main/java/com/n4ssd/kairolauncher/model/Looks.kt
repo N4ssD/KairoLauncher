@@ -1229,10 +1229,8 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
             listOf(
                 R.string.sec_layout_appearance to
                     listOf(
-                        "cols+rows+subgrid+pageMargin",
-                        "iconSize+labels+labelSize+labelColor+labelFont+labelLines+labelShadow",
-                        "searchBar+searchStyle+searchIcons+searchColor",
-                        "searchBeam",
+                        "cols+rows+subgrid+pageMargin+iconSize+labels+labelSize+labelColor+labelFont+labelLines+labelShadow",
+                        "searchBar+searchStyle+searchIcons+searchColor+searchBeam",
                         "@dock",
                     ),
                 R.string.sec_pages_scrolling to
@@ -1259,9 +1257,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                 R.string.sec_layout_appearance to
                     listOf(
                         "dock",
-                        "dockPos",
-                        "dockCols+dockPages+dockIconSize+dockLabels+dockPadding",
-                        "dockBg+dockColor+dockAlpha+dockShadow",
+                        "dockBg+dockColor+dockAlpha+dockShadow+dockCols+dockIconSize+dockLabels+dockPadding+dockPages+dockPos",
                         "dockBehindNav",
                     ),
                 R.string.sec_dock_behavior to
@@ -1271,8 +1267,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
             listOf(
                 R.string.sec_drawer_appearance to
                     listOf(
-                        "drawerStyle+drawerAlpha+drawerTheme+drawerFrost",
-                        "drawerCols+drawerRows+drawerGridLand+drawerIconSize+drawerLabels+drawerLabelSize",
+                        "drawerStyle+drawerAlpha+drawerTheme+drawerFrost+drawerCols+drawerRows+drawerGridLand+drawerIconSize+drawerLabels+drawerLabelSize",
                         "drawerSearch+pullToSearch+showKeyboard",
                         "drawerBarStyle",
                         "drawerAnim",
@@ -1289,11 +1284,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
             listOf(
                 R.string.sec_folder_appearance to
                     listOf(
-                        "folderPreview+folderBg+folderClip+folderFirstBig+folderIconColor",
-                        "folderGlass",
-                        "folderWindow+folderScroll+folderColor+folderAlpha+folderRadius",
-                        "folderCols+folderRows",
-                        "folderIconSize+folderNames+folderLabelSize+folderLabelFont+folderLabelColor",
+                        "folderPreview+folderClip+folderFirstBig+folderIconColor+folderBg+folderWindow+folderGlass+folderScroll+folderColor+folderAlpha+folderRadius+folderCols+folderRows+folderIconSize+folderNames+folderLabelSize+folderLabelFont+folderLabelColor",
                     ),
                 R.string.sec_folder_interaction to listOf("folderSwipe", "folderClose", "folderCloseSpeed", "folderCloseEnd", "folderKeepIcon"),
                 R.string.sec_folder_bubbles to listOf("bubbleStyle", "bubbleColors", "bubbleColor", "bubbleGlow", "bubbleMosaic", "bubbleMosaicBg"),

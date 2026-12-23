@@ -28,13 +28,17 @@ internal class PanelPreview(
         get() = settings.looks
 
     override fun onDraw(canvas: Canvas) {
-        val w = width.toFloat()
-        val h = height.toFloat()
-        box.set(0f, 0f, w, h)
+        box.set(0f, 0f, width.toFloat(), height.toFloat())
         clip.rewind()
         clip.addRoundRect(box, 20 * dp, 20 * dp, Path.Direction.CW)
         canvas.save()
         canvas.clipPath(clip)
+        // A tall picture is the same drawing, larger.
+        val scale = minOf(height / (150 * dp), width / (260 * dp)).coerceAtLeast(1f)
+        canvas.scale(scale, scale)
+        val w = width / scale
+        val h = height / scale
+        box.set(0f, 0f, w, h)
         paint.shader = LinearGradient(0f, 0f, w, h, 0xFF33404E.toInt(), 0xFF1E232B.toInt(), Shader.TileMode.CLAMP)
         canvas.drawRect(box, paint)
         paint.shader = null
@@ -172,11 +176,12 @@ internal class PanelPreview(
         } else grid(canvas, 0f, 0f, w, h, looks.int("drawerCols"), 3, iconSide(looks.str("drawerIconSize")), names, ink)
     }
 
-    /** The folder on the left as home shows it, and its window open on the right. */
+    /** The folder as home shows it and its window open: one over the other, or side by side on a low picture. */
     private fun folder(canvas: Canvas, w: Float, h: Float) {
-        val cx = w * 0.2f
-        val cy = h / 2
-        val r = minOf(30 * dp, h * 0.3f)
+        val stacked = h > w * 0.5f
+        val cx = if (stacked) w / 2 else w * 0.2f
+        val cy = if (stacked) h * 0.22f else h / 2
+        val r = minOf(30 * dp, h * if (stacked) 0.16f else 0.3f)
         val back = looks.str("folderBg")
         val tint = if (looks.str("folderColor") == "system") settings.m3.surfaceHighest else looks.color("folderColor")
         if (back != "none") {
@@ -204,11 +209,13 @@ internal class PanelPreview(
         }
         val cols = looks.str("folderCols").toIntOrNull() ?: 4
         val rows = (looks.str("folderRows").toIntOrNull() ?: 2).coerceAtMost(3)
-        val left = w * 0.4f
-        val right = w - 12 * dp
+        val left = if (stacked) 16 * dp else w * 0.4f
+        val right = w - if (stacked) 16 * dp else 12 * dp
+        val top = if (stacked) h * 0.44f else 14 * dp
+        val bottom = h - if (stacked) 10 * dp else 14 * dp
         val radius = (looks.str("folderRadius").toIntOrNull() ?: 28) * dp * 0.7f
-        fill(canvas, left, 14 * dp, right, h - 14 * dp, radius, alpha(tint, looks.int("folderAlpha")))
+        fill(canvas, left, top, right, bottom, radius, alpha(tint, looks.int("folderAlpha")))
         val ink = if (looks.str("folderLabelColor") == "system") settings.m3.onSurface else looks.color("folderLabelColor")
-        grid(canvas, left + 8 * dp, 20 * dp, right - left - 16 * dp, h - 40 * dp, cols, rows, iconSide(looks.str("folderIconSize")), looks.str("folderNames") != "off" && tab() >= 2, ink)
+        grid(canvas, left + 8 * dp, top + 6 * dp, right - left - 16 * dp, bottom - top - 12 * dp, cols, rows, iconSide(looks.str("folderIconSize")), looks.str("folderNames") != "off" && tab() >= 2, ink)
     }
 }

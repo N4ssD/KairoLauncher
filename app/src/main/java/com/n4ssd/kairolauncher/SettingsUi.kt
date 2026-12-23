@@ -1396,10 +1396,18 @@ internal fun SettingsActivity.settingsCategory(
     val byKey = choices.associateBy { it.key }
     fun link(key: String): View? =
         when (key) {
+            // One row for each panel (Panels.kt)
+            "cols+rows+subgrid+pageMargin+iconSize+labels+labelSize+labelColor+labelFont+labelLines+labelShadow" ->
+                panelRow(PANEL_ICONS)
+            "searchBar+searchStyle+searchIcons+searchColor+searchBeam" ->
+                panelRow(PANEL_SEARCH)
+            "dockBg+dockColor+dockAlpha+dockShadow+dockCols+dockIconSize+dockLabels+dockPadding+dockPages+dockPos" ->
+                panelRow(PANEL_DOCK)
+            "drawerStyle+drawerAlpha+drawerTheme+drawerFrost+drawerCols+drawerRows+drawerGridLand+drawerIconSize+drawerLabels+drawerLabelSize" ->
+                panelRow(PANEL_DRAWER)
+            "folderPreview+folderClip+folderFirstBig+folderIconColor+folderBg+folderWindow+folderGlass+folderScroll+folderColor+folderAlpha+folderRadius+folderCols+folderRows+folderIconSize+folderNames+folderLabelSize+folderLabelFont+folderLabelColor" ->
+                panelRow(PANEL_FOLDER)
             // Consolidated Home screen rows (HomeSheets.kt)
-            "cols+rows+subgrid+pageMargin" -> panelRow(R.string.sheet_grid_padding, PANEL_ICONS, 0)
-            "iconSize+labels+labelSize+labelColor+labelFont+labelLines+labelShadow" -> panelRow(R.string.sheet_icons_labels, PANEL_ICONS, 2)
-            "searchBar+searchStyle+searchIcons+searchColor" -> panelRow(R.string.sheet_home_search_bar, PANEL_SEARCH, 0)
             "@screen" -> homeScreenRow()
             "@nowTitle" -> nowTitleRow()
             "@pages" -> homePagesRow().apply { tag = "pages" }
@@ -1419,23 +1427,13 @@ internal fun SettingsActivity.settingsCategory(
                 ) {
                     showPage(DOCK_GROUP)
                 }
-            // Consolidated Dock subpage rows (HomeSheets.kt)
-            "dockCols+dockPages+dockIconSize+dockLabels+dockPadding" -> panelRow(R.string.sheet_dock_icons, PANEL_DOCK, 1)
-            "dockBg+dockColor+dockAlpha+dockShadow" -> panelRow(R.string.set_dockBg, PANEL_DOCK, 0)
             "dockAfterLaunch" -> dockAfterLaunchRow()
             // Consolidated App drawer rows (DrawerSheets.kt)
-            "drawerStyle+drawerAlpha+drawerTheme+drawerFrost" -> panelRow(R.string.sheet_drawer_style, PANEL_DRAWER, 0)
-            "drawerCols+drawerRows+drawerGridLand+drawerIconSize+drawerLabels+drawerLabelSize" -> panelRow(R.string.sheet_drawer_grid, PANEL_DRAWER, 1)
             "drawerSearch+pullToSearch+showKeyboard" -> drawerSearchRow()
             "drawerAnim" -> drawerAnimRow()
             "drawerSort" -> drawerSortRow()
             "frequent" -> drawerFrequentRow()
             "fastScroll" -> drawerFastScrollRow()
-            // Consolidated Folders rows (FolderSheets.kt)
-            "folderPreview+folderBg+folderClip+folderFirstBig+folderIconColor" -> panelRow(R.string.sec_folder_icon, PANEL_FOLDER, 0)
-            "folderWindow+folderScroll+folderColor+folderAlpha+folderRadius" -> panelRow(R.string.set_folderWindow, PANEL_FOLDER, 2)
-            "folderCols+folderRows" -> panelRow(R.string.sheet_folder_grid, PANEL_FOLDER, 3)
-            "folderIconSize+folderNames+folderLabelSize+folderLabelFont+folderLabelColor" -> panelRow(R.string.sheet_icons_labels, PANEL_FOLDER, 4)
             // Consolidated Look & feel rows (LookSheets.kt)
             "iconPack+themedIcons+autogen" -> lookIconPackRow()
             "shape+reshape+normalize+iconShadow+legacyIcons" -> lookIconShapeRow()

@@ -1024,8 +1024,6 @@
     <string name="sec_drawer_appearance">Appearance &amp; layout</string>
     <string name="sec_drawer_browsing">Browsing &amp; sort</string>
     <string name="sec_drawer_groups">Groups &amp; apps</string>
-    <string name="sheet_grid_padding">Grid &amp; padding</string>
-    <string name="sheet_icons_labels">Icons &amp; labels</string>
     <!-- Under an icon size slider, when the grid holds icons below the size picked: 68 dp, 5 columns × 7 rows. -->
     <!-- The same for the dock: 74 dp, 5 columns. -->
     <string name="sheet_home_search_bar">Home search bar</string>
@@ -1057,11 +1055,8 @@
     <string name="status_bar_shadow_auto">Shown with a shadow · Auto icons</string>
     <string name="status_bar_shadow_light">Shown with a shadow · Light icons</string>
     <string name="status_bar_shadow_dark">Shown with a shadow · Dark icons</string>
-    <string name="sheet_dock_icons">Icons &amp; padding</string>
     <string name="dock_off_unused">Not used while dock is off</string>
     <string name="sample_clock_date">Mon, 7 Dec</string>
-    <string name="sheet_drawer_style">Drawer style &amp; opacity</string>
-    <string name="sheet_drawer_grid">Grid &amp; icons</string>
     <string name="sheet_drawer_search">Drawer search</string>
     <string name="drawer_fast_scroll_pages">Not used in Horizontal pages</string>
     <string name="drawer_arrange_manual_hint">Drag apps into your preferred order</string>
@@ -1078,7 +1073,6 @@
     <string name="sec_folder_appearance">Appearance</string>
     <string name="sec_folder_interaction">Interaction</string>
     <string name="folder_sample_name">Work</string>
-    <string name="sheet_folder_grid">Columns &amp; rows</string>
     <string name="badges_numeric_short">Numeric</string>
     <string name="badges_dynamic_short">Dynamic</string>
     <string name="badge_sample_messages">Messages</string>
@@ -1510,4 +1504,8 @@
     <string name="panel_pad_top">Top</string>
     <string name="panel_pad_bottom">Bottom</string>
     <string name="panel_pad_updown">Top and bottom</string>
+    <string name="panel_look_dock">Dock look</string>
+    <string name="panel_look_home">Home icons</string>
+    <string name="panel_look_drawer">Drawer look</string>
+    <string name="panel_look_folder">Folder look</string>
 </resources>
