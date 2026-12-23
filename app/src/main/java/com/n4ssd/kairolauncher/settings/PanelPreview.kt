@@ -107,19 +107,23 @@ internal class PanelPreview(
         val top = h * (t * dp).toInt().coerceAtMost(slotH / 4) / slotH
         val bottom = h - h * (b * dp).toInt().coerceAtMost(slotH / 4) / slotH
         grid(canvas, left, top, w - 2 * left, bottom - top, looks.cols, 3, iconSide(looks.str("iconSize")), looks.on("labels"), looks.color("labelColor"))
-        if (tab() != 0) return
+        if (tab() == 0) margins(canvas, 0f, 0f, w, h, left, top, w - left, bottom)
+    }
+
+    /** Where the margin of the box l, t, r, b ends: what's outside the inner one tinted, and a dashed line. */
+    private fun margins(canvas: Canvas, l: Float, t: Float, r: Float, b: Float, il: Float, it: Float, ir: Float, ib: Float) {
         val shade = 0x338AB4FF
-        fill(canvas, 0f, 0f, left, h, 0f, shade)
-        fill(canvas, w - left, 0f, w, h, 0f, shade)
-        fill(canvas, left, 0f, w - left, top, 0f, shade)
-        fill(canvas, left, bottom, w - left, h, 0f, shade)
+        fill(canvas, l, t, il, b, 0f, shade)
+        fill(canvas, ir, t, r, b, 0f, shade)
+        fill(canvas, il, t, ir, it, 0f, shade)
+        fill(canvas, il, ib, ir, b, 0f, shade)
         // With no margin the line still shows, just inside the edge.
         val edge = dp
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = 1.5f * dp
         paint.color = 0xFFB4C2FF.toInt()
         paint.pathEffect = DashPathEffect(floatArrayOf(5 * dp, 4 * dp), 0f)
-        canvas.drawRect(maxOf(left, edge), maxOf(top, edge), minOf(w - left, w - edge), minOf(bottom, h - edge), paint)
+        canvas.drawRect(maxOf(il, l + edge), maxOf(it, t + edge), minOf(ir, r - edge), minOf(ib, b - edge), paint)
         paint.pathEffect = null
         paint.style = Paint.Style.FILL
     }
@@ -127,9 +131,9 @@ internal class PanelPreview(
     private fun dock(canvas: Canvas, w: Float, h: Float) {
         grid(canvas, 0f, 0f, w, h * 0.55f, 5, 1, 24 * dp, false, 0)
         val (padX, padY) = dockPaddingOf(looks.str("dockPadding"))
-        val top = h * 0.58f - padY * dp * 0.2f
-        val bottom = h - 8 * dp - padY * dp * 0.2f
-        val side = 10 * dp + padX * dp * 0.3f
+        val top = h * 0.58f
+        val bottom = h - 8 * dp
+        val side = 10 * dp
         val kind = looks.dockBg().key
         if (kind != "none") {
             val color = if (looks.str("dockColor") == "system") settings.m3.surfaceHighest else looks.color("dockColor")
@@ -143,7 +147,16 @@ internal class PanelPreview(
             if (looks.on("dockShadow")) fill(canvas, side, top + 4 * dp, w - side, bottom + 4 * dp, radius, 0x55000000)
             fill(canvas, side, top, w - side, bottom, radius, alpha(color, if (kind == "glass") looks.int("dockAlpha") / 2 else looks.int("dockAlpha")))
         }
-        grid(canvas, side, top, w - 2 * side, bottom - top, looks.dockCols, 1, iconSide(looks.str("dockIconSize")), looks.str("dockLabels") != "off", -1)
+        // The dock's padding in the same proportion as on home.
+        val screen = resources.displayMetrics
+        val (slotW, iconsH) = MainActivity.running?.get()?.dockSlot() ?: (screen.widthPixels to (72 * dp).toInt())
+        val mx = (padX * dp).toInt().coerceAtMost(slotW / 4)
+        val my = (padY * dp).toInt()
+        val inX = (w - 2 * side) * mx / slotW
+        val inY = (bottom - top) * my / (iconsH + 2 * my)
+        grid(canvas, side + inX, top + inY, w - 2 * (side + inX), bottom - top - 2 * inY, looks.dockCols, 1, iconSide(looks.str("dockIconSize")), looks.str("dockLabels") != "off", -1)
+        // The dock's margins are on its icons' tab.
+        if (tab() == 1) margins(canvas, side, top, w - side, bottom, side + inX, top + inY, w - side - inX, bottom - inY)
     }
 
     private fun search(canvas: Canvas, w: Float, h: Float) {

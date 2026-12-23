@@ -10,7 +10,7 @@ les mêmes correctifs.
 - Tiroir : la barre de recherche **suit le clavier** quand il monte et descend, au lieu de sauter. La liste des applis et
   le cadre des résultats bougent avec elle.
 - Menus de modification : la fenêtre garde **la même hauteur** d'un onglet à l'autre.
-- Icônes de l'accueil : des **traits montrent les marges** sur l'aperçu, et bougent avec + et −.
+- Icônes de l’accueil et dock : des **traits montrent les marges** sur l'aperçu, et bougent avec + et −.
 
 ## 1.40.4
 

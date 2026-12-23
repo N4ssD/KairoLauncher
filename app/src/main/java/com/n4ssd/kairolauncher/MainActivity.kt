@@ -261,6 +261,12 @@ class MainActivity : KairoActivity() {
     fun pageSlot(): Pair<Int, Int>? =
         if (::workspace.isInitialized && workspace.width > 0) workspace.width to workspace.height else null
 
+    /** The dock's width, and its height without Dock padding, in px; none while it runs down the side. */
+    fun dockSlot(): Pair<Int, Int>? =
+        if (::dock.isInitialized && dock.width > dock.height && dock.height > 0)
+            dock.width to dock.height - 2 * dock.marginTop
+        else null
+
     lateinit var pages: List<CellLayout>
         private set
 
