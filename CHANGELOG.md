@@ -9,6 +9,8 @@ les mêmes correctifs.
 
 - **Le logo des paramètres se brise pour de vrai** : la fissure part du doigt, le deuxième coup fend le verre jusqu'au bord, le troisième le casse. Une fois sur deux les éclats volent au ralenti puis tombent et une vitre neuve se pose ; l'autre fois ils reviennent se recoller.
 - Un **son de verre** à chaque coup, muet quand le téléphone est en silencieux (Apparence > Fond et logo > Son de la casse, désactivable).
+- Le jeu caché ne démarre plus qu'une fois le verre redevenu entier : avant, le logo tombait en pleine casse.
+- Respiration OLED en thème clair : les bords clairs du verre ne virent plus au gris.
 
 ## 1.51.0
 

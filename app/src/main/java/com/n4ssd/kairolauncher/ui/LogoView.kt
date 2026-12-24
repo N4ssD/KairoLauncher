@@ -31,9 +31,9 @@ import kotlin.random.Random
 
 /**
  * The mark as glass that breaks where it is tapped: the first blow cracks it, the second splits it to the edges, the
- * third in a row shatters it and [onBreak] runs as the pieces fly. One time they come at you slowly, turning in the
- * light, and fall, and a new pane sets itself down; the next they hang in the air and come back together. Cracks left
- * alone fade. [sounds]: each blow is heard. All of it is drawn in the units of the mark's picture.
+ * third in a row shatters it. One time they come at you slowly, turning in the
+ * light, and fall, and a new pane sets itself down; the next they hang in the air and come back together; [onBreak] runs once
+ * the glass is whole again. Cracks left alone fade. [sounds]: each blow is heard. All of it is drawn in the units of the mark's picture.
  */
 @SuppressLint("ViewConstructor")
 class LogoView(
@@ -214,8 +214,12 @@ class LogoView(
         specks = List(54) { speck(120f, 560f, 0.7f, 1.7f, 140f) }
         emblem.glass = 0f
         broken = 0f
-        animate(if (rewinds) 1.75f else 2.1f, ::whole) { broken = it }
-        postDelayed({ onBreak() }, 650)
+        // What the break sets off waits for the glass to be whole again: it may take the mark away.
+        val end = {
+            whole()
+            onBreak()
+        }
+        animate(if (rewinds) 1.75f else 2.1f, end) { broken = it }
         // The pieces landing, under the finger.
         for (late in longArrayOf(420, 520, 640)) postDelayed({ performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) }, late)
     }

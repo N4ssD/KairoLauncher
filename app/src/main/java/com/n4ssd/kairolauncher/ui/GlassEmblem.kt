@@ -524,13 +524,15 @@ private object MarkArt {
         fun value(c: Int) = maxOf(Color.red(c), Color.green(c), Color.blue(c))
         // The dark plate's own floor is the dark the light is measured from; in a light one, the square's darkest.
         val floor = if (day) 40 else value(art.getPixel(186, 327)) + 6
+        // Beside a light plate, the pale rim goes down to the glass's own deep colour: plain dark would turn it grey.
+        val low = if (day) blend(Color.BLACK, color.light, 0.5f) else Color.BLACK
         for (i in pixels.indices) {
             val c = pixels[i]
             if (c ushr 24 == 0) continue
             val part = if (day) onGlass(i % w + 0.5f, i / w + 0.5f) else 1f
             if (part == 0f) continue
-            val keep = 1f - LOWEST * part * ((value(c) - floor) / 110f).coerceIn(0f, 1f)
-            pixels[i] = Color.argb(Color.alpha(c), (Color.red(c) * keep).toInt(), (Color.green(c) * keep).toInt(), (Color.blue(c) * keep).toInt())
+            val lost = LOWEST * part * ((value(c) - floor) / 110f).coerceIn(0f, 1f)
+            pixels[i] = blend(c, low, if (day) lost * 1.4f else lost) and 0xFFFFFF or (c and 0xFF000000.toInt())
         }
         return Bitmap.createBitmap(pixels, w, art.height, Bitmap.Config.ARGB_8888).also { kept.put(key, it) }
     }
