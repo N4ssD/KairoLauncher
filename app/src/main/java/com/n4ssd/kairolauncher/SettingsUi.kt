@@ -109,6 +109,7 @@ import com.n4ssd.kairolauncher.settings.PANEL_ANIM
 import com.n4ssd.kairolauncher.settings.PANEL_MENU
 import com.n4ssd.kairolauncher.settings.PANEL_BADGES
 import com.n4ssd.kairolauncher.settings.PANEL_BAR
+import com.n4ssd.kairolauncher.settings.PANEL_SOUND
 import com.n4ssd.kairolauncher.settings.PANEL_HOME_PAGES
 import com.n4ssd.kairolauncher.settings.PANEL_WIDGETS
 import com.n4ssd.kairolauncher.settings.PANEL_BEHAVIOR
@@ -141,6 +142,7 @@ import com.n4ssd.kairolauncher.ui.wear
 import com.n4ssd.kairolauncher.ui.LogoView
 import com.n4ssd.kairolauncher.ui.markEmblem
 import com.n4ssd.kairolauncher.ui.markGround
+import com.n4ssd.kairolauncher.ui.soundVolume
 import com.n4ssd.kairolauncher.ui.litAccent
 import com.n4ssd.kairolauncher.ui.glassMark
 import com.n4ssd.kairolauncher.ui.DropButton
@@ -1155,6 +1157,7 @@ private fun SettingsActivity.settingsHome(page: LinearLayout): (String) -> Unit 
             ) {
                 pickLanguage()
             },
+            panelRow(PANEL_SOUND, m3.onSurfaceVariant, m3.onSurfaceVariant),
             panelRow(PANEL_BAR, m3.onSurfaceVariant, m3.onSurfaceVariant),
             listItem(
                 symbol("floppy", m3.onSurfaceVariant),
@@ -1372,7 +1375,7 @@ private fun SettingsActivity.hero(): View {
                 )
                 // The mark sunk in its plate; three taps break it and start the secret.
                 addView(
-                    LogoView(context, markEmblem(framed = true), looks.on("markSound")) { SecretMode.start(this@hero) }
+                    LogoView(context, markEmblem(framed = true), { soundVolume("markSound") }) { SecretMode.start(this@hero) }
                         .apply {
                             // Where and how big it was put, for this screen.
                             translationX = looks.int("markX") * dp

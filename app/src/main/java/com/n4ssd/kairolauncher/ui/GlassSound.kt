@@ -5,6 +5,7 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.SoundPool
 import android.provider.Settings
+import com.n4ssd.kairolauncher.KairoActivity
 import com.n4ssd.kairolauncher.R
 
 /**
@@ -25,15 +26,19 @@ class GlassSound(private val context: Context) {
             .build()
     private val blows = intArrayOf(R.raw.glass_1, R.raw.glass_2, R.raw.glass_3).map { pool.load(context, it, 1) }
 
-    /** The sound of the [blow]th blow, 1 to 3, never quite at the same pitch. */
-    fun play(blow: Int) {
+    /** The sound of the [blow]th blow, 1 to 3, at [volume], never quite at the same pitch. */
+    fun play(blow: Int, volume: Float) {
+        android.util.Log.i("VERRE", "blow=$blow volume=$volume")
+        if (volume <= 0f) return
         // The phone's own switch: AudioManager says silent whenever Do not disturb is on, ringer or not.
         val ringer = Settings.Global.getInt(context.contentResolver, Settings.Global.MODE_RINGER, AudioManager.RINGER_MODE_NORMAL)
-        android.util.Log.i("VERRE", "blow=$blow global=$ringer manager=${context.getSystemService(AudioManager::class.java).ringerMode} media=$media")
         if (ringer != AudioManager.RINGER_MODE_NORMAL) return
-        val id = pool.play(blows[blow - 1], 0.85f, 0.85f, 1, 0, 0.96f + Math.random().toFloat() * 0.08f)
+        val id = pool.play(blows[blow - 1], volume, volume, 1, 0, 0.96f + Math.random().toFloat() * 0.08f)
         android.util.Log.i("VERRE", "stream=$id")
     }
 
     fun release() = pool.release()
 }
+
+/** How loud the sound [key] is, 0 to 1: Kairo's own volume, and nothing once its switch is off. */
+fun KairoActivity.soundVolume(key: String): Float = if (looks.on(key)) looks.int("soundVolume") / 100f else 0f

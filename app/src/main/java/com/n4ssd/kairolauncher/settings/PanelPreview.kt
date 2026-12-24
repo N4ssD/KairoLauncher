@@ -15,7 +15,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
-import android.view.View
+import android.widget.FrameLayout
 import com.n4ssd.kairolauncher.MainActivity
 import com.n4ssd.kairolauncher.SettingsActivity
 import com.n4ssd.kairolauncher.home.nowTitle
@@ -25,6 +25,10 @@ import com.n4ssd.kairolauncher.model.dockPaddingOf
 import com.n4ssd.kairolauncher.model.drawerStyle
 import com.n4ssd.kairolauncher.model.paddingOf
 import android.graphics.Typeface
+import android.graphics.Outline
+import android.view.Gravity
+import android.view.View
+import android.view.ViewOutlineProvider
 import com.n4ssd.kairolauncher.R
 import com.n4ssd.kairolauncher.ui.CARD_RADIUS
 import com.n4ssd.kairolauncher.ui.GlassEmblem
@@ -35,6 +39,8 @@ import com.n4ssd.kairolauncher.ui.DAY_GLASS
 import com.n4ssd.kairolauncher.ui.markDay
 import com.n4ssd.kairolauncher.ui.markGround
 import com.n4ssd.kairolauncher.ui.Breath
+import com.n4ssd.kairolauncher.ui.LogoView
+import com.n4ssd.kairolauncher.ui.soundVolume
 
 /** A row's height in a picture that shows them all, in dp of the picture. */
 private const val ROW = 34f
@@ -46,7 +52,7 @@ internal class PanelPreview(
     private val settings: SettingsActivity,
     private val target: String,
     private val tab: () -> Int,
-) : View(settings) {
+) : FrameLayout(settings) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val clip = Path()
     private val box = RectF()
@@ -131,8 +137,33 @@ internal class PanelPreview(
             PANEL_BEHAVIOR -> behavior(canvas, w, h)
             PANEL_FIND -> find(canvas, w, h)
             PANEL_BAR -> bar(canvas, w, h)
+            PANEL_SOUND -> settings.markGround().apply { setBounds(0, 0, w.toInt() + 1, h.toInt() + 1) }.draw(canvas)
         }
         canvas.restore()
+    }
+
+    /** The sounds' picture is the logo itself: it breaks and is heard as at the top of the settings. */
+    val logo =
+        if (target != PANEL_SOUND) null
+        else LogoView(settings, settings.markEmblem(framed = true), { settings.soundVolume("markSound") }).also { addView(it) }
+
+    init {
+        setWillNotDraw(false)
+        // The pieces of the logo stay in the picture.
+        clipToOutline = logo != null
+        outlineProvider =
+            object : ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: Outline) = outline.setRoundRect(0, 0, view.width, view.height, 20 * dp)
+            }
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        // The picture folds as the window scrolls, and the logo with it.
+        logo?.apply {
+            val side = minOf((MeasureSpec.getSize(heightMeasureSpec) * 0.86f).toInt(), (150 * dp).toInt())
+            layoutParams = LayoutParams(side, side, Gravity.CENTER)
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
     /**
