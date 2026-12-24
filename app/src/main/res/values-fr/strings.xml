@@ -334,8 +334,6 @@
     <string name="cat_dock">Icônes, pages et arrière-plan</string>
     <string name="cat_drawer">Tri, onglets, applis masquées</string>
     <string name="cat_folders">Aperçu, fenêtre, bulles</string>
-    <string name="cat_look">Icônes, couleurs, animations</string>
-    <string name="cat_badges">Compteurs sur les icônes</string>
     <string name="cat_gestures">Balayages, appuis, pincements</string>
     <string name="cat_now">La page à gauche de l’accueil</string>
     <string name="group_search">Recherche</string>
@@ -346,8 +344,6 @@
     <string name="sec_folder_icon">Icône du dossier</string>
     <string name="sec_window">Fenêtre du dossier</string>
     <string name="sec_search_bar">Barre de recherche</string>
-    <string name="sec_icons">Icônes</string>
-    <string name="sec_popups">Menus &amp; fenêtres</string>
     <string name="sec_buttons">Actions des boutons</string>
     <string name="sec_gestures">Gestes</string>
     <string name="panel_launcher">Kairo</string>
@@ -1020,9 +1016,6 @@
     <string name="stepper_decrease">Diminuer %1$s</string>
     <string name="stepper_increase">Augmenter %1$s</string>
     <string name="sec_layout_appearance">Disposition &amp; apparence</string>
-    <string name="sec_pages_scrolling">Pages &amp; défilement</string>
-    <string name="sec_widgets_status">Widgets &amp; barre d’état</string>
-    <string name="sec_behavior_orientation">Comportement &amp; orientation</string>
     <string name="sec_dock_behavior">Comportement</string>
     <string name="sec_drawer_appearance">Apparence &amp; disposition</string>
     <string name="sec_drawer_browsing">Navigation &amp; tri</string>
@@ -1077,14 +1070,8 @@
     <string name="badge_sample_messages">Messages</string>
     <string name="badge_sample_mail">E-mails</string>
     <string name="badge_sample_calendar">Agenda</string>
-    <string name="badges_preview_off">Badges désactivés : icônes épurées</string>
-    <string name="badges_preview_dynamic">Affiche l’image de la notification si disponible, sinon une couleur</string>
     <string name="badges_perm_title">Accès aux notifications requis</string>
     <string name="badges_perm_info">Autoriser Kairo à lire les compteurs de non-lus pour les badges</string>
-    <string name="sec_colors_night">Couleurs &amp; mode nuit</string>
-    <string name="sec_motion">Mouvements &amp; animations</string>
-    <string name="sec_effects">Effets visuels</string>
-    <string name="sheet_icon_shape_style">Forme &amp; style des icônes</string>
     <string name="reset_icons">Annuler les icônes personnalisées</string>
     <plurals name="reset_icons_info">
         <item quantity="one">%d icône choisie</item>
@@ -1096,8 +1083,6 @@
     </plurals>
     <string name="reset_icons_body">Chacune retrouve l’icône de votre pack d’icônes, ou celle de l’application. Les noms et les autres modifications sont conservés.</string>
     <string name="reset_icons_ok">Annuler les icônes</string>
-    <string name="tab_icon_shape">Forme</string>
-    <string name="tab_icon_legacy_shadow">Ancien style &amp; ombre</string>
     <string name="iconPack_system_info">Icônes d’applications Android intégrées</string>
     <string name="iconPack_themed">Thème du système</string>
     <string name="iconPack_themed_info">Icônes monochromes du fond d’écran (Android 13+)</string>
@@ -1105,7 +1090,6 @@
     <string name="iconPack_installed_tag">Installé</string>
     <string name="iconPack_active_tag">Actif</string>
     <string name="iconPack_uncovered_short">Non couvertes</string>
-    <string name="iconPack_autogen_short">Thème auto des non couvertes</string>
     <string name="iconPack_autogen_title">Appliquer un thème aux icônes non couvertes</string>
     <string name="iconPack_autogen_info">Stylise les applications absentes de ce pack</string>
     <string name="iconPack_autogen_unused">Utilisé uniquement avec un pack d’icônes personnalisé</string>
@@ -1113,24 +1097,11 @@
     <string name="sec_icon_pack_builtin">Intégré</string>
     <string name="sec_icon_pack_installed">Packs installés</string>
     <string name="sec_icon_pack_options">Options du pack</string>
-    <string name="shape_preview_adaptive">Adaptative</string>
-    <string name="shape_preview_unthemed">Sans thème</string>
-    <string name="shape_preview_legacy">Icône 7.1</string>
-    <string name="shape_preview_styled">Style du pack</string>
     <string name="reshape_unthemed_short">Sans thème</string>
-    <string name="shape_summary_reshape">Remodeler %1$s</string>
-    <string name="shape_summary_normalized">Normalisée</string>
-    <string name="shape_summary_shadow">Ombre</string>
-    <string name="shape_summary_legacy">Icônes 7.1</string>
     <string name="night_day_label">Jour</string>
     <string name="night_dark_label">Nuit</string>
-    <string name="night_on_short">Activé</string>
     <string name="night_system_short">Système</string>
     <string name="night_sun_short">Soleil</string>
-    <string name="night_sunset">Coucher du soleil</string>
-    <string name="night_sunrise">Lever du soleil</string>
-    <string name="night_schedule_summary">%1$s · %2$s – %3$s</string>
-    <string name="night_schedule_unused">Les horaires ne sont utilisés que lorsque le mode nuit est réglé sur Planifié.</string>
     <string name="night_sun_note">Utilise la position approximative de l’appareil pour le coucher et le lever du soleil locaux.</string>
     <string name="sec_on_device">Sur l’appareil</string>
     <string name="sec_web_search">Recherche web</string>
@@ -1228,7 +1199,7 @@
     <string name="subgrid_on">Demi-cellules</string>
     <string name="subgrid_fine">Quarts de cellule</string>
     <string name="wallpaper_set">Fond d’écran changé</string>
-    <string name="wallpaper_hint">Déplace et zoome pour centrer l’image</string>
+    <string name="wallpaper_hint">Déplacez et zoomez pour centrer l’image</string>
     <string name="wallpaper_both">Accueil et verrouillage</string>
     <string name="wallpaper_home">Accueil</string>
     <string name="wallpaper_lock">Verrouillage</string>
@@ -1249,7 +1220,7 @@
     <!-- Bulles générées, animations d’icônes, widgets populaires, page Maintenant selon l’heure -->
     <string name="widgets_popular">Populaires</string>
     <string name="set_widgetPopular">Rangée de widgets populaires</string>
-    <string name="set_widgetPopular_info">Affiche en haut de la liste les widgets de tes applis les plus utilisées</string>
+    <string name="set_widgetPopular_info">Affiche en haut de la liste les widgets de vos applis les plus utilisées</string>
     <string name="sec_folder_bubbles">Bulles générées</string>
     <string name="set_bubbleStyle">Style des bulles</string>
     <string name="bubble_off">Normal</string>
@@ -1279,7 +1250,7 @@
     <string name="now_brief">Résumé du jour</string>
     <string name="sec_now_brief">Résumé du jour</string>
     <string name="set_nowBrief">Résumé du jour</string>
-    <string name="set_nowBrief_info">Quelques lignes sur ta journée en haut de la page, faites sur ton téléphone</string>
+    <string name="set_nowBrief_info">Quelques lignes sur votre journée en haut de la page, faites sur votre téléphone</string>
     <string name="set_nowBriefSentence">Phrase de synthèse</string>
     <string name="set_nowBriefEvents">Événements du calendrier</string>
     <string name="set_nowBriefAlarm">Prochain réveil</string>
@@ -1287,7 +1258,7 @@
     <string name="set_nowBriefBattery">Batterie</string>
     <string name="brief_then">puis %1$s · %2$s</string>
     <string name="brief_alarm">Prochain réveil · %1$s</string>
-    <string name="brief_alarm_short">Ton réveil sonne %1$s.</string>
+    <string name="brief_alarm_short">Votre réveil sonne %1$s.</string>
     <string name="brief_free">Rien de prévu pour le reste de la journée.</string>
     <string name="brief_battery">Batterie %1$d %%</string>
     <string name="brief_charging">En charge</string>
@@ -1296,10 +1267,9 @@
         <item quantity="other">%d notifications non lues</item>
     </plurals>
     <plurals name="brief_events">
-        <item quantity="one">Tu as %1$d événement aujourd’hui, à %2$s.</item>
-        <item quantity="other">Tu as %1$d événements aujourd’hui, le premier à %2$s.</item>
+        <item quantity="one">Vous avez %1$d événement aujourd’hui, à %2$s.</item>
+        <item quantity="other">Vous avez %1$d événements aujourd’hui, le premier à %2$s.</item>
     </plurals>
-    <string name="sec_bar">Barre des réglages</string>
     <string name="set_barFade">Défilement doux</string>
     <string name="set_barFade_info">Les réglages se floutent en haut, les cartes montent en douceur</string>
     <string name="set_barFadeAlpha">Force du fondu</string>
@@ -1310,7 +1280,7 @@
     <string name="set_searchFilters">Filtres dans le menu ⋮</string>
     <string name="set_searchFilters_info">Pendant une recherche : applis, contacts, réglages ou web seulement</string>
     <string name="set_searchRecents">Recherches récentes</string>
-    <string name="set_searchRecents_info">Tes dernières recherches, sous la barre, quand rien n’est tapé</string>
+    <string name="set_searchRecents_info">Vos dernières recherches, sous la barre, quand rien n’est tapé</string>
     <string name="search_best_open">Ouvrir</string>
     <string name="search_clear_recent">Effacer</string>
     <string name="search_filter_all">Tout</string>
@@ -1335,8 +1305,8 @@
     <string name="theme_behaviour">Mes gestes</string>
     <string name="set_homeGroups">Réglages par thèmes</string>
     <string name="set_homeGroups_info">Titres Accueil, Style et Comportement sur la page d’accueil des réglages ; désactivé : une seule liste</string>
-    <string name="bubbleColors_custom">Ta couleur</string>
-    <string name="set_bubbleColor">Ta couleur de bulle</string>
+    <string name="bubbleColors_custom">Votre couleur</string>
+    <string name="set_bubbleColor">Votre couleur de bulle</string>
     <string name="set_bubbleGlow">Intensité du néon</string>
     <string name="set_bubbleMosaic">Grille de la mosaïque</string>
     <string name="bubbleMosaic_auto">Auto</string>
@@ -1354,7 +1324,7 @@
     <string name="set_titleExpand">Titre dépliable</string>
     <string name="set_titleExpand_info">Un titre coupé se déplie d’un appui, le badge de l’écran se range à côté</string>
     <string name="set_titleExpandSpeed">Vitesse du dépliage</string>
-    <string name="brief_notifs_need">Le résumé compte les notifications grâce à l’accès aux notifications, le même que celui des pastilles. Autorise-le pour que cette ligne s’affiche.</string>
+    <string name="brief_notifs_need">Le résumé compte les notifications grâce à l’accès aux notifications, le même que celui des pastilles. Autorisez-le pour que cette ligne s’affiche.</string>
     <string name="perm_contacts">Contacts</string>
     <string name="perm_contacts_info">Recherche de contacts et carte Contacts de Radar</string>
     <string name="perm_calendar">Agenda</string>
@@ -1365,7 +1335,7 @@
     <string name="icon_tab_bubbles">Bulles</string>
     <string name="icon_tab_packs">Packs</string>
     <string name="icon_tab_mine">Mes images</string>
-    <string name="icon_picker_hint">L’aperçu change quand tu choisis</string>
+    <string name="icon_picker_hint">L’aperçu change quand vous choisissez</string>
     <string name="icon_no_packs">Aucun pack d’icônes installé</string>
     <string name="bubble_pile">Pile</string>
     <string name="bubble_orbit">Orbite</string>
@@ -1395,13 +1365,13 @@
     <string name="set_dropSettle">Pose des icônes avec un petit rebond</string>
     <string name="set_pressFloat">Appui long fluide</string>
     <string name="set_pressFloat_info">Sous le doigt l’icône s’enfonce peu à peu, puis à l’appui long elle se soulève avec une ombre et flotte ; rien d’autre ne bouge à l’écran</string>
-    <string name="set_dropSettle_info">Quand tu lâches une icône ou un widget, il se pose en rebondissant légèrement</string>
+    <string name="set_dropSettle_info">Quand vous lâchez une icône ou un widget, il se pose en rebondissant légèrement</string>
     <string name="set_glassTilt">Reflets qui suivent le téléphone</string>
-    <string name="set_glassTilt_info">Dans le mode édition (appui long sur l’accueil), la lumière du verre bouge quand tu inclines le téléphone. Coupé en économie d’énergie</string>
+    <string name="set_glassTilt_info">Dans le mode édition (appui long sur l’accueil), la lumière du verre bouge quand vous inclinez le téléphone. Coupé en économie d’énergie</string>
     <string name="set_smoothHz">Fluidité maximale</string>
     <string name="set_smoothHz_info">Demande le taux de rafraîchissement le plus haut de l’écran (120 Hz) pendant les animations. Consomme un peu plus de batterie</string>
     <string name="set_liquid">Effet liquide</string>
-    <string name="set_liquid_info">Les icônes se tendent vers ton doigt comme un liquide, puis reviennent. Un peu de batterie pendant que tu touches l’écran, rien au repos</string>
+    <string name="set_liquid_info">Les icônes se tendent vers votre doigt comme un liquide, puis reviennent. Un peu de batterie pendant que vous touchez l’écran, rien au repos</string>
     <string name="set_folderCloseEnd">Fin de la fermeture</string>
     <string name="closeEnd_membrane">Membrane</string>
     <string name="closeEnd_push">Rebond (push)</string>
@@ -1505,8 +1475,6 @@
     <string name="import_done">Importation terminée</string>
     <string name="import_failed_title">Échec de l’importation</string>
     <string name="retry">Réessayer</string>
-    <string name="sec_mark">Fond et logo</string>
-    <string name="panel_mark">Fond et logo</string>
     <string name="set_markX">Position horizontale</string>
     <string name="set_markY">Position verticale</string>
     <string name="set_markSize">Taille du logo</string>
@@ -1524,4 +1492,34 @@
     <string name="set_markPulse">Respiration (OLED)</string>
     <string name="set_markPulse_info">La lumière du logo monte et descend doucement. En pause en économie d’énergie.</string>
     <string name="mark_pulse_unused">Seulement avec le style OLED</string>
+    <string name="theme_mode">Mode</string>
+    <string name="theme_hours">Horaire</string>
+    <string name="theme_panels">Tiroir, menus et paramètres</string>
+    <string name="theme_follow">Suivre le mode</string>
+    <string name="theme_accent_note">Réglages, fenêtres et menus. Le logo a sa propre couleur.</string>
+    <string name="theme_amoled_note">« Noir AMOLED » reste toujours sombre.</string>
+    <string name="theme_logo_color">Couleur du logo</string>
+    <string name="theme_logo_place">Place et taille</string>
+    <string name="panel_theme">Thème</string>
+    <string name="panel_app_icons">Icônes</string>
+    <string name="panel_animations">Animations</string>
+    <string name="panel_long_menu">Menu d\’appui long</string>
+    <string name="panel_home_pages">Pages</string>
+    <string name="panel_widgets">Widgets</string>
+    <string name="panel_behavior">Comportement</string>
+    <string name="panel_find_query">Recherche</string>
+    <string name="panel_settings_bar">Barre des réglages</string>
+    <string name="tab_light_dark">Clair / Sombre</string>
+    <string name="tab_interface">Interface</string>
+    <string name="tab_pack">Pack</string>
+    <string name="tab_on_home">Accueil</string>
+    <string name="tab_windows">Fenêtres</string>
+    <string name="tab_sources">Sources</string>
+    <string name="tab_results">Résultats</string>
+    <string name="tab_web">Web</string>
+    <string name="holds_long_menu">Contenu · Style</string>
+    <string name="holds_home_pages">Nombre · Indicateur · Défilement</string>
+    <string name="holds_widgets">Cadre · Horloge</string>
+    <string name="holds_behavior">Ajout auto · Verrouillage · Glissement</string>
+    <string name="holds_settings_bar">Fondu · Titre · Regroupement</string>
 </resources>

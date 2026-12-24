@@ -5,6 +5,14 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.52.0
+
+- **Fenêtre Thème** : clair et sombre au même endroit (mode, horaire, soleil, style des fenêtres, couleur d'accent) et le logo (style, couleur, place) dans trois onglets.
+- **Réglages regroupés** : la page « Apparence » disparaît. Icônes, Thème, Animations, Menu d'appui long, Pastilles et Radar sont directement sous « Mon style ». Pages, Widgets, Comportement et Recherche ont chacun leur fenêtre, avec aperçu et ✕ ✓.
+- **Animations** : les fenêtres redescendent en douceur à la fermeture, on passe d'un onglet à l'autre en glissant le doigt, et l'effet de défilement des paramètres se retrouve dans les fenêtres et les listes.
+- **Forme du logo** : l'icône « Kairo » de l'accueil prend vraiment la forme choisie pour les icônes, sans carré autour.
+- **Textes** : l'application vous vouvoie partout.
+
 ## 1.51.0
 
 - **Fond et logo en thème clair** : les 18 variantes claires (Mat, Glass, OLED en Violet, Jade, Rouge, Corail, Ardoise, Taupe) d'après le document de référence. Elles suivent le réglage clair, sombre ou automatique déjà là, sans réglage de plus. Glass violet reste celui de départ.

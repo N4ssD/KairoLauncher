@@ -21,8 +21,8 @@ Sauvegarde et restauration), désinstalle l'ancienne version, installe la nouvel
   mélange rien. Un bouton copie la disposition de l'autre écran. Un badge de couleur indique l'écran en cours de réglage.
 - **Accueil :** pages, dock (en bas ou sur le côté), placement libre (case, demi-case, quart de case), dossiers en bulles
   avec images ou bulles générées (dégradé, verre, néon, mosaïque, perle), widgets avec sélecteur et aperçus.
-- **Apparence :** formes d'icônes modifiables, packs d'icônes, couleurs, mode nuit, animations d'icônes, animation
-  d'ouverture des applis, fond d'écran réglable. La plupart des réglages peuvent différer par écran.
+- **Mon style :** formes et packs d'icônes, thème clair ou sombre, couleurs et logo, animations, menu d'appui long,
+  pastilles, fond d'écran réglable. La plupart des réglages peuvent différer par écran.
 - **Tiroir d'applis :** onglets, groupes, tri, recherche (applis, contacts, réglages, web), aperçu du meilleur résultat.
 - **Page Radar :** à gauche de l'accueil, avec un titre modifiable, un résumé du jour (agenda, alarme, notifications) et des
   cartes au choix.

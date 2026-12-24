@@ -1221,36 +1221,24 @@ internal val LOOKS_BY_KEY: Map<String, Choice> = LOOKS.associateBy { it.key }
 
 /**
  * How each settings page is laid out, as Nova 8.9.4's: titled sections of keys, in order. "@…" keys are links to other
- * pages (Dock, Hidden apps, Drawer groups, Custom colors). A group not listed shows its settings as one untitled panel.
+ * pages (Dock, Hidden apps, Drawer groups, Custom colors). A group not listed shows its settings as one untitled panel; how things look is set in windows instead
+ * (settings/Windows.kt).
  */
 val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
     mapOf(
         HOME to
             listOf(
-                R.string.sec_layout_appearance to
+                R.string.group_home to
                     listOf(
+                        "@screen",
                         "cols+rows+subgrid+pageMargin+iconSize+labels+labelSize+labelColor+labelFont+labelLines+labelShadow",
                         "searchBar+searchStyle+searchIcons+searchColor+searchBeam",
                         "@dock",
-                    ),
-                R.string.sec_pages_scrolling to
-                    listOf(
-                        "@screen",
-                        "@pages",
-                        "@defaultPage",
-                        "indicator+indicatorColor",
-                        "scrollEffect",
-                        "wallpaperScroll",
-                        "infiniteScroll",
-                    ),
-                R.string.sec_widgets_status to
-                    listOf(
-                        "widgetRadius+widgetPadding+widgetOverlap",
-                        "widgetPopular",
-                        "glanceStyle",
+                        "@pages+@defaultPage+indicator+indicatorColor+scrollEffect+wallpaperScroll+infiniteScroll",
+                        "widgetRadius+widgetPadding+widgetOverlap+widgetPopular+glanceStyle",
                         "statusBar+darkStatusIcons+hideClock",
+                        "autoAdd+lockLayout+orientation",
                     ),
-                R.string.sec_behavior_orientation to listOf("autoAdd", "lockLayout", "orientation"),
             ),
         DOCK_GROUP to
             listOf(
@@ -1298,27 +1286,6 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                     ),
                 R.string.sec_search_preview to listOf("searchBest", "searchFilters", "searchRecents", "searchAnim"),
                 R.string.sec_web_search to listOf("webSearch", "searchEngine"),
-            ),
-        LOOK to
-            listOf(
-                R.string.sec_icons to
-                    listOf("iconPack+themedIcons+autogen", "shape+reshape+normalize+iconShadow+legacyIcons"),
-                R.string.sec_colors_night to listOf("accent", "@colors", "nightMode+nightStart+nightEnd"),
-                R.string.sec_mark to listOf("markStyle+markColor+markPulse+markX+markY+markSize"),
-                R.string.sec_motion to
-                    listOf(
-                        "pressFloat", "blur", "smoothHz", "dropSettle", "glassTilt", "liquid", "controlMotion", "menuReveal",
-                        "toastGlass", "dialogMorph", "spotlight",
-                    ),
-                R.string.sec_effects to
-                    listOf(
-                        "dragZoom", "wiggle",
-                        "iconAnim", "iconAnimTarget", "iconAnimPower", "touchAnim",
-                        "tapWave", "chargeWave", "removeDust",
-                    ),
-                R.string.sec_bar to listOf("barFade", "barFadeAlpha", "homeGroups", "titleExpand", "titleExpandSpeed", "resumeSettings"),
-                R.string.sec_popups to
-                    listOf("popupShortcuts", "popupNotifications", "popupNotifMax", "popupStyle", "popupItems", "undoBar"),
             ),
         NOW to
             listOf(

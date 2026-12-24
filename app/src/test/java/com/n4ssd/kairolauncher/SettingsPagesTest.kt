@@ -18,7 +18,7 @@ import org.junit.Test
 class SettingsPagesTest {
     private val pages =
         mapOf(
-            NOW to listOf("settings/SearchNowSheets.kt", "settings/Panels.kt"),
+            NOW to listOf("settings/SearchNowSheets.kt", "settings/Panels.kt", "settings/Windows.kt"),
             BADGES to listOf("settings/BadgeSheets.kt"),
             TABS_GROUP to listOf("settings/GroupEditor.kt"),
             DRAWER_FOLDERS to listOf("settings/GroupEditor.kt"),

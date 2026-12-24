@@ -28,6 +28,9 @@ class EdgeSoft(context: Context, private val scroll: ScrollView, private val con
             moved()
         }
 
+    /** Where the page starts showing, under what is laid over the top of it: cards near there fade. */
+    var topAt = 0
+
     private val melt = Melt(dp).also { it.strength = strength }
     private val moves = Matrix()
     private val rising = HashSet<View>()
@@ -69,7 +72,7 @@ class EdgeSoft(context: Context, private val scroll: ScrollView, private val con
             if (v.tag == SHEET_STAGE) return
             val bottom = top + v.height
             val low = maxOf(smooth((height - 20 * dp - top) / (150 * dp)), ending)
-            val high = 1f - (1f - smooth((bottom - 46 * dp) / (132 * dp))) * melt.above
+            val high = 1f - (1f - smooth((bottom - topAt - 46 * dp) / (132 * dp))) * melt.above
             val part = 1f - strength * 0.75f * (1f - high)
             val size = 1f - strength * 0.07f * (1f - minOf(low, high))
             if (part >= 1f && size >= 1f) return
@@ -114,5 +117,30 @@ class EdgeSoft(context: Context, private val scroll: ScrollView, private val con
         canvas.translate(x, y)
         stage.draw(canvas)
         canvas.restore()
+    }
+}
+
+/**
+ * The same settling of rows for a list that can't be wrapped, a sheet's choices: at whichever edge more can be scrolled
+ * to, a row sits a little small and faint, and comes to rest as it is scrolled in.
+ */
+internal fun riseRows(scroller: ViewGroup, strength: Float) {
+    if (Build.VERSION.SDK_INT < 29 || scroller.height == 0 || !ValueAnimator.areAnimatorsEnabled()) return
+    val rows = (if (scroller is ScrollView) scroller.getChildAt(0) as? ViewGroup else scroller) ?: return
+    val shift = if (scroller is ScrollView) scroller.scrollY else 0
+    val reach = 56 * scroller.resources.displayMetrics.density
+    val up = scroller.canScrollVertically(-1)
+    val down = scroller.canScrollVertically(1)
+    for (i in 0 until rows.childCount) {
+        val v = rows.getChildAt(i)
+        // A preview held at the top stays whole.
+        if (v.tag == SHEET_STAGE) continue
+        val top = (v.top - shift).toFloat()
+        val high = if (up) ((top + v.height) / reach).coerceIn(0f, 1f) else 1f
+        val low = if (down) ((scroller.height - top) / reach).coerceIn(0f, 1f) else 1f
+        val part = minOf(high, low)
+        val size = 1f - strength * 0.07f * (1f - part)
+        v.animationMatrix = Matrix().apply { postScale(size, size, v.width / 2f, v.height / 2f) }
+        v.transitionAlpha = 1f - strength * 0.75f * (1f - part)
     }
 }

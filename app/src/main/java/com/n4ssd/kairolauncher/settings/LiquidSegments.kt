@@ -29,7 +29,7 @@ import kotlin.math.roundToInt
  * A segmented control is drawn again with its new choice when it is picked, which would lose any animation: the pick
  * leaves the choice it left here, and the control drawn next with the same [options] starts its pill from there.
  */
-private object PickMemory {
+internal object PickMemory {
     private val left = HashMap<String, Triple<Int, Int, Long>>()
 
     fun remember(options: List<String>, from: Int, to: Int) {
