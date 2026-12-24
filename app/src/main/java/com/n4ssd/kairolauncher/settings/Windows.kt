@@ -224,7 +224,7 @@ internal fun covers(key: String): List<String> =
         "@mode" -> listOf("nightMode", "nightStart", "nightEnd")
         "@panelsTheme" -> listOf("drawerTheme")
         "@accent" -> listOf("accent")
-        "@markStyle" -> listOf("markStyle", "markPulse")
+        "@markStyle" -> listOf("markStyle", "markPulse", "markSound")
         "@markColor" -> listOf("markColor")
         "@markPlace" -> listOf("markX", "markY", "markSize")
         "@pack" -> listOf("iconPack", "themedIcons", "autogen")

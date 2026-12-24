@@ -354,6 +354,7 @@
             "markStyle",
             "markColor",
             "markPulse",
+            "markSound",
             "markX",
             "markY",
             "markSize"
@@ -6763,6 +6764,26 @@
           ],
           "description": "Look & feel. Values: on (On), off (Off).",
           "title": "Breathing (OLED)"
+        },
+        "markSound": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Look & feel. Values: on (On), off (Off).",
+          "title": "Breaking sound"
         },
         "barFade": {
           "default": "on",

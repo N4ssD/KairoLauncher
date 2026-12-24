@@ -114,6 +114,8 @@ private val WORN =
             "drawerSort frequent",
         "sparkle" to
             "markPulse liquid quickAnswers searchAnim searchBeam",
+        "speaker" to
+            "markSound",
         "star" to
             "glanceStyle nowBriefSentence",
         "sun" to
