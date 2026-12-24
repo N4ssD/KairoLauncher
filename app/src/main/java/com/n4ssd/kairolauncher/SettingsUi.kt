@@ -1372,7 +1372,7 @@ private fun SettingsActivity.hero(): View {
                 )
                 // The mark sunk in its plate; three taps break it and start the secret.
                 addView(
-                    LogoView(context, markEmblem(framed = true)) { SecretMode.start(this@hero) }
+                    LogoView(context, markEmblem(framed = true), looks.on("markSound")) { SecretMode.start(this@hero) }
                         .apply {
                             // Where and how big it was put, for this screen.
                             translationX = looks.int("markX") * dp

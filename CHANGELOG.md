@@ -5,6 +5,13 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.53.0
+
+- **Le logo des paramètres se brise pour de vrai** : la fissure part du doigt, le deuxième coup fend le verre jusqu'au bord, le troisième le casse. Une fois sur deux les éclats volent au ralenti puis tombent et une vitre neuve se pose ; l'autre fois ils reviennent se recoller.
+- Un **son de verre** à chaque coup, muet quand le téléphone est en silencieux (Thème > Logo > Son de la casse, désactivable).
+- Le jeu caché ne démarre plus qu'une fois le verre redevenu entier : avant, le logo tombait en pleine casse.
+- Respiration OLED en thème clair : les bords clairs du verre ne virent plus au gris.
+
 ## 1.52.1
 
 - **Plantage des paramètres corrigé** : la page des paramètres fermait Kairo dès son ouverture (ligne « Pastilles »).
