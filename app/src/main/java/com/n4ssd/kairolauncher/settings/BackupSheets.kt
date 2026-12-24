@@ -36,8 +36,6 @@ import com.n4ssd.kairolauncher.importer.MAX_BACKUP_BYTES
 import com.n4ssd.kairolauncher.model.RestoreParts
 import com.n4ssd.kairolauncher.model.decodeBackup
 import com.n4ssd.kairolauncher.restoreBackup
-import com.n4ssd.kairolauncher.toastMissing
-import com.n4ssd.kairolauncher.ui.glass
 import com.n4ssd.kairolauncher.ui.pressable
 import com.n4ssd.kairolauncher.ui.rounded
 import com.n4ssd.kairolauncher.ui.text
@@ -48,6 +46,12 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
+import com.n4ssd.kairolauncher.ui.chosenCard
+import com.n4ssd.kairolauncher.ui.frost
+import com.n4ssd.kairolauncher.ui.RED
+import com.n4ssd.kairolauncher.ui.TaskWords
+import com.n4ssd.kairolauncher.ui.taskWindow
+import com.n4ssd.kairolauncher.restoreWindow
 
 /**
  * Backup & restore page and its four zero-scroll visual bottom sheets (following docs/SETTINGS-PATTERNS.md and the Look
@@ -133,7 +137,13 @@ internal fun SettingsActivity.sendBackup() {
                     .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(this, EntryActivity::class.java)))
             runCatching { startActivity(chooser) }.onFailure { toast(R.string.no_app_handles) }
         }
-        .onFailure { toast(R.string.backup_failed, it.message) }
+        .onFailure { e ->
+            taskWindow(
+                TaskWords(R.string.backup_running, R.string.backup_saved, R.string.backup_failed_title),
+                work = { throw e },
+                again = ::sendBackup,
+            )
+        }
 }
 
 /** Asks before replacing the current setup with a backup file chosen from Android's picker. */
@@ -168,7 +178,7 @@ internal fun SettingsActivity.confirmRestoreFile(uri: Uri) {
                 .setMultiChoiceItems(labels, checked) { _, i, on -> checked[i] = on }
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.restore) { _, _ ->
-                    if (checked.any { it }) restoreBackup(uri, ::restartHome, RestoreParts(checked[0], checked[1], checked[2]))
+                    if (checked.any { it }) restoreBackup(uri, ::finish, RestoreParts(checked[0], checked[1], checked[2]))
                 }
                 .show()
         return
@@ -180,7 +190,7 @@ internal fun SettingsActivity.confirmRestoreFile(uri: Uri) {
         .setTitle(R.string.restore_from_file)
         .setMessage(msg)
         .setNegativeButton(R.string.cancel, null)
-        .setPositiveButton(R.string.restore) { _, _ -> restoreBackup(uri, ::restartHome) }
+        .setPositiveButton(R.string.restore) { _, _ -> restoreBackup(uri, ::finish) }
         .show()
 }
 
@@ -321,8 +331,8 @@ private fun SettingsActivity.showDailyBackupsSheet() {
                 val latest = i == 0 && file != null
                 val cardBg =
                     when {
-                        latest -> rounded(m3.raised, 11 * dp, m3.on, 1.5f * dp)
-                        file != null -> rounded(m3.raised, 11 * dp, m3.outlineVariant, dp)
+                        latest -> chosenCard(11 * dp)
+                        file != null -> frost(11 * dp)
                         else -> dashedCardDrawable(11 * dp, m3.outline)
                     }
                 val slotLabel =
@@ -467,17 +477,7 @@ private fun SettingsActivity.confirmRestoreAuto(file: File, saved: String, onRes
                 finish()
                 return@setPositiveButton
             }
-            runCatching { store.import(file.readText(), h.repo::mainActivity) }
-                .onSuccess {
-                    onRestored()
-                    if (it.replacedLayout) {
-                        h.widgetFlow.dropForeignWidgets()
-                        toastMissing()
-                    }
-                    h.repinShortcuts()
-                    restartHome()
-                }
-                .onFailure { alert(getString(R.string.restore_failed, it.message)) }
+            restoreWindow({ file.readText() }, RestoreParts(), ::finish, onRestored)
         }
         .setNegativeButton(R.string.cancel, null)
         .show()
@@ -493,7 +493,7 @@ private fun SettingsActivity.showBackupFolderSheet() {
     val phoneNode =
         LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = rounded(m3.raised, 12 * dp, m3.outlineVariant, dp)
+            background = frost(12 * dp)
             val p = (10 * dp).roundToInt()
             setPadding(p, (8 * dp).roundToInt(), p, (8 * dp).roundToInt())
             addView(text(getString(R.string.backup_folder_node_phone), 12.5f, m3.onSurface, medium = true))
@@ -520,9 +520,9 @@ private fun SettingsActivity.showBackupFolderSheet() {
 
     val folderNodeBg =
         when (fState) {
-            FolderState.SYNCED -> rounded(m3.raised, 12 * dp, m3.on, 1.5f * dp)
-            FolderState.ERROR -> rounded(m3.raised, 12 * dp, m3.error, 1.5f * dp)
-            FolderState.PENDING -> rounded(m3.raised, 12 * dp, m3.outlineVariant, dp)
+            FolderState.SYNCED -> chosenCard(12 * dp)
+            FolderState.ERROR -> frost(12 * dp).apply { setStroke((1.5f * dp).roundToInt(), RED.accent) }
+            FolderState.PENDING -> frost(12 * dp)
             FolderState.OFF -> dashedCardDrawable(12 * dp, m3.outline)
         }
     val folderMeta =
@@ -753,8 +753,8 @@ private fun SettingsActivity.twoUpActionCards(left: ActionCardSpec, right: Actio
         isBaselineAligned = false
         listOf(left, right).forEachIndexed { idx, spec ->
             val bg =
-                if (spec.accentBorder) rounded(m3.raised, 14 * dp, m3.on, 1.5f * dp)
-                else glass(14 * dp)
+                if (spec.accentBorder) chosenCard(14 * dp)
+                else frost(14 * dp)
             val card =
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
@@ -837,7 +837,7 @@ private fun SettingsActivity.actionPillRow(
 
 private fun SettingsActivity.statusPill(label: CharSequence, accent: Int?): TextView =
     text(label, 11f, accent ?: m3.onSurface, medium = true).apply {
-        background = rounded(if (accent != null) withAlpha(accent, 0x24) else m3.well, 99 * dp)
+        background = if (accent != null) rounded(withAlpha(accent, 0x24), 99 * dp) else frost(99 * dp)
         setPaddingRelative((9 * dp).roundToInt(), (4 * dp).roundToInt(), (9 * dp).roundToInt(), (4 * dp).roundToInt())
     }
 

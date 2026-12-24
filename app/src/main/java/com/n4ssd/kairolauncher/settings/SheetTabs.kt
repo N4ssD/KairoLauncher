@@ -13,13 +13,13 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.n4ssd.kairolauncher.SettingsActivity
+import com.n4ssd.kairolauncher.ui.CHOSEN_INK
 import com.n4ssd.kairolauncher.ui.ControlMotion
-import com.n4ssd.kairolauncher.ui.housingFace
+import com.n4ssd.kairolauncher.ui.chosenFace
+import com.n4ssd.kairolauncher.ui.frost
 import com.n4ssd.kairolauncher.ui.pressable
-import com.n4ssd.kairolauncher.ui.rounded
 import com.n4ssd.kairolauncher.ui.text
 import com.n4ssd.kairolauncher.ui.tick
-import com.n4ssd.kairolauncher.ui.well
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -97,8 +97,7 @@ internal class SheetTabBar(
     private val count = labels.size
     private val row = LinearLayout(a)
     private val texts = ArrayList<TextView>()
-    private val face: Drawable =
-        if (a.m3.housing) a.housingFace(a.m3.raised, 11 * a.dp) else a.rounded(a.m3.raised, 11 * a.dp)
+    private val face: Drawable = a.chosenFace(20 * a.dp)
     private val mode = ControlMotion.mode(a.looks)
     private var fromPos = chosen.toFloat()
     private var t = 1f
@@ -117,18 +116,18 @@ internal class SheetTabBar(
 
     init {
         val p = (4 * a.dp).roundToInt()
-        background = if (a.m3.housing) a.well(14 * a.dp) else a.rounded(a.m3.well, 14 * a.dp)
+        background = a.frost(24 * a.dp)
         setPadding(p, p, p, p)
         addView(pill, LayoutParams(-1, -1))
         row.isBaselineAligned = false
         labels.forEachIndexed { i, label ->
             val selected = i == chosen
             val tv =
-                a.text(label, 14f, if (selected) a.m3.onSurface else a.m3.onSurfaceVariant, medium = selected).apply {
+                a.text(label, 14f, if (selected) CHOSEN_INK else a.m3.onSurfaceVariant, medium = selected).apply {
                     gravity = Gravity.CENTER
                     minimumHeight = (48 * a.dp).roundToInt()
                     setPadding((8 * a.dp).roundToInt(), (4 * a.dp).roundToInt(), (8 * a.dp).roundToInt(), (4 * a.dp).roundToInt())
-                    background = a.pressable(null, 11 * a.dp)
+                    background = a.pressable(null, 20 * a.dp)
                     isSelected = selected
                     accessibilityDelegate =
                         object : View.AccessibilityDelegate() {
@@ -210,7 +209,7 @@ internal class SheetTabBar(
         val (l, r) = ends()
         texts.forEachIndexed { i, tv ->
             val mid = row.getChildAt(i).let { (it.left + it.right) / 2f + row.left }
-            tv.setTextColor(if (mid in l..r) a.m3.onSurface else a.m3.onSurfaceVariant)
+            tv.setTextColor(if (mid in l..r) CHOSEN_INK else a.m3.onSurfaceVariant)
         }
     }
 }

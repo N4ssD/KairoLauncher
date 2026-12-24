@@ -459,7 +459,6 @@
     <string name="agree_open_settings">J’accepte et ouvre les paramètres</string>
     <string name="privacy_policy">Politique de confidentialité</string>
     <string name="backup_saved">Sauvegarde enregistrée</string>
-    <string name="backup_failed">Échec de la sauvegarde : %1$s</string>
     <string name="skipped_settings">Paramètres ignorés avec des valeurs inutilisables par Kairo : %1$s</string>
     <string name="now_media">Média</string>
     <string name="now_notification_access">Activer l’accès aux notifications</string>
@@ -1208,6 +1207,7 @@
     <string name="set_isolateTabs_info">Changer d’onglet uniquement en touchant la barre d’onglets, pas en balayant sur le côté</string>
     <string name="screen_cover">écran extérieur</string>
     <string name="screen_inner">écran intérieur</string>
+    <string name="preview_reduce">Réduire ou déplier l’aperçu</string>
     <string name="screen_editing">Réglages de l’%1$s</string>
     <string name="screen_copy_from">Copier la disposition de l’%1$s</string>
     <string name="screen_copy_confirm">Les icônes et dossiers de cet écran sont remplacés par ceux de l’autre écran, ajustés à cette grille. Les widgets ne bougent pas.</string>
@@ -1299,9 +1299,9 @@
         <item quantity="other">Tu as %1$d événements aujourd’hui, le premier à %2$s.</item>
     </plurals>
     <string name="sec_bar">Barre des réglages</string>
-    <string name="set_barFade">Barre transparente</string>
-    <string name="set_barFade_info">Les réglages défilent sous la barre du haut et s’effacent en fondu</string>
-    <string name="set_barFadeAlpha">Opacité de la barre</string>
+    <string name="set_barFade">Défilement doux</string>
+    <string name="set_barFade_info">Les réglages se floutent et s’effacent aux bords, les cartes montent en douceur</string>
+    <string name="set_barFadeAlpha">Force du fondu</string>
 
     <string name="sec_search_preview">Aperçu des résultats</string>
     <string name="set_searchBest">Meilleur résultat mis en avant</string>
@@ -1427,8 +1427,6 @@
     <string name="set_toastGlass_info">Les petits messages de Kairo montent en verre en bas de l’écran ; on les chasse d’un glissement</string>
     <string name="set_dialogMorph">Fenêtres qui sortent du bouton</string>
     <string name="set_dialogMorph_info">Une confirmation se déplie depuis le bouton touché, puis s’y replie</string>
-    <string name="set_successCheck">Coche animée</string>
-    <string name="set_successCheck_info">Une coche se dessine après une sauvegarde ou une restauration réussie</string>
     <string name="set_spotlight">Reflet sous le doigt</string>
     <string name="set_spotlight_info">Une lumière douce suit le doigt sur le verre d’un dossier ouvert</string>
     <string name="restore_done">Restauration terminée</string>
@@ -1497,4 +1495,12 @@
     <string name="panel_title">Titre</string>
     <string name="search_elsewhere">Ailleurs</string>
     <string name="search_on_web">Chercher « %1$s »</string>
+    <string name="backup_running">Sauvegarde en cours…</string>
+    <string name="backup_failed_title">Échec de la sauvegarde</string>
+    <string name="restore_running">Restauration en cours…</string>
+    <string name="restore_failed_title">Échec de la restauration</string>
+    <string name="import_running">Importation en cours…</string>
+    <string name="import_done">Importation terminée</string>
+    <string name="import_failed_title">Échec de l’importation</string>
+    <string name="retry">Réessayer</string>
 </resources>

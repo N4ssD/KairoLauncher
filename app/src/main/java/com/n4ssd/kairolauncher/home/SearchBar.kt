@@ -12,7 +12,6 @@ import com.n4ssd.kairolauncher.model.ACTION_SYMBOLS
 import com.n4ssd.kairolauncher.model.actionName
 import com.n4ssd.kairolauncher.model.searchIconsOf
 import com.n4ssd.kairolauncher.ui.Palette
-import com.n4ssd.kairolauncher.ui.SIGNAL
 import com.n4ssd.kairolauncher.ui.blend
 import com.n4ssd.kairolauncher.ui.housing
 import com.n4ssd.kairolauncher.ui.onHold
@@ -21,6 +20,7 @@ import com.n4ssd.kairolauncher.ui.rounded
 import com.n4ssd.kairolauncher.ui.symbol
 import com.n4ssd.kairolauncher.ui.text
 import com.n4ssd.kairolauncher.ui.well
+import com.n4ssd.kairolauncher.ui.glassMark
 
 /**
  * A search bar colour under this alpha (half) shows more wallpaper than colour: its text is white, as home's labels.
@@ -97,7 +97,7 @@ fun MainActivity.searchPill(height: Float, palette: Palette = m3): LinearLayout 
         setPadding((18 * dp).toInt(), 0, ((if (buttons.isEmpty()) 18 else 6) * dp).toInt(), 0)
         when (logo) {
             "search" -> symbol("search", ink, 22f)
-            "kairo" -> KairoMark(ink, (26 * dp).toInt(), (18 * dp).toInt())
+            "kairo" -> glassMark(22)
             else -> null
         }?.let { mark ->
             addView(
@@ -133,44 +133,6 @@ fun MainActivity.searchPill(height: Float, palette: Palette = m3): LinearLayout 
         setOnClickListener { homeMenus.perform("search") }
         if (looks.on("searchBeam")) foreground = com.n4ssd.kairolauncher.ui.SearchBeam(this, radius, 2 * dp)
     }
-}
-
-/**
- * Kairo's mark for the search bar: the launcher icon's K shape (ic_launcher_foreground.xml), the chevron in the brand
- * colour and the bar in the bar's [ink], so it reads on a light bar too.
- */
-private class KairoMark(ink: Int, private val w: Int, private val h: Int) : android.graphics.drawable.Drawable() {
-    private val sun = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = SIGNAL }
-    private val horizon = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = ink }
-
-    override fun draw(canvas: android.graphics.Canvas) {
-        // The K's glyph is 62 x 64 units, centred here on x 59, y 54 (same shape as in the launcher icon).
-        val s = minOf(bounds.width() / 62f, bounds.height() / 64f)
-        val x = bounds.exactCenterX() - 59f * s
-        val y = bounds.exactCenterY() - 54f * s
-        canvas.drawRoundRect(x + 28 * s, y + 22 * s, x + 46 * s, y + 86 * s, 4 * s, 4 * s, horizon)
-        val path =
-            android.graphics.Path().apply {
-                moveTo(x + 52 * s, y + 54 * s)
-                lineTo(x + 78 * s, y + 26 * s)
-                lineTo(x + 90 * s, y + 26 * s)
-                lineTo(x + 66 * s, y + 54 * s)
-                lineTo(x + 90 * s, y + 82 * s)
-                lineTo(x + 78 * s, y + 82 * s)
-                close()
-            }
-        canvas.drawPath(path, sun)
-    }
-
-    override fun getIntrinsicWidth() = w
-
-    override fun getIntrinsicHeight() = h
-
-    override fun setAlpha(alpha: Int) {}
-
-    override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) {}
-
-    @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
 }
 
 /**

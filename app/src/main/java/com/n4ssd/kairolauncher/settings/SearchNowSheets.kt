@@ -17,7 +17,6 @@ import com.n4ssd.kairolauncher.model.choiceOf
 import com.n4ssd.kairolauncher.model.normalizeUrlInput
 import com.n4ssd.kairolauncher.model.searchTemplate
 import com.n4ssd.kairolauncher.panel
-import com.n4ssd.kairolauncher.ui.PANEL_RADIUS
 import com.n4ssd.kairolauncher.ui.field
 import com.n4ssd.kairolauncher.ui.listItem
 import com.n4ssd.kairolauncher.ui.symbol
@@ -26,6 +25,7 @@ import com.n4ssd.kairolauncher.ui.rounded
 import com.n4ssd.kairolauncher.ui.text
 import com.n4ssd.kairolauncher.ui.well
 import kotlin.math.roundToInt
+import com.n4ssd.kairolauncher.ui.wear
 
 /**
  * Search and Now page settings UI (docs/SETTINGS-PATTERNS.md).
@@ -62,7 +62,6 @@ fun SettingsActivity.searchEngineRow(): View {
                 }
         }
         .apply {
-            if (!webOn) applyGatedRowStyle(this)
             tag = c.key
         }
 }
@@ -110,12 +109,13 @@ internal fun SettingsActivity.nowCardRows(list: LinearLayout) {
     for (key in NOW_CARD_KEYS) {
         val c = choiceOf(key)!!
         val summary = if (c.info != 0) getString(c.info) else null
-        list.addView(
+        val row =
             sheetToggle(getString(c.title), summary, checked = looks[c] == "on", enabled = nowOn) { on ->
                 applyChoice(c, if (on) "on" else "off")
-            },
-        )
-        if (key == "nowMedia") hiddenMediaRow(nowOn)?.let(list::addView)
+            }
+        wear(row, key)
+        list.addView(card(row), cardParams())
+        if (key == "nowMedia") hiddenMediaRow(nowOn)?.let { list.addView(card(it), cardParams()) }
     }
     list.addView(
         text(getString(R.string.now_cards_info), 13f, m3.onSurfaceVariant).apply {

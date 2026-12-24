@@ -24,9 +24,8 @@ import android.widget.TextView
 import com.n4ssd.kairolauncher.R
 import com.n4ssd.kairolauncher.KairoActivity
 import com.n4ssd.kairolauncher.icons.Symbol
-import com.n4ssd.kairolauncher.model.DrawerStyle
-import com.n4ssd.kairolauncher.model.drawerStyle
 import kotlin.math.roundToInt
+import com.n4ssd.kairolauncher.icons.settingSign
 
 fun KairoActivity.rounded(color: Int, radius: Float, stroke: Int = 0, strokeWidth: Float = dp) =
     GradientDrawable().apply {
@@ -61,13 +60,14 @@ fun KairoActivity.iconButton(name: String, label: String, color: Int = m3.onSurf
         setOnClickListener(onClick)
     }
 
-/** Filled tonal button. */
+/** A glass button that lights violet as it's pressed. */
 fun KairoActivity.tonalButton(label: String, m3: Palette = this.m3, onClick: () -> Unit) =
-    text(label, 14f, m3.onSecondaryContainer, medium = true).apply {
+    text(label, 14f, m3.onSurface, medium = true).apply {
         gravity = Gravity.CENTER
-        minHeight = (40 * dp).toInt()
+        minHeight = (44 * dp).toInt()
         setPadding((24 * dp).toInt(), 0, (24 * dp).toInt(), 0)
-        background = pressable(rounded(m3.secondaryContainer, 20 * dp), 20 * dp, m3.onSecondaryContainer)
+        dressButton(this, VIOLET, m3.onSurface)
+        isClickable = true
         setOnClickListener { onClick() }
     }
 
@@ -75,6 +75,33 @@ fun KairoActivity.tonalButton(label: String, m3: Palette = this.m3, onClick: () 
  * M3 list item: leading icon, headline, optional supporting text and trailing view. [dense] is the 48 dp menu item.
  * [tonalIcon] puts the icon in a primary-container circle, as on a settings home page.
  */
+/** The tag of a row's column of title and summary, or of its title alone: [wear] puts the row's sign before it. */
+const val TITLE_TAG = "titles"
+
+/** Gives the setting's row [row] the sign of [key], unless it has an icon of its own. */
+fun KairoActivity.wear(row: View, key: String) {
+    val titles = row.findViewWithTag<View>(TITLE_TAG) ?: return
+    val size = (24 * dp).toInt()
+    val sign = symbol(settingSign(key), m3.onSurface)
+    if (titles is TextView) {
+        sign.setBounds(0, 0, size, size)
+        titles.gravity = Gravity.CENTER_VERTICAL
+        titles.compoundDrawablePadding = (12 * dp).toInt()
+        titles.setCompoundDrawablesRelative(sign, null, null, null)
+        return
+    }
+    val line = titles.parent as? LinearLayout ?: return
+    if (line.indexOfChild(titles) != 0) return
+    line.addView(
+        ImageView(this).apply {
+            setImageDrawable(sign)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        },
+        0,
+        LinearLayout.LayoutParams(size, size).apply { marginEnd = (14 * dp).toInt() },
+    )
+}
+
 fun KairoActivity.listItem(
     icon: Drawable?,
     title: CharSequence,
@@ -123,6 +150,7 @@ fun KairoActivity.listItem(
         addView(
             LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
+                tag = TITLE_TAG
                 // Short titles, explanations go in the summary; two lines so longer ones (and translations) aren't cut.
                 addView(
                     text(title, if (dense) 14f else 16f).apply {
@@ -150,10 +178,7 @@ fun KairoActivity.listItem(
         }
     }
 
-/**
- * A search field shaped as the drawer's: a 56 dp pill (a recessed well only in the housing drawer) with a leading
- * search glyph.
- */
+/** A search field: a 56 dp pill of frosted glass with a leading search glyph. */
 fun KairoActivity.searchField(hintText: String) =
     android.widget.EditText(this).apply {
         hint = hintText
@@ -170,12 +195,10 @@ fun KairoActivity.searchField(hintText: String) =
             null,
             null,
         )
-        // The drawer style, not the Appliance theme, decides the well: the grid drawer's pill is flat in every theme.
-        val housing = looks.drawerStyle() == DrawerStyle.HOUSING
-        background = if (housing) well(28 * dp) else rounded(m3.surfaceHighest, 28 * dp)
+        background = frost(28 * dp)
     }
 
-/** M3 outlined text field: 56 dp tall, a 4 dp corner, the outline turning primary while focused. */
+/** A text field: 56 dp of frosted glass, its rim turning violet while it is typed in. */
 fun KairoActivity.field(value: String, hintText: String) =
     android.widget.EditText(this).apply {
         setText(value)
@@ -190,7 +213,7 @@ fun KairoActivity.field(value: String, hintText: String) =
         minHeight = (56 * dp).toInt()
         setPadding((16 * dp).toInt(), 0, (16 * dp).toInt(), 0)
         fun outline(f: Boolean) {
-            background = rounded(0, 4 * dp, if (f) m3.primary else m3.outline, if (f) 2 * dp else dp)
+            background = frost(18 * dp).apply { if (f) setStroke((1.5f * dp).toInt(), VIOLET.shine) }
         }
         outline(false)
         setOnFocusChangeListener { _, f -> outline(f) }
@@ -269,7 +292,7 @@ fun KairoActivity.pickList(
             addView(
                 LinearLayout(context).apply {
                     gravity = Gravity.CENTER_VERTICAL
-                    background = rounded(m3.surfaceHighest, 28 * dp)
+                    background = frost(28 * dp)
                     setPadding((16 * dp).toInt(), 0, (16 * dp).toInt(), 0)
                     addView(
                         ImageView(context).apply { setImageDrawable(symbol("search")) },
@@ -359,20 +382,6 @@ fun KairoActivity.housingFace(color: Int, radius: Float, dark: Boolean = m3.dark
             val i = dp.roundToInt()
             setLayerInset(1, i, i, i, i)
         }
-
-/** The corner radius of a settings card, in dp. */
-const val PANEL_RADIUS = 24f
-
-/**
- * The glass face of a settings card: [tint] (the ink by default) at [fill]/255 over whatever is behind it, edged by a
- * hairline of the same tint.
- */
-fun KairoActivity.glass(radius: Float, tint: Int = m3.onSurface, fill: Int = 0x12): Drawable =
-    GradientDrawable().apply {
-        cornerRadius = radius
-        setColor((tint and 0xFFFFFF) or (fill shl 24))
-        setStroke(maxOf(1, (dp / 2).roundToInt()), (tint and 0xFFFFFF) or 0x29000000)
-    }
 
 /** Raised housing (dock, menus, folder windows): a machined face and a soft shadow under it. */
 fun KairoActivity.housing(v: View, radius: Float, color: Int = m3.raised) {
@@ -473,8 +482,8 @@ fun View.readAsSwitch(toggle: Toggle) {
 }
 
 /**
- * M3 switch: 52×32 dp track, thumb that grows when on. The row around it handles taps. The thumb moves as "Controls
- * motion" says (see [ControlMotion]).
+ * Kairo's switch: a 52×28 dp green or grey track and a round thumb. The row around it handles taps. The thumb moves as
+ * "Controls motion" says (see [ControlMotion]).
  */
 @SuppressLint("ViewConstructor")
 class Toggle(private val a: KairoActivity, on: Boolean) : View(a) {
@@ -516,27 +525,19 @@ class Toggle(private val a: KairoActivity, on: Boolean) : View(a) {
 
     override fun onDraw(canvas: Canvas) {
         val d = a.dp
-        val p = a.m3
-        val track = track.apply { set(d, d, width - d, height - d) }
+        val track = track.apply { set(0f, (height - 28 * d) / 2, width.toFloat(), (height + 28 * d) / 2) }
         paint.style = Paint.Style.FILL
-        paint.color = blend(p.surfaceHighest, p.on, pos)
+        val f = pos.coerceIn(0f, 1f)
+        paint.color = blend(SWITCH_OFF, SWITCH_ON, f)
         canvas.drawRoundRect(track, track.height() / 2, track.height() / 2, paint)
-        if (pos < 1f) {
-            paint.style = Paint.Style.STROKE
-            paint.strokeWidth = 2 * d
-            paint.color = p.outline
-            paint.alpha = ((1 - pos) * 255).toInt()
-            canvas.drawRoundRect(track, track.height() / 2, track.height() / 2, paint)
-        }
-        paint.style = Paint.Style.FILL
-        paint.color = blend(p.outline, p.onPrimary, pos)
-        val radius = (8 + 4 * pos) * d
+        paint.color = blend(SWITCH_OFF_THUMB, SWITCH_ON_THUMB, f)
+        val radius = 11.5f * d
         // The thumb's two ends, as how far along the track their centres are (0 off, 1 on).
         val (low, high) =
             if (t < 1f) ControlMotion.ends(mode, t, to > from).let { (l, h) -> (from + (to - from) * l) to (from + (to - from) * h) }
             else pos to pos
         val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
-        fun x(f: Float) = if (rtl) width - (16 * d + 20 * d * f) else 16 * d + 20 * d * f
+        fun x(f: Float) = if (rtl) width - (14 * d + 24 * d * f) else 14 * d + 24 * d * f
         thumb.set(
             minOf(x(low), x(high)) - radius,
             height / 2f - radius,
@@ -547,25 +548,25 @@ class Toggle(private val a: KairoActivity, on: Boolean) : View(a) {
     }
 }
 
-/** An M3 snackbar with Undo, just above the navigation bar, for [millis]; [onTimeout] runs if it wasn't undone. */
+/** A bar of frosted glass with Undo, just above the navigation bar, for [millis]; [onTimeout] runs if it wasn't undone. */
 @SuppressLint("SetTextI18n")
 fun KairoActivity.snackbar(message: String, millis: Long = 2500, onTimeout: () -> Unit = {}, onUndo: () -> Unit) {
-    // M3 snackbar: inverse surface with an inverse-primary action.
     val bar =
         LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = (48 * dp).toInt()
             val p = (16 * dp).toInt()
             setPadding(p, 0, p / 2, 0)
-            background = rounded(m3.inverseSurface, 8 * dp)
+            background = windowFace(FloatArray(8) { 20 * dp })
+            frostFace(this, 20 * dp)
             elevation = 6 * dp
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-            addView(text(message, 14f, m3.inverseOnSurface), LinearLayout.LayoutParams(0, -2, 1f))
+            addView(text(message, 14f), LinearLayout.LayoutParams(0, -2, 1f))
             addView(
-                text(getString(R.string.undo), 14f, m3.inversePrimary, medium = true).apply {
+                text(getString(R.string.undo), 14f, medium = true).apply {
                     gravity = Gravity.CENTER
                     setPadding(p * 3 / 4, 0, p * 3 / 4, 0)
-                    background = pressable(null, 20 * dp, m3.inversePrimary)
+                    dressButton(this, RED)
                 },
                 LinearLayout.LayoutParams(-2, (40 * dp).toInt()),
             )

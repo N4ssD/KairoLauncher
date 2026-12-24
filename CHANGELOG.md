@@ -5,6 +5,18 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.44.0
+
+- **Nouveau style partout** : réglages en capsules avec icônes en deux tons, barre d’onglets en verre dépoli, boutons neutres qui ne prennent leur couleur qu’au toucher (rouge : annuler, retour ; vert : valider ; violet : aperçu), interrupteurs verts.
+- **Nouveau logo en verre** ; encastré sur l’accueil des réglages et au démarrage. Trois appuis le fissurent puis le brisent.
+- **Aperçu des réglages** avec ta vraie grille et tes applis, page par page ; il se réduit à deux lignes.
+- Au défilement, les réglages se **floutent** aux bords et les cartes montent en douceur.
+- Les fenêtres de réglage montrent **toutes les lignes**, avec un bouton pour réduire à deux.
+- Tiroir : les icônes passent **derrière la barre de recherche** dépolie au lieu d’être coupées.
+- Menu d’appui long plus petit, en verre.
+- **Nouvelle animation de démarrage.**
+- Sauvegarde, restauration et importation ont leur **fenêtre** : cercle qui tourne, coche verte ou croix rouge avec la raison et **« Réessayer »**. Elle remplace les petits messages et le réglage « Coche animée ».
+
 ## 1.43.1
 
 - Ouvrir une fenêtre de réglage ne fait plus **apparaître l’accueil** un instant par-dessus la page des réglages.

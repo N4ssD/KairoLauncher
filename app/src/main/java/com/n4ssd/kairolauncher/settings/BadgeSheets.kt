@@ -34,6 +34,9 @@ import com.n4ssd.kairolauncher.ui.rounded
 import com.n4ssd.kairolauncher.ui.text
 import com.n4ssd.kairolauncher.ui.tick
 import kotlin.math.roundToInt
+import com.n4ssd.kairolauncher.ui.CHOSEN_INK
+import com.n4ssd.kairolauncher.ui.chosenFace
+import com.n4ssd.kairolauncher.ui.frost
 
 /**
  * Picks 4 columns for the badge shape grid when every card's longest single word fits inside [cardInnerTextPx], or
@@ -241,13 +244,12 @@ fun SettingsActivity.badgesPage(list: LinearLayout) {
                             val i = rowIdx * 2 + colIdx
                             val selected = key == currentPos
                             val bg =
-                                if (selected && enabled) rounded(m3.raised, 11 * dp, m3.on, 2 * dp)
-                                else rounded(m3.well, 11 * dp, m3.outlineVariant, dp)
+                                if (selected && enabled) chosenFace(11 * dp) else frost(11 * dp)
                             addView(
                                 text(
                                         choiceName(posChoice, i),
                                         13f,
-                                        if (selected && enabled) m3.onSurface else m3.onSurfaceVariant,
+                                        if (selected && enabled) CHOSEN_INK else m3.onSurfaceVariant,
                                         medium = selected,
                                     )
                                     .apply {
@@ -388,7 +390,7 @@ fun SettingsActivity.badgesPage(list: LinearLayout) {
         bannerHolder.visibility = if (needsPerm) View.VISIBLE else View.GONE
         if (needsPerm) {
             val allowBtn =
-                text(getString(R.string.perm_allow), 13f, onColor(tabFill()), medium = true).apply {
+                text(getString(R.string.perm_allow), 13f, CHOSEN_INK, medium = true).apply {
                     gravity = Gravity.CENTER
                     minimumHeight = (48 * dp).roundToInt()
                     minWidth = (48 * dp).roundToInt()
@@ -398,7 +400,7 @@ fun SettingsActivity.badgesPage(list: LinearLayout) {
                         (14 * dp).roundToInt(),
                         (6 * dp).roundToInt(),
                     )
-                    background = pressable(rounded(tabFill(), 18 * dp), 18 * dp)
+                    background = pressable(chosenFace(18 * dp), 18 * dp)
                     setOnClickListener {
                         tick()
                         runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }

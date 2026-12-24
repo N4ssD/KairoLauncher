@@ -27,7 +27,6 @@ import com.n4ssd.kairolauncher.KairoActivity
 import com.n4ssd.kairolauncher.model.Choice
 import com.n4ssd.kairolauncher.model.choiceName
 import com.n4ssd.kairolauncher.ui.attachStickyStage
-import com.n4ssd.kairolauncher.ui.glass
 import com.n4ssd.kairolauncher.ui.stagePinButton
 import com.n4ssd.kairolauncher.ui.SHEET_STAGE
 import com.n4ssd.kairolauncher.ui.Toggle
@@ -40,6 +39,13 @@ import com.n4ssd.kairolauncher.ui.text
 import com.n4ssd.kairolauncher.ui.tick
 import com.n4ssd.kairolauncher.ui.well
 import kotlin.math.roundToInt
+import com.n4ssd.kairolauncher.ui.frost
+import com.n4ssd.kairolauncher.ui.CARD_RADIUS
+import com.n4ssd.kairolauncher.ui.CHOSEN_INK
+import com.n4ssd.kairolauncher.ui.chosenFace
+import com.n4ssd.kairolauncher.ui.chosenCard
+import com.n4ssd.kairolauncher.ui.VIOLET
+import com.n4ssd.kairolauncher.ui.TITLE_TAG
 
 /**
  * Repeatable Settings UI pattern primitives (see docs/SETTINGS-PATTERNS.md and DESIGN.md).
@@ -118,7 +124,7 @@ fun SettingsActivity.thumbRow(
 ): View {
     val box =
         FrameLayout(this).apply {
-            background = if (m3.housing) well(10 * dp) else rounded(m3.well, 10 * dp)
+            background = frost(10 * dp)
             val pad = (2 * dp).roundToInt()
             setPadding(pad, pad, pad, pad)
             addView(
@@ -199,6 +205,7 @@ fun SettingsActivity.segmentedRow(
         )
         addView(
             text(title, 15f, if (enabled) m3.onSurface else m3.onSurfaceVariant).apply {
+                tag = TITLE_TAG
                 setPadding(0, 0, 0, (8 * dp).roundToInt())
             },
         )
@@ -287,6 +294,7 @@ fun SettingsActivity.wrappingChipsRow(
         setPaddingRelative(hPad, (10 * dp).roundToInt(), hPad, (12 * dp).roundToInt())
         addView(
             text(title, 15f, if (enabled) m3.onSurface else m3.onSurfaceVariant).apply {
+                tag = TITLE_TAG
                 setPadding(0, 0, 0, (8 * dp).roundToInt())
             },
         )
@@ -296,15 +304,15 @@ fun SettingsActivity.wrappingChipsRow(
             val enabled = enabled && i !in disabled
             val bg =
                 when {
-                    selected && enabled -> rounded(m3.raised, 12 * dp, m3.on, 2f * dp)
+                    selected && enabled -> chosenFace(12 * dp)
                     selected -> rounded(m3.surfaceHighest, 12 * dp, m3.outline, dp)
-                    else -> rounded(m3.well, 12 * dp, m3.outlineVariant, dp)
+                    else -> frost(12 * dp)
                 }
             val chip =
                 text(
                         label,
                         13.5f,
-                        if (selected && enabled) m3.onSurface else m3.onSurfaceVariant,
+                        if (selected && enabled) CHOSEN_INK else m3.onSurfaceVariant,
                         medium = selected,
                     )
                     .apply {
@@ -369,8 +377,7 @@ fun SettingsActivity.visualCardGrid(
                         val item = rowItems[c]
                         val selected = idx == chosen
                         val cardBg =
-                            if (selected && enabled) rounded(m3.raised, 14 * dp, m3.on, 2 * dp)
-                            else rounded(m3.well, 14 * dp, m3.outlineVariant, dp)
+                            if (selected && enabled) chosenCard(14 * dp) else frost(14 * dp)
                         val card =
                             LinearLayout(context).apply {
                                 orientation = LinearLayout.VERTICAL
@@ -440,11 +447,11 @@ fun SettingsActivity.visualRadioList(
         // The same marking as the menus that unfold in place: the chosen one on a tinted row with a check, no empty circles.
         val dot =
             ImageView(this).apply {
-                if (selected) setImageDrawable(symbol("check", m3.onPrimaryContainer))
+                if (selected) setImageDrawable(symbol("check", VIOLET.accent))
             }
         val graphic =
             FrameLayout(this).apply {
-                background = rounded(m3.well, 9 * dp)
+                background = frost(9 * dp)
                 val p = (2 * dp).roundToInt()
                 setPadding(p, p, p, p)
                 addView(
@@ -465,7 +472,7 @@ fun SettingsActivity.visualRadioList(
                 (14 * dp).roundToInt(),
                 (8 * dp).roundToInt(),
             )
-            val rowBg = if (selected) rounded(m3.primaryContainer, 12 * dp) else null
+            val rowBg = if (selected) chosenCard(12 * dp) else null
             background = pressable(rowBg, 12 * dp)
             addView(
                 dot,
@@ -476,9 +483,9 @@ fun SettingsActivity.visualRadioList(
             addView(
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
-                    addView(text(item.title, 15f, if (selected) m3.onPrimaryContainer else m3.onSurface, medium = selected))
+                    addView(text(item.title, 15f, m3.onSurface, medium = selected))
                     if (!item.summary.isNullOrEmpty()) {
-                        addView(text(item.summary, 13f, if (selected) m3.onPrimaryContainer else m3.onSurfaceVariant))
+                        addView(text(item.summary, 13f, m3.onSurfaceVariant))
                     }
                 },
                 LinearLayout.LayoutParams(0, -2, 1f),
@@ -722,7 +729,7 @@ fun SettingsActivity.sheetPreviewStage(
                     )
                     .apply { cornerRadius = 18 * dp }
             } else {
-                if (m3.housing) well(18 * dp) else rounded(m3.well, 18 * dp)
+                frost(18 * dp)
             }
         background = if (onClick != null) pressable(bg, 18 * dp, Color.WHITE) else bg
         val p = (12 * dp).roundToInt()
@@ -742,41 +749,27 @@ fun SettingsActivity.sheetPreviewStage(
         tag = SHEET_STAGE
     }
 
-/** Grouped card container for rows inside a bottom sheet, with hairline dividers. */
-fun SettingsActivity.sheetPanel(rows: List<View>): View =
+/** The rows of a bottom sheet, each on its own card. */
+fun SettingsActivity.sheetPanel(rows: List<View>): View = cards(rows)
+
+/** [rows] one under the other, each on its own card of frosted glass. */
+fun KairoActivity.cards(rows: List<View>): LinearLayout =
     LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        background = glass(18 * dp)
-        clipToOutline = true
-        rows.forEachIndexed { i, row ->
-            if (i > 0) {
-                addView(
-                    View(context).apply { setBackgroundColor(m3.outlineVariant) },
-                    LinearLayout.LayoutParams(-1, maxOf(1, dp.roundToInt())).apply {
-                        marginStart = (16 * dp).roundToInt()
-                        marginEnd = (16 * dp).roundToInt()
-                    },
-                )
-            }
-            addView(row, LinearLayout.LayoutParams(-1, -2))
-        }
+        rows.forEach { addView(card(it), cardParams()) }
     }
 
-/**
- * Styles a gated row inside a settings [panel] as a recessed inset well so it keeps the parent card's outer rim and
- * clean visual containment on AMOLED Black and every other theme.
- */
-internal fun SettingsActivity.applyGatedRowStyle(row: View) {
-    val ps = row.paddingStart
-    val pt = row.paddingTop
-    val pe = row.paddingEnd
-    val pb = row.paddingBottom
-    val hInset = (8 * dp).roundToInt()
-    val vInset = (4 * dp).roundToInt()
-    val face = if (m3.housing) well(16 * dp) else rounded(m3.well, 16 * dp, m3.outlineVariant, dp)
-    row.background = android.graphics.drawable.InsetDrawable(face, hInset, vInset, hInset, vInset)
-    row.setPaddingRelative(ps, pt + vInset, pe, pb + vInset)
-}
+/** [row] on a card of its own; the card is found by the row's tag and keeps its press inside the corners. */
+fun KairoActivity.card(row: View): View =
+    FrameLayout(this).apply {
+        background = frost(CARD_RADIUS * dp)
+        clipToOutline = true
+        tag = row.tag
+        (row.parent as? ViewGroup)?.removeView(row)
+        addView(row, FrameLayout.LayoutParams(-1, -2))
+    }
+
+fun KairoActivity.cardParams() = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = (8 * dp).roundToInt() }
 
 /**
  * Patterns #08 & #09: Opens a ScrollView-wrapped bottom sheet in thumb reach (landscape & large-font safe). Use

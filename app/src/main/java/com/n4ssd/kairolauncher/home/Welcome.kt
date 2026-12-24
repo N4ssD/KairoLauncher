@@ -12,7 +12,6 @@ import android.graphics.RadialGradient
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.RippleDrawable
 import android.os.Build
 import android.view.Gravity
 import android.view.View
@@ -61,8 +60,19 @@ import com.n4ssd.kairolauncher.ui.tick
 import com.n4ssd.kairolauncher.ui.withAlpha
 import kotlin.math.pow
 import kotlin.math.roundToInt
+import com.n4ssd.kairolauncher.ui.GlassEmblem
+import com.n4ssd.kairolauncher.ui.VIOLET
+import com.n4ssd.kairolauncher.ui.glassButton
+import com.n4ssd.kairolauncher.ui.frost
+import com.n4ssd.kairolauncher.ui.chosenCard
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.ColorDrawable
+import kotlin.math.exp
+import kotlin.math.cos
+import com.n4ssd.kairolauncher.ui.TaskWords
+import com.n4ssd.kairolauncher.ui.taskWindow
 
-// First run: a short guided flow on the brand's charcoal. The sun rises, then one idea per step: hello, make Kairo
+// First run: a short guided flow on the brand's charcoal. The mark arrives, then one idea per step: hello, make Kairo
 // the home app (only when it isn't), and bring a layout over or start fresh. Shown once, on a fresh install.
 
 /** In Store.data: true from a fresh install until the user picks how to begin. */
@@ -170,10 +180,10 @@ private fun MainActivity.addWelcome(v: WelcomeView) {
  * here) would vanish from home anyway, so it's left out of the preview and the counts and said not to come over. Null
  * (and said) when the file isn't one, or nothing in it can come over.
  */
-fun MainActivity.readForReview(uri: android.net.Uri): ImportedBackup? {
+fun MainActivity.readForReview(uri: android.net.Uri, again: () -> Unit = {}): ImportedBackup? {
     val b =
         runCatching { readLauncherBackup(this, uri) }
-            .onFailure { toast(getString(R.string.import_failed, it.message)) }
+            .onFailure { importFailed(it.message.orEmpty(), again) }
             .getOrNull() ?: return null
     val layout = b.layout
     val (withPack, gone) = withoutMissingApps(b.settings, repo.apps.keys)
@@ -224,8 +234,17 @@ fun MainActivity.readForReview(uri: android.net.Uri): ImportedBackup? {
                     b.settingsLeft,
                 )
         }
-    toast(getString(R.string.import_failed, problem))
+    importFailed(problem, again)
     return null
+}
+
+/** The failure window for a file that can't be imported; trying again calls [again]. */
+private fun MainActivity.importFailed(reason: String, again: () -> Unit) {
+    taskWindow(
+        TaskWords(R.string.import_running, R.string.import_done, R.string.import_failed_title),
+        work = { throw java.io.IOException(reason) },
+        again = again,
+    )
 }
 
 /** The apps the user has given their own name ([field] "label") or icon ("icon") in Kairo. */
@@ -286,9 +305,9 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
             a.store.data.getString(WELCOME_STEP, "")!!.let { saved ->
                 steps.indexOf(saved).takeIf { it >= 0 } ?: if (saved.isEmpty()) 0 else steps.indexOf("setup")
             }
-    private val sunSize = px(300f)
-    private val sun = SunriseView(a, risen = steps[at] != "hello")
-    private val sunArea = View(a)
+    private val markSize = px(300f)
+    private val mark = EmblemView(a, risen = steps[at] != "hello")
+    private val markArea = View(a)
     private val stage = FrameLayout(a)
     private var topInset = 0
     private var area = 0
@@ -311,11 +330,11 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
         tag = WELCOME
         setBackgroundColor(CHARCOAL)
         isClickable = true // nothing reaches home under it
-        addView(sun, LayoutParams(sunSize, sunSize, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
+        addView(mark, LayoutParams(markSize, markSize, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
         addView(
             LinearLayout(a).apply {
                 orientation = LinearLayout.VERTICAL
-                addView(sunArea, LinearLayout.LayoutParams(-1, 0))
+                addView(markArea, LinearLayout.LayoutParams(-1, 0))
                 addView(stage, LinearLayout.LayoutParams(-1, 0, 1f))
             },
             LayoutParams(minOf(resources.displayMetrics.widthPixels, px(460f)), -1, Gravity.CENTER_HORIZONTAL),
@@ -328,20 +347,22 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
         }
         val first = build(steps[at])
         stage.addView(first)
-        // The hello waits for the sunrise; a later step (a restart midway, the import's rebuild) eases in.
+        // The hello waits for the mark; a later step (a restart midway, the import's rebuild) eases in.
         if (ValueAnimator.areAnimatorsEnabled()) {
             hide(first)
-            if (steps[at] == "hello") sun.onRise = { reveal(first, 650) } else post { reveal(first, 60) }
+            // The name, the line under it and the button come once the mark is in place.
+            if (steps[at] == "hello") mark.onRise = { reveal(first, 0, longArrayOf(2450, 2650, 2650, 2900)) }
+            else post { reveal(first, 60) }
         }
     }
 
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
         super.onSizeChanged(w, h, ow, oh)
-        place(animate = false) // the sun's place, before its first frame
+        place(animate = false) // the mark's place, before its first frame
         post { place(animate = false) } // and the room under it: a size set during this layout pass would be dropped
     }
 
-    /** The sun's room at the top: large for the hello, then small above each step's title. */
+    /** The mark's room at the top: large for the hello, then small above each step's title. */
     private fun place(animate: Boolean) {
         if (height == 0) return
         val hello = steps[at] == "hello"
@@ -351,17 +372,17 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
         areaAnim?.cancel()
         fun set(v: Int) {
             area = v
-            sunArea.layoutParams = sunArea.layoutParams.apply { height = v }
-            sun.translationY = v * (if (hello) 0.6f else 0.62f) - sunSize / 2f + (if (hello) 0f else px(8f).toFloat())
+            markArea.layoutParams = markArea.layoutParams.apply { height = v }
+            mark.translationY = v * (if (hello) 0.6f else 0.62f) - markSize / 2f + (if (hello) 0f else px(8f).toFloat())
         }
         if (!animate || !ValueAnimator.areAnimatorsEnabled()) {
             set(target)
-            sun.scaleX = scale
-            sun.scaleY = scale
+            mark.scaleX = scale
+            mark.scaleY = scale
             return
         }
         val from = area
-        val fromScale = sun.scaleX
+        val fromScale = mark.scaleX
         areaAnim =
             ValueAnimator.ofFloat(0f, 1f).apply {
                 duration = 640
@@ -370,8 +391,8 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
                     val f = it.animatedValue as Float
                     set((from + (target - from) * f).roundToInt())
                     val s = fromScale + (scale - fromScale) * f
-                    sun.scaleX = s
-                    sun.scaleY = s
+                    mark.scaleX = s
+                    mark.scaleY = s
                 }
                 start()
             }
@@ -427,19 +448,15 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
         LinearLayout(a).apply {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(px(14f), 0, px(18f), 0)
-            background =
-                GradientDrawable().apply {
-                    cornerRadius = 20 * dp
-                    setStroke(dp.roundToInt(), EDGE)
-                }
+            background = a.frost(20 * dp, WARM_WHITE)
             addView(
                 android.widget.ImageView(a).apply {
-                    setImageDrawable(Symbol("check", CHARCOAL, px(16f)))
+                    setImageDrawable(Symbol("check", android.graphics.Color.WHITE, px(16f)))
                     scaleType = android.widget.ImageView.ScaleType.CENTER
                     background =
                         GradientDrawable().apply {
                             cornerRadius = 4 * dp
-                            setColor(WARM_WHITE)
+                            setColor(VIOLET.accent)
                         }
                 },
                 LinearLayout.LayoutParams(px(20f), px(20f)).apply { marginEnd = px(10f) },
@@ -550,12 +567,7 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
                     val on = picks[q.key] == value
                     row.getChildAt(i).apply {
                         radioAccessibility(on)
-                        background =
-                            GradientDrawable().apply {
-                                cornerRadius = 14 * dp
-                                if (on) setColor(0x14FFFFFF)
-                                setStroke(px(if (on) 2f else 1f), if (on) WARM_WHITE else EDGE)
-                            }
+                        background = if (on) a.chosenCard(14 * dp) else a.frost(14 * dp, WARM_WHITE)
                     }
                 }
             q.values.forEachIndexed { i, value ->
@@ -744,17 +756,25 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
                 primary(R.string.import_) {
                     // Allowed already: home puts the widgets back on its own (onResume), with nothing to explain.
                     val bindable = layout.widgets > 0 && a.widgetFlow.mayBindWidgets(layout.items)
-                    a.applyImport(backup)
-                    if (layout.widgets == 0 || bindable) begin()
-                    else { // home rebuilt, then the widgets step
-                        a.store.data
-                            .edit()
-                            .putBoolean(WELCOME, true)
-                            .putString(WELCOME_STEP, "widgets")
-                            .putBoolean(WELCOME_IMPORT, importOnly)
-                            .commit()
-                        a.recreate()
-                    }
+                    a.taskWindow(
+                        TaskWords(R.string.import_running, R.string.import_done, R.string.import_failed_title),
+                        work = {
+                            a.applyImport(backup)
+                            ""
+                        },
+                        after = {
+                            if (layout.widgets == 0 || bindable) begin()
+                            else { // home rebuilt, then the widgets step
+                                a.store.data
+                                    .edit()
+                                    .putBoolean(WELCOME, true)
+                                    .putString(WELCOME_STEP, "widgets")
+                                    .putBoolean(WELCOME_IMPORT, importOnly)
+                                    .commit()
+                                a.recreate()
+                            }
+                        },
+                    )
                 },
                 keyParams(),
             )
@@ -773,7 +793,7 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
             "restore" -> a.restoreBackup(uri, ::begin)
             // A launcher backup: read now, so a file that isn't one is said at once, then the review.
             "nova" ->
-                a.readForReview(uri)?.let {
+                a.readForReview(uri, ::pickBackup)?.let {
                     picked = it
                     // Right after setup, so Back from the review goes to it (not to Make it yours, set after it).
                     if ("review" !in steps) steps.add(steps.indexOf("setup") + 1, "review")
@@ -871,39 +891,43 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
             setLineSpacing(0f, 1.2f)
         }
 
-    private fun key(label: Int, fill: Int, ink: Int, stroke: Int, onClick: () -> Unit) =
+    /** A key: neutral on the charcoal, violet under the finger. [rest] is what it shows until then. */
+    private fun key(label: Int, ink: Int, rest: Drawable, onClick: () -> Unit) =
         TextView(a).apply {
             text = a.getString(label)
             textSize = 16f
-            setTextColor(ink)
+            setTextColor(
+                ColorStateList(
+                    arrayOf(intArrayOf(android.R.attr.state_pressed), intArrayOf()),
+                    intArrayOf(android.graphics.Color.WHITE, ink),
+                ),
+            )
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             gravity = Gravity.CENTER
-            val shape =
-                GradientDrawable().apply {
-                    cornerRadius = 28 * dp
-                    setColor(fill)
-                    if (stroke != 0) setStroke(dp.roundToInt(), stroke)
-                }
-            background =
-                RippleDrawable(
-                    ColorStateList.valueOf(ink and 0xFFFFFF or 0x24000000),
-                    shape,
-                    GradientDrawable().apply {
-                        cornerRadius = 28 * dp
-                        setColor(-1)
-                    },
-                )
+            background = a.glassButton(VIOLET, 28 * dp, rest = rest)
+            isClickable = true
+            isFocusable = true
             setOnClickListener {
                 it.confirm()
                 onClick()
             }
         }
 
-    private fun primary(label: Int, onClick: () -> Unit) = key(label, WARM_WHITE, CHARCOAL, 0, onClick)
+    private fun primary(label: Int, onClick: () -> Unit) = key(label, WARM_WHITE, a.frost(28 * dp, WARM_WHITE), onClick)
 
-    private fun secondary(label: Int, onClick: () -> Unit) = key(label, 0, WARM_WHITE, EDGE, onClick)
+    private fun secondary(label: Int, onClick: () -> Unit) =
+        key(
+            label,
+            WARM_WHITE,
+            GradientDrawable().apply {
+                cornerRadius = 28 * dp
+                setStroke(dp.roundToInt(), EDGE)
+            },
+            onClick,
+        )
 
-    private fun quiet(label: Int, onClick: () -> Unit) = key(label, 0, QUIET, 0, onClick).apply { textSize = 15f }
+    private fun quiet(label: Int, onClick: () -> Unit) =
+        key(label, QUIET, ColorDrawable(0), onClick).apply { textSize = 15f }
 
     private fun hide(v: ViewGroup) =
         (0 until v.childCount).forEach {
@@ -914,14 +938,14 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
         }
 
     /** Each line arrives in turn: title, words, then the keys. */
-    private fun reveal(v: ViewGroup, delay: Long) {
+    private fun reveal(v: ViewGroup, delay: Long, delays: LongArray? = null) {
         hide(v)
         (0 until v.childCount).forEach { i ->
             v.getChildAt(i)
                 .animate()
                 .alpha(1f)
                 .translationY(0f)
-                .setStartDelay(delay + i * 70L)
+                .setStartDelay(delays?.getOrNull(i) ?: (delay + i * 70L))
                 .setDuration(620)
                 .setInterpolator(ARRIVE)
                 .start()
@@ -1014,7 +1038,7 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
         tag = null
         isClickable = false
         stage.animate().alpha(0f).setDuration(180).start()
-        sun.animate().alpha(0f).scaleX(sun.scaleX * 0.8f).scaleY(sun.scaleY * 0.8f).setDuration(260).start()
+        mark.animate().alpha(0f).scaleX(mark.scaleX * 0.8f).scaleY(mark.scaleY * 0.8f).setDuration(260).start()
         animate()
             .alpha(0f)
             .scaleX(1.08f)
@@ -1030,23 +1054,23 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
 }
 
 /**
- * The K logo drawn straight onto the charcoal, in its fixed brand colours, with the light it gives off. On first show
- * the hinge draws down and the fold opens beside it, lighting the room. Same shape as the launcher icon.
+ * Kairo's mark arriving on the charcoal, with the light it gives off: its three frames sink one after another, the
+ * glass falls into them and bounces, the K draws itself on it and a light crosses.
  */
-class SunriseView(private val a: KairoActivity, risen: Boolean) : View(a) {
-    private var p = if (risen || !ValueAnimator.areAnimatorsEnabled()) 1f else 0f
-    private var played = p == 1f
-    /** Runs as the sun starts to rise (the words follow it). */
+class EmblemView(private val a: KairoActivity, risen: Boolean) : View(a) {
+    /** Seconds into the arrival. */
+    private var t = if (risen || !ValueAnimator.areAnimatorsEnabled()) LAST else 0f
+    private var played = t == LAST
+    /** Runs as the arrival starts (the words follow it). */
     var onRise: (() -> Unit)? = null
-    private val sun = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = SIGNAL }
+    private val emblem = GlassEmblem(a.m3.signal, framed = true, ground = CHARCOAL)
     private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val horizon = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFEDEFF6.toInt() }
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
-    // Once the window is in front: on a cold start Android's opening transition would otherwise hide the sunrise.
+    // Once the window is in front: on a cold start Android's opening transition would otherwise hide the arrival.
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         if (hasWindowFocus()) play()
@@ -1061,72 +1085,62 @@ class SunriseView(private val a: KairoActivity, risen: Boolean) : View(a) {
         if (played) return
         played = true
         onRise?.invoke()
-        ValueAnimator.ofFloat(0f, 1f)
+        ValueAnimator.ofFloat(0f, LAST)
             .apply {
-                duration = 2200
+                duration = (LAST * 1000).toLong()
                 startDelay = 150
                 interpolator = null // linear: each part eases itself below
                 addUpdateListener {
-                    p = it.animatedValue as Float
+                    t = it.animatedValue as Float
                     invalidate()
                 }
             }
             .start()
     }
 
+    private fun part(from: Float, lasting: Float) = ((t - from) / lasting).coerceIn(0f, 1f)
+
+    private fun settle(x: Float) = 1 - (1 - x).pow(3)
+
+    /** Falls and bounces to rest. */
+    private fun bounce(x: Float) = if (x >= 1f) 1f else 1f - exp(-6f * x) * cos(8.5f * x)
+
     override fun onDraw(c: Canvas) {
         val cx = width / 2f
         val cy = height / 2f
-        // The icon's K spans x 28..90 and y 22..86 of its 108 units, centred on (59, 54): about a third of the view.
-        val s = width * 0.34f / 64f
-        fun x(v: Float) = cx + (v - 59f) * s
-        fun y(v: Float) = cy + (v - 54f) * s
-        val t = ((p - 0.15f) / 0.85f).coerceIn(0f, 1f)
-        val rise = 1 - (1 - t).pow(4) // a slow settle, not a pop
-
-        // The light comes up behind the K.
-        if (rise > 0f) {
-            val r = width / 2f
+        val light = settle(part(0.4f, 1.4f))
+        if (light > 0f) {
+            // Gone before the view's edges: a light cut at them would show as a square.
+            val r = minOf(cx, cy)
+            val accent = a.m3.signal
             glow.shader =
                 RadialGradient(
                     cx,
                     cy,
                     r,
-                    intArrayOf(
-                        SIGNAL.withAlpha((30 * rise).roundToInt()),
-                        SIGNAL.withAlpha((9 * rise).roundToInt()),
-                        0,
-                    ),
-                    floatArrayOf(0f, 0.5f, 1f),
+                    intArrayOf(accent.withAlpha((87 * light).roundToInt()), accent.withAlpha((26 * light).roundToInt()), 0),
+                    floatArrayOf(0f, 0.45f, 1f),
                     Shader.TileMode.CLAMP,
                 )
             c.drawCircle(cx, cy, r, glow)
         }
-        // The hinge draws down first, then the fold opens beside it.
-        val drawn = 1 - (1 - (p / 0.45f).coerceIn(0f, 1f)).pow(3)
-        if (drawn > 0.01f) {
-            c.save()
-            c.clipRect(0f, 0f, width.toFloat(), y(22f) + (y(86f) - y(22f)) * drawn)
-            c.drawRoundRect(x(28f), y(22f), x(46f), y(86f), 4f * s, 4f * s, horizon)
-            c.restore()
-        }
-        val open = ((p - 0.35f) / 0.5f).coerceIn(0f, 1f)
-        val eased = 1 - (1 - open).pow(3)
-        if (eased > 0.01f) {
-            val shift = (1 - eased) * 12f
-            sun.alpha = (255 * eased).roundToInt()
-            val path =
-                android.graphics.Path().apply {
-                    moveTo(x(52f + shift), y(54f))
-                    lineTo(x(78f + shift), y(26f))
-                    lineTo(x(90f + shift), y(26f))
-                    lineTo(x(66f + shift), y(54f))
-                    lineTo(x(90f + shift), y(82f))
-                    lineTo(x(78f + shift), y(82f))
-                    close()
-                }
-            c.drawPath(path, sun)
-        }
+        for (i in 0..2) emblem.sunk[i] = settle(part(0.15f + i * 0.16f, 0.6f))
+        val fall = part(0.75f, 0.8f)
+        emblem.glass = minOf(1f, fall * 3)
+        emblem.zoom = 1.45f - 0.45f * bounce(fall)
+        val drawn = part(1.25f, 1.4f)
+        emblem.bar = settle((drawn / 0.45f).coerceIn(0f, 1f))
+        emblem.chevron = settle(((drawn - 0.35f) / 0.5f).coerceIn(0f, 1f))
+        emblem.sweep = part(2.45f, 0.9f)
+        val side = (width * 0.76f).roundToInt()
+        val left = (width - side) / 2
+        val top = (height - side) / 2
+        emblem.setBounds(left, top, left + side, top + side)
+        emblem.draw(c)
+    }
+
+    private companion object {
+        const val LAST = 3.4f
     }
 }
 

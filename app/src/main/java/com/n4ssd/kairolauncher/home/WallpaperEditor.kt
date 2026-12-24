@@ -23,6 +23,7 @@ import android.widget.TextView
 import com.n4ssd.kairolauncher.MainActivity
 import com.n4ssd.kairolauncher.R
 import kotlin.math.max
+import com.n4ssd.kairolauncher.ui.VIOLET
 
 /** The longest side the picture is decoded at: enough for any phone screen, small enough for memory. */
 private const val WALLPAPER_MAX_SIDE = 4096
@@ -170,13 +171,13 @@ fun MainActivity.editWallpaper(uri: Uri) {
             this.text = text
             textSize = 15f
             gravity = Gravity.CENTER
-            setTextColor(if (filled) m3.onPrimary else 0xFFFFFFFF.toInt())
+            setTextColor(0xFFFFFFFF.toInt())
             val pad = (14 * dp).toInt()
             setPadding(pad, (10 * dp).toInt(), pad, (10 * dp).toInt())
             background =
                 GradientDrawable().apply {
                     cornerRadius = 40 * dp
-                    setColor(if (filled) m3.primary else 0x88000000.toInt())
+                    setColor(if (filled) VIOLET.accent else 0x88000000.toInt())
                 }
             setOnClickListener { onClick() }
         }
@@ -197,8 +198,7 @@ fun MainActivity.editWallpaper(uri: Uri) {
                         target = flag
                         chips.forEachIndexed { i, c ->
                             val on = targets[i].second == target
-                            c.setTextColor(if (on) m3.onPrimary else 0xFFFFFFFF.toInt())
-                            (c.background as GradientDrawable).setColor(if (on) m3.primary else 0x88000000.toInt())
+                            (c.background as GradientDrawable).setColor(if (on) VIOLET.accent else 0x88000000.toInt())
                         }
                     }
                 chips += chip

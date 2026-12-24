@@ -23,16 +23,15 @@ import com.n4ssd.kairolauncher.model.Choice
 import com.n4ssd.kairolauncher.model.actionName
 import com.n4ssd.kairolauncher.model.choiceOf
 import com.n4ssd.kairolauncher.model.urlAction
-import com.n4ssd.kairolauncher.ui.housingFace
-import com.n4ssd.kairolauncher.ui.glass
 import com.n4ssd.kairolauncher.ui.listItem
 import com.n4ssd.kairolauncher.ui.pressable
 import com.n4ssd.kairolauncher.ui.rounded
 import com.n4ssd.kairolauncher.ui.symbol
 import com.n4ssd.kairolauncher.ui.text
 import com.n4ssd.kairolauncher.ui.tick
-import com.n4ssd.kairolauncher.ui.well
 import kotlin.math.roundToInt
+import com.n4ssd.kairolauncher.ui.chosenCard
+import com.n4ssd.kairolauncher.ui.frost
 
 /**
  * Gestures & inputs rows and 3-tab Action Picker bottom sheet (docs/SETTINGS-PATTERNS.md).
@@ -108,7 +107,6 @@ fun SettingsActivity.homeFirstRow(): View {
             applyChoice(c, if (on) "on" else "off")
         }
         .apply {
-            if (!active) applyGatedRowStyle(this)
             tag = c.key
         }
 }
@@ -127,7 +125,7 @@ fun SettingsActivity.gestureActionRow(c: Choice): View {
             setPadding(p, p, p, p)
             background =
                 if (assigned) rounded(m3.primaryContainer, 10 * dp)
-                else if (m3.housing) well(10 * dp) else rounded(m3.well, 10 * dp)
+                else frost(10 * dp)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
 
@@ -137,8 +135,7 @@ fun SettingsActivity.gestureActionRow(c: Choice): View {
             LinearLayout(this).apply {
                 gravity = Gravity.CENTER_VERTICAL
                 background =
-                    if (m3.housing) housingFace(m3.raised, 999 * dp)
-                    else rounded(m3.raised, 999 * dp, m3.outlineVariant, dp)
+                    frost(999 * dp)
                 setPaddingRelative(
                     (9 * dp).roundToInt(),
                     (5 * dp).roundToInt(),
@@ -237,7 +234,7 @@ private fun SettingsActivity.openGestureActionSheet(c: Choice) {
                     setPadding(p, p, p, p)
                     background =
                         if (assigned) rounded(m3.primaryContainer, 10 * dp)
-                        else if (m3.housing) well(10 * dp) else rounded(m3.well, 10 * dp)
+                        else frost(10 * dp)
                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 },
                 LinearLayout.LayoutParams((36 * dp).roundToInt(), (36 * dp).roundToInt()).apply {
@@ -269,8 +266,7 @@ private fun SettingsActivity.openGestureActionSheet(c: Choice) {
                             (6 * dp).roundToInt(),
                         )
                         val bg =
-                            if (m3.housing) housingFace(m3.raised, 999 * dp)
-                            else rounded(m3.raised, 999 * dp, m3.outlineVariant, dp)
+                            frost(999 * dp)
                         background = pressable(bg, 999 * dp)
                         setOnClickListener {
                             tick()
@@ -304,8 +300,7 @@ private fun SettingsActivity.openGestureActionSheet(c: Choice) {
                                         (8 * dp).roundToInt(),
                                     )
                                     val bg =
-                                        if (selected) rounded(m3.raised, 14 * dp, m3.on, 2f * dp)
-                                        else glass(14 * dp)
+                                        if (selected) chosenCard(14 * dp) else frost(14 * dp)
                                     background = pressable(bg, 14 * dp)
                                     radioAccessibility(selected)
                                     contentDescription = getString(labelRes)
@@ -322,7 +317,7 @@ private fun SettingsActivity.openGestureActionSheet(c: Choice) {
                                             setPadding(p, p, p, p)
                                             background =
                                                 if (selected) rounded(m3.primaryContainer, 8 * dp)
-                                                else rounded(m3.well, 8 * dp)
+                                                else frost(8 * dp)
                                             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                                         },
                                         LinearLayout.LayoutParams((28 * dp).roundToInt(), (28 * dp).roundToInt())

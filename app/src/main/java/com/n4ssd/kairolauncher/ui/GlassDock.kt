@@ -5,6 +5,7 @@ import android.animation.PropertyValuesHolder
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RecordingCanvas
@@ -35,7 +36,7 @@ import kotlin.math.sin
  */
 class GlassDock(context: Context, private val back: Int, private val glass: Int, private val line: Int) :
     FrameLayout(context) {
-    private class Key(val view: ImageView, val color: Int) {
+    private class Key(val view: ImageView, val color: Int, val face: GradientDrawable) {
         /** How far its droplets have flown, 0 to 1; -1 when there are none. */
         var splash = -1f
     }
@@ -66,6 +67,15 @@ class GlassDock(context: Context, private val back: Int, private val glass: Int,
         addView(content, LayoutParams(-1, -1))
     }
 
+    /** The glass at rest: see-through where it can be blurred. */
+    private fun rest() = glass and 0xFFFFFF or ((if (Build.VERSION.SDK_INT >= 31) 0x55 else 0xEB) shl 24)
+
+    /** A button lit in its colour while its drop moves, neutral again after. */
+    private fun light(key: Key, on: Boolean) {
+        key.face.setColor(if (on) key.color else rest())
+        if (on) key.view.setColorFilter(Color.WHITE) else key.view.clearColorFilter()
+    }
+
     /** A button at the [end] or the start; [act] runs once its drop has been seen. */
     fun key(icon: Drawable, color: Int, label: CharSequence, end: Boolean, act: () -> Unit) {
         val view = ImageView(context)
@@ -76,7 +86,7 @@ class GlassDock(context: Context, private val back: Int, private val glass: Int,
         val face =
             GradientDrawable().apply {
                 cornerRadius = 17 * d
-                setColor(glass and 0xFFFFFF or ((if (Build.VERSION.SDK_INT >= 31) 0x55 else 0xEB) shl 24))
+                setColor(rest())
                 setStroke(d.roundToInt(), line and 0xFFFFFF or (0x40 shl 24))
             }
         val side = (INSET_X * d).roundToInt()
@@ -85,7 +95,7 @@ class GlassDock(context: Context, private val back: Int, private val glass: Int,
         view.setPadding(0, 0, 0, 0)
         // It has its own press motion.
         PressSpring.skip(view)
-        val key = Key(view, color)
+        val key = Key(view, color, face)
         view.setOnClickListener { tap(key, act) }
         keys += key
         val place =
@@ -105,7 +115,11 @@ class GlassDock(context: Context, private val back: Int, private val glass: Int,
                 act()
             }
         }
-        if (!ValueAnimator.areAnimatorsEnabled()) return run()
+        light(key, true)
+        if (!ValueAnimator.areAnimatorsEnabled()) {
+            light(key, false)
+            return run()
+        }
         fun frames(vararg at: Pair<Float, Float>) = at.map { Keyframe.ofFloat(it.first, it.second) }.toTypedArray()
         android.animation.ObjectAnimator.ofPropertyValuesHolder(
             key.view,
@@ -131,6 +145,7 @@ class GlassDock(context: Context, private val back: Int, private val glass: Int,
                     object : android.animation.AnimatorListenerAdapter() {
                         override fun onAnimationEnd(animation: android.animation.Animator) {
                             key.splash = -1f
+                            light(key, false)
                             invalidate()
                             run()
                         }

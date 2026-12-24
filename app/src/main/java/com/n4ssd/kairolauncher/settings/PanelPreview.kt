@@ -16,6 +16,10 @@ import com.n4ssd.kairolauncher.model.dockBg
 import com.n4ssd.kairolauncher.model.dockPaddingOf
 import com.n4ssd.kairolauncher.model.drawerStyle
 import com.n4ssd.kairolauncher.model.paddingOf
+import com.n4ssd.kairolauncher.ui.GlassEmblem
+
+/** A row's height in a picture that shows them all, in dp of the picture. */
+private const val ROW = 34f
 
 private val SAMPLES = intArrayOf(0xFFE0704A.toInt(), 0xFF3F9E8D.toInt(), 0xFF5A77B5.toInt(), 0xFFC99A3A.toInt(), 0xFF8A62A8.toInt())
 
@@ -28,9 +32,50 @@ internal class PanelPreview(
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val clip = Path()
     private val box = RectF()
+    private val mark by lazy { GlassEmblem(settings.m3.signal) }
     private val dp = resources.displayMetrics.density
     private val looks
         get() = settings.looks
+    private val prefs = settings.getSharedPreferences("panel", android.content.Context.MODE_PRIVATE)
+
+    /** The picture of rows is down to two of them; remembered. */
+    var reduced = prefs.getBoolean(target, false)
+        set(value) {
+            field = value
+            prefs.edit().putBoolean(target, value).apply()
+        }
+
+    /** While the picture grows or shrinks, the rows stay their size and are uncovered, or covered. */
+    var sliding = false
+
+    /** The rows of the grid this picture is of; 0 when it isn't one of rows. */
+    val allRows
+        get() =
+            when {
+                target == PANEL_ICONS -> looks.rows
+                target == PANEL_DRAWER && looks.drawerStyle().key != "list" -> looks.int("drawerRows")
+                target == PANEL_FOLDER -> looks.str("folderRows").toIntOrNull() ?: 2
+                else -> 0
+            }
+
+    private val drawn
+        get() = if (reduced && !sliding) minOf(2, allRows) else allRows
+
+    private fun widthScale(width: Int) = (width / (260 * dp)).coerceIn(1f, 1.2f)
+
+    /** The height at which every row shown has its own room, in a picture [width] wide. */
+    fun natural(width: Int, rows: Int = if (reduced) minOf(2, allRows) else allRows): Int {
+        val around =
+            when (target) {
+                PANEL_FOLDER -> 122
+                PANEL_DRAWER -> 44
+                else -> 24
+            }
+        return ((around + rows * ROW) * dp * widthScale(width)).toInt()
+    }
+
+    /** The height of the grid: its rows' own while it slides, else what there is. */
+    private fun room(there: Float, rows: Int) = if (sliding) rows * ROW * dp else there
 
     override fun onDraw(canvas: Canvas) {
         box.set(0f, 0f, width.toFloat(), height.toFloat())
@@ -39,7 +84,7 @@ internal class PanelPreview(
         canvas.save()
         canvas.clipPath(clip)
         // A picture given more room is the same drawing, larger.
-        val scale = minOf(height / (150 * dp), width / (260 * dp)).coerceAtLeast(1f)
+        val scale = if (allRows > 0) widthScale(width) else minOf(height / (150 * dp), width / (260 * dp)).coerceAtLeast(1f)
         canvas.scale(scale, scale)
         val w = width / scale
         val h = height / scale
@@ -106,7 +151,7 @@ internal class PanelPreview(
         val left = w * (x * dp).toInt().coerceAtMost(slotW / 4) / slotW
         val top = h * (t * dp).toInt().coerceAtMost(slotH / 4) / slotH
         val bottom = h - h * (b * dp).toInt().coerceAtMost(slotH / 4) / slotH
-        grid(canvas, left, top, w - 2 * left, bottom - top, looks.cols, 3, iconSide(looks.str("iconSize")), looks.on("labels"), looks.color("labelColor"))
+        grid(canvas, left, top, w - 2 * left, room(bottom - top, drawn), looks.cols, drawn, iconSide(looks.str("iconSize")), looks.on("labels"), looks.color("labelColor"))
         if (tab() == 0) margins(canvas, 0f, 0f, w, h, left, top, w - left, bottom)
     }
 
@@ -199,7 +244,10 @@ internal class PanelPreview(
         }
         when (value.substringBefore(":")) {
             "search" -> sign("search", left + 10 * dp)
-            "kairo" -> sign("letter_k", left + 10 * dp)
+            "kairo" -> {
+                mark.setBounds((left + 8 * dp).toInt(), (middle - 11 * dp).toInt(), (left + 30 * dp).toInt(), (middle + 11 * dp).toInt())
+                mark.draw(canvas)
+            }
         }
         value.substringAfter(":", "").split(",").filter { it.isNotEmpty() }.reversed().forEachIndexed { i, button ->
             val name = if (button == "voice") "mic" else if (button == "assistant") "sparkle" else "apps"
@@ -226,7 +274,7 @@ internal class PanelPreview(
         if (style != "list") {
             val top = if (place == "top") bar + 10 * dp else 0f
             val bottom = if (place == "bottom") h - bar - 10 * dp else h
-            grid(canvas, 0f, top, w, bottom - top, looks.int("drawerCols"), 3, iconSide(looks.str("drawerIconSize")), names, ink)
+            grid(canvas, 0f, top, w, room(bottom - top, drawn), looks.int("drawerCols"), drawn, iconSide(looks.str("drawerIconSize")), names, ink)
         }
         if (place == "off") return
         val at = if (place == "top") 6 * dp else h - bar - 6 * dp
@@ -257,10 +305,10 @@ internal class PanelPreview(
 
     /** The folder as home shows it and its window open: one over the other, or side by side on a low picture. */
     private fun folder(canvas: Canvas, w: Float, h: Float) {
-        val stacked = h > w * 0.5f
+        val stacked = sliding || h > minOf(w * 0.5f, 140 * dp)
         val cx = if (stacked) w / 2 else w * 0.2f
-        val cy = if (stacked) h * 0.22f else h / 2
-        val r = minOf(30 * dp, h * if (stacked) 0.16f else 0.3f)
+        val cy = if (stacked) 46 * dp else h / 2
+        val r = minOf(30 * dp, h * if (stacked) 0.2f else 0.3f)
         val back = looks.str("folderBg")
         val tint = if (looks.str("folderColor") == "system") settings.m3.surfaceHighest else looks.color("folderColor")
         if (back != "none") {
@@ -287,11 +335,11 @@ internal class PanelPreview(
             else -> grid(canvas, cx - r * 0.8f, cy - r * 0.8f, r * 1.6f, r * 1.6f, 2, 2, r, false, 0)
         }
         val cols = looks.str("folderCols").toIntOrNull() ?: 4
-        val rows = (looks.str("folderRows").toIntOrNull() ?: 2).coerceAtMost(3)
+        val rows = drawn
         val left = if (stacked) 16 * dp else w * 0.4f
         val right = w - if (stacked) 16 * dp else 12 * dp
-        val top = if (stacked) h * 0.44f else 14 * dp
-        val bottom = h - if (stacked) 10 * dp else 14 * dp
+        val top = if (stacked) minOf(92 * dp, h * 0.44f) else 14 * dp
+        val bottom = if (sliding) top + rows * ROW * dp + 12 * dp else h - if (stacked) 10 * dp else 14 * dp
         val radius = (looks.str("folderRadius").toIntOrNull() ?: 28) * dp * 0.7f
         fill(canvas, left, top, right, bottom, radius, alpha(tint, looks.int("folderAlpha")))
         val ink = if (looks.str("folderLabelColor") == "system") settings.m3.onSurface else looks.color("folderLabelColor")

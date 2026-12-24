@@ -94,6 +94,11 @@ import com.n4ssd.kairolauncher.ui.searchField
 import com.n4ssd.kairolauncher.ui.symbol
 import com.n4ssd.kairolauncher.ui.text
 import kotlin.math.roundToInt
+import com.n4ssd.kairolauncher.ui.CHOSEN_INK
+import com.n4ssd.kairolauncher.ui.chosenFace
+import com.n4ssd.kairolauncher.ui.frost
+import com.n4ssd.kairolauncher.ui.VIOLET
+import com.n4ssd.kairolauncher.ui.dressButton
 
 // Picking and arranging apps, and the drawer tabs and folders built from them.
 
@@ -498,20 +503,19 @@ fun KairoActivity.groupIcon(keys: List<String>): Drawable {
 /** M3 segmented buttons: one choice of a few, the chosen one filled. */
 private fun SettingsActivity.segmented(options: List<String>, chosen: Int, onPick: (Int) -> Unit) =
     LinearLayout(this).apply {
-        background = rounded(0, 20 * dp, m3.outline)
+        background = frost(20 * dp)
         setPadding(dp.toInt(), dp.toInt(), dp.toInt(), dp.toInt())
         // A label that wraps grows its segment instead of being clipped, and no baseline shift pushes the others off
         // (#85).
         isBaselineAligned = false
         gravity = Gravity.CENTER_VERTICAL
         options.forEachIndexed { i, label ->
-            // Filled as the drawer's selected tab chip: secondaryContainer barely stood out on the Appliance panels.
             addView(
-                text(label, 14f, if (i == chosen) onColor(tabFill()) else m3.onSurface, medium = true).apply {
+                text(label, 14f, if (i == chosen) CHOSEN_INK else m3.onSurface, medium = true).apply {
                     gravity = Gravity.CENTER
                     minimumHeight = (40 * dp).toInt()
                     setPaddingRelative((4 * dp).toInt(), (2 * dp).toInt(), (4 * dp).toInt(), (2 * dp).toInt())
-                    background = pressable(if (i == chosen) rounded(tabFill(), 20 * dp) else null, 20 * dp)
+                    background = pressable(if (i == chosen) chosenFace(20 * dp) else null, 20 * dp)
                     accessibilityDelegate =
                         object : View.AccessibilityDelegate() {
                             override fun onInitializeAccessibilityNodeInfo(
@@ -1494,11 +1498,11 @@ fun KairoActivity.editGroup(g: Group) {
             )
             addView(View(context), LinearLayout.LayoutParams(0, 0, 1f))
             addView(
-                text(getString(R.string.done), 14f, m3.onPrimary, medium = true).apply {
+                text(getString(R.string.done), 14f, m3.onSurface, medium = true).apply {
                     gravity = Gravity.CENTER
                     minHeight = (44 * dp).toInt()
                     setPadding((24 * dp).toInt(), 0, (24 * dp).toInt(), 0)
-                    background = pressable(rounded(m3.primary, 22 * dp), 22 * dp, m3.onPrimary)
+                    dressButton(this, VIOLET)
                     setOnClickListener { d.dismiss() }
                 },
             )
@@ -1594,11 +1598,11 @@ fun KairoActivity.editAllTab() {
             gravity = Gravity.END
             setPadding(0, (16 * dp).toInt(), 0, 0)
             addView(
-                text(getString(R.string.done), 14f, m3.onPrimary, medium = true).apply {
+                text(getString(R.string.done), 14f, m3.onSurface, medium = true).apply {
                     gravity = Gravity.CENTER
                     minHeight = (44 * dp).toInt()
                     setPadding((24 * dp).toInt(), 0, (24 * dp).toInt(), 0)
-                    background = pressable(rounded(m3.primary, 22 * dp), 22 * dp, m3.onPrimary)
+                    dressButton(this, VIOLET)
                     setOnClickListener { d.dismiss() }
                 },
             )

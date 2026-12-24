@@ -15,7 +15,7 @@ import com.n4ssd.kairolauncher.icons.flatIcon
 import com.n4ssd.kairolauncher.icons.loadIconPack
 import com.n4ssd.kairolauncher.ui.iconButton
 import com.n4ssd.kairolauncher.ui.pressable
-import com.n4ssd.kairolauncher.ui.rounded
+import com.n4ssd.kairolauncher.ui.frost
 
 /**
  * A full-screen grid of a pack's icons under a search bar. Icons load off the main thread, so scrolling stays smooth.
@@ -150,7 +150,7 @@ class IconGridActivity : KairoActivity() {
                 addView(
                     LinearLayout(context).apply {
                         gravity = Gravity.CENTER_VERTICAL
-                        background = rounded(m3.surfaceHighest, 28 * dp)
+                        background = frost(28 * dp)
                         setPaddingRelative((4 * dp).toInt(), 0, (16 * dp).toInt(), 0)
                         addView(iconButton("back", getString(R.string.back), m3.onSurface) { finish() })
                         addView(filter, LinearLayout.LayoutParams(0, -1, 1f))

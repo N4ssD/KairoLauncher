@@ -555,7 +555,6 @@
     <string name="agree_open_settings">Agree and open settings</string>
     <string name="privacy_policy">Privacy policy</string>
     <string name="backup_saved">Backup saved</string>
-    <string name="backup_failed">Backup failed: %1$s</string>
     <string name="skipped_settings">Skipped settings with values Kairo can\'t use: %1$s</string>
     <string name="now_media">Media</string>
     <string name="now_notification_access">Turn on notification access</string>
@@ -1226,6 +1225,7 @@
     <string name="set_isolateTabs_info">Switch tabs only by tapping the tab bar, not by swiping sideways</string>
     <string name="screen_cover">Cover screen</string>
     <string name="screen_inner">Inner screen</string>
+    <string name="preview_reduce">Reduce or open the preview</string>
     <string name="screen_editing">Settings for the %1$s</string>
     <string name="screen_copy_from">Copy the layout of the %1$s</string>
     <string name="screen_copy_confirm">Icons and folders on this screen are replaced by the other screen\'s, fitted to this grid. Widgets stay where they are.</string>
@@ -1317,9 +1317,9 @@
         <item quantity="other">You have %1$d events today, the first at %2$s.</item>
     </plurals>
     <string name="sec_bar">Settings bar</string>
-    <string name="set_barFade">Transparent bar</string>
-    <string name="set_barFade_info">The settings scroll under the top bar and fade out of view</string>
-    <string name="set_barFadeAlpha">Bar opacity</string>
+    <string name="set_barFade">Soft scrolling</string>
+    <string name="set_barFade_info">The settings blur and melt away at the edges, and the cards rise gently</string>
+    <string name="set_barFadeAlpha">Fade strength</string>
 
     <string name="sec_search_preview">Results preview</string>
     <string name="set_searchBest">Highlight the best result</string>
@@ -1445,8 +1445,6 @@
     <string name="set_toastGlass_info">Kairo’s short messages rise as glass at the bottom; swipe one away</string>
     <string name="set_dialogMorph">Dialogs grow from the button</string>
     <string name="set_dialogMorph_info">A confirmation unfolds from the button you tapped, then folds back into it</string>
-    <string name="set_successCheck">Animated check</string>
-    <string name="set_successCheck_info">A check draws itself after a successful backup or restore</string>
     <string name="set_spotlight">Light under the finger</string>
     <string name="set_spotlight_info">A soft light follows your finger on an open folder</string>
     <string name="restore_done">Restore complete</string>
@@ -1515,4 +1513,12 @@
     <string name="panel_title">Title</string>
     <string name="search_elsewhere">Elsewhere</string>
     <string name="search_on_web">Search “%1$s”</string>
+    <string name="backup_running">Saving…</string>
+    <string name="backup_failed_title">Backup failed</string>
+    <string name="restore_running">Restoring…</string>
+    <string name="restore_failed_title">Restore failed</string>
+    <string name="import_running">Importing…</string>
+    <string name="import_done">Import complete</string>
+    <string name="import_failed_title">Import failed</string>
+    <string name="retry">Try again</string>
 </resources>

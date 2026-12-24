@@ -42,7 +42,7 @@ object CrashReport {
         val text = runCatching { file.readText() }.getOrNull()
         file.delete()
         if (text.isNullOrBlank()) return
-        AlertDialog.Builder(a)
+        ((a as? KairoActivity)?.dialog() ?: AlertDialog.Builder(a))
             .setTitle(R.string.crash_title)
             .setMessage(text.take(3000))
             .setPositiveButton(R.string.crash_copy) { _, _ ->

@@ -26,6 +26,8 @@ import com.n4ssd.kairolauncher.ui.rounded
 import com.n4ssd.kairolauncher.ui.symbol
 import com.n4ssd.kairolauncher.ui.text
 import com.n4ssd.kairolauncher.ui.tick
+import com.n4ssd.kairolauncher.ui.glassButton
+import com.n4ssd.kairolauncher.ui.VIOLET
 
 /** A stable snapshot of the held page; hovering Remove tints the drag shadow without fading it with its source. */
 private class PageDrag(val index: Int, private val source: View, color: Int) : View.DragShadowBuilder(source) {
@@ -395,7 +397,8 @@ private fun MainActivity.lockPeek() =
         val p = (16 * dp).toInt()
         setPadding(p, 0, p / 2, 0)
         minimumHeight = (56 * dp).toInt()
-        background = pressable(rounded(m3.raised, 28 * dp), 28 * dp)
+        background = glassButton(VIOLET, 28 * dp, rest = rounded(m3.raised, 28 * dp))
+        isClickable = true
         elevation = 6 * dp
         addView(ImageView(context).apply { setImageDrawable(symbol("lock", m3.onSurfaceVariant, 22f)) })
         addView(

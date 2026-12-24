@@ -124,6 +124,7 @@ import com.n4ssd.kairolauncher.ui.onHold
 import com.n4ssd.kairolauncher.ui.semBlur
 import com.n4ssd.kairolauncher.ui.viewBlur
 import com.n4ssd.kairolauncher.ui.well
+import com.n4ssd.kairolauncher.ui.OwnDim
 
 /**
  * Drag payload for an item dragged out of a home-screen folder: an item inside the home folder on cell ([page], [x],
@@ -628,7 +629,7 @@ class MainActivity : KairoActivity() {
         val page = workspace.current
         teardown()
         build(page)
-        if (dialogs.any { it.isShowing }) dialogScrim(true)
+        if (dialogs.any { it.isShowing && it !is OwnDim }) dialogScrim(true)
     }
 
     /** Home's lifetime: [rebuild] ends one. See [later] and [afterLayout]. */

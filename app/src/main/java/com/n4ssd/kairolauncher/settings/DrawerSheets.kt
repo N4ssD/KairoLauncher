@@ -14,12 +14,11 @@ import com.n4ssd.kairolauncher.model.choiceOf
 import com.n4ssd.kairolauncher.model.drawerOrdering
 import com.n4ssd.kairolauncher.model.drawerStyle
 import com.n4ssd.kairolauncher.ui.pressable
-import com.n4ssd.kairolauncher.ui.rounded
 import com.n4ssd.kairolauncher.ui.symbol
 import com.n4ssd.kairolauncher.ui.text
 import com.n4ssd.kairolauncher.ui.tick
-import com.n4ssd.kairolauncher.ui.well
 import kotlin.math.roundToInt
+import com.n4ssd.kairolauncher.ui.frost
 
 /**
  * Consolidated App drawer settings rows & composite sheets:
@@ -36,7 +35,7 @@ fun SettingsActivity.drawerSortRow(): View {
 
     val footer: View? =
         if (currentSort == DrawerSort.MANUAL) {
-            val bg = if (m3.housing) well(12 * dp) else rounded(m3.surfaceHigh, 12 * dp, m3.outlineVariant, dp)
+            val bg = frost(12 * dp)
             LinearLayout(this).apply {
                 gravity = Gravity.CENTER_VERTICAL
                 minimumHeight = (52 * dp).roundToInt()

@@ -40,6 +40,8 @@ import com.n4ssd.kairolauncher.ui.seedWidgetColors
 import com.n4ssd.kairolauncher.ui.symbol
 import com.n4ssd.kairolauncher.ui.text
 import kotlin.math.ceil
+import com.n4ssd.kairolauncher.ui.VIOLET
+import com.n4ssd.kairolauncher.ui.dressButton
 
 /** Where a widget being added will land once Android's bind and setup screens return (#146, #185). */
 enum class WidgetTarget(val key: String) {
@@ -744,10 +746,10 @@ class WidgetFlow(private val a: MainActivity) {
                 }
             }
             column.addView(
-                a.text(a.getString(R.string.menu_add), 16f, a.m3.onPrimary, medium = true).apply {
+                a.text(a.getString(R.string.menu_add), 16f, a.m3.onSurface, medium = true).apply {
                     gravity = Gravity.CENTER
                     minHeight = (52 * a.dp).toInt()
-                    background = a.pressable(a.rounded(a.m3.primary, 28 * a.dp), 28 * a.dp, a.m3.onPrimary)
+                    a.dressButton(this, VIOLET)
                     setOnClickListener { add(entries[current].first) }
                 },
                 LinearLayout.LayoutParams(-1, -2).apply { setMargins(pad, pad / 2, pad, pad / 2) },

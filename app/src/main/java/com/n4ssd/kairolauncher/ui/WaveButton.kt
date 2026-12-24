@@ -18,12 +18,19 @@ class Waves(val from: Int, val to: Int, val rings: IntArray)
  * A round glass button, light-rimmed so that it shows on any wallpaper. Tapped, it sinks, fills with colour and sends
  * three waves out past its own bounds (its parents must not clip it).
  */
-class WaveButton(context: Context, private val icon: Drawable, private val face: Int, private val waves: Waves) :
-    View(context) {
+class WaveButton(
+    context: Context,
+    private val icon: Drawable,
+    private val face: Int,
+    private val waves: Waves,
+    /** The disc's radius in dp; what can be touched is the whole view. */
+    size: Int = 18,
+) : View(context) {
     private val dp = resources.displayMetrics.density
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var t = 0f
     private var motion: ValueAnimator? = null
+    private val radius = size * dp
 
     /** What the tap is for; runs once the colour and the first wave have been seen. */
     var act: () -> Unit = {}
@@ -64,7 +71,7 @@ class WaveButton(context: Context, private val icon: Drawable, private val face:
     override fun onDraw(canvas: Canvas) {
         val x = width / 2f
         val y = height / 2f
-        val rest = 18 * dp
+        val rest = radius
         for ((i, color) in waves.rings.withIndex()) {
             val u = (t - i * 0.13f) / 0.7f
             if (t == 0f || u <= 0f || u >= 1f) continue
@@ -88,9 +95,9 @@ class WaveButton(context: Context, private val icon: Drawable, private val face:
         }
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = dp
-        paint.color = 0x66FFFFFF
+        paint.color = 0x33FFFFFF
         canvas.drawCircle(x, y, r, paint)
-        val half = (11 * dp * (1 + 0.14f * sin(PI * t).toFloat())).toInt()
+        val half = (radius * 0.6f * (1 + 0.14f * sin(PI * t).toFloat())).toInt()
         icon.setBounds(x.toInt() - half, y.toInt() - half, x.toInt() + half, y.toInt() + half)
         icon.draw(canvas)
     }

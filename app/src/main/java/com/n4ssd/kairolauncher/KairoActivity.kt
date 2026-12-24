@@ -41,6 +41,7 @@ import com.n4ssd.kairolauncher.ui.styleDialog
 import com.n4ssd.kairolauncher.ui.surfaceColors
 import com.n4ssd.kairolauncher.ui.symbol
 import java.util.Calendar
+import com.n4ssd.kairolauncher.ui.OwnDim
 
 /** What home (MainActivity) and the settings screen (SettingsActivity) share: settings, colours, dialogs. */
 abstract class KairoActivity : Activity() {
@@ -333,7 +334,7 @@ abstract class KairoActivity : Activity() {
                                     }
                                     root.post {
                                         dialogs.removeAll { !it.isShowing }
-                                        if (dialogs.isEmpty()) dialogScrim(false)
+                                        if (dialogs.all { it is OwnDim }) dialogScrim(false)
                                     }
                                 }
                             },
@@ -362,7 +363,7 @@ abstract class KairoActivity : Activity() {
      * The dim behind open dialogs (50%, so a sheet's top edge stands out from the drawer behind it), faded in and out.
      */
     protected fun dialogScrim(on: Boolean) {
-        val v = scrim ?: View(this).apply { setBackgroundColor(0x80000000.toInt()) }.also { scrim = it }
+        val v = scrim ?: View(this).apply { setBackgroundColor(0x9E000000.toInt()) }.also { scrim = it }
         if (on && v.parent !== root) {
             (v.parent as? ViewGroup)?.removeView(v)
             v.alpha = 0f
@@ -374,11 +375,6 @@ abstract class KairoActivity : Activity() {
     /** A message: Kairo's glass pill, or Android's toast where the pill can't show (see [Messages]). */
     fun toast(s: String) {
         if (!Messages.show(this, s)) Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
-    }
-
-    /** As [toast], for something that succeeded: the card with the drawn check. */
-    fun success(id: Int) {
-        if (!Messages.show(this, getString(id), success = true)) toast(id)
     }
 
     fun toast(id: Int, vararg args: Any?) = toast(getString(id, *args))

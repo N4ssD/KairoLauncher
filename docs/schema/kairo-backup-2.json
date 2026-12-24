@@ -303,7 +303,6 @@
             "menuReveal",
             "toastGlass",
             "dialogMorph",
-            "successCheck",
             "spotlight"
           ],
           "title": "Motion & animations"
@@ -3344,26 +3343,6 @@
           ],
           "description": "Look & feel. Values: on (On), off (Off).",
           "title": "Dialogs grow from the button"
-        },
-        "successCheck": {
-          "default": "on",
-          "x-names": {
-            "off": "Off",
-            "on": "On"
-          },
-          "anyOf": [
-            {
-              "enum": [
-                "on",
-                "off"
-              ]
-            },
-            {
-              "type": "boolean"
-            }
-          ],
-          "description": "Look & feel. Values: on (On), off (Off).",
-          "title": "Animated check"
         },
         "spotlight": {
           "default": "on",

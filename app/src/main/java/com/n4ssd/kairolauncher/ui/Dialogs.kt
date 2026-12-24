@@ -17,7 +17,7 @@ import com.n4ssd.kairolauncher.R
 import com.n4ssd.kairolauncher.KairoActivity
 
 /**
- * Dialogs: M3 surface, 28 dp corners and primary-coloured buttons. The scrim is the activity's (see
+ * Dialogs: the surface with 28 dp corners and glass buttons (see [glassButton]). The scrim is the activity's (see
  * KairoActivity.dialog). A [sheet] (pickers, forms) slides up from the bottom edge, in thumb reach; confirmations and
  * warnings stay centred (#46).
  */
@@ -37,10 +37,7 @@ fun KairoActivity.styleDialog(d: AlertDialog, sheet: Boolean = false) {
                 android.graphics.drawable
                     .LayerDrawable(
                         arrayOf(
-                            GradientDrawable().apply {
-                                setColor(m3.surfaceHigh)
-                                cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
-                            },
+                            windowFace(floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)),
                             handle,
                         ),
                     )
@@ -51,6 +48,7 @@ fun KairoActivity.styleDialog(d: AlertDialog, sheet: Boolean = false) {
                     },
             )
             setGravity(Gravity.BOTTOM)
+            frostFace(decorView, r)
             // M3's 640 dp cap: a tablet's sheet doesn't stretch edge to edge.
             setLayout(
                 minOf(resources.displayMetrics.widthPixels, (640 * dp).toInt()),
@@ -179,31 +177,34 @@ fun KairoActivity.styleDialog(d: AlertDialog, sheet: Boolean = false) {
                     else -> dragging
                 }
             }
-        } else
-            setBackgroundDrawable(
-                InsetDrawable(
-                    rounded(m3.surfaceHigh, 28 * dp),
-                    (24 * dp).toInt(),
-                    (24 * dp).toInt(),
-                    (24 * dp).toInt(),
-                    (24 * dp).toInt(),
-                ),
-            )
+        } else {
+            val r = 28 * dp
+            val inset = (24 * dp).toInt()
+            setBackgroundDrawable(InsetDrawable(windowFace(FloatArray(8) { r }), inset, inset, inset, inset))
+            // The blur covers a view's whole bounds: asked of the panel inside the inset, not of the window.
+            (decorView as? android.view.ViewGroup)?.getChildAt(0)?.let { frostFace(it, r) }
+        }
     }
     if (sheet) tightenButtonBar(d)
-    for (b in listOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL)) d.getButton(
-            b,
-        )
-        ?.apply {
-            // An accent the user made unreadable here must not hide the way back (Reset, Cancel).
-            setTextColor(if (contrast(m3.primary, m3.surfaceHigh) >= 3) m3.primary else m3.onSurface)
+    // Glass buttons: neutral until pressed, then green to confirm, red to give up, violet for the rest.
+    for ((which, hue) in
+        listOf(AlertDialog.BUTTON_POSITIVE to JADE, AlertDialog.BUTTON_NEGATIVE to RED, AlertDialog.BUTTON_NEUTRAL to VIOLET))
+        d.getButton(which)?.apply {
+            dressButton(this, hue)
             isAllCaps = false
             typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+            minWidth = (88 * dp).toInt()
+            minimumWidth = (88 * dp).toInt()
+            setPadding((20 * dp).toInt(), 0, (20 * dp).toInt(), 0)
+            (layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.let {
+                it.marginStart = (8 * dp).toInt()
+                layoutParams = it
+            }
         }
     // A list's checked radio or box in the switch-on colour: the dialog theme's colorAccent is fixed (themes.xml), so
     // a custom accent or "Your colour" didn't reach it. Unreadable on this surface, it falls back to ink, as the
     // buttons.
-    val checked = if (contrast(m3.on, m3.surfaceHigh) >= 3) m3.on else m3.onSurface
+    val checked = if (contrast(VIOLET.shine, m3.surfaceHigh) >= 3) VIOLET.shine else VIOLET.accent
     val tint =
         android.content.res.ColorStateList(
             arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),

@@ -7,12 +7,43 @@ import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
-import kotlin.math.cos
-import kotlin.math.sin
+
+/** A faint shape and the lines over it, ready to draw. */
+private class Duo(val faint: Path, val lines: Path)
+
+private val parsed = HashMap<String, Duo>()
+
+/** [DUOTONE]'s paths are only M, L, C and Z with whole numbers: read them without the SVG grammar. */
+private fun pathOf(data: String) =
+    Path().apply {
+        var i = 0
+        fun number(): Float {
+            while (data[i] == ' ') i++
+            val minus = data[i] == '-'
+            if (minus) i++
+            var v = 0
+            while (i < data.length && data[i] in '0'..'9') v = v * 10 + (data[i++] - '0')
+            return (if (minus) -v else v).toFloat()
+        }
+        while (i < data.length) {
+            when (data[i++]) {
+                'M' -> moveTo(number(), number())
+                'L' -> lineTo(number(), number())
+                'C' -> cubicTo(number(), number(), number(), number(), number(), number())
+                else -> close()
+            }
+        }
+    }
+
+private fun duotone(name: String): Duo? =
+    parsed[name] ?: DUOTONE[name]?.let { (faint, lines) -> Duo(pathOf(faint), pathOf(lines)).also { parsed[name] = it } }
+
+/** How much of the ink the faint shape of a two-tone sign keeps. */
+private const val FAINT = 0.28f
 
 /**
- * Outlined icons in the Material Symbols style, drawn on a 24-unit grid with round 2-unit strokes. Drawn here (not
- * copied from an icon font) so the APK carries no third-party assets.
+ * Kairo's signs, two-tone: a faint shape under round lines. Most are Phosphor's ([DUOTONE]); the simple marks and the
+ * small diagrams of Kairo's own settings are drawn here on a 24-unit grid with 2-unit strokes, in the same manner.
  */
 class Symbol(private val name: String, private val color: Int, private val size: Int) : Drawable() {
     private val paint =
@@ -44,6 +75,7 @@ class Symbol(private val name: String, private val color: Int, private val size:
     }
 
     private fun circle(x: Float, y: Float, r: Float) {
+        faint { c.drawCircle(x, y, r, paint) }
         stroke()
         c.drawCircle(x, y, r, paint)
     }
@@ -54,8 +86,12 @@ class Symbol(private val name: String, private val color: Int, private val size:
     }
 
     private fun rect(l: Float, t: Float, r: Float, b: Float, rad: Float, filled: Boolean = false) {
-        if (filled) fill() else stroke()
         tmpRect.set(l, t, r, b)
+        if (filled) fill()
+        else {
+            faint { c.drawRoundRect(tmpRect, rad, rad, paint) }
+            stroke()
+        }
         c.drawRoundRect(tmpRect, rad, rad, paint)
     }
 
@@ -91,6 +127,27 @@ class Symbol(private val name: String, private val color: Int, private val size:
         circle(12f, 12f, 3f)
     }
 
+    private fun drawDuotone(canvas: Canvas, duo: Duo) {
+        canvas.save()
+        canvas.scale(24f / 256f, 24f / 256f)
+        paint.style = Paint.Style.FILL
+        val alpha = paint.alpha
+        paint.alpha = (alpha * FAINT).toInt()
+        canvas.drawPath(duo.faint, paint)
+        paint.alpha = alpha
+        canvas.drawPath(duo.lines, paint)
+        canvas.restore()
+    }
+
+    /** The faint shape inside one of the diagrams drawn here. */
+    private inline fun faint(shape: () -> Unit) {
+        val alpha = paint.alpha
+        paint.alpha = (alpha * FAINT).toInt()
+        paint.style = Paint.Style.FILL
+        shape()
+        paint.alpha = alpha
+    }
+
     override fun draw(canvas: Canvas) {
         c = canvas
         canvas.save()
@@ -100,6 +157,8 @@ class Symbol(private val name: String, private val color: Int, private val size:
         paint.alpha = (color ushr 24) * opacity / 255
         // The back arrow points the way back: right in right-to-left languages.
         if (name == "back" && layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL) canvas.scale(-1f, 1f, 12f, 12f)
+        val duo = duotone(name)
+        if (duo != null) drawDuotone(canvas, duo) else
         when (name) {
             "add" -> {
                 line(12f, 5f, 12f, 19f)
@@ -114,15 +173,6 @@ class Symbol(private val name: String, private val color: Int, private val size:
                 poly(11f, 6f, 5f, 12f, 11f, 18f)
             }
             "right" -> poly(9f, 6f, 15f, 12f, 9f, 18f)
-            "return" -> {
-                path {
-                    moveTo(5f, 9f)
-                    lineTo(14f, 9f)
-                    cubicTo(21f, 9f, 21f, 19f, 14f, 19f)
-                    lineTo(9f, 19f)
-                }
-                poly(9f, 5f, 5f, 9f, 9f, 13f)
-            }
             "up" -> {
                 line(12f, 19f, 12f, 5f)
                 poly(6f, 11f, 12f, 5f, 18f, 11f)
@@ -131,340 +181,13 @@ class Symbol(private val name: String, private val color: Int, private val size:
                 line(12f, 5f, 12f, 19f)
                 poly(6f, 13f, 12f, 19f, 18f, 13f)
             }
-            // A crescent: a circle less a smaller one up and to the right, joined where they cross.
-            "moon" ->
-                path {
-                    moveTo(19.94f, 13.02f)
-                    arcTo(RectF(4f, 4f, 20f, 20f), 7.3f, 255.4f)
-                    arcTo(RectF(10f, 1f, 23f, 14f), 211.9f, -153.8f)
-                    close()
-                }
-            "star" ->
-                poly(
-                    12.0f,
-                    3.6f,
-                    14.4f,
-                    9.4f,
-                    20.6f,
-                    9.8f,
-                    15.8f,
-                    13.8f,
-                    17.3f,
-                    19.9f,
-                    12.0f,
-                    16.6f,
-                    6.7f,
-                    19.9f,
-                    8.2f,
-                    13.8f,
-                    3.4f,
-                    9.8f,
-                    9.6f,
-                    9.4f,
-                    close = true,
-                )
-            "sort" -> {
-                line(4f, 7f, 20f, 7f)
-                line(4f, 12f, 15f, 12f)
-                line(4f, 17f, 10f, 17f)
-            }
             "check" -> poly(5f, 12.5f, 10f, 17.5f, 19f, 7f)
-            "search" -> {
-                circle(10.5f, 10.5f, 6.5f)
-                line(15.5f, 15.5f, 20f, 20f)
-            }
-            "mic" -> {
-                rect(9f, 3f, 15f, 14f, 3f)
-                arc(6f, 5f, 18f, 17f, 0f, 180f)
-                line(12f, 17f, 12f, 21f)
-            }
             "more" -> {
                 dot(12f, 5f)
                 dot(12f, 12f)
                 dot(12f, 19f)
             }
             "drag" -> for (x in listOf(9f, 15f)) for (y in listOf(6f, 12f, 18f)) dot(x, y, 1.6f)
-            "apps" -> for (x in listOf(6f, 12f, 18f)) for (y in listOf(6f, 12f, 18f)) dot(x, y, 1.9f)
-            "widgets" -> {
-                rect(3.5f, 3.5f, 10.5f, 10.5f, 2f)
-                rect(13.5f, 3.5f, 20.5f, 10.5f, 2f)
-                rect(3.5f, 13.5f, 10.5f, 20.5f, 2f)
-                rect(13.5f, 13.5f, 20.5f, 20.5f, 2f)
-            }
-            "flashlight" -> {
-                poly(7f, 3f, 17f, 3f, 17f, 7f, 14.5f, 11f, 14.5f, 21f, 9.5f, 21f, 9.5f, 11f, 7f, 7f, close = true)
-                line(7f, 7f, 17f, 7f)
-                dot(12f, 14.5f, 1.2f)
-            }
-            "bolt" -> poly(13f, 3f, 5f, 14f, 12f, 14f, 11f, 21f, 19f, 10f, 12f, 10f, close = true)
-            "image" -> {
-                rect(3f, 4f, 21f, 20f, 3f)
-                circle(8.5f, 9.5f, 1.5f)
-                poly(3f, 17f, 9f, 11.5f, 13f, 15f, 16f, 12.5f, 21f, 17f)
-            }
-            "carousel" -> {
-                rect(7f, 4f, 17f, 20f, 2f)
-                line(3f, 7f, 3f, 17f)
-                line(21f, 7f, 21f, 17f)
-            }
-            "lock",
-            "unlock" -> {
-                rect(5f, 11f, 19f, 21f, 2f)
-                arc(8f, 3f, 16f, 11f, 180f, if (name == "lock") 180f else 140f)
-                line(8f, 7f, 8f, 11f)
-                if (name == "lock") line(16f, 7f, 16f, 11f)
-                dot(12f, 16f, 1.4f)
-            }
-            "settings" -> {
-                line(4f, 7f, 7f, 7f)
-                circle(9.5f, 7f, 2.5f)
-                line(12f, 7f, 20f, 7f)
-                line(4f, 17f, 12f, 17f)
-                circle(14.5f, 17f, 2.5f)
-                line(17f, 17f, 20f, 17f)
-            }
-            "edit" -> {
-                poly(4f, 20f, 5f, 15.5f, 15f, 5.5f, 18.5f, 9f, 8.5f, 19f, close = true)
-                line(13f, 7.5f, 16.5f, 11f)
-            }
-            "delete" -> {
-                line(4f, 7f, 20f, 7f)
-                poly(9f, 7f, 9f, 4f, 15f, 4f, 15f, 7f)
-                poly(6f, 7f, 7f, 20f, 17f, 20f, 18f, 7f)
-                line(10f, 11f, 10f, 16f)
-                line(14f, 11f, 14f, 16f)
-            }
-            "info" -> {
-                circle(12f, 12f, 9f)
-                line(12f, 11f, 12f, 16.5f)
-                dot(12f, 7.8f, 1.3f)
-            }
-            "resize" -> {
-                poly(14f, 4f, 20f, 4f, 20f, 10f)
-                line(20f, 4f, 13.5f, 10.5f)
-                poly(10f, 20f, 4f, 20f, 4f, 14f)
-                line(4f, 20f, 10.5f, 13.5f)
-            }
-            "show" -> eye()
-            "hide" -> {
-                eye()
-                line(4f, 4f, 20f, 20f)
-            }
-            "folder" ->
-                poly(
-                    3f,
-                    6.5f,
-                    3.5f,
-                    5f,
-                    9.5f,
-                    5f,
-                    11.5f,
-                    7.5f,
-                    20.5f,
-                    7.5f,
-                    21f,
-                    9f,
-                    21f,
-                    18.5f,
-                    20f,
-                    19.5f,
-                    4f,
-                    19.5f,
-                    3f,
-                    18.5f,
-                    close = true,
-                )
-            "download" -> {
-                line(12f, 4f, 12f, 15f)
-                poly(7f, 10f, 12f, 15f, 17f, 10f)
-                line(5f, 20f, 19f, 20f)
-            }
-            "link" -> {
-                rect(3f, 8f, 13f, 16f, 4f)
-                rect(11f, 8f, 21f, 16f, 4f)
-                line(8f, 12f, 16f, 12f)
-            }
-            "notifications" -> {
-                path {
-                    moveTo(6f, 17f)
-                    lineTo(6f, 11f)
-                    arcTo(RectF(6f, 5f, 18f, 17f), 180f, 180f)
-                    lineTo(18f, 17f)
-                }
-                line(4f, 17f, 20f, 17f)
-                line(10.5f, 20.5f, 13.5f, 20.5f)
-                line(12f, 3f, 12f, 5f)
-            }
-            "clock" -> {
-                circle(12f, 12f, 9f)
-                poly(12f, 7f, 12f, 12f, 15.5f, 14f)
-            }
-            "home" -> {
-                poly(4f, 10.5f, 12f, 4f, 20f, 10.5f, 20f, 20f, 4f, 20f, close = true)
-                poly(10f, 20f, 10f, 14.5f, 14f, 14.5f, 14f, 20f)
-            }
-            "padding" -> {
-                rect(3.5f, 3.5f, 20.5f, 20.5f, 3f)
-                rect(8.5f, 8.5f, 15.5f, 15.5f, 1.5f)
-            }
-            "layers" -> {
-                rect(3.5f, 3.5f, 14.5f, 14.5f, 2f)
-                rect(9.5f, 9.5f, 20.5f, 20.5f, 2f)
-            }
-            "share" -> {
-                circle(17.5f, 5.5f, 2.5f)
-                circle(6.5f, 12f, 2.5f)
-                circle(17.5f, 18.5f, 2.5f)
-                line(8.7f, 10.7f, 15.3f, 6.8f)
-                line(8.7f, 13.3f, 15.3f, 17.2f)
-            }
-            "pin" -> {
-                poly(8f, 3.5f, 16f, 3.5f, 15f, 10f, 18f, 14f, 6f, 14f, 9f, 10f, close = true)
-                line(12f, 14f, 12f, 20.5f)
-            }
-            "dock" -> {
-                rect(5.5f, 2.5f, 18.5f, 21.5f, 3f)
-                line(9f, 18f, 15f, 18f)
-            }
-            "palette" -> {
-                circle(12f, 12f, 9f)
-                dot(7.5f, 11f)
-                dot(10f, 7f)
-                dot(14.5f, 7f)
-                dot(17f, 11f)
-            }
-            "sun" -> {
-                circle(12f, 12f, 4f)
-                for (k in 0 until 8) {
-                    val t = Math.toRadians(k * 45.0)
-                    line(
-                        12 + 7 * cos(t).toFloat(),
-                        12 + 7 * sin(t).toFloat(),
-                        12 + 9.5f * cos(t).toFloat(),
-                        12 + 9.5f * sin(t).toFloat(),
-                    )
-                }
-            }
-            "briefcase" -> {
-                rect(3f, 7f, 21f, 20f, 2f)
-                poly(9f, 7f, 9f, 4f, 15f, 4f, 15f, 7f)
-                line(3f, 13f, 21f, 13f)
-            }
-            "badge" -> {
-                rect(3f, 7f, 17f, 21f, 4f)
-                dot(18.5f, 5.5f, 3f)
-            }
-            "gesture" ->
-                path {
-                    moveTo(3f, 17f)
-                    cubicTo(6f, 6f, 10f, 6f, 11.5f, 12f)
-                    cubicTo(13f, 18f, 17f, 18f, 21f, 7f)
-                }
-            "grid2" -> {
-                rect(4f, 4f, 10.5f, 10.5f, 1.5f)
-                rect(13.5f, 4f, 20f, 10.5f, 1.5f)
-                rect(4f, 13.5f, 10.5f, 20f, 1.5f)
-                rect(13.5f, 13.5f, 20f, 20f, 1.5f)
-            }
-            "folders" -> {
-                rect(3f, 9f, 15f, 20f, 2f)
-                poly(7f, 9f, 7f, 6.5f, 8.5f, 5f, 12f, 5f, 13.5f, 7f, 19.5f, 7f, 21f, 8.5f, 21f, 14.5f, 19.5f, 16f, 18f, 16f)
-            }
-            "radar" -> {
-                circle(12f, 12f, 9f)
-                line(12f, 12f, 18f, 6.5f)
-                dot(12f, 12f, 1.4f)
-            }
-            "hand" -> {
-                rect(9.5f, 3f, 13.5f, 13f, 2f)
-                rect(6f, 11.5f, 18f, 21f, 3f)
-            }
-            "dotcircle" -> {
-                circle(12f, 12f, 9f)
-                dot(12f, 12f, 3f)
-            }
-            "homecheck" -> {
-                poly(4f, 10.5f, 12f, 4f, 20f, 10.5f, 20f, 20f, 4f, 20f, close = true)
-                poly(9f, 14.5f, 11.2f, 16.7f, 15.2f, 12.3f)
-            }
-            "floppy" -> {
-                rect(4f, 4f, 20f, 20f, 2f)
-                rect(8f, 4f, 16f, 9f, 0.5f)
-                rect(7f, 13f, 17f, 20f, 1f)
-            }
-            "tabs" -> {
-                rect(3f, 5f, 21f, 19f, 2f)
-                line(3f, 9.5f, 21f, 9.5f)
-                line(10f, 5f, 10f, 9.5f)
-            }
-            "archive" -> {
-                rect(3f, 4f, 21f, 9f, 1.5f)
-                poly(5f, 9f, 5f, 19f, 6f, 20f, 18f, 20f, 19f, 19f, 19f, 9f)
-                line(10f, 13f, 14f, 13f)
-            }
-            "refresh" -> {
-                arc(5f, 5f, 19f, 19f, 40f, 290f)
-                poly(19.5f, 4f, 19f, 8.5f, 14.5f, 8f)
-            }
-            "shield" ->
-                path {
-                    moveTo(12f, 3f)
-                    lineTo(19f, 6f)
-                    lineTo(19f, 11f)
-                    cubicTo(19f, 16f, 16f, 19.5f, 12f, 21f)
-                    cubicTo(8f, 19.5f, 5f, 16f, 5f, 11f)
-                    lineTo(5f, 6f)
-                    close()
-                }
-            "recents" -> {
-                rect(4f, 8f, 16f, 20f, 2f)
-                poly(8f, 4.5f, 18f, 4.5f, 19.5f, 6f, 19.5f, 16f)
-            }
-            "power" -> {
-                arc(5f, 5f, 19f, 19f, 300f, 300f)
-                line(12f, 3f, 12f, 11f)
-            }
-            "sparkle" ->
-                path {
-                    moveTo(12f, 3f)
-                    quadTo(13f, 11f, 21f, 12f)
-                    quadTo(13f, 13f, 12f, 21f)
-                    quadTo(11f, 13f, 3f, 12f)
-                    quadTo(11f, 11f, 12f, 3f)
-                    close()
-                }
-            "play" -> poly(8f, 5f, 19f, 12f, 8f, 19f, close = true, filled = true)
-            "pause" -> {
-                rect(6.5f, 5f, 10.5f, 19f, 1f, filled = true)
-                rect(13.5f, 5f, 17.5f, 19f, 1f, filled = true)
-            }
-            "prev" -> {
-                poly(18f, 6f, 9f, 12f, 18f, 18f, close = true, filled = true)
-                rect(6f, 6f, 8f, 18f, 1f, filled = true)
-            }
-            "next" -> {
-                poly(6f, 6f, 15f, 12f, 6f, 18f, close = true, filled = true)
-                rect(16f, 6f, 18f, 18f, 1f, filled = true)
-            }
-            "person" -> {
-                circle(12f, 8f, 4f)
-                arc(4.5f, 14f, 19.5f, 28f, 180f, 180f)
-            }
-            "globe" -> {
-                circle(12f, 12f, 9f)
-                c.drawOval(RectF(8f, 3f, 16f, 21f), paint.apply { style = Paint.Style.STROKE })
-                line(3f, 12f, 21f, 12f)
-            }
-            "letters" -> {
-                poly(5f, 8f, 5f, 5f, 19f, 5f, 19f, 8f)
-                line(12f, 5f, 12f, 19f)
-                line(9f, 19f, 15f, 19f)
-            }
-            "letter_k" -> {
-                line(7f, 4f, 7f, 20f)
-                poly(17f, 4f, 7f, 13f)
-                line(10.5f, 10f, 18f, 20f)
-            }
             "none" -> {
                 circle(12f, 12f, 8f)
                 line(6.5f, 17.5f, 17.5f, 6.5f)
@@ -488,37 +211,6 @@ class Symbol(private val name: String, private val color: Int, private val size:
                 line(8f, 14f, 11f, 10f)
                 line(13f, 14f, 15f, 11f)
             }
-            "half" -> {
-                rect(4f, 4f, 20f, 20f, 2f)
-                line(12f, 4f, 12f, 20f)
-                line(4f, 12f, 20f, 12f)
-            }
-            "apps_fine" -> {
-                rect(4f, 4f, 20f, 20f, 2f)
-                for (v in floatArrayOf(9.3f, 14.7f)) {
-                    line(v, 4f, v, 20f)
-                    line(4f, v, 20f, v)
-                }
-            }
-            "columns" -> for (x in floatArrayOf(3f, 9.5f, 16f)) rect(x, 4f, x + 5f, 20f, 1.5f)
-            "rows_stack" -> for (y in floatArrayOf(3f, 9.5f, 16f)) rect(4f, y, 20f, y + 5f, 1.5f)
-            "rows_list" -> for (y in floatArrayOf(6f, 12f, 18f)) {
-                dot(4.5f, y, 1.3f)
-                line(9f, y, 20f, y)
-            }
-            "lines" -> {
-                line(4f, 8f, 20f, 8f)
-                line(4f, 13f, 20f, 13f)
-                line(4f, 18f, 13f, 18f)
-            }
-            "drop" ->
-                path {
-                    moveTo(12f, 3f)
-                    quadTo(18f, 10f, 18f, 14f)
-                    arcTo(RectF(6f, 8f, 18f, 20f), 0f, 180f)
-                    quadTo(6f, 10f, 12f, 3f)
-                    close()
-                }
             "corner" ->
                 path {
                     moveTo(4f, 20f)
@@ -530,7 +222,6 @@ class Symbol(private val name: String, private val color: Int, private val size:
                 rect(4f, 4f, 17f, 17f, 3f)
                 poly(20f, 9f, 20f, 20f, 9f, 20f)
             }
-            "frost" -> for (x in floatArrayOf(6f, 12f, 18f)) for (y in floatArrayOf(6f, 12f, 18f)) dot(x, y, 1.4f)
             "screen_top", "screen_bottom", "screen_above", "screen_below" -> {
                 rect(5f, 2f, 19f, 22f, 3f)
                 val y = when (name) { "screen_top" -> 4.5f; "screen_bottom" -> 12f; "screen_above" -> 14.5f; else -> 18f }
@@ -540,44 +231,6 @@ class Symbol(private val name: String, private val color: Int, private val size:
             "screen_right" -> {
                 rect(5f, 2f, 19f, 22f, 3f)
                 rect(14f, 6f, 16.5f, 18f, 1f, filled = true)
-            }
-            "window" -> {
-                rect(3f, 4f, 21f, 20f, 3f)
-                line(3f, 9f, 21f, 9f)
-            }
-            "full" -> {
-                poly(4f, 9f, 4f, 4f, 9f, 4f)
-                poly(15f, 4f, 20f, 4f, 20f, 9f)
-                poly(20f, 15f, 20f, 20f, 15f, 20f)
-                poly(9f, 20f, 4f, 20f, 4f, 15f)
-            }
-            "vertical" -> {
-                line(12f, 4f, 12f, 20f)
-                poly(8f, 8f, 12f, 4f, 16f, 8f)
-                poly(8f, 16f, 12f, 20f, 16f, 16f)
-            }
-            "horizontal" -> {
-                line(4f, 12f, 20f, 12f)
-                poly(8f, 8f, 4f, 12f, 8f, 16f)
-                poly(16f, 8f, 20f, 12f, 16f, 16f)
-            }
-            "sides" -> {
-                line(3f, 4f, 3f, 20f)
-                line(21f, 4f, 21f, 20f)
-                line(7f, 12f, 17f, 12f)
-                poly(10f, 9f, 7f, 12f, 10f, 15f)
-                poly(14f, 9f, 17f, 12f, 14f, 15f)
-            }
-            "fan" -> {
-                rect(9f, 6f, 15f, 20f, 2f)
-                poly(7f, 18f, 3f, 9f, 7f, 7.5f)
-                poly(17f, 7.5f, 21f, 9f, 17f, 18f)
-            }
-            "radial" -> {
-                dot(12f, 4.5f, 2.2f)
-                dot(19.5f, 12f, 2.2f)
-                dot(12f, 19.5f, 2.2f)
-                dot(4.5f, 12f, 2.2f)
             }
             else -> dot(12f, 12f, 4f)
         }

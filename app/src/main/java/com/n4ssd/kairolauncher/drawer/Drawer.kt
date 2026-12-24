@@ -110,6 +110,8 @@ import com.n4ssd.kairolauncher.ui.tonalButton
 import com.n4ssd.kairolauncher.ui.viewBlur
 import com.n4ssd.kairolauncher.ui.well
 import kotlin.math.abs
+import com.n4ssd.kairolauncher.ui.Melt
+import com.n4ssd.kairolauncher.ui.MeltEdge
 
 internal data class TabChipBounds(val left: Int, val top: Int, val right: Int, val bottom: Int)
 
@@ -604,12 +606,10 @@ class Drawer(private val a: MainActivity) {
         else View.OVER_SCROLL_NEVER
     private val grid =
         GridView(a).apply {
-            // No scrollbar (the letter index scrolls); rows fade out at the edges instead of being cut by the tabs,
-            // status bar or search bar. Keep native StretchEffect overscroll on high-RAM tiers (and glow on API < 31,
-            // which uses no offscreen target); disable on API 31+ low/mid RAM to avoid the ~6.4 MB GL Scratch target.
+            // No scrollbar (the letter index scrolls); the list area softens its edges. Keep native StretchEffect
+            // overscroll on high-RAM tiers (and glow on API < 31, which uses no offscreen target); disable on API 31+
+            // low/mid RAM to avoid the ~6.4 MB GL Scratch target.
             isVerticalScrollBarEnabled = false
-            isVerticalFadingEdgeEnabled = true
-            setFadingEdgeLength((32 * a.dp).toInt())
             overScrollMode = gridOverscroll
         }
     private val peek =
@@ -617,8 +617,6 @@ class Drawer(private val a: MainActivity) {
             visibility = View.GONE
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             isVerticalScrollBarEnabled = false
-            isVerticalFadingEdgeEnabled = true
-            setFadingEdgeLength((32 * a.dp).toInt())
             overScrollMode = View.OVER_SCROLL_NEVER
         }
     /** A search's results, in place of the grid and the pages. */
@@ -663,6 +661,14 @@ class Drawer(private val a: MainActivity) {
      * [stackFromBottom] (`on` only) also fills the app list from the bottom up (#180). Neither applies to paged style.
      */
     private val bottomControls = a.looks.str("fillFromBottom") != "off" && style != DrawerStyle.PAGES
+    /**
+     * The bar at the bottom lies over the end of the list, as frosted glass the icons scroll behind (Android 12+): how
+     * much of the list it covers, its margins included.
+     */
+    private val under =
+        if (bottomBar && !bottomControls && !barOff && style != DrawerStyle.PAGES && android.os.Build.VERSION.SDK_INT >= 31)
+            (64 * a.dp).toInt()
+        else 0
     private val stackFromBottom = a.looks.str("fillFromBottom") == "on" && style != DrawerStyle.PAGES
     /** As Nova: the grid's height holds this many rows; the icons shrink to fit if they must. */
     private val rows = drawerGridRows(a.looks, screen)
@@ -983,10 +989,70 @@ class Drawer(private val a: MainActivity) {
 
     /**
      * The list area: the grid, or the paged style's pager. The one place the row height is measured, before either
-     * measures its rows, from the height and the keyboard's inset of the same pass.
+     * measures its rows, from the height and the keyboard's inset of the same pass. Its edges are soft: rows melt away
+     * under the first one, and toward the search bar and the keyboard.
      */
     private val content =
         object : FrameLayout(a) {
+            private val melt = Melt(a.dp)
+            val page
+                get() = melt.recorded
+
+            /** How much of each edge there is to soften: nothing with the list at that end. */
+            private fun ends(): Pair<Float, Float> {
+                if (style == DrawerStyle.PAGES) return 0f to 0f
+                val span = 24 * a.dp
+                if (grid.visibility != View.VISIBLE) {
+                    val list: View = results
+                    return (if (list.canScrollVertically(-1)) 1f else 0f) to (if (list.canScrollVertically(1)) 1f else 0f)
+                }
+                val first = grid.getChildAt(0) ?: return 0f to 0f
+                val last = grid.getChildAt(grid.childCount - 1)
+                val above = if (grid.firstVisiblePosition > 0) 1f else (grid.paddingTop - first.top) / span
+                val more = grid.lastVisiblePosition < grid.count - 1
+                val below = if (more) 1f else (last.bottom - (grid.height - grid.paddingBottom)) / span
+                return above.coerceIn(0f, 1f) to below.coerceIn(0f, 1f)
+            }
+
+            private val watch =
+                android.view.ViewTreeObserver.OnPreDrawListener {
+                    val (above, below) = ends()
+                    if (above != melt.above || below != melt.below) {
+                        melt.above = above
+                        melt.below = below
+                        invalidate()
+                    }
+                    // The frosted bar shows what's under it where it is now.
+                    if (under > 0) {
+                        val at = searchBar.y - y
+                        if (at != barAt) {
+                            barAt = at
+                            searchBar.invalidate()
+                        }
+                    }
+                    true
+                }
+            private var barAt = Float.NaN
+
+            override fun onAttachedToWindow() {
+                super.onAttachedToWindow()
+                viewTreeObserver.addOnPreDrawListener(watch)
+            }
+
+            override fun onDetachedFromWindow() {
+                viewTreeObserver.removeOnPreDrawListener(watch)
+                super.onDetachedFromWindow()
+            }
+
+            override fun dispatchDraw(canvas: android.graphics.Canvas) {
+                val h = height.toFloat()
+                melt.top = MeltEdge(0f, 30 * a.dp, 0f, 42 * a.dp)
+                melt.bottom =
+                    if (under > 0) MeltEdge(h - 22 * a.dp, h, h - under - 12 * a.dp, h)
+                    else MeltEdge(h - 34 * a.dp, h, h - 46 * a.dp, h)
+                melt.draw(canvas, width, height) { super.dispatchDraw(it) }
+            }
+
             override fun onMeasure(widthSpec: Int, heightSpec: Int) {
                 if (MeasureSpec.getMode(heightSpec) != MeasureSpec.UNSPECIFIED) {
                     val list: View = if (style == DrawerStyle.PAGES) pager else grid
@@ -1047,19 +1113,21 @@ class Drawer(private val a: MainActivity) {
                 // M3 search bar: a pill with a leading search icon and a trailing menu button. Glass puts it at the
                 // bottom,
                 // under the thumb; it rides up with the keyboard.
+                // Over the list, the bar's face lets through what's behind, blurred.
+                fun thin(color: Int) = if (under > 0) color and 0xFFFFFF or (minOf(color ushr 24, 0xB4) shl 24) else color
                 val bar =
                     LinearLayout(a).apply {
                         gravity = Gravity.CENTER_VERTICAL
-                        background =
+                        val face =
                             if (barColor != null)
                                 // A bar too faint to see keeps a hairline, as home's.
                                 a.rounded(
-                                    barColor,
+                                    thin(barColor),
                                     (if (housing) 24 else 28) * a.dp,
                                     if (barColor ushr 24 < 40) barInk and 0xFFFFFF or 0x33000000 else 0,
                                     a.dp,
                                 )
-                            else if (housing) a.well(24 * a.dp, m3.well, m3.dark)
+                            else if (housing) a.well(24 * a.dp, thin(m3.well), m3.dark)
                             else if (glass)
                                 a.rounded(
                                     if (m3.dark) 0x1FFFFFFF else 0x8CFFFFFF.toInt(),
@@ -1067,7 +1135,11 @@ class Drawer(private val a: MainActivity) {
                                     if (m3.dark) 0x1AFFFFFF else 0x14000000,
                                     a.dp / 2,
                                 )
-                            else a.rounded(m3.surfaceHighest, 28 * a.dp)
+                            else a.rounded(thin(m3.surfaceHighest), 28 * a.dp)
+                        background =
+                            if (under > 0)
+                                FrostBehind(face, this, content, { content.page }, (if (housing) 24 else 28) * a.dp, a.dp)
+                            else face
                         setPaddingRelative(pad, 0, (4 * a.dp).toInt(), 0)
                         addView(searchIcon, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = pad })
                         // The bar's full height, so the field TalkBack focuses is a 48 dp target too.
@@ -1102,10 +1174,14 @@ class Drawer(private val a: MainActivity) {
                 content.addView(
                     results,
                     FrameLayout.LayoutParams(-1, -2, if (bottomBar) Gravity.BOTTOM else Gravity.TOP).apply {
-                        setMargins(pad, pad / 4, pad, pad / 4)
+                        setMargins(pad, pad / 4, pad, pad / 4 + under)
                     },
                 )
-                if (letterIndex) content.addView(index, FrameLayout.LayoutParams((28 * a.dp).toInt(), -1, Gravity.END))
+                if (letterIndex)
+                    content.addView(
+                        index,
+                        FrameLayout.LayoutParams((28 * a.dp).toInt(), -1, Gravity.END).apply { bottomMargin = under },
+                    )
                 if (bottomControls) addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
                 // Nova: above the tabs, except horizontal pages, where it sits under them. A divider closes it off.
                 if (style != DrawerStyle.PAGES) addView(frequentRow, LinearLayout.LayoutParams(-1, -2))
@@ -1113,7 +1189,9 @@ class Drawer(private val a: MainActivity) {
                 if (style == DrawerStyle.PAGES) addView(frequentRow, LinearLayout.LayoutParams(-1, -2))
                 addView(privateBar, LinearLayout.LayoutParams(-1, -2).apply { setMargins(pad, 0, pad / 2, 0) })
                 addView(previewBox, LinearLayout.LayoutParams(-1, -2))
-                if (!bottomControls) addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
+                // Under a bar that lies over it, the list runs on to the bottom.
+                if (!bottomControls)
+                    addView(content, LinearLayout.LayoutParams(-1, 0, 1f).apply { bottomMargin = -under })
                 if (pageIndicator != null) addView(pageIndicator, LinearLayout.LayoutParams(-1, (18 * a.dp).toInt()))
                 if (bottomBar) addView(bar, barParams)
                 val barStyle = BAR_STYLES[a.looks.str("drawerBarStyle")]
@@ -1281,7 +1359,7 @@ class Drawer(private val a: MainActivity) {
         verticalSpacing = if (style == DrawerStyle.LIST) (16 * a.dp).toInt() else 0
         // The paged style's results: no side padding, as its pages have none, so the columns stay where they were.
         val side = if (style == DrawerStyle.PAGES) 0 else ((if (bottomBar) 12 else 8) * a.dp).toInt()
-        setPaddingRelative(side, (if (bottomBar) 16 * a.dp else 8 * a.dp).toInt(), side, (8 * a.dp).toInt())
+        setPaddingRelative(side, (if (bottomBar) 16 * a.dp else 8 * a.dp).toInt(), side, (8 * a.dp).toInt() + under)
         clipToPadding = false
     }
 

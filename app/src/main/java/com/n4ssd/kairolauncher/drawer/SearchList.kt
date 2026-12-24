@@ -23,8 +23,6 @@ internal class SearchList(context: Context, private val fromBottom: Boolean) : S
 
     init {
         isVerticalScrollBarEnabled = false
-        isVerticalFadingEdgeEnabled = true
-        setFadingEdgeLength((24 * resources.displayMetrics.density).toInt())
         addView(row, LayoutParams(-1, -2))
         visibility = View.GONE
     }

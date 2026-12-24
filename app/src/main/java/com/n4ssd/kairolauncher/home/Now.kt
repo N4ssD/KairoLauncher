@@ -51,6 +51,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
+import com.n4ssd.kairolauncher.ui.VIOLET
+import com.n4ssd.kairolauncher.ui.glassButton
 
 /** The page's colour: the theme's surface, tinted by the time of day when "Follow the time of day" is on. */
 fun MainActivity.nowSurface(): Int {
@@ -454,7 +456,7 @@ private fun MainActivity.buildNow(): NowPanel {
                             c.transportControls.skipToPrevious()
                         },
                     )
-                // The play/pause button is the card's filled primary action.
+                // Play or pause: the card's main button.
                 val button = ((if (compact) 40 else 48) * dp).toInt()
                 addView(
                     ImageView(context).apply {
@@ -462,12 +464,12 @@ private fun MainActivity.buildNow(): NowPanel {
                         // player.
                         var on = playing
                         fun show() {
-                            setImageDrawable(symbol(if (on) "pause" else "play", m3.onPrimary))
+                            setImageDrawable(symbol(if (on) "pause" else "play", m3.onSurface))
                             contentDescription = getString(if (on) R.string.media_pause else R.string.media_play)
                         }
                         show()
                         scaleType = ImageView.ScaleType.CENTER
-                        background = pressable(rounded(m3.primary, button / 2f), button / 2f, m3.onPrimary)
+                        background = glassButton(VIOLET, button / 2f)
                         setOnClickListener {
                             if (on) c.transportControls.pause() else c.transportControls.play()
                             on = !on

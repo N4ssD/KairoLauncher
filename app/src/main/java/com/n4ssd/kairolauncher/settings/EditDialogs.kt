@@ -39,6 +39,11 @@ import com.n4ssd.kairolauncher.ui.symbol
 import com.n4ssd.kairolauncher.ui.text
 import com.n4ssd.kairolauncher.ui.tonalButton
 import org.json.JSONObject
+import com.n4ssd.kairolauncher.ui.CHOSEN_INK
+import com.n4ssd.kairolauncher.ui.chosenFace
+import com.n4ssd.kairolauncher.ui.chosenCard
+import com.n4ssd.kairolauncher.ui.VIOLET
+import com.n4ssd.kairolauncher.ui.frost
 
 // Editing one item or app: its label, icon, swipe actions, night icon and badge, and the icon pickers.
 
@@ -488,7 +493,7 @@ fun MainActivity.pickIcon(
     val body = android.widget.FrameLayout(this)
     val tabNames = (if (folder) listOf(getString(R.string.icon_tab_bubbles)) else emptyList()) + listOf(getString(R.string.icon_tab_packs), getString(R.string.icon_tab_mine))
     val tabRow = LinearLayout(this).apply {
-        background = rounded(m3.well, 14 * dp)
+        background = frost(14 * dp)
         val q = (4 * dp).toInt()
         setPadding(q, q, q, q)
     }
@@ -502,9 +507,9 @@ fun MainActivity.pickIcon(
             gravity = Gravity.CENTER_HORIZONTAL
             val q = (8 * dp).toInt()
             setPadding(q, q, q, q)
-            background = pressable(rounded(if (selected) m3.primaryContainer else m3.surfaceHighest, 18 * dp), 18 * dp)
+            background = pressable(if (selected) chosenCard(18 * dp) else frost(18 * dp), 18 * dp)
             addView(ImageView(context).apply { setImageDrawable(drawable) }, LinearLayout.LayoutParams((56 * dp).toInt(), (56 * dp).toInt()))
-            addView(text(label, 11f, if (selected) m3.onPrimaryContainer else m3.onSurface).apply { gravity = Gravity.CENTER; maxLines = 2 })
+            addView(text(label, 11f, m3.onSurface).apply { gravity = Gravity.CENTER; maxLines = 2 })
             setOnClickListener { click() }
         }
     fun grid(tiles: List<View>): View =
@@ -549,10 +554,10 @@ fun MainActivity.pickIcon(
                 options.forEachIndexed { i, (value, label) ->
                     val on = value == chosen
                     addView(
-                        text(label, 13f, if (on) m3.onPrimaryContainer else m3.onSurface).apply {
+                        text(label, 13f, if (on) CHOSEN_INK else m3.onSurface).apply {
                             gravity = Gravity.CENTER
                             minimumHeight = (40 * dp).toInt()
-                            background = rounded(if (on) m3.primaryContainer else m3.surfaceHighest, 12 * dp)
+                            background = if (on) chosenFace(12 * dp) else frost(12 * dp)
                             setOnClickListener {
                                 pending = make(value)
                                 showPreview()
@@ -574,11 +579,11 @@ fun MainActivity.pickIcon(
             val tints = listOf("#E8545F", "#F2B632", "#2FA36B", "#3BB3C4", "#1E88E5", "#9B6BFF", "#C2185B", "#FFFFFF")
             val rowView = LinearLayout(this).apply { setPadding(0, (8 * dp).toInt(), 0, (4 * dp).toInt()); gravity = Gravity.CENTER_VERTICAL }
             rowView.addView(
-                text(getString(R.string.bubble_tint_auto), 13f, if (curOpt.isEmpty()) m3.onPrimaryContainer else m3.onSurface).apply {
+                text(getString(R.string.bubble_tint_auto), 13f, if (curOpt.isEmpty()) CHOSEN_INK else m3.onSurface).apply {
                     gravity = Gravity.CENTER
                     minimumHeight = (40 * dp).toInt()
                     setPadding((14 * dp).toInt(), 0, (14 * dp).toInt(), 0)
-                    background = rounded(if (curOpt.isEmpty()) m3.primaryContainer else m3.surfaceHighest, 12 * dp)
+                    background = if (curOpt.isEmpty()) chosenFace(12 * dp) else frost(12 * dp)
                     setOnClickListener { pending = "bubble:$curStyle"; showPreview(); showTab(0) }
                 },
             )
@@ -588,7 +593,7 @@ fun MainActivity.pickIcon(
                         background = android.graphics.drawable.GradientDrawable().apply {
                             shape = android.graphics.drawable.GradientDrawable.OVAL
                             setColor(android.graphics.Color.parseColor(hexColor))
-                            setStroke(((if (curOpt.equals(hexColor, true)) 3 else 1) * dp).toInt(), if (curOpt.equals(hexColor, true)) m3.primary else m3.onSurfaceVariant)
+                            setStroke(((if (curOpt.equals(hexColor, true)) 3 else 1) * dp).toInt(), if (curOpt.equals(hexColor, true)) VIOLET.shine else m3.onSurfaceVariant)
                         }
                         setOnClickListener { pending = "bubble:$curStyle:$hexColor"; showPreview(); showTab(0) }
                     },
@@ -623,10 +628,10 @@ fun MainActivity.pickIcon(
         tabRow.removeAllViews()
         tabNames.forEachIndexed { k, label ->
             tabRow.addView(
-                text(label, 14f, if (k == i) m3.onSurface else m3.onSurfaceVariant, medium = k == i).apply {
+                text(label, 14f, if (k == i) CHOSEN_INK else m3.onSurfaceVariant, medium = k == i).apply {
                     gravity = Gravity.CENTER
                     minimumHeight = (44 * dp).toInt()
-                    background = pressable(if (k == i) rounded(m3.raised, 11 * dp) else null, 11 * dp)
+                    background = pressable(if (k == i) chosenFace(20 * dp) else null, 20 * dp)
                     setOnClickListener { showTab(k) }
                 },
                 LinearLayout.LayoutParams(0, -2, 1f),

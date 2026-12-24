@@ -65,6 +65,12 @@ import com.n4ssd.kairolauncher.ui.tick
 import com.n4ssd.kairolauncher.ui.viewBlur
 import java.io.File
 import kotlin.math.roundToInt
+import com.n4ssd.kairolauncher.ui.RED
+import com.n4ssd.kairolauncher.ui.VIOLET
+import com.n4ssd.kairolauncher.ui.TITLE_TAG
+import com.n4ssd.kairolauncher.ui.windowFace
+import com.n4ssd.kairolauncher.ui.glassButton
+import com.n4ssd.kairolauncher.ui.PressSpring
 
 /** The long-press menu, the home overview and menu, and the actions a gesture or a menu row can run. */
 class HomeMenus(private val a: MainActivity) {
@@ -91,6 +97,7 @@ class HomeMenus(private val a: MainActivity) {
                         click()
                     }
                     .apply {
+                        compact(this)
                         // A drag that starts here closes the menu once it moves (see trackDrag).
                         if (long != null)
                             onHold { v ->
@@ -267,7 +274,7 @@ class HomeMenus(private val a: MainActivity) {
         // An app's menu is always tiles, so it has the same shape for every app and the hand learns where each one is.
         // Others (folders, widgets) are rarer and vary: four or fewer read as rows (addActions).
         val head = menuHead(payload, owner)
-        val grow = showMenu(at, narrow = false, anchorView = (anchor as? IconView)?.image ?: anchor) {
+        val grow = showMenu(at, narrow = rows.isEmpty(), anchorView = (anchor as? IconView)?.image ?: anchor) {
             rows.forEachIndexed { i, r ->
                 // Separate (popupStyle): each shortcut and the notification are panels of their own.
                 if (i > 0 && a.looks.str("popupStyle") == "separate") addView(hairline())
@@ -354,7 +361,7 @@ class HomeMenus(private val a: MainActivity) {
                     right = it.right
                 }
             }
-        val grow = showMenu(at, anchorView = (anchor as? IconView)?.image ?: anchor) {
+        val grow = showMenu(at, narrow = rows.isEmpty(), anchorView = (anchor as? IconView)?.image ?: anchor) {
             rows.forEachIndexed { i, r ->
                 if (i > 0 && a.looks.str("popupStyle") == "separate") addView(hairline())
                 addView(r)
@@ -368,10 +375,10 @@ class HomeMenus(private val a: MainActivity) {
                     visibility = View.GONE
                     addView(hairline())
                     more.forEach { (sym, title, click) ->
-                        addView(a.listItem(a.symbol(sym, actionInk(sym, a.m3.onSurfaceVariant)), title, dense = true) {
+                        addView(a.listItem(a.symbol(sym, a.m3.onSurfaceVariant), title, dense = true) {
                             closeMenu()
                             click()
-                        })
+                        }.also(::compact))
                     }
                     if (store != null) {
                         val pair =
@@ -409,7 +416,7 @@ class HomeMenus(private val a: MainActivity) {
                 }
             }
         growMenu =
-            showMenu(at, anchorView = (anchor as? IconView)?.image ?: anchor) {
+            showMenu(at, narrow = true, anchorView = (anchor as? IconView)?.image ?: anchor) {
                 addTiles(buttons, 5)
                 editorBox = inlineEditor(item, null).also { addView(it) }
                 moreBox =
@@ -418,10 +425,10 @@ class HomeMenus(private val a: MainActivity) {
                         visibility = View.GONE
                         addView(hairline())
                         more.forEach { (sym, title, click) ->
-                            addView(a.listItem(a.symbol(sym, actionInk(sym, a.m3.onSurfaceVariant)), title, dense = true) {
+                            addView(a.listItem(a.symbol(sym, a.m3.onSurfaceVariant), title, dense = true) {
                                 closeMenu()
                                 click()
-                            })
+                            }.also(::compact))
                         }
                     }
                         .also { addView(it) }
@@ -440,6 +447,7 @@ class HomeMenus(private val a: MainActivity) {
         val box = editorBox ?: return
         moreBox?.visibility = View.GONE
         box.visibility = if (box.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        unfolded = box.visibility == View.VISIBLE
         growMenu()
     }
 
@@ -447,6 +455,7 @@ class HomeMenus(private val a: MainActivity) {
         val box = moreBox ?: return
         editorBox?.visibility = View.GONE
         box.visibility = if (box.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        unfolded = box.visibility == View.VISIBLE
         growMenu()
     }
 
@@ -550,10 +559,11 @@ class HomeMenus(private val a: MainActivity) {
         val margin = (8 * a.dp).toInt()
         val w =
             minOf(
-                ((if (narrow) 216 else 264) * a.dp * maxOf(1f, a.resources.configuration.fontScale)).toInt(),
+                ((if (narrow) NARROW else BROAD) * a.dp * maxOf(1f, a.resources.configuration.fontScale)).toInt(),
                 a.root.width - 2 * margin,
             )
         menuWidth = w
+        unfolded = false
         // popupStyle: one panel with round (Nova's off: 24 dp) or square (8 dp) corners, or each section its own panel.
         val look = a.looks.str("popupStyle")
         val separate = look == "separate"
@@ -569,7 +579,7 @@ class HomeMenus(private val a: MainActivity) {
             android.widget.ScrollView(a).apply {
                 isVerticalScrollBarEnabled = false
                 if (!separate) {
-                    a.frost(this, (if (look == "square") 8 else 24) * a.dp)
+                    glass(this, (if (look == "square") 8 else 20) * a.dp)
                     clipToOutline = true
                 }
                 addView(content)
@@ -589,7 +599,7 @@ class HomeMenus(private val a: MainActivity) {
         // Its base overlaps the panel by the edge's width, covering the edge there so the two read as one shape.
         // ponytail: on Samsung's blur the arrow is the glass tint without the blur behind it; close, not identical.
         val glass = a.viewBlur
-        val fill = if (glass) a.frostTint() else a.m3.raised
+        val fill = if (glass) a.frostTint() else a.m3.surfaceHigh
         // The seam covers the glass's hairline, or the housing's 1 dp rim (housingFace).
         val aw = (20 * a.dp).toInt()
         val ah = (10 * a.dp).toInt()
@@ -733,9 +743,9 @@ class HomeMenus(private val a: MainActivity) {
             if (!card.isAttachedToWindow) return@afterLayout
             card.visibility = View.VISIBLE
             if (lift) {
-                val tint = if (a.viewBlur) a.frostTint() else a.m3.raised
+                val tint = if (a.viewBlur) a.frostTint() else a.m3.surfaceHigh
                 val to = RectF(x.toFloat(), y.toFloat(), (x + w).toFloat(), (y + h).toFloat())
-                val radius = (if (look == "square") 8 else 24) * a.dp
+                val radius = (if (look == "square") 8 else 20) * a.dp
                 MENU_REVEALS.getValue(a.looks.str("menuReveal"))
                     .play(RevealSpot(a, anchor, to, card, content, shade, up, tint, radius, (ax - x + aw / 2).toFloat()))
             }
@@ -744,11 +754,20 @@ class HomeMenus(private val a: MainActivity) {
         // the real height is checked again, so a font size that wraps a label never leaves the bottom cut off.
         var fit: (Boolean) -> Unit = {}
         fit = { settle ->
+            val lp = card.layoutParams as FrameLayout.LayoutParams
+            // The editor and More's rows need more room than the little bubble has.
+            val broad =
+                if (unfolded) minOf((UNFOLDED * a.dp * maxOf(1f, a.resources.configuration.fontScale)).toInt(), a.root.width - 2 * margin)
+                else w
+            if (lp.width != broad) {
+                lp.width = broad
+                lp.leftMargin = menuX(anchor.left, anchor.right, broad, a.root.width, margin)
+                card.layoutParams = lp
+            }
             // Settling reads the content as laid out for real, whatever the first measure guessed.
             if (!settle)
-                content.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED)
+                content.measure(View.MeasureSpec.makeMeasureSpec(broad, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED)
             val wanted = if (settle) content.height else content.measuredHeight
-            val lp = card.layoutParams as FrameLayout.LayoutParams
             val from = lp.height
             val topLimit = a.insets.top
             val bottomLimit = a.root.height - a.insets.bottom - margin
@@ -804,6 +823,25 @@ class HomeMenus(private val a: MainActivity) {
     /** Width of the menu being built by [showMenu]. */
     private var menuWidth = 0
 
+    /** Whether the editor or "More" is open inside the menu. */
+    private var unfolded = false
+
+    /** A menu's glass: blurred where the phone can, else the window face all but opaque. */
+    private fun glass(v: View, radius: Float) {
+        if (a.viewBlur) a.frost(v, radius) else v.background = a.windowFace(FloatArray(8) { radius })
+    }
+
+    /** A menu's row, smaller than a list's. */
+    private fun compact(row: View) {
+        val line = row as? LinearLayout ?: return
+        line.minimumHeight = (38 * a.dp).toInt()
+        line.setPaddingRelative((10 * a.dp).toInt(), (3 * a.dp).toInt(), (10 * a.dp).toInt(), (3 * a.dp).toInt())
+        (line.getChildAt(0) as? ImageView)?.layoutParams =
+            LinearLayout.LayoutParams((20 * a.dp).toInt(), (20 * a.dp).toInt()).apply { marginEnd = (10 * a.dp).toInt() }
+        val titles = line.findViewWithTag<LinearLayout>(TITLE_TAG) ?: return
+        for (i in 0 until titles.childCount) (titles.getChildAt(i) as? TextView)?.textSize = if (i == 0) 12.5f else 11f
+    }
+
     /** Separate (popupStyle): [box]'s sections, split at its hairlines, as panels of their own 6 dp apart. */
     private fun panels(box: LinearLayout): LinearLayout {
         val kids = (0 until box.childCount).map(box::getChildAt)
@@ -824,7 +862,7 @@ class HomeMenus(private val a: MainActivity) {
                         LinearLayout(a).apply {
                             orientation = LinearLayout.VERTICAL
                             setPadding(0, gap, 0, gap)
-                            a.frost(this, 20 * a.dp)
+                            glass(this, 20 * a.dp)
                             views.forEach { addView(it) }
                         },
                         LinearLayout.LayoutParams(-1, -2).apply { if (i > 0) topMargin = gap },
@@ -842,18 +880,16 @@ class HomeMenus(private val a: MainActivity) {
         val (rows, tiles) = if (actions.size <= 4) actions to emptyList() else actions.partition { it.first in lead }
         rows.forEach { (sym, title, click) ->
             addView(
-                a.listItem(a.symbol(sym, actionInk(sym, a.m3.onSurfaceVariant)), title, dense = true) {
-                    closeMenu()
-                    click()
-                },
+                a.listItem(a.symbol(sym, a.m3.onSurfaceVariant), title, dense = true) {
+                        closeMenu()
+                        click()
+                    }
+                    .also(::compact),
             )
         }
         if (rows.isNotEmpty() && tiles.isNotEmpty()) addView(hairline())
         addTiles(tiles, maxCols)
     }
-
-    /** Removing and uninstalling read as destructive at a glance. */
-    private fun actionInk(sym: String, normal: Int) = if (sym == "close" || sym == "delete") a.m3.error else normal
 
     /**
      * Icon-over-label action tiles for a menu: up to [maxCols] to a row, fewer when a large font makes the legends
@@ -884,40 +920,76 @@ class HomeMenus(private val a: MainActivity) {
         }
     }
 
-    /** An action as a round tonal button with its name under it. */
-    private fun pill(sym: String, title: String, click: () -> Unit): View =
-        LinearLayout(a).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(0, (8 * a.dp).toInt(), 0, (6 * a.dp).toInt())
-            val destructive = sym == "close" || sym == "delete"
-            addView(
-                ImageView(a).apply {
-                    setImageDrawable(a.symbol(sym, actionInk(sym, a.m3.onSurface), 22f))
-                    scaleType = ImageView.ScaleType.CENTER
-                    background =
-                        android.graphics.drawable.GradientDrawable().apply {
-                            shape = android.graphics.drawable.GradientDrawable.OVAL
-                            setColor(if (destructive) a.m3.error and 0xFFFFFF or 0x26000000 else a.m3.surfaceHigh)
-                        }
-                },
-                LinearLayout.LayoutParams((46 * a.dp).toInt(), (46 * a.dp).toInt()),
-            )
-            addView(
-                a.text(title, 11f, a.m3.onSurfaceVariant).apply {
-                    gravity = Gravity.CENTER
-                    maxLines = 1
-                    ellipsize = android.text.TextUtils.TruncateAt.END
-                    setPadding(0, (4 * a.dp).toInt(), 0, 0)
-                },
-            )
-            background = a.pressable(null, 16 * a.dp)
-            contentDescription = title
-            setOnClickListener {
-                if (click !in stayOpen) closeMenu()
-                click()
+    /**
+     * An action as a small round glass button with its name under it: neutral at rest; touched, it squashes like a drop
+     * and lights violet, or red for what takes away.
+     */
+    private fun pill(sym: String, title: String, click: () -> Unit): View {
+        val hue = if (sym == "close" || sym == "delete") RED else VIOLET
+        fun disc(fill: Int, rim: Int) =
+            android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(fill)
+                setStroke(maxOf(1, a.dp.roundToInt()), rim)
             }
+        val ink = a.m3.onSurface and 0xFFFFFF
+        val icon = ImageView(a).apply {
+            setImageDrawable(a.symbol(sym, a.m3.onSurface, 17f))
+            scaleType = ImageView.ScaleType.CENTER
+            isDuplicateParentStateEnabled = true
+            background =
+                android.graphics.drawable.StateListDrawable().apply {
+                    val lit = disc(hue.accent, hue.shine)
+                    addState(intArrayOf(android.R.attr.state_pressed), lit)
+                    addState(intArrayOf(android.R.attr.state_selected), lit)
+                    addState(intArrayOf(), disc(ink or (0x17 shl 24), ink or (0x24 shl 24)))
+                    setExitFadeDuration(280)
+                }
         }
+        var going = false
+        return object : LinearLayout(a) {
+                override fun setPressed(pressed: Boolean) {
+                    val was = isPressed
+                    super.setPressed(pressed)
+                    if (was == pressed || !android.animation.ValueAnimator.areAnimatorsEnabled()) return
+                    icon.animate().scaleX(if (pressed) 1.18f else 1f).scaleY(if (pressed) 0.84f else 1f)
+                        .setDuration(if (pressed) 90 else 260)
+                        .setInterpolator(android.view.animation.OvershootInterpolator(if (pressed) 1f else 3f)).start()
+                }
+            }
+            .apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                setPadding(0, (5 * a.dp).toInt(), 0, (4 * a.dp).toInt())
+                addView(icon, LinearLayout.LayoutParams((30 * a.dp).toInt(), (30 * a.dp).toInt()))
+                addView(
+                    a.text(title, 9.5f, a.m3.onSurfaceVariant).apply {
+                        gravity = Gravity.CENTER
+                        maxLines = 1
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                        setPadding(0, (3 * a.dp).toInt(), 0, 0)
+                    },
+                )
+                contentDescription = title
+                // It has its own press motion.
+                PressSpring.skip(this)
+                setOnClickListener {
+                    if (click in stayOpen) return@setOnClickListener click()
+                    if (going) return@setOnClickListener
+                    going = true
+                    // Lit long enough to be seen before the menu goes.
+                    icon.isDuplicateParentStateEnabled = false
+                    icon.isSelected = true
+                    postDelayed(
+                        {
+                            closeMenu()
+                            click()
+                        },
+                        if (android.animation.ValueAnimator.areAnimatorsEnabled()) 180 else 0,
+                    )
+                }
+            }
+    }
 
     /** What a widget, the clock, a pinned shortcut or a drawer group is, on top of its menu; null when it has no name. */
     private fun menuHead(payload: Any?, owner: App?): View? {
@@ -942,10 +1014,10 @@ class HomeMenus(private val a: MainActivity) {
             setPadding(h, (6 * a.dp).toInt(), h, (6 * a.dp).toInt())
             addView(
                 ImageView(a).apply { setImageDrawable(icon); scaleType = ImageView.ScaleType.CENTER_INSIDE },
-                LinearLayout.LayoutParams((40 * a.dp).toInt(), (40 * a.dp).toInt()).apply { marginEnd = (12 * a.dp).toInt() },
+                LinearLayout.LayoutParams((28 * a.dp).toInt(), (28 * a.dp).toInt()).apply { marginEnd = (8 * a.dp).toInt() },
             )
             addView(
-                a.text(title, 16f, a.m3.onSurface, medium = true).apply {
+                a.text(title, 13.5f, a.m3.onSurface, medium = true).apply {
                     maxLines = 1
                     ellipsize = android.text.TextUtils.TruncateAt.END
                 },
@@ -1237,7 +1309,8 @@ class HomeMenus(private val a: MainActivity) {
             compoundDrawablePadding = (8 * a.dp).toInt()
             setCompoundDrawablesWithIntrinsicBounds(null, a.symbol(sym, ink, 32f), null, null)
             setPadding(0, (12 * a.dp).toInt(), 0, (12 * a.dp).toInt())
-            background = a.pressable(null, 16 * a.dp, ink)
+            background = a.glassButton(VIOLET, 20 * a.dp, insetX = (4 * a.dp).toInt())
+            stateListAnimator = null
             setOnClickListener { click() }
         }
 
@@ -1645,3 +1718,8 @@ private val WALLPAPER_PICKERS =
         "com.android.wallpaper.picker",
         "com.android.wallpaperpicker",
     )
+
+/** The long-press menu's widths, in dp: tiles alone, with rows, and with the editor or More open. */
+private const val NARROW = 176
+private const val BROAD = 216
+private const val UNFOLDED = 264

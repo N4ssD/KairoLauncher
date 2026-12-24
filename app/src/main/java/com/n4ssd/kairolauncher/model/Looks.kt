@@ -1072,7 +1072,6 @@ val LOOKS =
         // After motion-ui (ui/MotionUi.kt), asked for on 2026-12-22.
         onOff(LOOK, "toastGlass", R.string.set_toastGlass, true, R.string.set_toastGlass_info),
         onOff(LOOK, "dialogMorph", R.string.set_dialogMorph, true, R.string.set_dialogMorph_info),
-        onOff(LOOK, "successCheck", R.string.set_successCheck, true, R.string.set_successCheck_info),
         onOff(LOOK, "spotlight", R.string.set_spotlight, true, R.string.set_spotlight_info),
         onOff(LOOK, "tapWave", R.string.set_tapWave, true, R.string.set_tapWave_info),
         onOff(LOOK, "chargeWave", R.string.set_chargeWave, true, R.string.set_chargeWave_info),
@@ -1307,7 +1306,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                 R.string.sec_motion to
                     listOf(
                         "pressFloat", "blur", "smoothHz", "dropSettle", "liquid", "controlMotion", "menuReveal",
-                        "toastGlass", "dialogMorph", "successCheck", "spotlight",
+                        "toastGlass", "dialogMorph", "spotlight",
                     ),
                 R.string.sec_effects to
                     listOf(

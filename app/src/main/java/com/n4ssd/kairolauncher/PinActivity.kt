@@ -14,6 +14,8 @@ import com.n4ssd.kairolauncher.model.Item
 import com.n4ssd.kairolauncher.model.Looks
 import com.n4ssd.kairolauncher.model.Store
 import com.n4ssd.kairolauncher.model.editLayout
+import com.n4ssd.kairolauncher.ui.JADE
+import com.n4ssd.kairolauncher.ui.RED
 
 /**
  * Accepts "add to home screen" requests from other apps (pinned shortcuts and widgets) and places them on the first
@@ -67,6 +69,48 @@ class PinActivity : Activity() {
             .setNegativeButton(R.string.cancel) { _, _ -> finish() }
             .setOnCancelListener { finish() }
             .show()
+            .also { dress(it, night) }
+    }
+
+    /**
+     * The window and its buttons as Kairo's others (styleDialog), which this activity can't use: it has no looks of its
+     * own to draw from.
+     */
+    private fun dress(d: android.app.AlertDialog, night: Boolean) {
+        val dp = resources.displayMetrics.density
+        val ink = if (night) 0xFFF1F0F4.toInt() else 0xFF1B1B1F.toInt()
+        fun face(fill: Int, rim: Int, radius: Float) =
+            android.graphics.drawable.GradientDrawable().apply {
+                setColor(fill)
+                cornerRadius = radius
+                setStroke(maxOf(1, dp.toInt()), rim)
+            }
+        val inset = (24 * dp).toInt()
+        val back = if (night) 0xF61E1E24.toInt() else 0xF6F4F3F8.toInt()
+        d.window?.setBackgroundDrawable(
+            android.graphics.drawable.InsetDrawable(
+                face(back, ink and 0xFFFFFF or (0x26 shl 24), 28 * dp), inset, inset, inset, inset,
+            ),
+        )
+        for ((which, hue) in listOf(android.app.AlertDialog.BUTTON_POSITIVE to JADE, android.app.AlertDialog.BUTTON_NEGATIVE to RED))
+            d.getButton(which)?.apply {
+                background =
+                    android.graphics.drawable.StateListDrawable().apply {
+                        addState(intArrayOf(android.R.attr.state_pressed), face(hue.accent, hue.shine, 20 * dp))
+                        addState(intArrayOf(), face(ink and 0xFFFFFF or (0x14 shl 24), ink and 0xFFFFFF or (0x1F shl 24), 20 * dp))
+                        setExitFadeDuration(320)
+                    }
+                stateListAnimator = null
+                isAllCaps = false
+                setTextColor(
+                    android.content.res.ColorStateList(
+                        arrayOf(intArrayOf(android.R.attr.state_pressed), intArrayOf()),
+                        intArrayOf(android.graphics.Color.WHITE, ink),
+                    ),
+                )
+                setPadding((20 * dp).toInt(), 0, (20 * dp).toInt(), 0)
+                (layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.marginStart = (8 * dp).toInt()
+            }
     }
 
     /**

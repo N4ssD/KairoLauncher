@@ -72,7 +72,7 @@ import com.n4ssd.kairolauncher.model.scheduleName
 import com.n4ssd.kairolauncher.settings.COLORS
 import com.n4ssd.kairolauncher.settings.ICON_PACK_PAGE
 import com.n4ssd.kairolauncher.settings.backupPage
-import com.n4ssd.kairolauncher.settings.heroPreview
+import com.n4ssd.kairolauncher.settings.HeroPreview
 import com.n4ssd.kairolauncher.settings.badgesPage
 import com.n4ssd.kairolauncher.settings.colorsLink
 import com.n4ssd.kairolauncher.settings.colorsPage
@@ -83,7 +83,6 @@ import com.n4ssd.kairolauncher.settings.drawerFrequentRow
 import com.n4ssd.kairolauncher.settings.drawerSortRow
 import com.n4ssd.kairolauncher.settings.pickColor
 import com.n4ssd.kairolauncher.ui.attachStickyStage
-import com.n4ssd.kairolauncher.ui.rounded
 import com.n4ssd.kairolauncher.settings.foldersLink
 import com.n4ssd.kairolauncher.settings.foldersPage
 import com.n4ssd.kairolauncher.settings.gestureActionRow
@@ -115,11 +114,9 @@ import com.n4ssd.kairolauncher.settings.PANEL_SEARCH
 import com.n4ssd.kairolauncher.settings.PANEL_ICONS
 import com.n4ssd.kairolauncher.settings.tabsLink
 import com.n4ssd.kairolauncher.settings.tabsPage
-import com.n4ssd.kairolauncher.ui.PANEL_RADIUS
 import com.n4ssd.kairolauncher.ui.Toggle
 import com.n4ssd.kairolauncher.ui.iconButton
 import com.n4ssd.kairolauncher.ui.blend
-import com.n4ssd.kairolauncher.ui.glass
 import com.n4ssd.kairolauncher.ui.legend
 import com.n4ssd.kairolauncher.ui.listItem
 import com.n4ssd.kairolauncher.ui.readAsSwitch
@@ -128,6 +125,21 @@ import com.n4ssd.kairolauncher.ui.text
 import com.n4ssd.kairolauncher.ui.tonalButton
 import kotlin.math.roundToInt
 import org.json.JSONObject
+import com.n4ssd.kairolauncher.settings.cards
+import com.n4ssd.kairolauncher.ui.frost
+import com.n4ssd.kairolauncher.ui.CARD_RADIUS
+import com.n4ssd.kairolauncher.ui.CHOSEN_INK
+import com.n4ssd.kairolauncher.ui.chosenFace
+import com.n4ssd.kairolauncher.ui.chosenCard
+import com.n4ssd.kairolauncher.ui.VIOLET
+import com.n4ssd.kairolauncher.ui.wear
+import com.n4ssd.kairolauncher.ui.GlassEmblem
+import com.n4ssd.kairolauncher.ui.LogoView
+import com.n4ssd.kairolauncher.ui.glassMark
+import com.n4ssd.kairolauncher.ui.DropButton
+import com.n4ssd.kairolauncher.ui.EdgeSoft
+import com.n4ssd.kairolauncher.ui.TaskWords
+import com.n4ssd.kairolauncher.ui.taskWindow
 
 // Settings: a screen of its own (SettingsActivity), as Launcher3's: categories, then one page per category. Picking a
 // value opens a dialog; a change only marks home stale, and home is built again once, when it shows
@@ -477,7 +489,9 @@ open class SettingsActivity : KairoActivity() {
         if (shortcutMade(requestCode, resultCode, data)) return
         val uri = data?.data?.takeIf { resultCode == RESULT_OK } ?: return
         when (requestCode) {
-            MainActivity.REQ_BACKUP -> runCatching {
+            MainActivity.REQ_BACKUP -> taskWindow(
+                TaskWords(R.string.backup_running, R.string.backup_saved, R.string.backup_failed_title),
+                work = {
                     val bytes = store.export(h.repo.apps.values.toList()).toByteArray()
                     val out =
                         contentResolver.openOutputStream(uri, "wt") ?: throw java.io.IOException("Could not open file")
@@ -486,9 +500,9 @@ open class SettingsActivity : KairoActivity() {
                     // size is -1 when the provider can't say; only a known 0 counts.
                     val size = runCatching { contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize } }
                     if (size.getOrNull() == 0L) throw java.io.IOException(getString(R.string.backup_empty))
-                }
-                    .onSuccess { success(R.string.backup_saved) }
-                    .onFailure { toast(R.string.backup_failed, it.message) }
+                    fileName(uri)
+                },
+            )
             MainActivity.REQ_RESTORE -> confirmRestoreFile(uri)
             MainActivity.REQ_BACKUP_FOLDER ->
                 runCatching { store.setBackupFolder(uri) }
@@ -798,8 +812,7 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
         }
     }
     val fade = looks.on("barFade")
-    // Under the navigation bar the page fades out too, to the surface, instead of ending on a black bar.
-    val footer = View(this)
+    var soft: EdgeSoft? = null
     val panel: android.view.ViewGroup =
         if (!fade)
             LinearLayout(this).apply {
@@ -809,41 +822,23 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
             }
         else
             android.widget.FrameLayout(this).apply {
-                // The page runs under the bar: the bar is the surface at the chosen opacity at the top, fading to
-                // nothing at its lower edge, so the settings show through as they scroll up.
-                val a = 255 * looks.int("barFadeAlpha") / 100
-                val rgb = m3.surface and 0xFFFFFF
-                header.background =
-                    android.graphics.drawable.GradientDrawable(
-                        android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                        // Held behind the title and only then fading, so what scrolls under never mixes with it.
-                        intArrayOf(rgb or (a shl 24), rgb or (a shl 24), rgb or (a shl 24), rgb or (a shl 24), rgb),
-                    )
-                // At the top there is nothing to veil, and the veil would hide the page's halo: it comes in as the
-                // page scrolls under the bar.
-                header.background.alpha = 0
+                // The page runs under the bar, soft at both edges: nothing is laid over it.
                 scrollView.clipToPadding = false
+                val edges = EdgeSoft(context, scrollView, container, looks.int("barFadeAlpha") / 100f)
+                soft = edges
                 header.addOnLayoutChangeListener { _, _, t, _, b, _, _, _, _ ->
                     if (scrollView.paddingTop != b - t) scrollView.setPadding(0, b - t, 0, scrollView.paddingBottom)
+                    edges.head = b - t
                 }
-                addView(scrollView, android.widget.FrameLayout.LayoutParams(-1, -1))
+                addView(edges, android.widget.FrameLayout.LayoutParams(-1, -1))
                 addView(header, android.widget.FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
-                footer.background =
-                    android.graphics.drawable.GradientDrawable(
-                        android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                        intArrayOf(rgb, rgb or ((a * 0.7f).toInt() shl 24), rgb or (a shl 24)),
-                    )
-                addView(footer, android.widget.FrameLayout.LayoutParams(-1, (36 * dp).toInt(), Gravity.BOTTOM))
             }
     fun place(top: Int, bottom: Int) {
-        // With the veil, the bar itself runs up under the status bar, so the dark reaches the top of the screen.
+        // Soft edges run the whole screen: the bar itself runs up under the status bar.
         panel.setPadding(0, if (fade) 0 else top, 0, if (fade) 0 else bottom)
         header.setPadding(0, if (fade) top else 0, 0, 0)
         header.minimumHeight = (64 * dp).toInt() + if (fade) top else 0
-        if (fade) {
-            scrollView.setPadding(0, scrollView.paddingTop, 0, bottom)
-            footer.layoutParams = footer.layoutParams.apply { height = bottom + (36 * dp).toInt() }
-        }
+        if (fade) scrollView.setPadding(0, scrollView.paddingTop, 0, bottom)
     }
     place(insetTop, insetBottom)
     panel.setOnApplyWindowInsetsListener { _, ins ->
@@ -859,7 +854,7 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
     // The halo belongs to the top of the page and scrolls away with it.
     onScrolled = { y ->
         glow.shift = y.toFloat()
-        if (fade) header.background?.alpha = (255 * (y / (48 * dp)).coerceIn(0f, 1f)).toInt()
+        soft?.moved()
     }
     panel.isClickable = true
     panel.tag = back
@@ -893,9 +888,10 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
                         list.offsetDescendantRectToMyCoords(row, r)
                         scrollView.scrollTo(0, r.centerY() - scrollView.height / 2)
                         // As Android's settings: the found row lights up, then fades.
-                        row.background?.setHotspot(row.width / 2f, row.height / 2f)
-                        row.isPressed = true
-                        row.postDelayed({ row.isPressed = false }, 700)
+                        val lit = (row as? android.widget.FrameLayout)?.getChildAt(0) ?: row
+                        lit.background?.setHotspot(lit.width / 2f, lit.height / 2f)
+                        lit.isPressed = true
+                        lit.postDelayed({ lit.isPressed = false }, 700)
                     }
                     return true
                 }
@@ -1110,7 +1106,7 @@ private fun SettingsActivity.settingsHome(page: LinearLayout): (String) -> Unit 
             listItem(symbol("info", m3.onSurfaceVariant), getString(R.string.about), null, tonalIcon = true, tint = m3.onSurfaceVariant) {
                 dialog()
                     .setTitle(R.string.app_name)
-                    .setIcon(R.mipmap.ic_launcher)
+                    .setIcon(glassMark(32))
                     .setMessage(R.string.about_text)
                     .setNeutralButton(R.string.privacy_policy) { _, _ -> showPrivacyPolicy() }
                     .setPositiveButton(R.string.ok, null)
@@ -1144,43 +1140,19 @@ private fun SettingsActivity.pickLanguage() {
 private val SettingsActivity.versionName
     get() = packageManager.getPackageInfo(packageName, 0).versionName
 
-/** Rows on one glass card, divided by hairlines, under a tracked legend: one panel of the settings. */
+/** Each row on its own card of frosted glass, under the section's tracked legend. */
 fun SettingsActivity.panel(list: LinearLayout, title: String?, rows: List<View>) {
     if (title != null)
         list.addView(
             legend(title, 11f, legendInk()).apply {
                 letterSpacing = 0.12f
-                setPaddingRelative((32 * dp).toInt(), (20 * dp).toInt(), (16 * dp).toInt(), (8 * dp).toInt())
+                setPaddingRelative((32 * dp).toInt(), (16 * dp).toInt(), (16 * dp).toInt(), (8 * dp).toInt())
             },
         )
     list.addView(
-        LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = glass(PANEL_RADIUS * dp)
-            clipToOutline = true
-            setPadding(0, (4 * dp).toInt(), 0, (4 * dp).toInt())
-            rows.forEachIndexed { i, row ->
-                // The hairline starts under the text, past a row's icon tile.
-                if (i > 0)
-                    addView(
-                        View(context).apply { setBackgroundColor((m3.onSurface and 0xFFFFFF) or 0x1A000000) },
-                        LinearLayout.LayoutParams(-1, maxOf(1, (dp / 2).roundToInt())).apply {
-                            marginStart =
-                                ((if ((rows[i - 1] as? LinearLayout)?.getChildAt(0) is ImageView) 72 else 16) * dp)
-                                    .toInt()
-                            marginEnd = (16 * dp).toInt()
-                        },
-                    )
-                addView(row)
-            }
-        },
+        cards(rows),
         LinearLayout.LayoutParams(-1, -2).apply {
-            setMargins(
-                (16 * dp).toInt(),
-                if (title == null) (8 * dp).toInt() else 0,
-                (16 * dp).toInt(),
-                (8 * dp).toInt(),
-            )
+            setMargins((16 * dp).toInt(), if (title == null) (8 * dp).toInt() else 0, (16 * dp).toInt(), 0)
         },
     )
 }
@@ -1277,23 +1249,10 @@ private fun SettingsActivity.hero(): View {
                     },
                     LinearLayout.LayoutParams(0, -2, 1f),
                 )
+                // The mark sunk in its frames; three taps break it and start the secret.
                 addView(
-                    ImageView(context).apply {
-                        setImageResource(R.mipmap.ic_launcher)
-                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                        val taps = LongArray(3)
-                        setOnClickListener {
-                            taps[0] = taps[1]
-                            taps[1] = taps[2]
-                            taps[2] = android.os.SystemClock.uptimeMillis()
-                            if (taps[2] - taps[0] < 900) {
-                                taps.fill(0)
-                                performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-                                SecretMode.start(this@hero)
-                            }
-                        }
-                    },
-                    LinearLayout.LayoutParams((56 * dp).toInt(), (56 * dp).toInt()),
+                    LogoView(context, GlassEmblem(m3.signal, framed = true, ground = m3.surface)) { SecretMode.start(this@hero) },
+                    LinearLayout.LayoutParams((76 * dp).toInt(), (76 * dp).toInt()).apply { marginEnd = (8 * dp).toInt() },
                 )
             },
             LinearLayout.LayoutParams(-1, -2),
@@ -1301,14 +1260,33 @@ private fun SettingsActivity.hero(): View {
         addView(
             LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                background = glass(PANEL_RADIUS * dp, m3.primary, 0x29)
+                background = frost(CARD_RADIUS * dp, m3.primary)
                 setPadding((16 * dp).toInt(), (14 * dp).toInt(), (16 * dp).toInt(), (14 * dp).toInt())
+                val preview = HeroPreview(this@hero, cols, rows, pages)
+                // Which screen is being set up, and the button that reduces the preview.
                 addView(
-                    text(
-                        "●  " + getString(R.string.screen_editing, getString(if (inner) R.string.screen_inner else R.string.screen_cover)),
-                        12f,
-                        legendInk(),
-                    ),
+                    LinearLayout(context).apply {
+                        gravity = Gravity.CENTER_VERTICAL
+                        addView(
+                            text(
+                                "●  " + getString(R.string.screen_editing, getString(if (inner) R.string.screen_inner else R.string.screen_cover)),
+                                12f,
+                                legendInk(),
+                            ),
+                            LinearLayout.LayoutParams(0, -2, 1f),
+                        )
+                        addView(
+                            DropButton(context, m3.onSurface, preview.reduced) { preview.toggle() }.apply {
+                                contentDescription = getString(R.string.preview_reduce)
+                            },
+                        )
+                        clipChildren = false
+                    },
+                    LinearLayout.LayoutParams(-1, -2).apply {
+                        topMargin = (-10 * dp).toInt()
+                        marginEnd = (-10 * dp).toInt()
+                        bottomMargin = (-10 * dp).toInt()
+                    },
                 )
                 addView(
                     text(
@@ -1321,7 +1299,7 @@ private fun SettingsActivity.hero(): View {
                         16f,
                     ).apply { setPadding(0, (4 * dp).toInt(), 0, (12 * dp).toInt()) },
                 )
-                addView(heroPreview(cols, minOf(rows, 2), pages), LinearLayout.LayoutParams(-1, -2))
+                addView(preview, LinearLayout.LayoutParams(-1, -2))
             },
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = (12 * dp).toInt() },
         )
@@ -1459,7 +1437,10 @@ internal fun SettingsActivity.settingsCategory(
             "@folders" -> foldersLink()
             "@colors" -> colorsLink()
             else -> byKey[key]?.let(::row)
-        }?.apply { if (tag == null) tag = key }
+        }?.apply {
+            if (tag == null) tag = key
+            wear(this, key.substringBefore('+').removePrefix("@"))
+        }
     // A panel asks for single rows.
     if (keys != null) return keys.mapNotNull(::link).forEach(list::addView)
     val sections = SECTIONS[group] ?: return panel(list, null, choices.map(::row))
@@ -1556,10 +1537,10 @@ private fun SettingsActivity.inlineMenuRow(c: Choice): View {
         c.values.forEachIndexed { i, v ->
             val chosen = v == now
             val item =
-                listItem(null, choiceName(c, i), null, trailing = if (chosen) check(m3.onPrimaryContainer) else null, dense = true) {
+                listItem(null, choiceName(c, i), null, trailing = if (chosen) check(VIOLET.accent) else null, dense = true) {
                     pickValue(v)
                 }
-            if (chosen) item.background = rounded(m3.primaryContainer, 12 * dp)
+            if (chosen) item.background = chosenCard(12 * dp)
             body.addView(
                 item,
                 LinearLayout.LayoutParams(-1, -2).apply {
@@ -1575,10 +1556,10 @@ private fun SettingsActivity.inlineMenuRow(c: Choice): View {
         c.values.forEachIndexed { i, v ->
             val chosen = v == now
             rowView.addView(
-                text(choiceName(c, i), 14f, if (chosen) m3.onPrimaryContainer else m3.onSurface).apply {
+                text(choiceName(c, i), 14f, if (chosen) CHOSEN_INK else m3.onSurface).apply {
                     gravity = Gravity.CENTER
                     minHeight = (44 * dp).toInt()
-                    background = rounded(if (chosen) m3.primaryContainer else m3.surfaceHigh, 14 * dp)
+                    background = if (chosen) chosenFace(14 * dp) else frost(14 * dp)
                     setOnClickListener { pickValue(v) }
                 },
                 LinearLayout.LayoutParams(0, -2, 1f).apply { if (i > 0) marginStart = (8 * dp).toInt() },
@@ -1601,7 +1582,7 @@ private fun SettingsActivity.inlineMenuRow(c: Choice): View {
                 }
                 val i = c.values.indexOf(v)
                 val chosen = v == now
-                val dot = View(this).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (chosen) m3.primary else m3.onSurfaceVariant) } }
+                val dot = View(this).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (chosen) VIOLET.shine else m3.onSurfaceVariant) } }
                 val stage = FrameLayout(this).apply { addView(dot, FrameLayout.LayoutParams((20 * dp).toInt(), (20 * dp).toInt(), Gravity.CENTER)) }
                 if (c.key == "folderClose" && android.animation.ValueAnimator.areAnimatorsEnabled()) {
                     val d = dp
@@ -1624,9 +1605,9 @@ private fun SettingsActivity.inlineMenuRow(c: Choice): View {
                         orientation = LinearLayout.VERTICAL
                         gravity = Gravity.CENTER_HORIZONTAL
                         setPadding(0, (8 * dp).toInt(), 0, (10 * dp).toInt())
-                        background = rounded(if (chosen) m3.primaryContainer else m3.surfaceHigh, 16 * dp)
+                        background = if (chosen) chosenCard(16 * dp) else frost(16 * dp)
                         addView(stage, LinearLayout.LayoutParams(-1, (40 * dp).toInt()))
-                        addView(text(choiceName(c, i), 12.5f, if (chosen) m3.onPrimaryContainer else m3.onSurface).apply { gravity = Gravity.CENTER; maxLines = 2 })
+                        addView(text(choiceName(c, i), 12.5f, m3.onSurface).apply { gravity = Gravity.CENTER; maxLines = 2 })
                         setOnClickListener { pickValue(v) }
                     }
                 rowView.addView(card, lp)
@@ -1792,8 +1773,13 @@ internal fun SettingsActivity.applyChoice(c: Choice, value: String) {
  * them.
  */
 fun KairoActivity.toastMissing() {
+    missingNote()?.let(::toast)
+}
+
+/** How many of the restored apps aren't on this phone, said; null when all are. */
+private fun KairoActivity.missingNote(): String? {
     val n = missingApps(store.load(looks.sub).items, home.repo::uninstalled)
-    if (n > 0) toast(resources.getQuantityString(R.plurals.restore_missing, n, n))
+    return if (n > 0) resources.getQuantityString(R.plurals.restore_missing, n, n) else null
 }
 
 /**
@@ -1824,7 +1810,7 @@ private fun SettingsActivity.openBackup(name: String, fileName: String) {
                     .setNegativeButton(R.string.cancel, null)
                     .setPositiveButton(R.string.restore) { _, _ ->
                         pendingBackup = null
-                        restoreBackup(uri, ::restartHome)
+                        restoreBackup(uri, ::finish)
                     }
                     .setOnDismissListener {
                         if (!isChangingConfigurations) {
@@ -1845,34 +1831,64 @@ private fun SettingsActivity.openBackup(name: String, fileName: String) {
         .start()
 }
 
-/** Restores a backup or applies an older style file, then [restart] rebuilds home. */
+/** The name [uri]'s app shows for the file, or nothing when it doesn't say. */
+private fun KairoActivity.fileName(uri: android.net.Uri): String =
+    runCatching {
+            contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                if (it.moveToFirst()) it.getString(0) else null
+            }
+        }
+        .getOrNull()
+        .orEmpty()
+
+/** Restores a backup or applies an older style file; [restart] runs when its window is closed. */
 fun KairoActivity.restoreBackup(
     uri: android.net.Uri,
     restart: () -> Unit,
     parts: com.n4ssd.kairolauncher.model.RestoreParts = com.n4ssd.kairolauncher.model.RestoreParts(),
+) =
+    restoreWindow(
+        {
+            val stream = contentResolver.openInputStream(uri) ?: throw java.io.IOException("Could not open file")
+            stream.use { it.readAtMost(MAX_BACKUP_BYTES, getString(R.string.backup_too_large)) }.decodeToString()
+        },
+        parts,
+        restart,
+    )
+
+/**
+ * The restore's window: [read] gives the backup's text, kept for a retry (the file may be gone by then). [onRestored]
+ * runs as soon as it's stored, [restart] when the window closes. Home, when it isn't this screen, starts again at once,
+ * so what it still holds can't be written over what was restored.
+ */
+fun KairoActivity.restoreWindow(
+    read: () -> String,
+    parts: com.n4ssd.kairolauncher.model.RestoreParts,
+    restart: () -> Unit,
+    onRestored: () -> Unit = {},
 ) {
-    runCatching {
-        val stream = contentResolver.openInputStream(uri) ?: throw java.io.IOException("Could not open file")
-        store.import(
-            stream.use { it.readAtMost(MAX_BACKUP_BYTES, getString(R.string.backup_too_large)) }.decodeToString(),
-            home.repo::mainActivity,
-            parts,
-        )
-    }
-        .onSuccess { result ->
-            if (result.rejected.isNotEmpty()) toast(R.string.skipped_settings, result.rejected.joinToString())
+    var text: String? = null
+    taskWindow(
+        TaskWords(R.string.restore_running, R.string.restore_done, R.string.restore_failed_title),
+        work = {
+            val result = store.import(text ?: read().also { text = it }, home.repo::mainActivity, parts)
+            onRestored()
             // Widget IDs belong to the install that made them; drop the ones this install doesn't own.
-            if (result.replacedLayout) {
-                home.widgetFlow.dropForeignWidgets()
-                toastMissing()
-            }
+            if (result.replacedLayout) home.widgetFlow.dropForeignWidgets()
             // Android opens a shortcut only for the launcher that pinned it: after a fresh install, none are.
             home.repinShortcuts()
-            // Unless something was left out, which the message above says: the check, on the screen that comes next.
-            if (result.rejected.isEmpty()) success(R.string.restore_done)
-            restart()
-        }
-        .onFailure { alert(getString(R.string.restore_failed, it.message)) }
+            val notes =
+                listOfNotNull(
+                    result.rejected
+                        .takeIf { it.isNotEmpty() }
+                        ?.let { getString(R.string.skipped_settings, it.joinToString()) },
+                    if (result.replacedLayout) missingNote() else null,
+                )
+            if (home !== this) home.recreate()
+            notes.joinToString("\n")
+        },
+        after = restart,
+    )
 }
 
 /** One line of the review: a name and what it holds. [signal] marks the one that needs a step from the user later. */
@@ -2066,11 +2082,7 @@ fun KairoActivity.applyImport(backup: ImportedBackup) {
     val (layout, settings) = backup.layout to backup.settings
     // The home this replaces stays restorable from Settings; like Store.import, nothing is replaced if that can't be
     // saved.
-    runCatching { store.rotateAutoBackup() }
-        .onFailure {
-            toast(R.string.import_failed, it.message)
-            return
-        }
+    store.rotateAutoBackup()
     home.items.flatMap { it.widgetIds }.forEach(home.host::deleteAppWidgetId)
     // The page count goes with the items, below.
     settings.forEach { (k, v) -> if (k !in PAGE_KEYS) looks[k] = v }

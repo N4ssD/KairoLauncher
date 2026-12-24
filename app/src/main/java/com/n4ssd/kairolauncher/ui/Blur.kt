@@ -1,8 +1,12 @@
 package com.n4ssd.kairolauncher.ui
 
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.view.ViewGroup
+import com.n4ssd.kairolauncher.KairoActivity
 import com.n4ssd.kairolauncher.MainActivity
+import kotlin.math.roundToInt
 
 private var semFailed = false
 
@@ -66,6 +70,28 @@ fun View.semBlur(radius: Int, tint: Int, corner: Float) {
 /** Whether this phone can blur what's behind a single view at all (Samsung's view blur), the Blur setting aside. */
 val MainActivity.canViewBlur
     get() = SEM_BLUR != null && !semFailed && !getSystemService(android.os.PowerManager::class.java).isPowerSaveMode
+
+/** True when a window of Kairo can be frosted: Samsung's view blur, the Blur setting on. */
+val KairoActivity.frosts
+    get() =
+        looks.on("blur") && SEM_BLUR != null && !semFailed &&
+            !getSystemService(android.os.PowerManager::class.java).isPowerSaveMode
+
+/**
+ * The face of a window: frosted glass with a bright rim over what is behind, which [frostFace] blurs where the phone
+ * can; elsewhere the surface itself, all but opaque. [radii] are its corners, as for [GradientDrawable.setCornerRadii].
+ */
+fun KairoActivity.windowFace(radii: FloatArray) =
+    GradientDrawable().apply {
+        setColor(if (frosts) Color.TRANSPARENT else m3.surfaceHigh and 0xFFFFFF or (0xF6 shl 24))
+        cornerRadii = radii
+        setStroke(maxOf(1, (dp * 0.75f).roundToInt()), m3.onSurface and 0xFFFFFF or (0x26 shl 24))
+    }
+
+/** Blurs what is behind [v], a window's face with corners of [corner] px. */
+fun KairoActivity.frostFace(v: View, corner: Float) {
+    if (frosts) v.semBlur(90, m3.surfaceHigh and 0xFFFFFF or (0xB4 shl 24), corner)
+}
 
 /** True when a single view (a menu card, the dock) can blur what's behind it: Samsung's view blur. */
 val MainActivity.viewBlur

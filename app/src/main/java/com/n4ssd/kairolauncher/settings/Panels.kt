@@ -45,7 +45,6 @@ import com.n4ssd.kairolauncher.ui.SearchBeam
 import com.n4ssd.kairolauncher.ui.Toggle
 import com.n4ssd.kairolauncher.ui.dropIn
 import com.n4ssd.kairolauncher.ui.listItem
-import com.n4ssd.kairolauncher.ui.onColor
 import com.n4ssd.kairolauncher.ui.pressable
 import com.n4ssd.kairolauncher.ui.rounded
 import com.n4ssd.kairolauncher.ui.spring
@@ -58,6 +57,18 @@ import com.n4ssd.kairolauncher.ui.tick
 import java.lang.ref.WeakReference
 import kotlin.math.exp
 import kotlin.math.roundToInt
+import com.n4ssd.kairolauncher.ui.TITLE_TAG
+import com.n4ssd.kairolauncher.ui.wear
+import com.n4ssd.kairolauncher.ui.frost
+import com.n4ssd.kairolauncher.ui.chosenCard
+import com.n4ssd.kairolauncher.ui.VIOLET
+import com.n4ssd.kairolauncher.settings.card
+import com.n4ssd.kairolauncher.settings.cardParams
+import com.n4ssd.kairolauncher.ui.RED
+import com.n4ssd.kairolauncher.ui.JADE
+import com.n4ssd.kairolauncher.ui.GlassEmblem
+import com.n4ssd.kairolauncher.ui.DropButton
+import android.view.animation.PathInterpolator
 
 const val PANEL_SEARCH = "search"
 const val PANEL_DOCK = "dock"
@@ -125,10 +136,9 @@ internal fun SettingsActivity.leftForPanel(page: String, focus: String?): Boolea
     return true
 }
 
-private val EYE_WAVES =
-    Waves(0xFF9656FF.toInt(), 0xFF2DBEFF.toInt(), intArrayOf(0xFFA55AFF.toInt(), 0xFF508CFF.toInt(), 0xFF2DDCE6.toInt()))
-private val BACK_WAVES =
-    Waves(0xFFFF2D46.toInt(), 0xFFFF7846.toInt(), intArrayOf(0xFFFF2846.toInt(), 0xFFFF553C.toInt(), 0xFFFF826E.toInt()))
+/** The eye lights violet, the way back red. */
+private val EYE_WAVES = Waves(VIOLET.accent, VIOLET.shine, intArrayOf(VIOLET.accent, VIOLET.shine, VIOLET.accent))
+private val BACK_WAVES = Waves(RED.accent, RED.shine, intArrayOf(RED.accent, RED.shine, RED.accent))
 
 /** The switch beside a panel's title: the whole part on or off. */
 private val MASTERS = mapOf(PANEL_DOCK to "dock", PANEL_NOW to "nowPage")
@@ -244,7 +254,7 @@ private val SIGNS =
         "searchBar" to
             mapOf("top" to "screen_top", "bottom" to "screen_bottom", "dockAbove" to "screen_above", "dockBelow" to "screen_below"),
         "searchStyle" to mapOf("rect" to "shape_rect", "rounded" to "shape_rounded", "pill" to "shape_pill"),
-        "searchLogo" to mapOf("search" to "search", "kairo" to "letter_k", "none" to "none"),
+        "searchLogo" to mapOf("search" to "search", "kairo" to "kairo", "none" to "none"),
         "dockBg" to
             mapOf(
                 "housing" to "shape_pill",
@@ -277,35 +287,24 @@ private val SIGNS =
         "nowStyle" to mapOf("plain" to "rows_list", "cards" to "shape_card"),
     )
 
-/** The rows that wear a sign, with the short word next to it (none: the sign says it alone). */
-private val ROWS =
+/** Rows named shorter than their setting. */
+private val WORDS =
     mapOf(
-        "cols" to ("columns" to null),
-        "rows" to ("rows_stack" to null),
-        "drawerCols" to ("columns" to null),
-        "drawerRows" to ("rows_stack" to null),
-        "folderCols" to ("columns" to null),
-        "folderRows" to ("rows_stack" to null),
-        "iconSize" to ("resize" to null),
-        "drawerIconSize" to ("resize" to null),
-        "folderIconSize" to ("resize" to null),
-        "dockIconSize" to ("resize" to null),
-        "dockCols" to ("dock" to R.string.panel_count),
-        "dockPages" to ("carousel" to R.string.panel_pages),
-        "dockAlpha" to ("drop" to R.string.panel_opacity),
-        "drawerAlpha" to ("drop" to R.string.panel_opacity),
-        "nowAlpha" to ("drop" to R.string.panel_opacity),
-        "folderAlpha" to ("drop" to R.string.panel_opacity),
-        "labelSize" to ("letters" to null),
-        "labelLines" to ("lines" to R.string.panel_lines),
-        "folderRadius" to ("corner" to R.string.panel_corners),
-        "dockShadow" to ("shadow" to R.string.panel_shadow),
-        "labelShadow" to ("shadow" to R.string.panel_shadow),
-        "labels" to ("letters" to R.string.panel_names),
-        "drawerLabels" to ("letters" to R.string.panel_names),
-        "dockLabels" to ("letters" to R.string.panel_names),
-        "drawerFrost" to ("frost" to R.string.panel_frost),
-        "searchBeam" to ("sparkle" to R.string.panel_light),
+        "dockCols" to R.string.panel_count,
+        "dockPages" to R.string.panel_pages,
+        "dockAlpha" to R.string.panel_opacity,
+        "drawerAlpha" to R.string.panel_opacity,
+        "nowAlpha" to R.string.panel_opacity,
+        "folderAlpha" to R.string.panel_opacity,
+        "labelLines" to R.string.panel_lines,
+        "folderRadius" to R.string.panel_corners,
+        "dockShadow" to R.string.panel_shadow,
+        "labelShadow" to R.string.panel_shadow,
+        "labels" to R.string.panel_names,
+        "drawerLabels" to R.string.panel_names,
+        "dockLabels" to R.string.panel_names,
+        "drawerFrost" to R.string.panel_frost,
+        "searchBeam" to R.string.panel_light,
     )
 
 /**
@@ -493,10 +492,15 @@ class PanelActivity : SettingsActivity() {
     /** How much of the picture was folded away when the tab changed: the next one opens folded as much. */
     private var keep = 0
     private var rising: ValueAnimator? = null
+    private var sizing: ValueAnimator? = null
     private var below = 1f
 
     private fun panel(): LinearLayout {
         val tabs = TABS.getValue(target)
+        val shown = PanelPreview(this@PanelActivity, target) { tab }
+        val reduceButton =
+            if (shown.allRows <= 2) null
+            else DropButton(this, m3.onSurface, shown.reduced) {}.apply { contentDescription = getString(R.string.preview_reduce) }
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             // Under the buttons: down to the screen's edge.
@@ -527,6 +531,7 @@ class PanelActivity : SettingsActivity() {
                                 },
                                 LinearLayout.LayoutParams(0, -2, 1f),
                             )
+                            reduceButton?.let { addView(it, LinearLayout.LayoutParams(px(44), px(44))) }
                             addView(eyeButton(), LinearLayout.LayoutParams(px(44), px(44)))
                             MASTERS[target]?.let { choiceOf(it) }?.let { addView(master(it)) }
                             clipChildren = false
@@ -536,7 +541,6 @@ class PanelActivity : SettingsActivity() {
                     pulls(this, sheet)
                 },
             )
-            val shown = PanelPreview(this@PanelActivity, target) { tab }
             preview = shown
             pulls(shown, sheet)
             val segments =
@@ -575,13 +579,21 @@ class PanelActivity : SettingsActivity() {
             val foot = px(54)
             // What the screen leaves to the picture and the controls together.
             val room = root.height - insetTop - getChildAt(0).let(::tall) - tall(segments) - px(8 + 10 + 6) - foot - edge
-            // The controls have theirs first, down to a picture that can still be read; the picture takes the rest.
-            val picture = (room - tallest).coerceIn(minOf(px(150), room / 2), px(280))
-            val fixed = minOf(tallest, px(520), room - picture)
+            // The controls have theirs first, down to a picture that can still be read; the picture takes the rest. A
+            // picture of rows takes what its rows need, leaving the controls enough to be scrolled through.
+            fun pictureFor(all: Boolean) =
+                if (shown.allRows == 0) (room - tallest).coerceIn(minOf(px(150), room / 2), px(280))
+                else {
+                    val rows = if (all) shown.allRows else minOf(2, shown.allRows)
+                    shown.natural(inside, rows).coerceIn(minOf(px(110), room / 2), maxOf(px(110), room - px(190)))
+                }
+            var picture = pictureFor(!shown.reduced)
+            val segmentsHeight = tall(segments)
+            fun viewFor(height: Int) = minOf(tallest, px(520), maxOf(0, room - height)) + foot + edge
             // Scrolling folds the picture down to this, and the controls get what it leaves.
             fold = (picture - px(96)).coerceAtLeast(0)
-            val head = picture + px(10) + tall(segments) + px(6)
-            val view = fixed + foot + edge
+            var head = picture + px(10) + segmentsHeight + px(6)
+            val view = viewFor(picture)
             val was = minOf(maxOf(controls?.scrollY ?: 0, keep), fold)
             val top =
                 LinearLayout(context).apply {
@@ -620,6 +632,38 @@ class PanelActivity : SettingsActivity() {
             val footed = footer(stage, edge)
             dock = footed
             addView(footed, LinearLayout.LayoutParams(-1, head + view))
+
+            /** The picture, and everything placed by its height, at [height]. */
+            fun resize(height: Int) {
+                picture = height
+                fold = (height - px(96)).coerceAtLeast(0)
+                head = height + px(10) + segmentsHeight + px(6)
+                val view = viewFor(height)
+                shown.layoutParams = shown.layoutParams.apply { this.height = height - scroll.scrollY.coerceIn(0, fold) }
+                rows.setPadding(0, head, 0, foot + edge)
+                rows.minimumHeight = head + view
+                footed.layoutParams = footed.layoutParams.apply { this.height = head + view }
+            }
+            reduceButton?.let { button ->
+                button.onToggle = {
+                    shown.reduced = !shown.reduced
+                    val to = pictureFor(!shown.reduced)
+                    sizing?.cancel()
+                    scroll.scrollTo(0, 0)
+                    shown.sliding = true
+                    sizing =
+                        ValueAnimator.ofInt(picture, to).apply {
+                            duration = if (ValueAnimator.areAnimatorsEnabled()) 420 else 0
+                            interpolator = PathInterpolator(0.3f, 0f, 0.1f, 1f)
+                            addUpdateListener {
+                                resize(it.animatedValue as Int)
+                                if (it.animatedValue == to) shown.sliding = false
+                                shown.invalidate()
+                            }
+                            start()
+                        }
+                }
+            }
         }
     }
 
@@ -667,7 +711,7 @@ class PanelActivity : SettingsActivity() {
     /** The eye beside the title: the window goes out of the way of the real screen. */
     private fun eyeButton(): View {
         val button =
-            WaveButton(this, symbol("show", Color.WHITE), 0xF22E2E36.toInt(), EYE_WAVES)
+            WaveButton(this, symbol("show", m3.onSurface), m3.onSurface and 0xFFFFFF or (0x17 shl 24), EYE_WAVES, 15)
         button.contentDescription = getString(R.string.panel_see)
         button.act = ::enterReal
         eye = button
@@ -775,19 +819,16 @@ class PanelActivity : SettingsActivity() {
 
     /** ✕ and ✓, floating over [under]. */
     private fun footer(under: View, edge: Int): View {
-        val night = onColor(m3.surfaceContainer) == android.graphics.Color.WHITE
-        val red = if (night) 0xFFFF6B6B.toInt() else 0xFFC62828.toInt()
-        val green = if (night) 0xFF5FD38A.toInt() else 0xFF1B7F45.toInt()
         val dock = GlassDock(this, m3.surfaceContainer, m3.surfaceHighest, m3.onSurface)
         dock.under(under)
         dock.lift = edge
-        dock.key(symbol("close", red), red, getString(R.string.cancel), false) {
+        dock.key(symbol("close", m3.onSurface), RED.accent, getString(R.string.cancel), false) {
             if (!isFinishing) {
                 dock.tick()
                 cancel()
             }
         }
-        dock.key(symbol("check", green), green, getString(R.string.ok), true) {
+        dock.key(symbol("check", m3.onSurface), JADE.accent, getString(R.string.ok), true) {
             if (!isFinishing) {
                 dock.tick()
                 finish()
@@ -811,8 +852,37 @@ class PanelActivity : SettingsActivity() {
             else -> c.shown.getOrNull(i)?.takeIf { it.isNotEmpty() } ?: v
         }
 
-    private fun caption(text: CharSequence) =
-        text(text, 13f, m3.onSurfaceVariant).apply { setPadding(px(12), px(10), px(12), px(4)) }
+    private fun column() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+
+    /** A setting's name over what picks it, wearing the sign of [key]. */
+    private fun caption(text: CharSequence, key: String) =
+        text(text, 15f, m3.onSurface).apply {
+            tag = TITLE_TAG
+            setPadding(px(10), px(8), px(10), px(8))
+            wear(this, key)
+        }
+
+    /** A setting in its own card. */
+    private fun slot(list: LinearLayout, row: View) = list.addView(card(row), cardParams())
+
+    /** A setting made of several views, in one card. */
+    private fun block(list: LinearLayout, build: LinearLayout.() -> Unit) =
+        slot(
+            list,
+            column().apply {
+                setPadding(px(6), px(6), px(6), px(8))
+                build()
+            },
+        )
+
+    /** Each row [build] adds, in a card of its own. */
+    private fun each(list: LinearLayout, build: (LinearLayout) -> Unit) {
+        val loose = column()
+        build(loose)
+        val rows = (0 until loose.childCount).map(loose::getChildAt)
+        loose.removeAllViews()
+        rows.forEach { slot(list, it) }
+    }
 
     private fun rows(list: LinearLayout, key: String) {
         when (key) {
@@ -822,24 +892,20 @@ class PanelActivity : SettingsActivity() {
             "@dockPadding" -> return dockPadding(list)
             "@dockPage" -> return dockPage(list)
             "@nowCards" -> return nowCardRows(list)
-            "@tabs", "@folders", "@hidden" -> return settingsCategory(DRAWER, list, keys = listOf(key))
-            "@colors" -> return settingsCategory(NOW, list, keys = listOf(key))
-            "@nowTitle" -> {
-                list.addView(nowTitleRow())
-                return
-            }
+            "@tabs", "@folders", "@hidden" -> return each(list) { settingsCategory(DRAWER, it, keys = listOf(key)) }
+            "@colors" -> return each(list) { settingsCategory(NOW, it, keys = listOf(key)) }
+            "@nowTitle" -> return slot(list, nowTitleRow().apply { wear(this, "nowTitle") })
         }
         val c = choiceOf(key) ?: return
-        if (key in AS_ON_PAGES) return settingsCategory(c.group, list, keys = listOf(key))
+        if (key in AS_ON_PAGES) return each(list) { settingsCategory(c.group, it, keys = listOf(key)) }
         val value = looks[c]
-        val row = ROWS[key]
-        val word = row?.let { it.second?.let(::getString) ?: "" } ?: getString(c.title)
-        val sign = row?.let { symbol(it.first, m3.primary) }
+        val word = WORDS[key]?.let(::getString) ?: getString(c.title)
         when {
-            SIGNS[key] != null -> {
-                list.addView(caption(getString(c.title)))
-                tiles(list, key, c.values, c.values.indices.map { choiceName(c, it) }, value) { applyChoice(c, it) }
-            }
+            SIGNS[key] != null ->
+                block(list) {
+                    addView(caption(getString(c.title), key))
+                    tiles(this, key, c.values, c.values.indices.map { choiceName(c, it) }, value) { applyChoice(c, it) }
+                }
             toggle(c) -> {
                 // Said, and greyed, when what it acts on is switched off.
                 val unused =
@@ -848,41 +914,44 @@ class PanelActivity : SettingsActivity() {
                         key == "dockBehindNav" && !looks.dockOn -> R.string.dock_off_unused
                         else -> 0
                     }
-                val note = if (unused != 0) unused else if (row == null) c.info else 0
-                list.addView(
+                val note = if (unused != 0) unused else if (key !in WORDS) c.info else 0
+                slot(
+                    list,
                     sheetToggle(
-                        word,
-                        if (note != 0) getString(note) else null,
-                        checked = value == "on",
-                        enabled = unused == 0,
-                        icon = sign,
-                    ) {
-                        applyChoice(c, if (it) "on" else "off")
-                    },
+                            word,
+                            if (note != 0) getString(note) else null,
+                            checked = value == "on",
+                            enabled = unused == 0,
+                        ) {
+                            applyChoice(c, if (it) "on" else "off")
+                        }
+                        .apply { wear(this, key) },
                 )
             }
-            c.values.any { it.startsWith("#") } -> colors(list, c, value)
+            c.values.any { it.startsWith("#") } -> block(list) { colors(this, c, value) }
             stepped(c) ->
-                list.addView(
-                    number(sign, word, getString(c.title), c.values.indexOf(value), c.values.lastIndex, { short(c, it) }) {
+                slot(
+                    list,
+                    number(key, word, getString(c.title), c.values.indexOf(value), c.values.lastIndex, { short(c, it) }) {
                         applyChoice(c, c.values[it])
                     },
                 )
-            c.values.size <= 4 && c.values.indices.all { choiceName(c, it).length <= 12 } -> {
-                list.addView(caption(getString(c.title)))
-                list.addView(
-                    liquidSegments(c.values.indices.map { choiceName(c, it) }, c.values.indexOf(value), true) {
-                        applyChoice(c, c.values[it])
-                    },
-                )
-            }
-            else -> settingsCategory(c.group, list, keys = listOf(key))
+            c.values.size <= 4 && c.values.indices.all { choiceName(c, it).length <= 12 } ->
+                block(list) {
+                    addView(caption(getString(c.title), key))
+                    addView(
+                        liquidSegments(c.values.indices.map { choiceName(c, it) }, c.values.indexOf(value), true) {
+                            applyChoice(c, c.values[it])
+                        },
+                    )
+                }
+            else -> each(list) { settingsCategory(c.group, it, keys = listOf(key)) }
         }
     }
 
-    /** A stepper's row: its sign and short word; [name] says in full what it changes. */
+    /** A stepper's row: the sign of [key] and a short word; [name] says in full what it changes. */
     private fun number(
-        sign: android.graphics.drawable.Drawable?,
+        key: String,
         word: String,
         name: String,
         at: Int,
@@ -891,7 +960,7 @@ class PanelActivity : SettingsActivity() {
         onStep: (Int) -> Unit,
     ): View =
         listItem(
-            sign,
+            null,
             word,
             trailing =
                 liquidStepper(
@@ -907,6 +976,7 @@ class PanelActivity : SettingsActivity() {
                 ),
             onClick = null,
         )
+            .apply { wear(this, key) }
 
     private fun tiles(
         list: LinearLayout,
@@ -930,7 +1000,9 @@ class PanelActivity : SettingsActivity() {
                         gravity = Gravity.CENTER_HORIZONTAL
                         setPadding(px(2), px(10), px(2), px(8))
                         addView(
-                            ImageView(context).apply { setImageDrawable(symbol(signs[v] ?: "more", ink, 28f)) },
+                            ImageView(context).apply {
+                                setImageDrawable(if (key == "searchLogo" && v == "kairo") GlassEmblem(m3.signal) else symbol(signs[v] ?: "more", ink, 28f))
+                            },
                             LinearLayout.LayoutParams(px(28), px(28)),
                         )
                         addView(
@@ -939,8 +1011,7 @@ class PanelActivity : SettingsActivity() {
                                 maxLines = 2
                             },
                         )
-                        background =
-                            pressable(rounded(m3.surfaceHighest, 16 * dp, if (chosen) m3.primary else 0), 16 * dp)
+                        background = pressable(if (chosen) chosenCard(16 * dp) else frost(16 * dp), 16 * dp)
                         isClickable = true
                         contentDescription = names[i]
                         isSelected = chosen
@@ -961,7 +1032,7 @@ class PanelActivity : SettingsActivity() {
 
     /** A colour as dots to touch; the last one opens the full picker. */
     private fun colors(list: LinearLayout, c: Choice, value: String) {
-        list.addView(caption(getString(c.title)))
+        list.addView(caption(getString(c.title), c.key))
         val dots = LinearLayout(this).apply { setPadding(px(8), px(4), px(8), px(6)) }
         fun dot(color: Int, name: String, chosen: Boolean, tap: () -> Unit) {
             val view =
@@ -975,7 +1046,7 @@ class PanelActivity : SettingsActivity() {
                         canvas.drawCircle(r, r, r - 4 * dp, paint)
                         paint.style = Paint.Style.STROKE
                         paint.strokeWidth = (if (chosen) 3 else 1) * dp
-                        paint.color = if (chosen) m3.primary else m3.outline
+                        paint.color = if (chosen) VIOLET.shine else m3.outline
                         canvas.drawCircle(r, r, r - (if (chosen) 1.5f else 4f) * dp, paint)
                     }
                 }
@@ -1000,16 +1071,20 @@ class PanelActivity : SettingsActivity() {
     private fun place(list: LinearLayout) {
         val c = choiceOf("searchBar") ?: return
         val value = looks[c]
-        list.addView(
+        slot(
+            list,
             sheetToggle(getString(R.string.panel_show_bar), checked = value != "off") { on ->
-                if (!on) lastBarPlace = looks[c].takeIf { it != "off" } ?: lastBarPlace
-                applyChoice(c, if (on) lastBarPlace else "off")
-            },
+                    if (!on) lastBarPlace = looks[c].takeIf { it != "off" } ?: lastBarPlace
+                    applyChoice(c, if (on) lastBarPlace else "off")
+                }
+                .apply { wear(this, "searchBar") },
         )
         val places = c.values.filter { it != "off" }
-        tiles(list, "searchBar", places, places.map { choiceName(c, c.values.indexOf(it)) }, value) {
-            lastBarPlace = it
-            applyChoice(c, it)
+        block(list) {
+            tiles(this, "searchBar", places, places.map { choiceName(c, c.values.indexOf(it)) }, value) {
+                lastBarPlace = it
+                applyChoice(c, it)
+            }
         }
     }
 
@@ -1017,12 +1092,14 @@ class PanelActivity : SettingsActivity() {
     private fun searchIcons(list: LinearLayout) {
         val c = choiceOf("searchIcons") ?: return
         val (logo, buttons) = looks[c].split(":").let { it[0] to it.getOrElse(1) { "" }.split(",").filter(String::isNotEmpty) }
-        list.addView(caption(getString(R.string.panel_logo)))
         val logos = listOf(R.string.panel_logo_search, R.string.panel_logo_kairo, R.string.panel_logo_none)
-        tiles(list, "searchLogo", SEARCH_LOGOS, logos.map(::getString), logo) {
-            applyChoice(c, searchIconsValue(it, buttons))
+        block(list) {
+            addView(caption(getString(R.string.panel_logo), "searchIcons"))
+            tiles(this, "searchLogo", SEARCH_LOGOS, logos.map(::getString), logo) {
+                applyChoice(c, searchIconsValue(it, buttons))
+            }
         }
-        list.addView(caption(getString(R.string.panel_buttons)))
+        list.addView(text(getString(R.string.panel_buttons), 13f, m3.onSurfaceVariant).apply { setPadding(px(12), px(4), px(12), px(6)) })
         val names =
             listOf(
                 "mic" to R.string.panel_button_voice,
@@ -1031,12 +1108,13 @@ class PanelActivity : SettingsActivity() {
             )
         SEARCH_BUTTONS.forEachIndexed { i, b ->
             val on = b in buttons
-            list.addView(
+            slot(
+                list,
                 sheetToggle(
                     getString(names[i].second),
                     checked = on,
                     enabled = on || buttons.size < 2,
-                    icon = symbol(names[i].first, m3.primary),
+                    icon = symbol(names[i].first, m3.onSurface),
                 ) { checked ->
                     applyChoice(c, searchIconsValue(logo, if (checked) buttons + b else buttons - b))
                 },
@@ -1044,9 +1122,10 @@ class PanelActivity : SettingsActivity() {
         }
     }
 
-    private fun steps(list: LinearLayout, sign: String, word: Int, values: List<Int>, value: Int, onStep: (Int) -> Unit) {
-        list.addView(
-            number(symbol(sign, m3.primary), getString(word), getString(word), values.indexOf(value), values.lastIndex, { "${values[it]} dp" }) {
+    private fun steps(list: LinearLayout, key: String, word: Int, values: List<Int>, value: Int, onStep: (Int) -> Unit) {
+        slot(
+            list,
+            number(key, getString(word), getString(word), values.indexOf(value), values.lastIndex, { "${values[it]} dp" }) {
                 onStep(values[it])
             },
         )
@@ -1059,18 +1138,18 @@ class PanelActivity : SettingsActivity() {
             applyChoice(c, "${w}x${t}x$b")
         }
         val (w, t, b) = paddingOf(looks[c])
-        steps(list, "sides", R.string.panel_pad_sides, PADDING_STEPS, w) { v -> save { it.copy(first = v) } }
-        steps(list, "up", R.string.panel_pad_top, PADDING_STEPS, t) { v -> save { it.copy(second = v) } }
-        steps(list, "down", R.string.panel_pad_bottom, PADDING_STEPS, b) { v -> save { it.copy(third = v) } }
+        steps(list, "pageMargin", R.string.panel_pad_sides, PADDING_STEPS, w) { v -> save { it.copy(first = v) } }
+        steps(list, "pageMargin", R.string.panel_pad_top, PADDING_STEPS, t) { v -> save { it.copy(second = v) } }
+        steps(list, "pageMargin", R.string.panel_pad_bottom, PADDING_STEPS, b) { v -> save { it.copy(third = v) } }
     }
 
     private fun dockPadding(list: LinearLayout) {
         val c = choiceOf("dockPadding") ?: return
         val (x, y) = dockPaddingOf(looks[c])
-        steps(list, "sides", R.string.panel_pad_sides, DOCK_PAD_X_STEPS, x) { v ->
+        steps(list, "pageMargin", R.string.panel_pad_sides, DOCK_PAD_X_STEPS, x) { v ->
             applyChoice(c, "${v}x${dockPaddingOf(looks[c]).second}")
         }
-        steps(list, "vertical", R.string.panel_pad_updown, DOCK_PAD_Y_STEPS, y) { v ->
+        steps(list, "dockPadding", R.string.panel_pad_updown, DOCK_PAD_Y_STEPS, y) { v ->
             applyChoice(c, "${dockPaddingOf(looks[c]).first}x$v")
         }
     }
@@ -1078,17 +1157,19 @@ class PanelActivity : SettingsActivity() {
     private fun dockPage(list: LinearLayout) {
         val pages = looks.dockPages
         if (pages < 2) return
-        list.addView(
+        slot(
+            list,
             stepperRow(
-                getString(R.string.set_defaultDockPage),
-                null,
-                store.data.getInt(DEFAULT_DOCK_PAGE, 0).coerceIn(0, pages - 1) + 1,
-                1,
-                pages,
-            ) {
-                store.data.edit().putInt(DEFAULT_DOCK_PAGE, it - 1).apply()
-                MainActivity.running?.get()?.takeUnless { h -> h.isDestroyed }?.stale = true
-            },
+                    getString(R.string.set_defaultDockPage),
+                    null,
+                    store.data.getInt(DEFAULT_DOCK_PAGE, 0).coerceIn(0, pages - 1) + 1,
+                    1,
+                    pages,
+                ) {
+                    store.data.edit().putInt(DEFAULT_DOCK_PAGE, it - 1).apply()
+                    MainActivity.running?.get()?.takeUnless { h -> h.isDestroyed }?.stale = true
+                }
+                .apply { wear(this, "defaultPage") },
         )
     }
 }

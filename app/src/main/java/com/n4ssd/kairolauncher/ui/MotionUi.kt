@@ -9,8 +9,6 @@ import android.graphics.ColorFilter
 import android.graphics.Matrix
 import android.graphics.Outline
 import android.graphics.Paint
-import android.graphics.Path
-import android.graphics.PathMeasure
 import android.graphics.PixelFormat
 import android.graphics.RadialGradient
 import android.graphics.Rect
@@ -21,7 +19,6 @@ import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.SystemClock
 import android.view.Gravity
-import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
@@ -40,11 +37,12 @@ import kotlin.math.exp
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
+import android.graphics.Color
 
 /*
- * Four effects after motion-ui (github.com/Rkj0123/motion-ui-skill, MIT, see THIRD_PARTY_NOTICES.md), with its springs,
- * timings and curves: the toast of animated-toast-stack, the unfolding of center-morph-modal, success-check and the
- * light of spotlight-card. Each has its own setting, and all stand still when Android's animations are off.
+ * Three effects after motion-ui (github.com/Rkj0123/motion-ui-skill, MIT, see THIRD_PARTY_NOTICES.md), with its springs,
+ * timings and curves: the toast of animated-toast-stack, the unfolding of center-morph-modal and the light of
+ * spotlight-card. Each has its own setting, and all stand still when Android's animations are off.
  */
 
 /** A spring's step response [s] seconds after it was let go: 0 at the start, 1 at rest. */
@@ -76,27 +74,28 @@ private fun clock(ms: Long, done: () -> Unit = {}, frame: (Float) -> Unit): Valu
 
 private fun KairoActivity.setting(key: String) = looks.on(key) && ValueAnimator.areAnimatorsEnabled()
 
-/** The glass the pill and the card are made of: the launcher's frost on home, a near-solid face elsewhere. */
+/** The glass the pill is made of: the launcher's frost on home, a near-solid face elsewhere. */
 private fun KairoActivity.glassFace(v: View, radius: Float) {
     if (this is MainActivity) frost(v, radius)
-    else v.background = rounded(m3.surfaceHigh.withAlpha(94), radius, m3.onSurface.withAlpha(14), dp / 2)
+    else {
+        v.background = windowFace(FloatArray(8) { radius })
+        frostFace(v, radius)
+    }
     v.elevation = 8 * dp
 }
 
-/** A short message as a glass pill, or a success as a card with a drawn check. */
+/** A short message as a glass pill. */
 object Messages {
-    private class Note(val text: String, val success: Boolean, val until: Long)
+    private class Note(val text: String, val until: Long)
 
     // Kept past the activity that said it: settings often close (or home rebuilds) right after.
     private var last: Note? = null
     private var shown = java.lang.ref.WeakReference<View>(null)
 
     /** False when the message is left to Android's own toast: the setting is off, or a dialog would cover it. */
-    fun show(a: KairoActivity, text: String, success: Boolean = false): Boolean {
-        val on = a.setting(if (success) "successCheck" else "toastGlass")
-        if (!on || !a.hasRoot || a.dialogs.any { it.isShowing }) return false
-        val stay = if (success) 2400L else (2000L + text.length * 30L).coerceAtMost(4500L)
-        val note = Note(text, success, SystemClock.uptimeMillis() + stay)
+    fun show(a: KairoActivity, text: String): Boolean {
+        if (!a.setting("toastGlass") || !a.hasRoot || a.dialogs.any { it.isShowing }) return false
+        val note = Note(text, SystemClock.uptimeMillis() + (2000L + text.length * 30L).coerceAtMost(4500L))
         last = note
         present(a, note)
         return true
@@ -111,7 +110,7 @@ object Messages {
 
     private fun present(a: KairoActivity, note: Note) {
         (shown.get()?.parent as? ViewGroup)?.removeView(shown.get())
-        val v = if (note.success) card(a, note.text) else pill(a, note.text)
+        val v = pill(a, note.text)
         shown = java.lang.ref.WeakReference(v)
         val left = note.until - SystemClock.uptimeMillis()
         v.postDelayed({ leave(a, v, 0f) }, left.coerceAtLeast(0))
@@ -128,8 +127,8 @@ object Messages {
                         this.text = "✓"
                         textSize = 12f
                         gravity = Gravity.CENTER
-                        setTextColor(onColor(a.m3.primary))
-                        background = a.rounded(a.m3.primary, 11 * dp)
+                        setTextColor(Color.WHITE)
+                        background = a.rounded(JADE.accent, 11 * dp)
                     },
                     LinearLayout.LayoutParams((22 * dp).toInt(), (22 * dp).toInt()),
                 )
@@ -226,95 +225,6 @@ object Messages {
             blur(v, 8 * a.dp * p)
         }
     }
-
-    private fun card(a: KairoActivity, text: String): View {
-        val dp = a.dp
-        val check = CheckView(a)
-        val card =
-            LinearLayout(a).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                setPadding((28 * dp).toInt(), (16 * dp).toInt(), (28 * dp).toInt(), (22 * dp).toInt())
-                addView(check, LinearLayout.LayoutParams((140 * dp).toInt(), (140 * dp).toInt()))
-                addView(
-                    TextView(a).apply {
-                        this.text = text
-                        textSize = 15f
-                        gravity = Gravity.CENTER
-                        setTextColor(a.m3.onSurface)
-                    },
-                )
-                accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-                setOnClickListener {
-                    last = null
-                    leave(a, this, 0f)
-                }
-            }
-        a.glassFace(card, 34 * dp)
-        a.root.addView(card, FrameLayout.LayoutParams((240 * dp).toInt(), -2, Gravity.CENTER))
-        card.alpha = 0f
-        card.animate().alpha(1f).setDuration(160).start()
-        check.play()
-        card.performHapticFeedback(
-            if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY,
-        )
-        return card
-    }
-
-    /** success-check: an emerald disc springs in turning, its ripple spreads once, and the tick draws itself. */
-    private class CheckView(a: KairoActivity) : View(a) {
-        private val dp = a.dp
-        private var t = 0f
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val tick = Path()
-        private val part = Path()
-
-        fun play() {
-            clock(900) {
-                t = it
-                invalidate()
-            }
-        }
-
-        override fun onDraw(c: Canvas) {
-            val cx = width / 2f
-            val cy = height / 2f
-            val r = 40 * dp
-            val ripple = easeOut.getInterpolation((t / 0.8f).coerceIn(0f, 1f))
-            paint.style = Paint.Style.FILL
-            paint.color = EMERALD.withAlpha((30 * 0.8f * (1 - ripple)).roundToInt())
-            c.drawCircle(cx, cy, r * (0.8f + ripple), paint)
-            val pop = spring(t, 300f, 18f, 0.8f)
-            c.save()
-            c.scale(pop, pop, cx, cy)
-            c.rotate(-30f * (1 - pop), cx, cy)
-            paint.color = EMERALD
-            c.drawCircle(cx, cy, r, paint)
-            // M5 13l4 4L19 7 of a 24-unit box, three fifths of the disc.
-            val u = r * 2 * 0.6f / 24
-            fun x(v: Float) = cx + (v - 12) * u
-            fun y(v: Float) = cy + (v - 12) * u
-            tick.rewind()
-            tick.moveTo(x(5f), y(13f))
-            tick.lineTo(x(9f), y(17f))
-            tick.lineTo(x(19f), y(7f))
-            val drawn = easeOut.getInterpolation(((t - 0.15f) / 0.35f).coerceIn(0f, 1f))
-            if (drawn > 0f) {
-                val m = PathMeasure(tick, false)
-                part.rewind()
-                m.getSegment(0f, m.length * drawn, part, true)
-                paint.style = Paint.Style.STROKE
-                paint.strokeWidth = 3.5f * u
-                paint.strokeCap = Paint.Cap.ROUND
-                paint.strokeJoin = Paint.Join.ROUND
-                paint.color = -1
-                c.drawPath(part, paint)
-            }
-            c.restore()
-        }
-    }
-
-    private const val EMERALD = 0xFF10B981.toInt()
 }
 
 /**
@@ -397,7 +307,7 @@ object DialogMorph {
         val now = RectF()
         val round = 28 * a.dp
         val pane = View(a)
-        pane.setBackgroundColor(a.m3.surfaceHigh)
+        pane.setBackgroundColor(a.m3.surfaceHigh and 0xFFFFFF or (0xD9 shl 24))
         pane.outlineProvider =
             object : ViewOutlineProvider() {
                 override fun getOutline(v: View, o: Outline) =

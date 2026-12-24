@@ -41,6 +41,8 @@ import com.n4ssd.kairolauncher.ui.text
 import com.n4ssd.kairolauncher.ui.tone
 import com.n4ssd.kairolauncher.ui.well
 import kotlin.math.roundToInt
+import com.n4ssd.kairolauncher.ui.frost
+import com.n4ssd.kairolauncher.ui.chosenFace
 
 // Custom colours: one row per colour role (COLOR_ROLES, SURFACE_ROLES), each opening a picker (swatches, HSV sliders,
 // hex
@@ -726,7 +728,7 @@ private fun KairoActivity.colorSheet(
             filters = arrayOf(android.text.InputFilter.LengthFilter(11))
             contentDescription = getString(R.string.exact_color)
             // A slot pressed into the sheet, led by a dot in the colour it holds.
-            background = rounded(m3.well, 16 * dp)
+            background = frost(16 * dp)
             setPaddingRelative((6 * dp).toInt(), 0, pad * 3 / 5, 0)
             compoundDrawablePadding = (8 * dp).toInt()
         }
@@ -810,12 +812,12 @@ private fun KairoActivity.colorSheet(
         chip.text = (if (follow) "✓  " else "") + getString(autoName)
         chip.isSelected = follow
         chip.contentDescription = getString(autoName)
-        chip.background = rounded(if (follow) m3.raised else 0, 16 * dp, if (follow) 0 else m3.outlineVariant)
+        chip.background = if (follow) chosenFace(16 * dp) else frost(16 * dp)
         extraChip?.apply {
             text = (if (extra) "✓  " else "") + getString(extraName)
             isSelected = extra
             contentDescription = getString(extraName)
-            background = rounded(if (extra) m3.raised else 0, 16 * dp, if (extra) 0 else m3.outlineVariant)
+            background = if (extra) chosenFace(16 * dp) else frost(16 * dp)
         }
         saveButton?.isEnabled = true
         updating = false

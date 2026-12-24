@@ -1,7 +1,9 @@
 package com.n4ssd.kairolauncher.settings
 
 import android.animation.ValueAnimator
+import android.content.res.ColorStateList
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
@@ -20,6 +22,8 @@ import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
 import android.widget.TextView
 import com.n4ssd.kairolauncher.SettingsActivity
+import com.n4ssd.kairolauncher.ui.JADE
+import com.n4ssd.kairolauncher.ui.RED
 import com.n4ssd.kairolauncher.ui.blend
 import com.n4ssd.kairolauncher.ui.text
 import com.n4ssd.kairolauncher.ui.tick
@@ -115,7 +119,8 @@ private class LiquidStepper(
     private val liquid =
         object : View(a) {
             // Tinted with the accent: in the settings' own tone the drops all but vanished against the card.
-            private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = blend(a.m3.surfaceHighest, a.m3.primary, 0.3f) }
+            private val rest = blend(a.m3.surfaceHighest, a.m3.primary, 0.3f)
+            private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = rest }
             private val rect = RectF()
 
             private val path = Path()
@@ -175,14 +180,40 @@ private class LiquidStepper(
                     rect.set(pad + x * unit, pad.toFloat(), pad + (x + w) * unit, pad + BOX_H * unit)
                     canvas.drawRoundRect(rect, BOX_H / 2 * unit, BOX_H / 2 * unit, paint)
                 }
+                paint.color = blend(rest, RED.accent, lit[0])
                 drop(now[0], BOX_H)
+                paint.color = rest
                 if (waveAt < WAVE_END) wavy(canvas) else drop(now[1], now[2])
+                paint.color = blend(rest, JADE.accent, lit[1])
                 drop(now[3], BOX_H)
             }
         }
 
-    private val minus = button("−", decreaseLabel) { step(-1) }
-    private val plus = button("+", increaseLabel) { step(1) }
+    /** How lit the minus and the plus drops are: red as minus is pressed, jade as plus is, fading once let go. */
+    private val lit = floatArrayOf(0f, 0f)
+    private val fades = arrayOfNulls<ValueAnimator>(2)
+
+    private val minus = button(0, "−", decreaseLabel) { step(-1) }
+    private val plus = button(1, "+", increaseLabel) { step(1) }
+
+    private fun light(side: Int, on: Boolean) {
+        fades[side]?.cancel()
+        if (!on && ValueAnimator.areAnimatorsEnabled()) {
+            fades[side] =
+                ValueAnimator.ofFloat(lit[side], 0f).apply {
+                    duration = 520
+                    startDelay = 90
+                    addUpdateListener {
+                        lit[side] = it.animatedValue as Float
+                        liquid.invalidate()
+                    }
+                    start()
+                }
+        } else {
+            lit[side] = if (on) 1f else 0f
+            liquid.invalidate()
+        }
+    }
 
     private val rolls =
         List(2) {
@@ -224,14 +255,23 @@ private class LiquidStepper(
         hide(minus, from <= min, false)
         hide(plus, from >= max, false)
         describe()
-        if (from != target) post { setValue(target) }
+        if (from != target) {
+            // The tap that led here was on the stepper this one replaces: its drop carries on fading.
+            val side = if (target > from) 1 else 0
+            light(side, true)
+            post {
+                setValue(target)
+                light(side, false)
+            }
+        }
     }
 
-    private fun button(glyph: String, description: String, onTap: () -> Unit): TextView =
+    private fun button(side: Int, glyph: String, description: String, onTap: () -> Unit): TextView =
         object : TextView(a) {
             override fun setPressed(pressed: Boolean) {
                 if (pressed == isPressed) return super.setPressed(pressed)
                 super.setPressed(pressed)
+                light(side, pressed)
                 if (!ValueAnimator.areAnimatorsEnabled()) return
                 if (pressed) animate().scaleX(0.94f).scaleY(0.94f).setDuration(120).setInterpolator(DecelerateInterpolator()).start()
                 else animate().scaleX(1f).scaleY(1f).setDuration(240).setInterpolator(OvershootInterpolator(2.5f)).start()
@@ -239,7 +279,12 @@ private class LiquidStepper(
         }.apply {
             text = glyph
             textSize = 20f
-            setTextColor(a.m3.onSurface)
+            setTextColor(
+                ColorStateList(
+                    arrayOf(intArrayOf(android.R.attr.state_pressed), intArrayOf()),
+                    intArrayOf(Color.WHITE, a.m3.onSurface),
+                ),
+            )
             typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
             gravity = Gravity.CENTER
             contentDescription = description

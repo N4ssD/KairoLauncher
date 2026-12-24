@@ -16,10 +16,11 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.n4ssd.kairolauncher.KairoActivity
 import com.n4ssd.kairolauncher.SettingsActivity
+import com.n4ssd.kairolauncher.ui.CHOSEN_INK
 import com.n4ssd.kairolauncher.ui.ControlMotion
-import com.n4ssd.kairolauncher.ui.onColor
+import com.n4ssd.kairolauncher.ui.VIOLET
+import com.n4ssd.kairolauncher.ui.frost
 import com.n4ssd.kairolauncher.ui.pressable
-import com.n4ssd.kairolauncher.ui.rounded
 import com.n4ssd.kairolauncher.ui.text
 import com.n4ssd.kairolauncher.ui.tick
 import kotlin.math.roundToInt
@@ -53,7 +54,7 @@ internal fun SettingsActivity.liquidSegments(
     signs: List<String>? = null,
     onPick: (Int) -> Unit,
 ): View {
-    val fill = tabFill()
+    val fill = VIOLET.accent
     // Never taller than its labels: under a bounded height the pill's plain View would ask for all of it.
     val bar =
         object : FrameLayout(this) {
@@ -66,7 +67,7 @@ internal fun SettingsActivity.liquidSegments(
                 )
         }
     val labels = LinearLayout(this)
-    val pillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (enabled) fill else m3.surfaceHighest }
+    val pillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (enabled) fill else fill and 0xFFFFFF or (0x40 shl 24) }
     val pill = RectF()
     var fromIdx = PickMemory.take(options, chosen) ?: chosen
     var t = if (fromIdx == chosen) 1f else 0f
@@ -94,7 +95,7 @@ internal fun SettingsActivity.liquidSegments(
             tv.setTextColor(
                 when {
                     !enabled -> m3.onSurfaceVariant
-                    mid in l..r -> onColor(fill)
+                    mid in l..r -> CHOSEN_INK
                     else -> m3.onSurface
                 },
             )
@@ -111,7 +112,7 @@ internal fun SettingsActivity.liquidSegments(
                 canvas.drawRoundRect(pill, 20 * dp, 20 * dp, pillPaint)
             }
         }
-    bar.background = rounded(0, 20 * dp, if (enabled) m3.outline else m3.outlineVariant)
+    bar.background = frost(20 * dp)
     bar.setPadding(dp.roundToInt(), dp.roundToInt(), dp.roundToInt(), dp.roundToInt())
     bar.addView(pillView, FrameLayout.LayoutParams(-1, -1))
     labels.apply {
@@ -123,7 +124,7 @@ internal fun SettingsActivity.liquidSegments(
         val tv =
             text(
                 if (signs == null) label else tabLabel(signs[i], label.takeIf { selected }, (22 * dp).roundToInt()),
-                13.5f, if (selected && enabled) onColor(fill) else m3.onSurface, medium = true).apply {
+                13.5f, if (selected && enabled) CHOSEN_INK else m3.onSurface, medium = true).apply {
                 gravity = Gravity.CENTER
                 minimumHeight = (48 * dp).roundToInt()
                 setPaddingRelative(

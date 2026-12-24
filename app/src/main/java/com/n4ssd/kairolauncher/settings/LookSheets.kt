@@ -52,7 +52,6 @@ import com.n4ssd.kairolauncher.model.scheduleTime
 import com.n4ssd.kairolauncher.model.withoutCustomIcons
 import com.n4ssd.kairolauncher.panel
 import com.n4ssd.kairolauncher.showPage
-import com.n4ssd.kairolauncher.ui.glass
 import com.n4ssd.kairolauncher.ui.legend
 import com.n4ssd.kairolauncher.ui.listItem
 import com.n4ssd.kairolauncher.ui.onColor
@@ -60,11 +59,14 @@ import com.n4ssd.kairolauncher.ui.pressable
 import com.n4ssd.kairolauncher.ui.rounded
 import com.n4ssd.kairolauncher.ui.text
 import com.n4ssd.kairolauncher.ui.tick
-import com.n4ssd.kairolauncher.ui.well
 import java.lang.ref.WeakReference
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import com.n4ssd.kairolauncher.ui.chosenCard
+import com.n4ssd.kairolauncher.ui.frost
+import com.n4ssd.kairolauncher.ui.chosenFace
+import com.n4ssd.kairolauncher.ui.CHOSEN_INK
 
 /**
  * Consolidated Look & feel rows & interactive pickers (docs/SETTINGS-PATTERNS.md).
@@ -347,8 +349,7 @@ fun SettingsActivity.iconPackPage(list: LinearLayout) {
         onTap: () -> Unit,
     ): View {
         val bg =
-            if (active) rounded(m3.raised, 18 * dp, m3.on, 2f * dp)
-            else glass(18 * dp)
+            if (active) chosenCard(18 * dp) else frost(18 * dp)
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             val pad = (12 * dp).roundToInt()
@@ -388,11 +389,11 @@ fun SettingsActivity.iconPackPage(list: LinearLayout) {
                         text(
                                 if (active) getString(R.string.iconPack_active_tag) else tagText,
                                 11f,
-                                if (active) onColor(m3.on) else m3.onSurfaceVariant,
+                                if (active) CHOSEN_INK else m3.onSurfaceVariant,
                                 medium = true,
                             )
                             .apply {
-                                background = rounded(if (active) m3.on else m3.well, 99 * dp)
+                                background = if (active) chosenFace(99 * dp) else frost(99 * dp)
                                 setPadding(
                                     (9 * dp).roundToInt(),
                                     (3 * dp).roundToInt(),
@@ -658,7 +659,7 @@ fun SettingsActivity.iconPackPage(list: LinearLayout) {
     if (installedPacks.isEmpty()) {
         host.addView(
             text(getString(R.string.iconPack_none_installed), 13.5f, m3.onSurfaceVariant).apply {
-                background = if (m3.housing) well(16 * dp) else rounded(m3.well, 16 * dp, m3.outlineVariant, dp)
+                background = frost(16 * dp)
                 val p = (14 * dp).roundToInt()
                 setPadding(p, p, p, p)
             },
@@ -928,8 +929,7 @@ private fun SettingsActivity.showIconShapeSheet() {
                             val label = lookChoiceLabel(shapeChoice, shapeKey)
                             val drawn = if (custom && !selected) CUSTOM_TILE else if (custom) shape else shapeKey
                             val bg =
-                                if (selected) rounded(m3.raised, 12 * dp, m3.on, 2f * dp)
-                                else rounded(m3.well, 12 * dp, m3.outlineVariant, dp)
+                                if (selected) chosenCard(12 * dp) else frost(12 * dp)
                             val card =
                                 LinearLayout(context).apply {
                                     orientation = LinearLayout.VERTICAL
@@ -1568,9 +1568,8 @@ private fun SettingsActivity.showNightModeSheet() {
                 NIGHT_MODES.forEachIndexed { idx, m ->
                     val selected = m == mode
                     val bg =
-                        if (selected) rounded(m3.raised, 13 * dp, m3.on, 2f * dp)
-                        else rounded(m3.well, 13 * dp, m3.outlineVariant, dp)
-                    val tint = if (selected) m3.signal else m3.onSurfaceVariant
+                        if (selected) chosenCard(13 * dp) else frost(13 * dp)
+                    val tint = if (selected) m3.onSurface else m3.onSurfaceVariant
                     addView(
                         LinearLayout(context).apply {
                             orientation = LinearLayout.VERTICAL
