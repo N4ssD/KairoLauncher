@@ -5,6 +5,12 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.48.1
+
+- Tiroir : le flou de la barre de recherche (et la vitre des résultats) part avec la page quand on la ferme ; plus rien ne reste sur l'accueil.
+- Tiroir avec la recherche en haut : plus de flou tout en bas, les noms restent nets.
+- Plus de trait d'un pixel qui clignote pendant le glissement du tiroir.
+
 ## 1.48.0
 
 - **Mode édition en verre** (appui long sur l’accueil) : la page devient une plaque de verre dont le bord déforme le fond d’écran et prend la lumière, tout le reste passe dans le flou, les autres pages se tiennent en retrait.

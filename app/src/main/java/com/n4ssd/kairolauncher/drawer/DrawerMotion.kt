@@ -9,6 +9,7 @@ import com.n4ssd.kairolauncher.ui.canViewBlur
 import com.n4ssd.kairolauncher.ui.semBlur
 import com.n4ssd.kairolauncher.ui.tick
 import com.n4ssd.kairolauncher.ui.viewBlur
+import kotlin.math.roundToInt
 import kotlin.math.abs
 
 /**
@@ -113,7 +114,9 @@ internal class DrawerMotion(private val a: MainActivity, private val d: Drawer) 
             }
         val apps = if (slide) span(progress, 0.25f, 0.6f) else 1f
         for (i in 0 until d.root.childCount) d.root.getChildAt(i).alpha = apps
-        d.root.translationY = if (slide) (1 - progress) * travel() else 0f
+        // Whole pixels: between two, the soft edge's parts meet in a one-pixel line that flickers as the sheet moves.
+        d.root.translationY = if (slide) ((1 - progress) * travel()).roundToInt().toFloat() else 0f
+        d.frostFade(span(progress, 0.25f, 0.6f))
         val scale = if (entrance == "zoom") 0.92f + 0.08f * progress else 1f
         d.root.scaleX = scale
         d.root.scaleY = scale
@@ -196,6 +199,7 @@ internal class DrawerMotion(private val a: MainActivity, private val d: Drawer) 
 
     fun gone() {
         d.closed()
+        d.frostFade(0f)
         d.endTabSwipe()
         d.root.alpha = 1f
         d.root.scaleX = 1f

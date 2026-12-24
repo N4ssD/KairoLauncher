@@ -3,6 +3,7 @@ package com.n4ssd.kairolauncher.drawer
 import com.n4ssd.kairolauncher.ui.ControlMotion
 import com.n4ssd.kairolauncher.ui.semBlur
 import com.n4ssd.kairolauncher.ui.spPx
+import com.n4ssd.kairolauncher.ui.withAlpha
 import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
@@ -30,6 +31,7 @@ import com.n4ssd.kairolauncher.home.PullFrom
 import com.n4ssd.kairolauncher.home.Workspace
 import com.n4ssd.kairolauncher.home.closeOverlay
 import com.n4ssd.kairolauncher.home.frost
+import com.n4ssd.kairolauncher.home.frostTint
 import com.n4ssd.kairolauncher.home.folderFace
 import com.n4ssd.kairolauncher.home.folderLabelShadow
 import com.n4ssd.kairolauncher.home.folderPreview
@@ -683,9 +685,27 @@ class Drawer(private val a: MainActivity) {
             return color and 0xFFFFFF or (minOf(color ushr 24, 0x99) shl 24)
         }
 
-    /** Samsung's view blur on the search bar where the list doesn't run under it; [show] false takes it off. */
-    private fun frostBar(bar: View, show: Boolean) {
-        if (under == 0 && a.canViewBlur) bar.semBlur(if (show) (24 * a.dp).toInt() else 0, barTint, barCorner)
+    /** How much of the frost shows, 0 to 1. Samsung leaves a view's blur on screen when the view only fades or goes. */
+    private var frostShare = 0f
+    /** False while the search panel has taken over the bar's face. */
+    private var barFaced = true
+
+    /** Samsung's view blur on the search bar where the list doesn't run under it, at the sheet's share of it. */
+    private fun frostBar(bar: View) {
+        if (under != 0) return
+        val share = if (barFaced && a.canViewBlur) frostShare else 0f
+        bar.semBlur((24 * a.dp * share).toInt(), barTint.withAlpha((100 * share).toInt()), barCorner)
+    }
+
+    /** The bar's frost and the results' glass leave with the page: [share] 1 whole, 0 taken off. */
+    internal fun frostFade(share: Float) {
+        if (share == frostShare) return
+        frostShare = share
+        frostBar(searchBar)
+        if (glassed && a.viewBlur) {
+            val tint = a.frostTint().withAlpha((100 * share).toInt())
+            results.semBlur((32 * a.dp * share).toInt(), tint, 24 * a.dp)
+        }
     }
 
     private val stackFromBottom = a.looks.str("fillFromBottom") == "on" && style != DrawerStyle.PAGES
@@ -1066,9 +1086,13 @@ class Drawer(private val a: MainActivity) {
             override fun dispatchDraw(canvas: android.graphics.Canvas) {
                 val h = height.toFloat()
                 melt.top = MeltEdge(0f, 30 * a.dp, 0f, 42 * a.dp)
+                // No soft edge where the list runs to the foot of the screen: it stays sharp there.
                 melt.bottom =
-                    if (under > 0) MeltEdge(h - 22 * a.dp, h, h - under - 12 * a.dp, h)
-                    else MeltEdge(h - 34 * a.dp, h, h - 46 * a.dp, h)
+                    when {
+                        under > 0 -> MeltEdge(h - 22 * a.dp, h, h - under - 12 * a.dp, h)
+                        bottomControls || bottomBar && !barOff -> MeltEdge(h - 34 * a.dp, h, h - 46 * a.dp, h)
+                        else -> null
+                    }
                 melt.draw(canvas, width, height) { super.dispatchDraw(it) }
             }
 
@@ -1162,7 +1186,6 @@ class Drawer(private val a: MainActivity) {
                                 a.canViewBlur -> a.rounded(barTint, barCorner, 0x33FFFFFF, a.dp / 2)
                                 else -> face
                             }
-                        frostBar(this, true)
                         setPaddingRelative(pad, 0, (4 * a.dp).toInt(), 0)
                         addView(searchIcon, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = pad })
                         // The bar's full height, so the field TalkBack focuses is a 48 dp target too.
@@ -1232,7 +1255,10 @@ class Drawer(private val a: MainActivity) {
                                 m3.onSurface,
                                 barColor == null,
                                 a.dp,
-                                { frostBar(bar, it) },
+                                { faced ->
+                                    barFaced = faced
+                                    frostBar(bar)
+                                },
                             ) {
                                 search.text.isNotBlank()
                             }
@@ -1675,6 +1701,8 @@ class Drawer(private val a: MainActivity) {
         flinging = false
         found?.forget()
         showHidden = false
+        // The search text below is cleared without a refresh, which would leave the results' glass on.
+        clearGlass()
         // Here, once it's gone, not as the close starts: that rebuilt the list on the close's first frame, and the
         // results swapped to the tab's apps while the sheet faded. Clearing silently avoids a full refresh while GONE.
         if (search.text.isNotEmpty()) {
