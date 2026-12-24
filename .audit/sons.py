@@ -19,7 +19,7 @@ def reach(name):
     keep('z_cherche'); raise RuntimeError('introuvable ' + name)
 def window():
     kill(); start(5); settings(); e = reach('Sons'); return e
-def shut(what): click(what, wait=2.5)
+def shut(what): click(what, wait=3.5, last=True)
 def yes(name, ok, *more): result(name, 'PASS' if ok else 'FAIL', more)
 c = setup(ARG)
 try:
@@ -52,9 +52,12 @@ try:
     shut('OK'); yes('valider garde', looks().get('markSound') == 'off', looks().get('markSound')); keep('c3_apres_ok')
     # le theme n'a plus le son
     kill(); start(5); settings(); keep('d0_haut'); reach('Thème').click(); time.sleep(2.5); log('THEME', seen(60))
-    if d()(text='Logo').exists: d()(text='Logo')[-1 if d()(text='Logo').count == 1 else d()(text='Logo').count - 1].click(); time.sleep(2)
-    keep('d1_theme_logo'); t = seen(60); yes('theme sans son', not any('asse' in x or 'Son ' in x for x in t), t); back()
-    sh('cmd uimode night no'); e = window(); keep('e0_clair_parametres'); e.click(); time.sleep(2.5); keep('e1_clair')
+    W, H2 = d().window_size(); m = d()(text='MODE')[0].info['bounds']; e = d()(description='Logo')
+    if e.exists: e[e.count - 1].click()
+    else: tap(m['left'] + int((W - 2 * m['left']) * .9), m['top'] - int(H2 * .05))
+    time.sleep(3)
+    keep('d1_theme_logo'); t = seen(60); yes('theme sans son', not any(x == 'MODE' for x in t) and not any('asse' in x or 'Son ' in x for x in t), t); back()
+    sh('cmd uimode night no'); e = window(); keep('e0_clair_parametres'); e.click(); time.sleep(5); keep('e1_clair')
     result('plantages', 'FAIL' if crashes() else 'PASS', crashes()[:8])
 except Exception as ex:
     traceback.print_exc(); result('sons', 'ERROR', ex); keep('z_erreur'); log(seen())
