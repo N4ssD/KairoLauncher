@@ -2157,7 +2157,7 @@ class MainActivity : KairoActivity() {
                 } to
                     (icons.custom(item.icon)
                         ?: if (item.action == "settings")
-                            icons.shaped("settings") { packageManager.getApplicationIcon(applicationInfo) }
+                            icons.kairo { packageManager.getApplicationIcon(applicationInfo) }
                         else
                             icons.action(
                                 m3.primaryContainer,

@@ -1,6 +1,14 @@
 package com.n4ssd.kairolauncher.settings
 
 import android.graphics.Canvas
+import kotlin.math.sin
+import kotlin.math.PI
+import com.n4ssd.kairolauncher.model.choiceOf
+import com.n4ssd.kairolauncher.model.badgeMode
+import android.os.SystemClock
+import android.graphics.drawable.Drawable
+import android.graphics.Color
+import android.animation.ValueAnimator
 import android.graphics.DashPathEffect
 import android.graphics.LinearGradient
 import android.graphics.Paint
@@ -113,13 +121,25 @@ internal class PanelPreview(
             PANEL_DRAWER -> drawer(canvas, w, h)
             PANEL_FOLDER -> folder(canvas, w, h)
             PANEL_NOW -> now(canvas, w, h)
-            PANEL_MARK -> mark(canvas, w, h)
+            PANEL_THEME -> theme(canvas, w, h)
+            PANEL_APPICONS -> shapes(canvas, w, h)
+            PANEL_ANIM -> motion(canvas, w, h)
+            PANEL_MENU -> menu(canvas, w, h)
+            PANEL_BADGES -> badges(canvas, w, h)
+            PANEL_HOME_PAGES -> pages(canvas, w, h)
+            PANEL_WIDGETS -> widgets(canvas, w, h)
+            PANEL_BEHAVIOR -> behavior(canvas, w, h)
+            PANEL_FIND -> find(canvas, w, h)
+            PANEL_BAR -> bar(canvas, w, h)
         }
         canvas.restore()
     }
 
-    /** The top of the settings' first page in small, the mark where and as big as it is set. */
-    private fun mark(canvas: Canvas, w: Float, h: Float) {
+    /**
+     * The top of the settings' first page in small, in the colours chosen: the mark where and as big as it is set, and
+     * a switch in the theme's colour.
+     */
+    private fun theme(canvas: Canvas, w: Float, h: Float) {
         val screen = resources.displayMetrics.widthPixels.toFloat()
         val f = minOf(w / screen, h / (170 * dp))
         canvas.save()
@@ -149,6 +169,8 @@ internal class PanelPreview(
         canvas.drawText(settings.getString(R.string.app_name), 24 * dp, 108 * dp, paint)
         paint.typeface = null
         fill(canvas, 16 * dp, 132 * dp, screen - 16 * dp, 220 * dp, CARD_RADIUS * dp, if (settings.markDay) DAY_GLASS else DARK_GLASS)
+        fill(canvas, 36 * dp, 150 * dp, 160 * dp, 158 * dp, 4 * dp, settings.m3.onSurfaceVariant)
+        pill(canvas, screen - 84 * dp, 142 * dp, 48 * dp, true)
         canvas.translate(cx, cy)
         canvas.scale(size, size)
         emblem.setBounds((-side / 2).toInt(), (-side / 2).toInt(), (side / 2).toInt(), (side / 2).toInt())
@@ -397,5 +419,292 @@ internal class PanelPreview(
         fill(canvas, left, top, right, bottom, radius, alpha(tint, looks.int("folderAlpha")))
         val ink = if (looks.str("folderLabelColor") == "system") settings.m3.onSurface else looks.color("folderLabelColor")
         grid(canvas, left + 8 * dp, top + 6 * dp, right - left - 16 * dp, bottom - top - 12 * dp, cols, rows, iconSide(looks.str("folderIconSize")), looks.str("folderNames") != "off" && tab() >= 2, ink)
+    }
+
+    private fun pill(canvas: Canvas, left: Float, top: Float, width: Float, on: Boolean) {
+        val height = width / 2
+        fill(canvas, left, top, left + width, top + height, height / 2, if (on) settings.m3.primary else settings.m3.outline)
+        paint.color = Color.WHITE
+        canvas.drawCircle(if (on) left + width - height / 2 else left + height / 2, top + height / 2, height * 0.38f, paint)
+    }
+
+    private fun sign(canvas: Canvas, name: String, cx: Float, cy: Float, side: Float, color: Int) {
+        val icon = com.n4ssd.kairolauncher.icons.Symbol(name, color, side.toInt())
+        icon.setBounds((cx - side / 2).toInt(), (cy - side / 2).toInt(), (cx + side / 2).toInt(), (cy + side / 2).toInt())
+        icon.draw(canvas)
+    }
+
+    /** A line standing for a word. */
+    private fun word(canvas: Canvas, l: Float, cy: Float, width: Float, color: Int) =
+        fill(canvas, l, cy - 3 * dp, l + width, cy + 3 * dp, 3 * dp, color)
+
+    /** The three samples of the icon shape, as made again only when one of its settings changes. */
+    private var cut: Pair<String, List<Drawable>>? = null
+
+    private fun shapes(canvas: Canvas, w: Float, h: Float) {
+        val set = listOf("shape", "reshape", "normalize", "iconShadow", "legacyIcons").joinToString { looks.str(it) }
+        val (_, icons) =
+            cut?.takeIf { it.first == set }
+                ?: (set to
+                        (0..2).map {
+                            settings.shapePreviewIcon(it, looks.str("shape"), looks.str("reshape"), looks.on("normalize"), looks.on("iconShadow"), looks.on("legacyIcons"))
+                        })
+                    .also { cut = it }
+        val side = minOf(64 * dp, h * 0.55f, w / 4)
+        icons.forEachIndexed { i, d ->
+            val cx = w * (i + 0.5f) / 3
+            d.setBounds((cx - side / 2).toInt(), ((h - side) / 2).toInt(), (cx + side / 2).toInt(), ((h + side) / 2).toInt())
+            d.draw(canvas)
+        }
+    }
+
+    /** What moves, moving: the icons as chosen, a tap's wave on home, a window coming up. */
+    private fun motion(canvas: Canvas, w: Float, h: Float) {
+        val moving = ValueAnimator.areAnimatorsEnabled()
+        val t = if (moving) (SystemClock.uptimeMillis() % 2400) / 2400f else 0.35f
+        val side = minOf(40 * dp, h * 0.3f)
+        val kind = looks.str("iconAnim")
+        for (i in 0 until 3) {
+            val cx = w * (i + 1) / 4
+            val cy = h / 2
+            val wave = sin(2 * PI.toFloat() * t + i * 1.7f)
+            canvas.save()
+            if (tab() == 0)
+                when (kind) {
+                    "breathe" -> canvas.scale(1f + 0.1f * wave, 1f + 0.1f * wave, cx, cy)
+                    "float" -> canvas.translate(0f, 7 * dp * wave)
+                    "tilt" -> canvas.rotate(9 * wave, cx, cy)
+                    "glow" -> fill(canvas, cx - side * 0.66f, cy - side * 0.66f, cx + side * 0.66f, cy + side * 0.66f, side * 0.4f, alpha(settings.m3.primary, (28 + 24 * wave).toInt()))
+                }
+            sample(canvas, cx, cy, side, i)
+            canvas.restore()
+        }
+        if (tab() == 1 && looks.on("tapWave")) {
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 2 * dp
+            for (k in 0 until 2) {
+                val f = (t * 2 + k * 0.5f) % 1f
+                paint.color = alpha(settings.m3.primary, (80 * (1 - f)).toInt())
+                canvas.drawCircle(w / 2, h / 2, side * (0.5f + 1.4f * f), paint)
+            }
+            paint.style = Paint.Style.FILL
+        }
+        if (tab() == 2) {
+            // Up, held, and away again.
+            val up = (minOf(t * 4, (1 - t) * 4, 1f)).coerceAtLeast(0f)
+            val eased = 1 - (1 - up) * (1 - up) * (1 - up)
+            val top = h - h * 0.62f * eased
+            fill(canvas, w * 0.18f, top, w * 0.82f, h + 20 * dp, 18 * dp, settings.m3.surfaceContainer)
+            word(canvas, w * 0.26f, top + 20 * dp, w * 0.22f, settings.m3.onSurface)
+            word(canvas, w * 0.26f, top + 40 * dp, w * 0.4f, settings.m3.onSurfaceVariant)
+        }
+        if (moving && isShown) postInvalidateOnAnimation()
+    }
+
+    /** An icon held down, and what its menu shows. */
+    private fun menu(canvas: Canvas, w: Float, h: Float) {
+        val shortcuts = looks.on("popupShortcuts")
+        val news = looks.on("popupNotifications")
+        val buttons = looks.str("popupItems").split(",").count { it.isNotEmpty() }.coerceIn(0, 5)
+        val rows = (if (shortcuts) 2 else 0) + (if (news) 1 else 0)
+        val side = minOf(36 * dp, h * 0.24f)
+        val row = 20 * dp
+        val tall = 12 * dp + (if (buttons > 0) 28 * dp else 0f) + rows * row
+        val top = maxOf(6 * dp, (h - tall - side - 8 * dp) / 2)
+        val left = w / 2 - 90 * dp
+        fill(canvas, left, top, left + 180 * dp, top + tall, 16 * dp, settings.m3.surfaceContainer)
+        var y = top + 6 * dp
+        if (buttons > 0) {
+            for (i in 0 until buttons) {
+                paint.color = settings.m3.surfaceHighest
+                val cx = left + 180 * dp * (i + 0.5f) / buttons
+                canvas.drawCircle(cx, y + 12 * dp, 11 * dp, paint)
+                paint.color = settings.m3.primary
+                canvas.drawCircle(cx, y + 12 * dp, 4 * dp, paint)
+            }
+            y += 28 * dp
+        }
+        for (i in 0 until rows) {
+            val message = news && i == rows - 1
+            paint.color = if (message) settings.m3.primary else SAMPLES[i % SAMPLES.size]
+            canvas.drawCircle(left + 20 * dp, y + row / 2, 6 * dp, paint)
+            word(canvas, left + 34 * dp, y + row / 2, (110 - 18 * (i % 3)) * dp, settings.m3.onSurfaceVariant)
+            y += row
+        }
+        val cy = minOf(h - side / 2 - 4 * dp, top + tall + 8 * dp + side / 2)
+        sample(canvas, w / 2, cy, side, 0)
+        if (news) {
+            paint.color = 0xFFE5484D.toInt()
+            canvas.drawCircle(w / 2 + side * 0.45f, cy - side * 0.45f, 5 * dp, paint)
+        }
+    }
+
+    /** Three apps with their counters, as set. */
+    private var counted: Pair<String, List<Drawable>>? = null
+
+    private fun badges(canvas: Canvas, w: Float, h: Float) {
+        val set = listOf("badges", "badgePos", "badgeShape", "badgeSize", "badgeColor").joinToString { looks.str(it) }
+        val side = minOf(60 * dp, h * 0.5f, w / 4)
+        val (_, icons) =
+            counted?.takeIf { it.first == set }
+                ?: (set to
+                        listOf(Triple(0xFF4E8F3A.toInt(), 1, 4), Triple(0xFF3B82F6.toInt(), 2, 12), Triple(0xFFE8721C.toInt(), 3, 1))
+                            .mapIndexed { i, (tint, glyph, count) ->
+                                val choice = choiceOf("badgeColor")!!
+                                val color =
+                                    if (looks.str("badgeColor") == "match") tint
+                                    else if (looks.str("badgeColor").startsWith("#")) looks.color("badgeColor")
+                                    else Color.parseColor(choice.default)
+                                settings.badgeIconDrawable(46f, tint, glyph, looks.badgeMode(), looks.str("badgePos"), looks.str("badgeShape"), badgeScaleOf(looks.str("badgeSize")), color, count, avatar = i == 0)
+                            })
+                    .also { counted = it }
+        val names = listOf(R.string.badge_sample_messages, R.string.badge_sample_mail, R.string.badge_sample_calendar)
+        paint.color = -1
+        paint.textSize = 11 * dp
+        paint.textAlign = Paint.Align.CENTER
+        icons.forEachIndexed { i, d ->
+            val cx = w * (i + 0.5f) / 3
+            d.setBounds((cx - side / 2).toInt(), ((h - side) / 2 - 8 * dp).toInt(), (cx + side / 2).toInt(), ((h + side) / 2 - 8 * dp).toInt())
+            d.draw(canvas)
+            canvas.drawText(settings.getString(names[i]), cx, (h + side) / 2 + 8 * dp, paint)
+        }
+        paint.textAlign = Paint.Align.LEFT
+    }
+
+    /** The home pages side by side, the default one ringed, and their indicator. */
+    private fun pages(canvas: Canvas, w: Float, h: Float) {
+        val layout = settings.home.pageLayout
+        val n = layout.pages.coerceAtLeast(1)
+        val shown = minOf(n, 5)
+        val from = (layout.defaultPage - shown / 2).coerceIn(0, n - shown)
+        val wide = minOf(64 * dp, (w - 20 * dp) / shown - 8 * dp)
+        val tall = minOf(h - 44 * dp, wide * 1.6f)
+        val start = (w - shown * (wide + 8 * dp) + 8 * dp) / 2
+        val top = (h - tall - 24 * dp) / 2
+        for (i in 0 until shown) {
+            val l = start + i * (wide + 8 * dp)
+            val main = from + i == layout.defaultPage
+            if (main) fill(canvas, l - 2 * dp, top - 2 * dp, l + wide + 2 * dp, top + tall + 2 * dp, 11 * dp, settings.m3.primary)
+            fill(canvas, l, top, l + wide, top + tall, 9 * dp, 0xFF2A323D.toInt())
+            grid(canvas, l + 3 * dp, top + 4 * dp, wide - 6 * dp, tall - 8 * dp, 3, 3, 12 * dp, false, 0)
+        }
+        val kind = looks.str("indicator")
+        if (kind == "none") return
+        val color = if (looks.str("indicatorColor") == "system") settings.m3.primary else looks.color("indicatorColor")
+        val y = top + tall + 14 * dp
+        if (kind == "line") {
+            val track = 90 * dp
+            fill(canvas, w / 2 - track / 2, y - 2 * dp, w / 2 + track / 2, y + 2 * dp, 2 * dp, 0x40FFFFFF)
+            val step = track / n
+            val l = w / 2 - track / 2 + step * layout.defaultPage
+            fill(canvas, l, y - 2 * dp, l + step, y + 2 * dp, 2 * dp, color)
+        } else
+            for (i in 0 until n) {
+                val cx = w / 2 + (i - (n - 1) / 2f) * 12 * dp
+                if (i == layout.defaultPage) fill(canvas, cx - 6 * dp, y - 3 * dp, cx + 6 * dp, y + 3 * dp, 3 * dp, color)
+                else fill(canvas, cx - 3 * dp, y - 3 * dp, cx + 3 * dp, y + 3 * dp, 3 * dp, 0x60FFFFFF)
+            }
+    }
+
+    /** A clock widget in its frame: its corners and the room around it. */
+    private fun widgets(canvas: Canvas, w: Float, h: Float) {
+        val around = 10 * dp * looks.int("widgetPadding") / 100f
+        val round = looks.int("widgetRadius").let { if (it == 0) 10 else it } * dp
+        val l = w * 0.14f
+        val t = h * 0.14f
+        fill(canvas, l, t, w - l, h - t, 4 * dp, 0x1AFFFFFF)
+        fill(canvas, l + around, t + around, w - l - around, h - t - around, round, settings.m3.surfaceContainer)
+        val style = looks.str("glanceStyle")
+        paint.textAlign = Paint.Align.CENTER
+        if (style != "date") {
+            paint.color = settings.m3.onSurface
+            paint.textSize = minOf(34 * dp, h * 0.24f)
+            paint.typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+            canvas.drawText("12:30", w / 2, h / 2 + if (style == "clock") paint.textSize * 0.35f else 0f, paint)
+        }
+        if (style != "clock") {
+            paint.color = settings.m3.onSurfaceVariant
+            paint.textSize = 13 * dp
+            paint.typeface = null
+            val date = java.text.DateFormat.getDateInstance(java.text.DateFormat.LONG).format(java.util.Date())
+            canvas.drawText(date, w / 2, h / 2 + if (style == "date") 4 * dp else 22 * dp, paint)
+        }
+        paint.typeface = null
+        paint.textAlign = Paint.Align.LEFT
+    }
+
+    /** An icon being moved, or held in place when the layout is locked, and the Undo bar. */
+    private fun behavior(canvas: Canvas, w: Float, h: Float) {
+        val locked = looks.on("lockLayout")
+        val side = minOf(32 * dp, h * 0.2f)
+        for (r in 0 until 2) for (c in 0 until 4) {
+            if (!locked && r == 0 && c == 1) continue
+            sample(canvas, w * (c + 0.5f) / 4, h * (0.2f + r * 0.32f), side, c + r * 2)
+        }
+        if (locked) sign(canvas, "lock", w / 2, h * 0.36f, 40 * dp, -1)
+        else {
+            val big = if (looks.on("dragZoom")) 1.35f else 1.1f
+            val cx = w * 0.5f
+            val cy = h * 0.34f
+            fill(canvas, cx - side * big / 2, cy - side * big / 2 + 8 * dp, cx + side * big / 2, cy + side * big / 2 + 8 * dp, side * 0.3f, 0x55000000)
+            sample(canvas, cx, cy, side * big, 1)
+        }
+        if (looks.on("undoBar")) {
+            fill(canvas, w * 0.16f, h - 34 * dp, w * 0.84f, h - 8 * dp, 13 * dp, settings.m3.surfaceHighest)
+            word(canvas, w * 0.22f, h - 21 * dp, w * 0.28f, settings.m3.onSurfaceVariant)
+            sign(canvas, "refresh", w * 0.76f, h - 21 * dp, 16 * dp, settings.m3.primary)
+        }
+    }
+
+    /** A search and what it finds. */
+    private fun find(canvas: Canvas, w: Float, h: Float) {
+        val l = 16 * dp
+        val r = w - 16 * dp
+        fill(canvas, l, 8 * dp, r, 38 * dp, 15 * dp, settings.m3.surfaceHighest)
+        sign(canvas, "search", l + 18 * dp, 23 * dp, 16 * dp, settings.m3.primary)
+        paint.color = settings.m3.onSurface
+        paint.textSize = 14 * dp
+        canvas.drawText("mes", l + 34 * dp, 28 * dp, paint)
+        var y = 46 * dp
+        if (looks.on("searchFilters")) {
+            for (i in 0 until 3) fill(canvas, l + i * 56 * dp, y, l + i * 56 * dp + 48 * dp, y + 16 * dp, 8 * dp, if (i == 0) settings.m3.primary else settings.m3.surfaceHighest)
+            y += 24 * dp
+        }
+        val found =
+            listOfNotNull(
+                "apps",
+                "person".takeIf { looks.on("contactSearch") },
+                "settings".takeIf { looks.on("searchSettings") },
+                "globe".takeIf { looks.on("webSearch") },
+                "clock".takeIf { looks.on("searchRecents") },
+            )
+        val row = 28 * dp
+        found.take(((h - y) / row).toInt().coerceAtLeast(1)).forEachIndexed { i, kind ->
+            val top = y + i * row
+            fill(canvas, l, top + 2 * dp, r, top + row - 2 * dp, 10 * dp, if (i == 0 && looks.on("searchBest")) alpha(settings.m3.primary, 30) else 0x14FFFFFF)
+            if (kind == "apps") sample(canvas, l + 18 * dp, top + row / 2, 18 * dp, 2) else sign(canvas, kind, l + 18 * dp, top + row / 2, 16 * dp, -1)
+            word(canvas, l + 36 * dp, top + row / 2, (120 - 20 * (i % 3)) * dp, settings.m3.onSurfaceVariant)
+        }
+    }
+
+    /** The settings' own bar: the title, the page under it fading, the categories grouped or not. */
+    private fun bar(canvas: Canvas, w: Float, h: Float) {
+        fill(canvas, 0f, 0f, w, h, 0f, settings.m3.surface)
+        val head = 40 * dp
+        val fade = if (looks.on("barFade")) looks.int("barFadeAlpha") / 100f else 0f
+        val grouped = looks.on("homeGroups")
+        var y = head - 14 * dp
+        var i = 0
+        while (y < h) {
+            val strength = 1f - fade * (1f - ((y - 8 * dp) / head).coerceIn(0f, 1f))
+            fill(canvas, 14 * dp, y, w - 14 * dp, y + 24 * dp, 8 * dp, alpha(settings.m3.surfaceHighest, (100 * strength).toInt()))
+            word(canvas, 26 * dp, y + 12 * dp, (90 + 20 * (i % 3)) * dp, alpha(settings.m3.onSurfaceVariant, (100 * strength).toInt()))
+            y += 26 * dp + if (grouped && i % 3 == 2) 12 * dp else 0f
+            i++
+        }
+        if (fade == 0f) fill(canvas, 0f, 0f, w, head, 0f, settings.m3.surface)
+        paint.color = settings.m3.onSurface
+        paint.textSize = (if (looks.on("titleExpand")) 24 else 18) * dp
+        canvas.drawText(settings.getString(R.string.settings), 16 * dp, 28 * dp, paint)
     }
 }

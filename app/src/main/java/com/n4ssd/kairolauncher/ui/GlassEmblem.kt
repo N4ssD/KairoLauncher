@@ -65,10 +65,10 @@ enum class MarkColor(val light: Int, val glint: Int, val label: Int) {
 class GlassEmblem(
     private val res: Resources,
     private val style: MarkStyle,
-    val color: MarkColor,
+    private val color: MarkColor,
     private val framed: Boolean = false,
     val pulses: Boolean = false,
-    val day: Boolean = false,
+    private val day: Boolean = false,
 ) : Drawable() {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
 
@@ -88,11 +88,9 @@ class GlassEmblem(
     var bar = 1f
     var chevron = 1f
 
-    /** How much of the glass is there: 1 in place, 0 none. */
+    /** Where the glass is: 1 in place, 0 not there; [drop] lifts it, in units of the box, to let it fall. */
     var glass = 1f
-
-    /** What the glass stands on, seen when it is gone. */
-    val floor by lazy { if (day) 0xFFD7D9E3.toInt() else art.getPixel(186, 327) }
+    var drop = 0f
 
     /** A light crossing the glass, 0 to 1; anywhere else, none. */
     var sweep = -1f
@@ -145,13 +143,14 @@ class GlassEmblem(
         canvas.save()
         canvas.translate(b.left.toFloat(), b.top.toFloat())
         canvas.concat(place(b.width().toFloat(), b.height().toFloat()))
-        val still = framed && glass == 1f && zoom == 1f && sunk.all { it == 1f }
+        val still = framed && glass == 1f && zoom == 1f && drop == 0f && sunk.all { it == 1f }
         if (still) whole(canvas)
         if (framed && !still) drawRings(canvas)
         // On a light plate the light only shows on the glass.
         if (framed && travels && !day) drawTravel(canvas)
         if (glass > 0f) {
             canvas.save()
+            canvas.translate(0f, -drop)
             canvas.scale(zoom, zoom, CX, CY)
             if (!still) piece(canvas, gem, glass)
             if (travels) drawShine(canvas, glass)
@@ -261,11 +260,11 @@ class GlassEmblem(
             piece(canvas, ring, f * 1.4f)
             canvas.restore()
         }
-        val shown = sunk.min().coerceIn(0f, 1f)
-        if (shown <= 0f) return
+        val floor = sunk.min().coerceIn(0f, 1f)
+        if (floor <= 0f) return
         light.shader = null
         light.style = Paint.Style.FILL
-        light.color = alphaOf(floor, shown)
+        light.color = alphaOf(art.getPixel(186, 327), floor)
         canvas.drawPath(gem, light)
     }
 
@@ -365,9 +364,9 @@ class GlassEmblem(
         const val GLASS_ROUND = 42f
 
         /** The plate and the ring cut inside it. */
-        val PLATE = RectF(21f, 22.5f, 350f, 364.5f)
+        private val PLATE = RectF(21f, 22.5f, 350f, 364.5f)
         private val MIDDLE = RectF(47f, 51.5f, 324f, 337f)
-        const val PLATE_ROUND = 76f
+        private const val PLATE_ROUND = 76f
         private const val MIDDLE_ROUND = 58f
 
         private const val CX = 185.5f
@@ -524,15 +523,13 @@ private object MarkArt {
         fun value(c: Int) = maxOf(Color.red(c), Color.green(c), Color.blue(c))
         // The dark plate's own floor is the dark the light is measured from; in a light one, the square's darkest.
         val floor = if (day) 40 else value(art.getPixel(186, 327)) + 6
-        // Beside a light plate, the pale rim goes down to the glass's own deep colour: plain dark would turn it grey.
-        val low = if (day) blend(Color.BLACK, color.light, 0.5f) else Color.BLACK
         for (i in pixels.indices) {
             val c = pixels[i]
             if (c ushr 24 == 0) continue
             val part = if (day) onGlass(i % w + 0.5f, i / w + 0.5f) else 1f
             if (part == 0f) continue
-            val lost = LOWEST * part * ((value(c) - floor) / 110f).coerceIn(0f, 1f)
-            pixels[i] = blend(c, low, if (day) lost * 1.4f else lost) and 0xFFFFFF or (c and 0xFF000000.toInt())
+            val keep = 1f - LOWEST * part * ((value(c) - floor) / 110f).coerceIn(0f, 1f)
+            pixels[i] = Color.argb(Color.alpha(c), (Color.red(c) * keep).toInt(), (Color.green(c) * keep).toInt(), (Color.blue(c) * keep).toInt())
         }
         return Bitmap.createBitmap(pixels, w, art.height, Bitmap.Config.ARGB_8888).also { kept.put(key, it) }
     }

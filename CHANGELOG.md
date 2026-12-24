@@ -5,12 +5,17 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.52.1
+
+- **Plantage des paramètres corrigé** : la page des paramètres fermait Kairo dès son ouverture (ligne « Pastilles »).
+
 ## 1.52.0
 
-- **Le logo des paramètres se brise pour de vrai** : la fissure part du doigt, le deuxième coup fend le verre jusqu'au bord, le troisième le casse. Une fois sur deux les éclats volent au ralenti puis tombent et une vitre neuve se pose ; l'autre fois ils reviennent se recoller.
-- Un **son de verre** à chaque coup, muet quand le téléphone est en silencieux (Apparence > Fond et logo > Son de la casse, désactivable).
-- Le jeu caché ne démarre plus qu'une fois le verre redevenu entier : avant, le logo tombait en pleine casse.
-- Respiration OLED en thème clair : les bords clairs du verre ne virent plus au gris.
+- **Fenêtre Thème** : clair et sombre au même endroit (mode, horaire, soleil, style des fenêtres, couleur d'accent) et le logo (style, couleur, place) dans trois onglets.
+- **Réglages regroupés** : la page « Apparence » disparaît. Icônes, Thème, Animations, Menu d'appui long, Pastilles et Radar sont directement sous « Mon style ». Pages, Widgets, Comportement et Recherche ont chacun leur fenêtre, avec aperçu et ✕ ✓.
+- **Animations** : les fenêtres redescendent en douceur à la fermeture, on passe d'un onglet à l'autre en glissant le doigt, et l'effet de défilement des paramètres se retrouve dans les fenêtres et les listes.
+- **Forme du logo** : l'icône « Kairo » de l'accueil prend vraiment la forme choisie pour les icônes, sans carré autour.
+- **Textes** : l'application vous vouvoie partout.
 
 ## 1.51.0
 

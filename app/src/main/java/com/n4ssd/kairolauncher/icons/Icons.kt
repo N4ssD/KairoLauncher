@@ -1539,6 +1539,14 @@ class Icons(private val context: Context, private val looks: Looks) {
     }
 
     /**
+     * The settings shortcut on home, which wears Kairo's own icon: its glass poured into the icon shape, as [get] draws
+     * the app itself. The themed colours still win.
+     */
+    fun kairo(base: () -> Drawable): Drawable =
+        if (themeColors != null) shaped("settings", base)
+        else builtIcons.get("settings") ?: ownMark().also { builtIcons.put("settings", it) }
+
+    /**
      * Shapes, themes (API 33+ monochrome), and caches [base] under [cacheKey] without triggering a synchronous
      * cold-start icon-pack parse on `MainActivity.render()` (#204).
      */

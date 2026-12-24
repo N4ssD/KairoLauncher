@@ -45,12 +45,10 @@ import com.n4ssd.kairolauncher.ui.frost
 fun badgeShapeColumns(cardInnerTextPx: Float, longestWordPx: Float): Int = if (longestWordPx > cardInnerTextPx) 2 else 4
 
 /**
- * Direct single-screen Notification badges settings page (docs/SETTINGS-PATTERNS.md).
- *
- * Only 5 real settings (`badges`, `badgePos`, `badgeShape`, `badgeSize`, `badgeColor`), so everything lives directly on
- * one live screen with zero nested picker dialogs (only Color opens Kairo's shared [pickColor] sheet).
+ * The Notification badges window (docs/SETTINGS-PATTERNS.md): the style as cards, then position, shape, size, colour
+ * and two switches. Its picture is drawn by the window (PanelPreview).
  */
-fun SettingsActivity.badgesPage(list: LinearLayout) {
+internal fun SettingsActivity.badgesPage(list: LinearLayout) {
     val styleChoice = choiceOf("badges")!!
     val posChoice = choiceOf("badgePos")!!
     val shapeChoice = choiceOf("badgeShape")!!
@@ -59,21 +57,15 @@ fun SettingsActivity.badgesPage(list: LinearLayout) {
     val glassChoice = choiceOf("glassBadge")!!
     val rollChoice = choiceOf("badgeRoll")!!
 
-    val previewHolder = FrameLayout(this)
     val bannerHolder = FrameLayout(this)
     val styleHolder = FrameLayout(this).apply { tag = "badges" }
     val appearHolder = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
 
-    val hMargin = (16 * dp).roundToInt()
-    list.addView(
-        previewHolder,
-        LinearLayout.LayoutParams(-1, -2).apply { setMargins(hMargin, (4 * dp).roundToInt(), hMargin, 0) },
-    )
     list.addView(
         bannerHolder,
-        LinearLayout.LayoutParams(-1, -2).apply { setMargins(hMargin, (6 * dp).roundToInt(), hMargin, 0) },
+        LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = (8 * dp).roundToInt() },
     )
-    panel(list, null, listOf(styleHolder))
+    list.addView(card(styleHolder), cardParams())
     list.addView(appearHolder, LinearLayout.LayoutParams(-1, -2))
 
     fun hasNotificationAccess(): Boolean {
@@ -90,131 +82,11 @@ fun SettingsActivity.badgesPage(list: LinearLayout) {
         }
     }
 
-    fun badgeScaleOf(sizeKey: String) =
-        when (sizeKey) {
-            "small" -> 0.8f
-            "large" -> 1.3f
-            else -> 1f
-        }
-
     fun shortStyleLabel(key: String) =
         when (key) {
             "numeric" -> getString(R.string.badges_numeric_short)
             "dynamic" -> getString(R.string.badges_dynamic_short)
             else -> choiceName(styleChoice, styleChoice.values.indexOf(key).coerceAtLeast(0))
-        }
-
-    fun badgeIconDrawable(
-        sizeDp: Float,
-        iconBg: Int,
-        glyph: Int, // 0=none, 1=chat, 2=mail, 3=cal
-        mode: BadgeMode,
-        pos: String,
-        shape: String,
-        scale: Float,
-        badgeColor: Int,
-        count: Int,
-        avatar: Boolean,
-    ): Drawable =
-        canvasDrawable(sizeDp, sizeDp) { canvas, w, h ->
-            val p = Paint(Paint.ANTI_ALIAS_FLAG)
-            val r = RectF()
-            val s = minOf(w, h)
-            val pad = s * 0.11f
-            val isz = s - pad * 2f
-            val l = (w - isz) / 2f
-            val t = (h - isz) / 2f
-
-            // App icon blank
-            p.color = iconBg
-            r.set(l, t, l + isz, t + isz)
-            canvas.drawRoundRect(r, isz * 0.28f, isz * 0.28f, p)
-
-            // Crisp vector glyph for preview stage icons
-            if (glyph != 0) {
-                p.color = withAlpha(Color.WHITE, 0xF0)
-                when (glyph) {
-                    1 -> { // Chat bubble
-                        r.set(l + isz * 0.22f, t + isz * 0.26f, l + isz * 0.78f, t + isz * 0.68f)
-                        canvas.drawRoundRect(r, isz * 0.14f, isz * 0.14f, p)
-                        val tail =
-                            Path().apply {
-                                moveTo(l + isz * 0.34f, t + isz * 0.65f)
-                                lineTo(l + isz * 0.26f, t + isz * 0.78f)
-                                lineTo(l + isz * 0.48f, t + isz * 0.65f)
-                                close()
-                            }
-                        canvas.drawPath(tail, p)
-                    }
-                    2 -> { // Envelope
-                        r.set(l + isz * 0.20f, t + isz * 0.29f, l + isz * 0.80f, t + isz * 0.71f)
-                        canvas.drawRoundRect(r, isz * 0.08f, isz * 0.08f, p)
-                        p.style = Paint.Style.STROKE
-                        p.strokeWidth = isz * 0.06f
-                        p.color = iconBg
-                        val v =
-                            Path().apply {
-                                moveTo(l + isz * 0.23f, t + isz * 0.33f)
-                                lineTo(l + isz * 0.50f, t + isz * 0.54f)
-                                lineTo(l + isz * 0.77f, t + isz * 0.33f)
-                            }
-                        canvas.drawPath(v, p)
-                        p.style = Paint.Style.FILL
-                    }
-                    3 -> { // Calendar
-                        r.set(l + isz * 0.22f, t + isz * 0.22f, l + isz * 0.78f, t + isz * 0.78f)
-                        canvas.drawRoundRect(r, isz * 0.11f, isz * 0.11f, p)
-                        p.color = withAlpha(Color.BLACK, 0x26)
-                        r.set(l + isz * 0.22f, t + isz * 0.22f, l + isz * 0.78f, t + isz * 0.38f)
-                        canvas.drawRoundRect(r, isz * 0.08f, isz * 0.08f, p)
-                        p.color = iconBg
-                        p.textSize = isz * 0.30f
-                        p.typeface = Typeface.create("sans-serif", Typeface.BOLD)
-                        p.textAlign = Paint.Align.CENTER
-                        canvas.drawText(
-                            "7",
-                            l + isz * 0.5f,
-                            t + isz * 0.68f,
-                            p,
-                        )
-                    }
-                }
-            }
-
-            if (mode == BadgeMode.OFF) return@canvasDrawable
-
-            val right = pos.endsWith("Right")
-            val top = pos.startsWith("top")
-            val baseRad = if (mode == BadgeMode.DOTS) isz * 0.135f else isz * 0.195f
-            val br = (baseRad * scale).coerceIn(isz * 0.095f, isz * 0.27f)
-            // Mirrors IconView.kt (over = 0.55r -> center sits 0.45r inside the icon edge).
-            val cx = if (right) l + isz - br * 0.45f else l + br * 0.45f
-            val cy = if (top) t + br * 0.45f else t + isz - br * 0.45f
-            val rect =
-                Rect((cx - br).roundToInt(), (cy - br).roundToInt(), (cx + br).roundToInt(), (cy + br).roundToInt())
-            val path = outlinePath(badgeOutline(shape, pos), rect)
-
-            if (mode == BadgeMode.DYNAMIC && avatar) {
-                canvas.save()
-                canvas.clipPath(path)
-                p.color = 0xFF5B6CE2.toInt()
-                canvas.drawRect(rect, p)
-                p.color = 0xFFEEF1FF.toInt()
-                canvas.drawCircle(cx, cy - br * 0.20f, br * 0.34f, p)
-                canvas.drawCircle(cx, cy + br * 0.66f, br * 0.58f, p)
-                canvas.restore()
-            } else {
-                p.color = badgeColor
-                canvas.drawPath(path, p)
-                if (mode != BadgeMode.DOTS) {
-                    p.color = onColor(badgeColor)
-                    p.textSize = br * 1.18f
-                    p.typeface = Typeface.create("sans-serif", Typeface.BOLD)
-                    p.textAlign = Paint.Align.CENTER
-                    val baseline = cy - (p.ascent() + p.descent()) / 2f
-                    canvas.drawText(count.toString(), cx, baseline, p)
-                }
-            }
         }
 
     fun posGrid(currentPos: String, enabled: Boolean, onPick: (String) -> Unit): View {
@@ -293,96 +165,6 @@ fun SettingsActivity.badgesPage(list: LinearLayout) {
         // "From the app icon": the samples show each in their own icon's colour, the cards in the default red.
         val fromIcon = colorKey == "match"
         val badgeColor = if (fromIcon) Color.parseColor(colorChoice.default) else looks.color("badgeColor")
-
-        // 1. Live 3-icon wallpaper preview
-        val samples =
-            listOf(
-                Triple(getString(R.string.badge_sample_messages), 0xFF4E8F3A.toInt(), 1 to 4),
-                Triple(getString(R.string.badge_sample_mail), 0xFF3B82F6.toInt(), 2 to 12),
-                Triple(getString(R.string.badge_sample_calendar), 0xFFE8721C.toInt(), 3 to 1),
-            )
-        val iconSide = scaledPreviewHeight(fraction = 0.065f, minDp = 42f, maxDp = 48f)
-        val previewContent =
-            LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER_HORIZONTAL
-                addView(
-                    LinearLayout(context).apply {
-                        gravity = Gravity.CENTER
-                        samples.forEachIndexed { idx, (label, tint, pair) ->
-                            val (glyph, count) = pair
-                            addView(
-                                LinearLayout(context).apply {
-                                    orientation = LinearLayout.VERTICAL
-                                    gravity = Gravity.CENTER_HORIZONTAL
-                                    addView(
-                                        ImageView(context).apply {
-                                            setImageDrawable(
-                                                badgeIconDrawable(
-                                                    46f,
-                                                    tint,
-                                                    glyph,
-                                                    mode,
-                                                    pos,
-                                                    shape,
-                                                    scale,
-                                                    if (fromIcon) tint else badgeColor,
-                                                    count,
-                                                    avatar = idx == 0,
-                                                ),
-                                            )
-                                            scaleType = ImageView.ScaleType.FIT_CENTER
-                                        },
-                                        LinearLayout.LayoutParams(iconSide, iconSide),
-                                    )
-                                    addView(
-                                        text(label, 11f, withAlpha(Color.WHITE, 0xEC), medium = true).apply {
-                                            gravity = Gravity.CENTER_HORIZONTAL
-                                            maxLines = 1
-                                            ellipsize = TextUtils.TruncateAt.END
-                                            setPadding(
-                                                (2 * dp).roundToInt(),
-                                                (3 * dp).roundToInt(),
-                                                (2 * dp).roundToInt(),
-                                                0,
-                                            )
-                                        },
-                                        LinearLayout.LayoutParams(-2, -2),
-                                    )
-                                },
-                                LinearLayout.LayoutParams(0, -2, 1f),
-                            )
-                        }
-                    },
-                    LinearLayout.LayoutParams(-1, -2),
-                )
-                val caption =
-                    when (mode) {
-                        BadgeMode.OFF -> getString(R.string.badges_preview_off)
-                        BadgeMode.DYNAMIC -> getString(R.string.badges_preview_dynamic)
-                        else ->
-                            listOf(
-                                    shortStyleLabel(styleKey),
-                                    choiceName(posChoice, posChoice.values.indexOf(pos).coerceAtLeast(0)),
-                                    choiceName(shapeChoice, shapeChoice.values.indexOf(shape).coerceAtLeast(0)),
-                                    choiceName(sizeChoice, sizeChoice.values.indexOf(sizeKey).coerceAtLeast(0)),
-                                )
-                                .joinToString(" · ")
-                    }
-                addView(
-                    text(caption, 11.5f, withAlpha(Color.WHITE, 0xCC)).apply {
-                        gravity = Gravity.CENTER
-                        setPadding(0, (4 * dp).roundToInt(), 0, 0)
-                    },
-                )
-            }
-        previewHolder.removeAllViews()
-        previewHolder.addView(
-            sheetPreviewStage(previewContent, wallpaper = true).apply {
-                setPadding((12 * dp).roundToInt(), (9 * dp).roundToInt(), (12 * dp).roundToInt(), (8 * dp).roundToInt())
-            },
-            FrameLayout.LayoutParams(-1, -2),
-        )
 
         // 2. Contextual notification access banner (only when badges are ON and permission is not yet granted)
         bannerHolder.removeAllViews()
@@ -603,8 +385,130 @@ fun SettingsActivity.badgesPage(list: LinearLayout) {
             }
 
         appearHolder.removeAllViews()
-        panel(appearHolder, null, rows)
+        appearHolder.addView(cards(rows))
     }
 
     renderAll()
 }
+
+/** How much the badge size setting scales a badge. */
+internal fun badgeScaleOf(sizeKey: String) =
+    when (sizeKey) {
+        "small" -> 0.8f
+        "large" -> 1.3f
+        else -> 1f
+    }
+
+/** A sample icon with its badge, for the pictures: [glyph] 0 none, 1 chat, 2 mail, 3 calendar. */
+internal fun SettingsActivity.badgeIconDrawable(
+    sizeDp: Float,
+    iconBg: Int,
+    glyph: Int, // 0=none, 1=chat, 2=mail, 3=cal
+    mode: BadgeMode,
+    pos: String,
+    shape: String,
+    scale: Float,
+    badgeColor: Int,
+    count: Int,
+    avatar: Boolean,
+): Drawable =
+    canvasDrawable(sizeDp, sizeDp) { canvas, w, h ->
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        val r = RectF()
+        val s = minOf(w, h)
+        val pad = s * 0.11f
+        val isz = s - pad * 2f
+        val l = (w - isz) / 2f
+        val t = (h - isz) / 2f
+
+        // App icon blank
+        p.color = iconBg
+        r.set(l, t, l + isz, t + isz)
+        canvas.drawRoundRect(r, isz * 0.28f, isz * 0.28f, p)
+
+        // Crisp vector glyph for preview stage icons
+        if (glyph != 0) {
+            p.color = withAlpha(Color.WHITE, 0xF0)
+            when (glyph) {
+                1 -> { // Chat bubble
+                    r.set(l + isz * 0.22f, t + isz * 0.26f, l + isz * 0.78f, t + isz * 0.68f)
+                    canvas.drawRoundRect(r, isz * 0.14f, isz * 0.14f, p)
+                    val tail =
+                        Path().apply {
+                            moveTo(l + isz * 0.34f, t + isz * 0.65f)
+                            lineTo(l + isz * 0.26f, t + isz * 0.78f)
+                            lineTo(l + isz * 0.48f, t + isz * 0.65f)
+                            close()
+                        }
+                    canvas.drawPath(tail, p)
+                }
+                2 -> { // Envelope
+                    r.set(l + isz * 0.20f, t + isz * 0.29f, l + isz * 0.80f, t + isz * 0.71f)
+                    canvas.drawRoundRect(r, isz * 0.08f, isz * 0.08f, p)
+                    p.style = Paint.Style.STROKE
+                    p.strokeWidth = isz * 0.06f
+                    p.color = iconBg
+                    val v =
+                        Path().apply {
+                            moveTo(l + isz * 0.23f, t + isz * 0.33f)
+                            lineTo(l + isz * 0.50f, t + isz * 0.54f)
+                            lineTo(l + isz * 0.77f, t + isz * 0.33f)
+                        }
+                    canvas.drawPath(v, p)
+                    p.style = Paint.Style.FILL
+                }
+                3 -> { // Calendar
+                    r.set(l + isz * 0.22f, t + isz * 0.22f, l + isz * 0.78f, t + isz * 0.78f)
+                    canvas.drawRoundRect(r, isz * 0.11f, isz * 0.11f, p)
+                    p.color = withAlpha(Color.BLACK, 0x26)
+                    r.set(l + isz * 0.22f, t + isz * 0.22f, l + isz * 0.78f, t + isz * 0.38f)
+                    canvas.drawRoundRect(r, isz * 0.08f, isz * 0.08f, p)
+                    p.color = iconBg
+                    p.textSize = isz * 0.30f
+                    p.typeface = Typeface.create("sans-serif", Typeface.BOLD)
+                    p.textAlign = Paint.Align.CENTER
+                    canvas.drawText(
+                        "7",
+                        l + isz * 0.5f,
+                        t + isz * 0.68f,
+                        p,
+                    )
+                }
+            }
+        }
+
+        if (mode == BadgeMode.OFF) return@canvasDrawable
+
+        val right = pos.endsWith("Right")
+        val top = pos.startsWith("top")
+        val baseRad = if (mode == BadgeMode.DOTS) isz * 0.135f else isz * 0.195f
+        val br = (baseRad * scale).coerceIn(isz * 0.095f, isz * 0.27f)
+        // Mirrors IconView.kt (over = 0.55r -> center sits 0.45r inside the icon edge).
+        val cx = if (right) l + isz - br * 0.45f else l + br * 0.45f
+        val cy = if (top) t + br * 0.45f else t + isz - br * 0.45f
+        val rect =
+            Rect((cx - br).roundToInt(), (cy - br).roundToInt(), (cx + br).roundToInt(), (cy + br).roundToInt())
+        val path = outlinePath(badgeOutline(shape, pos), rect)
+
+        if (mode == BadgeMode.DYNAMIC && avatar) {
+            canvas.save()
+            canvas.clipPath(path)
+            p.color = 0xFF5B6CE2.toInt()
+            canvas.drawRect(rect, p)
+            p.color = 0xFFEEF1FF.toInt()
+            canvas.drawCircle(cx, cy - br * 0.20f, br * 0.34f, p)
+            canvas.drawCircle(cx, cy + br * 0.66f, br * 0.58f, p)
+            canvas.restore()
+        } else {
+            p.color = badgeColor
+            canvas.drawPath(path, p)
+            if (mode != BadgeMode.DOTS) {
+                p.color = onColor(badgeColor)
+                p.textSize = br * 1.18f
+                p.typeface = Typeface.create("sans-serif", Typeface.BOLD)
+                p.textAlign = Paint.Align.CENTER
+                val baseline = cy - (p.ascent() + p.descent()) / 2f
+                canvas.drawText(count.toString(), cx, baseline, p)
+            }
+        }
+    }

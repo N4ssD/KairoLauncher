@@ -400,8 +400,6 @@
     <string name="cat_dock">Icons, pages and background</string>
     <string name="cat_drawer">Sorting, tabs, hidden apps</string>
     <string name="cat_folders">Preview, window, bubbles</string>
-    <string name="cat_look">Icons, colors, animation</string>
-    <string name="cat_badges">Counts on the icons</string>
     <string name="cat_gestures">Swipes, taps, pinches</string>
     <string name="cat_now">The page left of home</string>
     <string name="group_search">Search</string>
@@ -412,8 +410,6 @@
     <string name="sec_folder_icon">Folder icon</string>
     <string name="sec_window">Folder window</string>
     <string name="sec_search_bar">Search bar</string>
-    <string name="sec_icons">Icons</string>
-    <string name="sec_popups">Menus &amp; popups</string>
     <string name="sec_buttons">Button actions</string>
     <string name="sec_gestures">Gestures</string>
     <string name="panel_launcher">Kairo</string>
@@ -1017,9 +1013,6 @@
     <string name="stepper_decrease">Decrease %1$s</string>
     <string name="stepper_increase">Increase %1$s</string>
     <string name="sec_layout_appearance">Layout &amp; appearance</string>
-    <string name="sec_pages_scrolling">Pages &amp; scrolling</string>
-    <string name="sec_widgets_status">Widgets &amp; status bar</string>
-    <string name="sec_behavior_orientation">Behavior &amp; orientation</string>
     <string name="sec_dock_behavior">Behavior</string>
     <string name="sec_drawer_appearance">Appearance &amp; layout</string>
     <string name="sec_drawer_browsing">Browsing &amp; sort</string>
@@ -1077,16 +1070,10 @@
     <string name="badge_sample_messages">Messages</string>
     <string name="badge_sample_mail">Mail</string>
     <string name="badge_sample_calendar">Calendar</string>
-    <string name="badges_preview_off">Badges are off — icons stay clean</string>
-    <string name="badges_preview_dynamic">Shows notification picture when available; falls back to color</string>
     <string name="badges_perm_title">Notification access needed</string>
     <string name="badges_perm_info">Allow Kairo to read unread counts for badges</string>
 
     <!-- Look & feel consolidated sheets -->
-    <string name="sec_colors_night">Colors &amp; night mode</string>
-    <string name="sec_motion">Motion &amp; animations</string>
-    <string name="sec_effects">Visual effects</string>
-    <string name="sheet_icon_shape_style">Icon shape &amp; style</string>
     <string name="reset_icons">Undo custom icons</string>
     <plurals name="reset_icons_info">
         <item quantity="one">%d icon you picked</item>
@@ -1098,8 +1085,6 @@
     </plurals>
     <string name="reset_icons_body">Each one goes back to your icon pack\'s icon, or the app\'s own. Names and other edits stay.</string>
     <string name="reset_icons_ok">Undo icons</string>
-    <string name="tab_icon_shape">Shape</string>
-    <string name="tab_icon_legacy_shadow">Legacy &amp; shadow</string>
     <string name="iconPack_system_info">Built-in Android app icons</string>
     <string name="iconPack_themed">System themed</string>
     <string name="iconPack_themed_info">Wallpaper monochrome icons (Android 13+)</string>
@@ -1107,7 +1092,6 @@
     <string name="iconPack_installed_tag">Installed</string>
     <string name="iconPack_active_tag">Active</string>
     <string name="iconPack_uncovered_short">Uncovered</string>
-    <string name="iconPack_autogen_short">Auto-theme uncovered</string>
     <string name="iconPack_autogen_title">Theme uncovered icons</string>
     <string name="iconPack_autogen_info">Styles apps this pack does not include</string>
     <string name="iconPack_autogen_unused">Only used when a custom icon pack is selected</string>
@@ -1115,24 +1099,11 @@
     <string name="sec_icon_pack_builtin">Built-in</string>
     <string name="sec_icon_pack_installed">Installed packs</string>
     <string name="sec_icon_pack_options">Pack options</string>
-    <string name="shape_preview_adaptive">Adaptive</string>
-    <string name="shape_preview_unthemed">Unthemed</string>
-    <string name="shape_preview_legacy">7.1 icon</string>
-    <string name="shape_preview_styled">Pack-styled</string>
     <string name="reshape_unthemed_short">Unthemed</string>
-    <string name="shape_summary_reshape">Reshape %1$s</string>
-    <string name="shape_summary_normalized">Normalized</string>
-    <string name="shape_summary_shadow">Shadow</string>
-    <string name="shape_summary_legacy">7.1 icons</string>
     <string name="night_day_label">Day</string>
     <string name="night_dark_label">Night</string>
-    <string name="night_on_short">On</string>
     <string name="night_system_short">System</string>
     <string name="night_sun_short">Sun</string>
-    <string name="night_sunset">Sunset</string>
-    <string name="night_sunrise">Sunrise</string>
-    <string name="night_schedule_summary">%1$s · %2$s – %3$s</string>
-    <string name="night_schedule_unused">Schedule hours are only used when Night mode is set to Schedule.</string>
     <string name="night_sun_note">Uses approximate device location for local sunset and sunrise.</string>
 
     <!-- Search, Now page & Gestures consolidated UI -->
@@ -1317,7 +1288,6 @@
         <item quantity="one">You have %1$d event today, at %2$s.</item>
         <item quantity="other">You have %1$d events today, the first at %2$s.</item>
     </plurals>
-    <string name="sec_bar">Settings bar</string>
     <string name="set_barFade">Soft scrolling</string>
     <string name="set_barFade_info">The settings blur and melt away at the top, and the cards rise gently</string>
     <string name="set_barFadeAlpha">Fade strength</string>
@@ -1523,8 +1493,6 @@
     <string name="import_done">Import complete</string>
     <string name="import_failed_title">Import failed</string>
     <string name="retry">Try again</string>
-    <string name="sec_mark">Ground and mark</string>
-    <string name="panel_mark">Ground and mark</string>
     <string name="set_markX">Across</string>
     <string name="set_markY">Up and down</string>
     <string name="set_markSize">Mark size</string>
@@ -1541,7 +1509,35 @@
     <string name="mark_oled">OLED</string>
     <string name="set_markPulse">Breathing (OLED)</string>
     <string name="set_markPulse_info">The mark’s light rises and falls softly. Paused while saving battery.</string>
-    <string name="set_markSound">Breaking sound</string>
-    <string name="set_markSound_info">The mark’s glass cracks, then shatters in three taps. Silent when the phone is.</string>
     <string name="mark_pulse_unused">With the OLED style only</string>
+    <string name="theme_mode">Mode</string>
+    <string name="theme_hours">Hours</string>
+    <string name="theme_panels">Drawer, menus and settings</string>
+    <string name="theme_follow">Follow the mode</string>
+    <string name="theme_accent_note">Settings, windows and menus. The logo has its own colour.</string>
+    <string name="theme_amoled_note">AMOLED Black is always dark.</string>
+    <string name="theme_logo_color">Logo colour</string>
+    <string name="theme_logo_place">Place and size</string>
+    <string name="panel_theme">Theme</string>
+    <string name="panel_app_icons">Icons</string>
+    <string name="panel_animations">Animations</string>
+    <string name="panel_long_menu">Long-press menu</string>
+    <string name="panel_home_pages">Pages</string>
+    <string name="panel_widgets">Widgets</string>
+    <string name="panel_behavior">Behaviour</string>
+    <string name="panel_find_query">Search</string>
+    <string name="panel_settings_bar">Settings bar</string>
+    <string name="tab_light_dark">Light / Dark</string>
+    <string name="tab_interface">Interface</string>
+    <string name="tab_pack">Pack</string>
+    <string name="tab_on_home">Home</string>
+    <string name="tab_windows">Windows</string>
+    <string name="tab_sources">Sources</string>
+    <string name="tab_results">Results</string>
+    <string name="tab_web">Web</string>
+    <string name="holds_long_menu">Content · Style</string>
+    <string name="holds_home_pages">Number · Indicator · Scrolling</string>
+    <string name="holds_widgets">Frame · Clock</string>
+    <string name="holds_behavior">Auto add · Lock · Dragging</string>
+    <string name="holds_settings_bar">Fading · Title · Grouping</string>
 </resources>
