@@ -1369,7 +1369,7 @@ private fun SettingsActivity.hero(): View {
                 )
                 // The mark sunk in its plate; three taps break it and start the secret.
                 addView(
-                    LogoView(context, markEmblem(framed = true)) { SecretMode.start(this@hero) }
+                    LogoView(context, markEmblem(framed = true), looks.on("markSound")) { SecretMode.start(this@hero) }
                         .apply {
                             // Where and how big it was put, for this screen.
                             translationX = looks.int("markX") * dp
@@ -1519,7 +1519,7 @@ internal fun SettingsActivity.settingsCategory(
                 panelRow(PANEL_ICONS)
             "searchBar+searchStyle+searchIcons+searchColor+searchBeam" ->
                 panelRow(PANEL_SEARCH)
-            "markStyle+markColor+markPulse+markX+markY+markSize" -> panelRow(PANEL_MARK)
+            "markStyle+markColor+markPulse+markSound+markX+markY+markSize" -> panelRow(PANEL_MARK)
             // Consolidated Home screen rows (HomeSheets.kt)
             "@screen" -> homeScreenRow()
             "@pages" -> homePagesRow().apply { tag = "pages" }

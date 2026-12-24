@@ -1523,5 +1523,7 @@
     <string name="mark_oled">OLED</string>
     <string name="set_markPulse">Respiration (OLED)</string>
     <string name="set_markPulse_info">La lumière du logo monte et descend doucement. En pause en économie d’énergie.</string>
+    <string name="set_markSound">Son de la casse</string>
+    <string name="set_markSound_info">Le verre du logo craque puis se brise en trois coups. Muet quand le téléphone est en silencieux.</string>
     <string name="mark_pulse_unused">Seulement avec le style OLED</string>
 </resources>

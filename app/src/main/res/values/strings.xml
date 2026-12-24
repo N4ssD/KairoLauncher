@@ -1541,5 +1541,7 @@
     <string name="mark_oled">OLED</string>
     <string name="set_markPulse">Breathing (OLED)</string>
     <string name="set_markPulse_info">The mark’s light rises and falls softly. Paused while saving battery.</string>
+    <string name="set_markSound">Breaking sound</string>
+    <string name="set_markSound_info">The mark’s glass cracks, then shatters in three taps. Silent when the phone is.</string>
     <string name="mark_pulse_unused">With the OLED style only</string>
 </resources>

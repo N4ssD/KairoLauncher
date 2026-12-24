@@ -65,10 +65,10 @@ enum class MarkColor(val light: Int, val glint: Int, val label: Int) {
 class GlassEmblem(
     private val res: Resources,
     private val style: MarkStyle,
-    private val color: MarkColor,
+    val color: MarkColor,
     private val framed: Boolean = false,
     val pulses: Boolean = false,
-    private val day: Boolean = false,
+    val day: Boolean = false,
 ) : Drawable() {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
 
@@ -88,9 +88,11 @@ class GlassEmblem(
     var bar = 1f
     var chevron = 1f
 
-    /** Where the glass is: 1 in place, 0 not there; [drop] lifts it, in units of the box, to let it fall. */
+    /** How much of the glass is there: 1 in place, 0 none. */
     var glass = 1f
-    var drop = 0f
+
+    /** What the glass stands on, seen when it is gone. */
+    val floor by lazy { if (day) 0xFFD7D9E3.toInt() else art.getPixel(186, 327) }
 
     /** A light crossing the glass, 0 to 1; anywhere else, none. */
     var sweep = -1f
@@ -143,14 +145,13 @@ class GlassEmblem(
         canvas.save()
         canvas.translate(b.left.toFloat(), b.top.toFloat())
         canvas.concat(place(b.width().toFloat(), b.height().toFloat()))
-        val still = framed && glass == 1f && zoom == 1f && drop == 0f && sunk.all { it == 1f }
+        val still = framed && glass == 1f && zoom == 1f && sunk.all { it == 1f }
         if (still) whole(canvas)
         if (framed && !still) drawRings(canvas)
         // On a light plate the light only shows on the glass.
         if (framed && travels && !day) drawTravel(canvas)
         if (glass > 0f) {
             canvas.save()
-            canvas.translate(0f, -drop)
             canvas.scale(zoom, zoom, CX, CY)
             if (!still) piece(canvas, gem, glass)
             if (travels) drawShine(canvas, glass)
@@ -260,11 +261,11 @@ class GlassEmblem(
             piece(canvas, ring, f * 1.4f)
             canvas.restore()
         }
-        val floor = sunk.min().coerceIn(0f, 1f)
-        if (floor <= 0f) return
+        val shown = sunk.min().coerceIn(0f, 1f)
+        if (shown <= 0f) return
         light.shader = null
         light.style = Paint.Style.FILL
-        light.color = alphaOf(art.getPixel(186, 327), floor)
+        light.color = alphaOf(floor, shown)
         canvas.drawPath(gem, light)
     }
 
@@ -364,9 +365,9 @@ class GlassEmblem(
         const val GLASS_ROUND = 42f
 
         /** The plate and the ring cut inside it. */
-        private val PLATE = RectF(21f, 22.5f, 350f, 364.5f)
+        val PLATE = RectF(21f, 22.5f, 350f, 364.5f)
         private val MIDDLE = RectF(47f, 51.5f, 324f, 337f)
-        private const val PLATE_ROUND = 76f
+        const val PLATE_ROUND = 76f
         private const val MIDDLE_ROUND = 58f
 
         private const val CX = 185.5f

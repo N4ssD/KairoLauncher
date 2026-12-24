@@ -168,7 +168,7 @@ private val TABS =
             ),
         PANEL_MARK to
             listOf(
-                Tab(R.string.panel_style, "sparkle", "markStyle", "markPulse"),
+                Tab(R.string.panel_style, "sparkle", "markStyle", "markPulse", "markSound"),
                 Tab(R.string.panel_color, "palette", "markColor"),
                 Tab(R.string.panel_place, "screen_top", "markX", "markY"),
                 Tab(R.string.panel_size, "resize", "markSize"),

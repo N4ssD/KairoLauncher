@@ -994,6 +994,7 @@ val LOOKS =
         Choice(LOOK, "markStyle", R.string.set_markStyle, "glass", listOf("mat", "glass", "oled"), listOf(R.string.mark_mat, R.string.mark_glass, R.string.mark_oled)),
         Choice(LOOK, "markColor", R.string.set_markColor, "violet", MarkColor.entries.map { it.value }, MarkColor.entries.map { it.label }),
         onOff(LOOK, "markPulse", R.string.set_markPulse, true, R.string.set_markPulse_info),
+        onOff(LOOK, "markSound", R.string.set_markSound, true, R.string.set_markSound_info),
         Choice(LOOK, "markX", R.string.set_markX, "0", range(-200, 24, 8), shown = range(-200, 24, 8).map { "$it" }),
         Choice(LOOK, "markY", R.string.set_markY, "0", range(-24, 64, 8), shown = range(-24, 64, 8).map { "$it" }),
         Choice(LOOK, "markSize", R.string.set_markSize, "100", range(60, 160, 10), shown = range(60, 160, 10).map { "$it%" }),
@@ -1304,7 +1305,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                 R.string.sec_icons to
                     listOf("iconPack+themedIcons+autogen", "shape+reshape+normalize+iconShadow+legacyIcons"),
                 R.string.sec_colors_night to listOf("accent", "@colors", "nightMode+nightStart+nightEnd"),
-                R.string.sec_mark to listOf("markStyle+markColor+markPulse+markX+markY+markSize"),
+                R.string.sec_mark to listOf("markStyle+markColor+markPulse+markSound+markX+markY+markSize"),
                 R.string.sec_motion to
                     listOf(
                         "pressFloat", "blur", "smoothHz", "dropSettle", "glassTilt", "liquid", "controlMotion", "menuReveal",
