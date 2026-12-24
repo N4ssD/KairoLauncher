@@ -4,17 +4,21 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.SoundPool
+import android.provider.Settings
 import com.n4ssd.kairolauncher.R
 
-/** The glass's three sounds: a crack, a longer one, and the pane coming down. Silent when the phone is. */
-class GlassSound(context: Context) {
-    private val audio = context.getSystemService(AudioManager::class.java)
+/**
+ * The glass's three sounds: a crack, a longer one, and the pane coming down. Silent when the phone is on silent or
+ * vibrate. At the media volume, or the system's when media is all the way down.
+ */
+class GlassSound(private val context: Context) {
+    private val media = context.getSystemService(AudioManager::class.java).getStreamVolume(AudioManager.STREAM_MUSIC) > 0
     private val pool =
         SoundPool.Builder()
             .setMaxStreams(3)
             .setAudioAttributes(
                 AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_GAME)
+                    .setUsage(if (media) AudioAttributes.USAGE_GAME else AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build(),
             )
@@ -23,8 +27,12 @@ class GlassSound(context: Context) {
 
     /** The sound of the [blow]th blow, 1 to 3, never quite at the same pitch. */
     fun play(blow: Int) {
-        if (audio.ringerMode != AudioManager.RINGER_MODE_NORMAL) return
-        pool.play(blows[blow - 1], 0.85f, 0.85f, 1, 0, 0.96f + Math.random().toFloat() * 0.08f)
+        // The phone's own switch: AudioManager says silent whenever Do not disturb is on, ringer or not.
+        val ringer = Settings.Global.getInt(context.contentResolver, Settings.Global.MODE_RINGER, AudioManager.RINGER_MODE_NORMAL)
+        android.util.Log.i("VERRE", "blow=$blow global=$ringer manager=${context.getSystemService(AudioManager::class.java).ringerMode} media=$media")
+        if (ringer != AudioManager.RINGER_MODE_NORMAL) return
+        val id = pool.play(blows[blow - 1], 0.85f, 0.85f, 1, 0, 0.96f + Math.random().toFloat() * 0.08f)
+        android.util.Log.i("VERRE", "stream=$id")
     }
 
     fun release() = pool.release()

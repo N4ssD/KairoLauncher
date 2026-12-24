@@ -30,27 +30,30 @@ try:
         k = []
         for _ in range(n): k.append((str(len(k)), crop(shot())))
         sheet(label, k, cols=8, width=220); return k
-    def series(label, night, style, color):
-        sh('cmd uimode night %s' % night); setlook(markStyle=style, markColor=color); anim(1); opens()
-        for turn in (1, 2):
-            anim(10); time.sleep(.6); k = []
-            # trois coups rapproches, puis au ralenti
-            sh('input tap %d %d' % (X + 8, Y - 8)); k += [('c1', crop(shot()))]
-            sh('input tap %d %d' % (X + 8, Y - 8)); k += [('c2', crop(shot())), ('c2b', crop(shot()))]
-            sh('input tap %d %d' % (X + 8, Y - 8))
-            for i in range(14): k.append((str(i), crop(shot())))
-            sheet('%s_%d' % (label, turn), k, cols=10, width=190)
-            if turn == 1: keep('%s_apres' % label, 300)
-            anim(1); sh('input keyevent VOLUME_DOWN'); time.sleep(5)  # fin du jeu cache
-    series('sombre', 'yes', 'glass', 'violet')
-    result('images', 'OBSERVED', '')
-    # la fenetre Theme, onglet Logo : l'interrupteur
-    anim(1); setlook(markSound=None, markStyle=None, markColor=None); opens(); ok = tap_text('Thème', 3); keep('f0_theme'); ok = tap_text('Logo', 3, scroll=False) and ok; keep('f1_logo')
-    ok = tap_text('Son de la casse', 2) and ok; keep('f2_son'); result('interrupteur', 'PASS' if ok else 'FAIL', seen())
-    # les autres pages s'ouvrent
-    opens(); w, h = d().window_size()
-    for n in range(3): d().swipe(w // 2, int(h * .75), w // 2, int(h * .3), .3); time.sleep(1.5)
-    keep('g_bas_de_page')
+    def power():
+        # l'historique de puissance du melangeur : -inf = silence
+        t = sh('dumpsys media.audio_flinger'); out = []
+        for m in re.finditer(r'Signal power history.*?(?=\n\s*\n|\Z)', t, re.S): out += [float(v) for v in re.findall(r'-\d+\.\d+', m.group(0))]
+        return out, t
+    def case(name, prep, want, undo=''):
+        for q in prep: sh(q)
+        time.sleep(2); kill(); opens(6); adb('logcat', '-c')
+        for _ in range(2): sh('input tap %d %d' % (X, Y)); time.sleep(1.2)
+        time.sleep(1); pw, raw = power(); lg = [l.split('VERRE')[-1].strip() for l in adb('logcat', '-d', '-s', 'VERRE:I').splitlines() if 'VERRE' in l and ('blow' in l or 'stream' in l)]
+        tracks = [l.strip()[:150] for l in raw.splitlines() if re.search('underruns|Tracks of which|Total writes|Standby', l, re.I)][:6]
+        log('SON', name, lg, 'puissance', sorted(pw)[-4:], tracks)
+        played = any(re.search(r'stream=[1-9]', l) for l in lg); result('son ' + name, 'PASS' if played == want else 'FAIL', (lg, sorted(pw)[-2:]))
+        time.sleep(9)
+        for q in undo.split(';'):
+            if q: sh(q)
+    def media(n): return 'cmd media_session volume --stream 3 --set %d' % n
+    log('MODES', sh('cmd audio get-ringer-mode'), sh('settings get global mode_ringer'), sh('cmd media_session volume --stream 3 --get'))
+    log('FLINGER', [l for l in power()[1].splitlines() if 'ignal' in l][:6])
+    case('normal', ['cmd notification set_dnd off', 'cmd audio set-ringer-mode NORMAL', media(8)], True)
+    case('ne pas deranger', ['cmd notification set_dnd priority'], True, 'cmd notification set_dnd off')
+    case('multimedia a zero', ['cmd audio set-ringer-mode NORMAL', media(0)], True, media(8))
+    case('vibreur', ['cmd audio set-ringer-mode VIBRATE'], False)
+    case('silencieux', ['cmd audio set-ringer-mode SILENT'], False, 'cmd notification set_dnd off;cmd audio set-ringer-mode NORMAL')
 except Exception as ex:
     traceback.print_exc(); result('casse', 'ERROR', ex); keep('z_erreur'); log(seen())
 dump_logs('casse')
