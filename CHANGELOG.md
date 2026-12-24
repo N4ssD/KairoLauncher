@@ -5,6 +5,10 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.50.1
+
+- L'icône de l'application reprend son nom normal : le changement de la 1.50.0 n'était pas nécessaire, un redémarrage du téléphone suffisait.
+
 ## 1.50.0
 
 - **L'icône Kairo prend la forme des icônes** (accueil, dock, tiroir) : le verre se coule dans la forme choisie ou dessinée, sans réglage, dans la couleur du logo. Le K se réduit un peu dans les formes pointues. Un pack d'icônes et les icônes à thème passent toujours avant.
