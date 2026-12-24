@@ -137,9 +137,8 @@ import com.n4ssd.kairolauncher.ui.chosenCard
 import com.n4ssd.kairolauncher.ui.VIOLET
 import com.n4ssd.kairolauncher.ui.wear
 import com.n4ssd.kairolauncher.ui.LogoView
-import com.n4ssd.kairolauncher.ui.MarkBackdrop
 import com.n4ssd.kairolauncher.ui.markEmblem
-import com.n4ssd.kairolauncher.ui.markStyle
+import com.n4ssd.kairolauncher.ui.markGround
 import com.n4ssd.kairolauncher.ui.litAccent
 import com.n4ssd.kairolauncher.ui.glassMark
 import com.n4ssd.kairolauncher.ui.DropButton
@@ -920,14 +919,14 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
         place(ins.systemWindowInsetTop, ins.systemWindowInsetBottom)
         ins
     }
-    window.navigationBarColor = if (fade || m3.night) android.graphics.Color.TRANSPARENT else m3.surface
+    window.navigationBarColor = if (fade || m3.sunk) android.graphics.Color.TRANSPARENT else m3.surface
     // Below Android 11 the page does not run under the status bar: it keeps the surface colour.
     window.statusBarColor =
-        if ((fade || m3.night) && android.os.Build.VERSION.SDK_INT >= 30) android.graphics.Color.TRANSPARENT else m3.surface
+        if ((fade || m3.sunk) && android.os.Build.VERSION.SDK_INT >= 30) android.graphics.Color.TRANSPARENT else m3.surface
     // No shade of the system's own under the navigation buttons.
     if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
-    // The dark look stands on the ground the mark is sunk in; the light one keeps its halo of the accent.
-    val glow: Drawable = if (m3.night) MarkBackdrop(markStyle()) else pageGlow()
+    // The ground the mark is sunk in; a background of the user's own has a halo of the accent instead.
+    val glow: Drawable = if (m3.sunk) markGround() else pageGlow()
     panel.background = glow
     // The halo belongs to the top of the page and scrolls away with it.
     onScrolled = { y ->
@@ -1269,9 +1268,7 @@ fun SettingsActivity.panel(list: LinearLayout, title: String?, rows: List<View>,
     )
 }
 
-/** The settings page's ground: the surface, with a visible halo of the accent in its top right corner. */
-/** The mark at the top of the settings' first page. */
-
+/** The settings' ground on the user's own background: that colour, with a halo of the accent in its top right corner. */
 private fun SettingsActivity.pageGlow(): PageGlow {
     // On a dark surface the accent is deepened into a coloured light: pale accents would only grey it.
     val halo =

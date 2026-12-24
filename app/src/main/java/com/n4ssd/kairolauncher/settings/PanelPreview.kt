@@ -22,7 +22,10 @@ import com.n4ssd.kairolauncher.ui.CARD_RADIUS
 import com.n4ssd.kairolauncher.ui.GlassEmblem
 import com.n4ssd.kairolauncher.ui.MarkBackdrop
 import com.n4ssd.kairolauncher.ui.markEmblem
-import com.n4ssd.kairolauncher.ui.markStyle
+import com.n4ssd.kairolauncher.ui.DARK_GLASS
+import com.n4ssd.kairolauncher.ui.DAY_GLASS
+import com.n4ssd.kairolauncher.ui.markDay
+import com.n4ssd.kairolauncher.ui.markGround
 import com.n4ssd.kairolauncher.ui.Breath
 
 /** A row's height in a picture that shows them all, in dp of the picture. */
@@ -128,24 +131,24 @@ internal class PanelPreview(
         val cy = 31 * dp + side / 2 + looks.int("markY") * dp
         val set = listOf("markStyle", "markColor", "markPulse").joinToString { looks.str(it) }
         val (_, emblem, ground) =
-            shown?.takeIf { it.first == set } ?: Triple(set, settings.markEmblem(framed = true), MarkBackdrop(settings.markStyle())).also { shown = it }
+            shown?.takeIf { it.first == set } ?: Triple(set, settings.markEmblem(framed = true), settings.markGround()).also { shown = it }
         ground.setBounds(0, 0, screen.toInt(), (h / f).toInt())
         ground.draw(canvas)
         breath.drive(this, emblem)
         paint.style = Paint.Style.FILL
-        paint.color = 0xFFFFFFFF.toInt()
+        paint.color = settings.m3.onSurface
         paint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
         paint.textSize = 22 * dp
         canvas.drawText(settings.getString(R.string.settings), 24 * dp, 40 * dp, paint)
-        paint.color = 0xFFA9AEC4.toInt()
+        paint.color = settings.m3.onSurfaceVariant
         paint.textSize = 12 * dp
         canvas.drawText(settings.getString(R.string.version, settings.packageManager.getPackageInfo(settings.packageName, 0).versionName), 24 * dp, 70 * dp, paint)
-        paint.color = 0xFFFFFFFF.toInt()
+        paint.color = settings.m3.onSurface
         paint.textSize = 34 * dp
         paint.typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
         canvas.drawText(settings.getString(R.string.app_name), 24 * dp, 108 * dp, paint)
         paint.typeface = null
-        fill(canvas, 16 * dp, 132 * dp, screen - 16 * dp, 220 * dp, CARD_RADIUS * dp, 0x24242B4F)
+        fill(canvas, 16 * dp, 132 * dp, screen - 16 * dp, 220 * dp, CARD_RADIUS * dp, if (settings.markDay) DAY_GLASS else DARK_GLASS)
         canvas.translate(cx, cy)
         canvas.scale(size, size)
         emblem.setBounds((-side / 2).toInt(), (-side / 2).toInt(), (side / 2).toInt(), (side / 2).toInt())

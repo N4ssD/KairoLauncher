@@ -50,9 +50,23 @@ fun KairoActivity.frost(radius: Float, ink: Int = m3.onSurface): GradientDrawabl
         }
 }
 
-/** A settings page's card: on the mat ground of the dark look, a glass that lets it through; else [frost]. */
+/** A settings page's card: on the ground the mark is sunk in, a glass that lets it through; else [frost]. */
 fun KairoActivity.pageCard(radius: Float, ink: Int = m3.onSurface): GradientDrawable =
-    frost(radius, ink).apply { if (m3.night && (ink == m3.onSurface || ink == m3.primary)) setColor(0x24242B4F) }
+    if (ink != m3.onSurface && ink != m3.primary || !m3.sunk) frost(radius, ink)
+    else if (m3.night) frost(radius, ink).apply { setColor(DARK_GLASS) }
+    else dayGlass(radius)
+
+/** What lets the dark ground through, and the light one. */
+const val DARK_GLASS = 0x24242B4F
+const val DAY_GLASS = 0x9EFFFFFF.toInt()
+
+/** A card or a key on the light ground: a white glass in a hairline. */
+fun KairoActivity.dayGlass(radius: Float): GradientDrawable =
+    GradientDrawable().apply {
+        setColor(DAY_GLASS)
+        cornerRadius = radius
+        setStroke(maxOf(1, (dp * 0.75f).roundToInt()), 0x1614161D)
+    }
 
 /**
  * A button's glass: neutral at rest, [hue]'s accent while pressed, fading out after. [inset] keeps the glass smaller than

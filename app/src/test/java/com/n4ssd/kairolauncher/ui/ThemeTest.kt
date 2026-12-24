@@ -4,6 +4,7 @@ import com.n4ssd.kairolauncher.settings.hex
 import com.n4ssd.kairolauncher.settings.hexArgb
 import com.n4ssd.kairolauncher.settings.parseHexColor
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -102,6 +103,14 @@ class ThemeTest {
      * The Appliance dialogs' checked colour (res/values/themes.xml) is the switch-on green: a copy that must stay
      * equal.
      */
+    @Test
+    fun lightSettingsStandOnTheMarksGroundUnlessGivenABackground() {
+        assertTrue(appliancePalette(false).sunk)
+        assertTrue(seedPalette(0xFF1E88E5.toInt(), false).sunk)
+        assertFalse(appliancePalette(false, mapOf("surface" to 0xFFFFEECC.toInt())).sunk)
+        assertFalse(appliancePalette(true).sunk) // the dark look has its own flag, set by nightSettings
+    }
+
     @Test
     fun applianceDialogAccentMatchesPalette() {
         val xml = java.io.File("src/main/res/values/themes.xml").readText()

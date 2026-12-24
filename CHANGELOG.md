@@ -5,6 +5,12 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.51.0
+
+- **Fond et logo en thème clair** : les 18 variantes claires (Mat, Glass, OLED en Violet, Jade, Rouge, Corail, Ardoise, Taupe) d'après le document de référence. Elles suivent le réglage clair, sombre ou automatique déjà là, sans réglage de plus. Glass violet reste celui de départ.
+- Le fond clair remplace le halo coloré en haut des paramètres, et l'écran de démarrage devient clair avec le thème. Une couleur de fond choisie à la main garde sa couleur et son halo.
+- La respiration OLED marche aussi en clair : seul le carré respire.
+
 ## 1.50.1
 
 - L'icône de l'application reprend son nom normal : le changement de la 1.50.0 n'était pas nécessaire, un redémarrage du téléphone suffisait.

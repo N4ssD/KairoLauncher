@@ -11,6 +11,7 @@ import com.n4ssd.kairolauncher.MainActivity
 import com.n4ssd.kairolauncher.model.DrawerStyle
 import com.n4ssd.kairolauncher.model.drawerStyle
 import com.n4ssd.kairolauncher.ui.housing
+import com.n4ssd.kairolauncher.ui.markDay
 import com.n4ssd.kairolauncher.ui.onColor
 import com.n4ssd.kairolauncher.ui.rounded
 import com.n4ssd.kairolauncher.ui.semBlur
@@ -117,7 +118,8 @@ class Depth(private val a: MainActivity) {
                 else -> null
             } ?: a.m3.dark
         val light =
-            !welcoming &&
+            if (welcoming) a.markDay
+            else
                 lightStatusIcons(
                     barDepth,
                     dark,
@@ -130,7 +132,8 @@ class Depth(private val a: MainActivity) {
         // The housing sheet leaves a dimmed strip under the status bar only: at the bottom it's light.
         // At rest with Auto status icons over a light wallpaper (and non-solid bars), darken 3-button nav icons too.
         val navRestDark = if (a.looks.str("statusBar") == "solid") lightBar else restDark
-        val lightNav = !welcoming && lightStatusIcons(barDepth, dark, a.overlay?.kind, false, false, navRestDark)
+        val lightNav =
+            if (welcoming) a.markDay else lightStatusIcons(barDepth, dark, a.overlay?.kind, false, false, navRestDark)
         val appearance = (if (light) 1 else 0) or (if (lightNav) 2 else 0)
         if (!force && appearance == lastBarAppearance) return
         lastBarAppearance = appearance

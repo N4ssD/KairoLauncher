@@ -58,8 +58,9 @@ enum class MarkColor(val light: Int, val glint: Int, val label: Int) {
 
 /**
  * Kairo's mark: a square of coloured [style] with the K on it. [framed], it sits sunk in a plate cut into the ground.
- * The plate and the square are the reference pictures, one for each style and colour (nodpi); the K and the lights are
- * drawn. Matte and glass have a light going round ([turn]); OLED [pulses], its light breathing ([breath]).
+ * The plate and the square are the reference pictures, one for each style and colour (nodpi), by [day] in a light
+ * plate; the K and the lights are drawn. Matte and glass have a light going round ([turn]); OLED [pulses], its light
+ * breathing ([breath]).
  */
 class GlassEmblem(
     private val res: Resources,
@@ -67,6 +68,7 @@ class GlassEmblem(
     private val color: MarkColor,
     private val framed: Boolean = false,
     val pulses: Boolean = false,
+    private val day: Boolean = false,
 ) : Drawable() {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
 
@@ -103,10 +105,10 @@ class GlassEmblem(
     fun place(w: Float, h: Float): Matrix =
         Matrix().apply { setRectToRect(view, RectF(0f, 0f, w, h), Matrix.ScaleToFit.CENTER) }
 
-    private val art by lazy { MarkArt.of(res, style, color) }
+    private val art by lazy { MarkArt.of(res, style, color, day) }
 
     /** The picture with its light at the lowest, for the breathing. */
-    private val dim by lazy { MarkArt.dimmed(res, style, color) }
+    private val dim by lazy { MarkArt.dimmed(res, style, color, day) }
     private val artShader by lazy { BitmapShader(art, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP) }
     private val dimShader by lazy { BitmapShader(dim, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP) }
 
@@ -144,7 +146,8 @@ class GlassEmblem(
         val still = framed && glass == 1f && zoom == 1f && drop == 0f && sunk.all { it == 1f }
         if (still) whole(canvas)
         if (framed && !still) drawRings(canvas)
-        if (framed && travels) drawTravel(canvas)
+        // On a light plate the light only shows on the glass.
+        if (framed && travels && !day) drawTravel(canvas)
         if (glass > 0f) {
             canvas.save()
             canvas.translate(0f, -drop)
@@ -460,7 +463,7 @@ private fun mixedAt(pixels: IntArray, width: Int, u: Float, v: Float): Int {
     return mixed
 }
 
-/** The mark's pictures, one for each style and colour, kept once read. */
+/** The mark's pictures, one for each style and colour, in the dark plate and in the light one, kept once read. */
 private object MarkArt {
     private val kept = LruCache<String, Bitmap>(6)
 
@@ -483,31 +486,62 @@ private object MarkArt {
                 )
         }[color.ordinal]
 
-    fun of(res: Resources, style: MarkStyle, color: MarkColor): Bitmap {
-        val key = "${style.name}/${color.name}"
+    private fun dayId(style: MarkStyle, color: MarkColor) =
+        when (style) {
+            MarkStyle.MAT ->
+                intArrayOf(
+                    R.drawable.mark_day_mat_violet, R.drawable.mark_day_mat_jade, R.drawable.mark_day_mat_rouge,
+                    R.drawable.mark_day_mat_corail, R.drawable.mark_day_mat_ardoise, R.drawable.mark_day_mat_taupe,
+                )
+            MarkStyle.GLASS ->
+                intArrayOf(
+                    R.drawable.mark_day_glass_violet, R.drawable.mark_day_glass_jade, R.drawable.mark_day_glass_rouge,
+                    R.drawable.mark_day_glass_corail, R.drawable.mark_day_glass_ardoise, R.drawable.mark_day_glass_taupe,
+                )
+            MarkStyle.OLED ->
+                intArrayOf(
+                    R.drawable.mark_day_oled_violet, R.drawable.mark_day_oled_jade, R.drawable.mark_day_oled_rouge,
+                    R.drawable.mark_day_oled_corail, R.drawable.mark_day_oled_ardoise, R.drawable.mark_day_oled_taupe,
+                )
+        }[color.ordinal]
+
+    fun of(res: Resources, style: MarkStyle, color: MarkColor, day: Boolean): Bitmap {
+        val key = "${style.name}/${color.name}/$day"
         kept.get(key)?.let { return it }
         val options = BitmapFactory.Options().apply { inScaled = false }
-        return BitmapFactory.decodeResource(res, id(style, color), options).also { kept.put(key, it) }
+        return BitmapFactory.decodeResource(res, if (day) dayId(style, color) else id(style, color), options).also { kept.put(key, it) }
     }
 
-    /** The picture with what shines in it turned down, and the rest as it is. */
-    fun dimmed(res: Resources, style: MarkStyle, color: MarkColor): Bitmap {
-        val key = "${style.name}/${color.name}/dim"
+    /** The picture with what shines in it turned down, and the rest as it is: a light plate has no light of its own. */
+    fun dimmed(res: Resources, style: MarkStyle, color: MarkColor, day: Boolean): Bitmap {
+        val key = "${style.name}/${color.name}/$day/dim"
         kept.get(key)?.let { return it }
-        val art = of(res, style, color)
+        val art = of(res, style, color, day)
         val w = art.width
         val pixels = IntArray(w * art.height)
         art.getPixels(pixels, 0, w, 0, 0, w, art.height)
         fun value(c: Int) = maxOf(Color.red(c), Color.green(c), Color.blue(c))
-        // The plate's own floor is the dark the light is measured from.
-        val floor = value(art.getPixel(186, 327)) + 6
+        // The dark plate's own floor is the dark the light is measured from; in a light one, the square's darkest.
+        val floor = if (day) 40 else value(art.getPixel(186, 327)) + 6
         for (i in pixels.indices) {
             val c = pixels[i]
             if (c ushr 24 == 0) continue
-            val keep = 1f - LOWEST * ((value(c) - floor) / 110f).coerceIn(0f, 1f)
+            val part = if (day) onGlass(i % w + 0.5f, i / w + 0.5f) else 1f
+            if (part == 0f) continue
+            val keep = 1f - LOWEST * part * ((value(c) - floor) / 110f).coerceIn(0f, 1f)
             pixels[i] = Color.argb(Color.alpha(c), (Color.red(c) * keep).toInt(), (Color.green(c) * keep).toInt(), (Color.blue(c) * keep).toInt())
         }
         return Bitmap.createBitmap(pixels, w, art.height, Bitmap.Config.ARGB_8888).also { kept.put(key, it) }
+    }
+
+    /** Whether ([x], [y]) is on the square, 0 to 1, soft over its edge. */
+    private fun onGlass(x: Float, y: Float): Float {
+        val glass = GlassEmblem.GLASS
+        val round = GlassEmblem.GLASS_ROUND
+        val dx = abs(x - glass.centerX()) - glass.width() / 2 + round
+        val dy = abs(y - glass.centerY()) - glass.height() / 2 + round
+        val past = hypot(maxOf(dx, 0f), maxOf(dy, 0f)) + minOf(maxOf(dx, dy), 0f) - round
+        return ((2.5f - past) / 2.5f).coerceIn(0f, 1f)
     }
 
     /** How much of its light the OLED loses at the bottom of a breath. */
@@ -542,14 +576,26 @@ class Breath {
     }
 }
 
-/** The mark as set: the big one [framed] in its style, the small ones always glass, both in the chosen colour. */
+/**
+ * The mark as set: the big one [framed] in its style and in the plate of the look showing, the small ones always glass,
+ * both in the chosen colour.
+ */
 fun KairoActivity.markEmblem(framed: Boolean): GlassEmblem {
     val style = if (framed) markStyle() else MarkStyle.GLASS
     val pulses = style == MarkStyle.OLED && framed && looks.on("markPulse")
-    return GlassEmblem(resources, style, MarkColor.of(looks.str("markColor")), framed, pulses)
+    return GlassEmblem(resources, style, markColor(), framed, pulses, framed && markDay)
 }
 
-fun KairoActivity.markStyle(): MarkStyle = MarkStyle.entries.firstOrNull { it.name.lowercase() == looks.str("markStyle") } ?: MarkStyle.GLASS
+/** The mark is sunk in a light ground: the look showing is a light one. */
+val KairoActivity.markDay
+    get() = onColor(m3.surface) != Color.WHITE
+
+/** The ground of the mark as set, for the look showing. */
+fun KairoActivity.markGround() = MarkBackdrop(markStyle(), markColor(), markDay)
+
+private fun KairoActivity.markColor() = MarkColor.of(looks.str("markColor"))
+
+private fun KairoActivity.markStyle(): MarkStyle = MarkStyle.entries.firstOrNull { it.name.lowercase() == looks.str("markStyle") } ?: MarkStyle.GLASS
 
 /** The mark alone, as an icon of [size] dp. */
 fun KairoActivity.glassMark(size: Int): Drawable =

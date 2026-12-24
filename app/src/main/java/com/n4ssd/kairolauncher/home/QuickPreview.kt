@@ -22,6 +22,7 @@ import com.n4ssd.kairolauncher.R
 import com.n4ssd.kairolauncher.model.App
 import com.n4ssd.kairolauncher.model.homeScreen
 import com.n4ssd.kairolauncher.model.labelOrder
+import com.n4ssd.kairolauncher.ui.markDay
 import com.n4ssd.kairolauncher.ui.blend
 import com.n4ssd.kairolauncher.ui.palette
 
@@ -73,7 +74,7 @@ class QuickPreview(private val a: MainActivity) : View(a) {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
             strokeWidth = dp
-            color = 0x33FFFFFF
+            color = if (a.markDay) 0x2614161D else 0x33FFFFFF
         }
     private val box = RectF()
     private val clip = Path()

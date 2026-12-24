@@ -97,6 +97,9 @@ class Palette(
 ) {
     val ramps = listOf(a1, a2, n1, n2)
 
+    /** Settings stand on the ground the mark is sunk in, unless the user gave them a background of their own. */
+    val sunk = night || !dark && "surface" !in ov
+
     private fun t(light: Int, dark: Int) = if (this.dark) dark else light
 
     /** M3's tone pair from [ramp], or the housing's literal colours ([hl] light, [hd] dark). */

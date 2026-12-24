@@ -23,9 +23,10 @@ interface Scrolling {
 
 /**
  * The ground the mark is sunk in, as [style] has it: satin graphite, the darker ground under glass, or the near black of
- * the OLED; lit softly from the top left, with a fine grain. [dp] is the screen's density.
+ * the OLED; by [day] a near white with a hint of [color], the same under every style. Lit softly from the top left, with
+ * a fine grain.
  */
-class MarkBackdrop(private val style: MarkStyle) : Drawable(), Scrolling {
+class MarkBackdrop(private val style: MarkStyle, private val color: MarkColor, private val day: Boolean) : Drawable(), Scrolling {
     override var shift = 0f
         set(value) {
             if (field == value) return
@@ -54,11 +55,21 @@ class MarkBackdrop(private val style: MarkStyle) : Drawable(), Scrolling {
     override fun onBoundsChange(bounds: android.graphics.Rect) {
         // The colours of the reference, top and bottom, and its light from the corner.
         val (top, bottom, lit) =
-            when (style) {
-                MarkStyle.MAT -> Triple(0xFF33333F, 0xFF2B2B36, 0x1D1D21)
-                MarkStyle.GLASS -> Triple(0xFF1B1B25, 0xFF13131C, 0x10101A)
-                MarkStyle.OLED -> Triple(0xFF100F19, 0xFF09090F, 0x08080C)
-            }
+            if (day)
+                when (color) {
+                    MarkColor.VIOLET -> Triple(0xFFEEEFF6, 0xFFEBECF3, 0x0A0906)
+                    MarkColor.JADE -> Triple(0xFFEDEFF3, 0xFFE8EAF0, 0x090807)
+                    MarkColor.ROUGE -> Triple(0xFFEAECF2, 0xFFE6E8EF, 0x0C0A08)
+                    MarkColor.CORAIL -> Triple(0xFFECEEF5, 0xFFEAECF4, 0x0C0B08)
+                    MarkColor.ARDOISE -> Triple(0xFFECEFF6, 0xFFE5E8F1, 0x0A0906)
+                    MarkColor.TAUPE -> Triple(0xFFEBECF1, 0xFFE7E8ED, 0x090807)
+                }
+            else
+                when (style) {
+                    MarkStyle.MAT -> Triple(0xFF33333F, 0xFF2B2B36, 0x1D1D21)
+                    MarkStyle.GLASS -> Triple(0xFF1B1B25, 0xFF13131C, 0x10101A)
+                    MarkStyle.OLED -> Triple(0xFF100F19, 0xFF09090F, 0x08080C)
+                }
         ground.shader = LinearGradient(0f, 0f, 0f, bounds.height().toFloat(), top.toInt(), bottom.toInt(), Shader.TileMode.CLAMP)
         val reach = minOf(bounds.width(), bounds.height()).coerceAtLeast(1) * 1.1f
         val stops = FloatArray(11) { it / 10f }

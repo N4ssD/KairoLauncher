@@ -57,9 +57,10 @@ import com.n4ssd.kairolauncher.ui.confirm
 import com.n4ssd.kairolauncher.ui.tick
 import kotlin.math.pow
 import kotlin.math.roundToInt
-import com.n4ssd.kairolauncher.ui.MarkBackdrop
 import com.n4ssd.kairolauncher.ui.markEmblem
-import com.n4ssd.kairolauncher.ui.markStyle
+import com.n4ssd.kairolauncher.ui.markDay
+import com.n4ssd.kairolauncher.ui.markGround
+import com.n4ssd.kairolauncher.ui.dayGlass
 import com.n4ssd.kairolauncher.ui.Breath
 import com.n4ssd.kairolauncher.ui.VIOLET
 import com.n4ssd.kairolauncher.ui.glassButton
@@ -72,7 +73,7 @@ import kotlin.math.cos
 import com.n4ssd.kairolauncher.ui.TaskWords
 import com.n4ssd.kairolauncher.ui.taskWindow
 
-// First run: a short guided flow on the brand's charcoal. The mark arrives, then one idea per step: hello, make Kairo
+// First run: a short guided flow on the ground of the mark. The mark arrives, then one idea per step: hello, make Kairo
 // the home app (only when it isn't), and bring a layout over or start fresh. Shown once, on a fresh install.
 
 /** In Store.data: true from a fresh install until the user picks how to begin. */
@@ -80,12 +81,20 @@ const val WELCOME = "welcome"
 /** In Store.data: the step on screen, so a restart (becoming the home app relaunches Kairo) resumes there. */
 private const val WELCOME_STEP = "welcomeStep"
 
-private const val WARM_WHITE = 0xFFEDEFF6.toInt()
-private const val QUIET = 0xFFA3A8BC.toInt()
-private const val EDGE = 0xFF3C4050.toInt()
+/** What is written and drawn on the welcome's ground, light by [day] or dark. */
+private class Inks(private val day: Boolean) {
+    val text = if (day) 0xFF14161D.toInt() else 0xFFEDEFF6.toInt()
+    val quiet = if (day) 0xFF555A6E.toInt() else 0xFFA3A8BC.toInt()
+    val edge = if (day) 0xFFC0C4D4.toInt() else 0xFF3C4050.toInt()
+    val hair = if (day) 0xFFD3D6E2.toInt() else 0xFF45443F.toInt()
+    val note = if (day) 0xFFDDE0EC.toInt() else 0xFF3A3936.toInt()
+
+    /** A see-through layer over the ground, [alpha] of 255. */
+    fun veil(alpha: Int) = (if (day) 0x14161D else 0xFFFFFF) or (alpha shl 24)
+}
+
 /** The height of Make it yours' head, the mark beside its title, in dp. */
 private const val HEAD = 56f
-private const val HAIR = 0xFF45443F.toInt()
 /** Material's emphasized decelerate: things arrive fast and settle slowly. */
 private val ARRIVE = PathInterpolator(0.05f, 0.7f, 0.1f, 1f)
 
@@ -308,10 +317,14 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
             }
     private val markSize = px(300f)
     /** The ground the mark arrives in; its light comes up with the mark. */
-    private val ground = MarkBackdrop(a.markStyle()).apply { light = 0f }
+    private val ground = a.markGround().apply { light = 0f }
+    private val inks = Inks(a.markDay)
     private val mark = EmblemView(a, risen = steps[at] != "hello") { ground.light = it }
     private val markArea = View(a)
     private val stage = FrameLayout(a)
+    /** A key's or a tile's glass at rest. */
+    private fun glass(radius: Float) = if (a.markDay) a.dayGlass(radius) else a.frost(radius, inks.text)
+
     // Already known when added over a home on screen: the first frame stands where it stays.
     private var topInset = a.window.decorView.rootWindowInsets?.systemWindowInsetTop ?: 0
     private var areaAnim: ValueAnimator? = null
@@ -481,7 +494,7 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
         LinearLayout(a).apply {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(px(14f), 0, px(18f), 0)
-            background = a.frost(20 * dp, WARM_WHITE)
+            background = glass(20 * dp)
             addView(
                 android.widget.ImageView(a).apply {
                     setImageDrawable(Symbol("check", android.graphics.Color.WHITE, px(16f)))
@@ -498,7 +511,7 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
                 TextView(a).apply {
                     text = a.getString(R.string.widgets_always)
                     textSize = 14f
-                    setTextColor(WARM_WHITE)
+                    setTextColor(inks.text)
                 },
             )
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
@@ -609,7 +622,7 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
                 TextView(a).apply {
                     text = s
                     textSize = 11f
-                    setTextColor(QUIET)
+                    setTextColor(inks.quiet)
                     typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                 }
             addView(
@@ -631,7 +644,7 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
                         gravity = Gravity.CENTER
                         maxLines = 2
                         ellipsize = android.text.TextUtils.TruncateAt.END
-                        setTextColor(WARM_WHITE)
+                        setTextColor(inks.text)
                         minimumHeight = px(48f)
                         setPadding(px(4f), px(6f), px(4f), px(6f))
                         setOnClickListener {
@@ -660,7 +673,7 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
             row.getChildAt(i).apply {
                 isEnabled = !rests
                 radioAccessibility(on)
-                background = if (on) a.chosenCard(14 * dp) else a.frost(14 * dp, WARM_WHITE)
+                background = if (on) a.chosenCard(14 * dp) else glass(14 * dp)
             }
         }
     }
@@ -705,7 +718,7 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
                                     TextView(a).apply {
                                         text = a.getString(label)
                                         textSize = 11f
-                                        setTextColor(QUIET)
+                                        setTextColor(inks.quiet)
                                         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                                     },
                                     LinearLayout.LayoutParams(-2, -2).apply { topMargin = px(4f) },
@@ -735,7 +748,7 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
                                         background =
                                             GradientDrawable().apply {
                                                 cornerRadius = 6 * dp
-                                                setColor(0xFF3A3936.toInt())
+                                                setColor(inks.note)
                                             }
                                         setPadding(px(12f), px(10f), px(12f), px(10f))
                                         addView(
@@ -749,7 +762,7 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
                                             TextView(a).apply {
                                                 text = w
                                                 textSize = 13f
-                                                setTextColor(WARM_WHITE)
+                                                setTextColor(inks.text)
                                                 setLineSpacing(0f, 1.15f)
                                             },
                                         )
@@ -763,7 +776,7 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
                                 TextView(a).apply {
                                     text = note.kept
                                     textSize = 13f
-                                    setTextColor(QUIET)
+                                    setTextColor(inks.quiet)
                                     setLineSpacing(0f, 1.15f)
                                 },
                             )
@@ -839,13 +852,13 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
                 text = a.getString(legend).uppercase()
                 textSize = 11f
                 letterSpacing = 0.12f
-                setTextColor(QUIET)
+                setTextColor(inks.quiet)
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                 isFocusable = true
             },
             LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = px(6f) },
         )
-        addView(View(a).apply { setBackgroundColor(HAIR) }, LinearLayout.LayoutParams(-1, px(1f)))
+        addView(View(a).apply { setBackgroundColor(inks.hair) }, LinearLayout.LayoutParams(-1, px(1f)))
         for (r in rows) {
             addView(
                 LinearLayout(a).apply {
@@ -853,14 +866,14 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
                     setPadding(0, px(6f), 0, px(6f))
                     isFocusable = true // TalkBack reads the name and what it holds together
                     addView(
-                        dot(if (r.signal) SIGNAL else WARM_WHITE, filled),
+                        dot(if (r.signal) SIGNAL else inks.text, filled),
                         LinearLayout.LayoutParams(px(6f), px(6f)).apply { marginEnd = px(12f) },
                     )
                     addView(
                         TextView(a).apply {
                             text = r.label
                             textSize = 14f
-                            setTextColor(WARM_WHITE)
+                            setTextColor(inks.text)
                         },
                         LinearLayout.LayoutParams(px(96f), -2).apply { marginEnd = px(8f) },
                     )
@@ -868,14 +881,14 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
                         TextView(a).apply {
                             text = r.value
                             textSize = 14f
-                            setTextColor(QUIET)
+                            setTextColor(inks.quiet)
                         },
                         LinearLayout.LayoutParams(0, -2, 1f),
                     )
                 },
                 LinearLayout.LayoutParams(-1, -2),
             )
-            addView(View(a).apply { setBackgroundColor(HAIR) }, LinearLayout.LayoutParams(-1, px(1f)))
+            addView(View(a).apply { setBackgroundColor(inks.hair) }, LinearLayout.LayoutParams(-1, px(1f)))
         }
         addView(View(a), LinearLayout.LayoutParams(1, px(14f)))
     }
@@ -887,7 +900,7 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
             background =
                 GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
-                    if (filled) setColor(color) else setStroke(px(1f), QUIET)
+                    if (filled) setColor(color) else setStroke(px(1f), inks.quiet)
                 }
         }
 
@@ -898,7 +911,7 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
         TextView(a).apply {
             text = s
             textSize = sp
-            setTextColor(WARM_WHITE)
+            setTextColor(inks.text)
             typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
             letterSpacing = -0.02f
             gravity = Gravity.CENTER
@@ -909,13 +922,13 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
         TextView(a).apply {
             text = s
             textSize = 16f
-            setTextColor(QUIET)
+            setTextColor(inks.quiet)
             gravity = Gravity.CENTER
             maxWidth = px(320f)
             setLineSpacing(0f, 1.2f)
         }
 
-    /** A key: neutral on the charcoal, violet under the finger. [rest] is what it shows until then. */
+    /** A key: neutral on the ground, violet under the finger. [rest] is what it shows until then. */
     private fun key(label: Int, ink: Int, rest: Drawable, onClick: () -> Unit) =
         TextView(a).apply {
             text = a.getString(label)
@@ -937,21 +950,21 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
             }
         }
 
-    private fun primary(label: Int, onClick: () -> Unit) = key(label, WARM_WHITE, a.frost(28 * dp, WARM_WHITE), onClick)
+    private fun primary(label: Int, onClick: () -> Unit) = key(label, inks.text, glass(28 * dp), onClick)
 
     private fun secondary(label: Int, onClick: () -> Unit) =
         key(
             label,
-            WARM_WHITE,
+            inks.text,
             GradientDrawable().apply {
                 cornerRadius = 28 * dp
-                setStroke(dp.roundToInt(), EDGE)
+                setStroke(dp.roundToInt(), inks.edge)
             },
             onClick,
         )
 
     private fun quiet(label: Int, onClick: () -> Unit) =
-        key(label, QUIET, ColorDrawable(0), onClick).apply { textSize = 15f }
+        key(label, inks.quiet, ColorDrawable(0), onClick).apply { textSize = 15f }
 
     private fun hide(v: ViewGroup) =
         (0 until v.childCount).forEach {
@@ -1171,6 +1184,7 @@ class LayoutPreview(
     subFactor: Int = 0,
 ) : View(a) {
     private val dp = a.dp
+    private val inks = Inks(a.markDay)
     private val f = if (subFactor > 0) subFactor else if (layout.subgrid) 2 else 1
 
     private class Tile(val item: Item, val icon: android.graphics.drawable.Drawable?)
@@ -1184,19 +1198,19 @@ class LayoutPreview(
     private val frame =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            color = EDGE
+            color = inks.edge
             strokeWidth = dp
         }
-    private val glass = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x0FFFFFFF }
+    private val glass = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = inks.veil(0x0F) }
     private val line =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0x1FFFFFFF
+            color = inks.veil(0x1F)
             strokeWidth = dp
         }
     private val dash =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            color = 0x8CFFFFFF.toInt()
+            color = inks.veil(0x8C)
             strokeWidth = dp
             pathEffect = android.graphics.DashPathEffect(floatArrayOf(4 * dp, 3 * dp), 0f)
         }
@@ -1297,6 +1311,7 @@ class LayoutPreview(
  */
 class DrawerPreview(private val a: MainActivity, backup: ImportedBackup, private val widthDp: Float) : View(a) {
     private val dp = a.dp
+    private val inks = Inks(a.markDay)
     private val settings = backup.settings
     private val cols = settings["drawerCols"]?.toIntOrNull() ?: a.looks.int("drawerCols")
     private val groups = mergedGroups(groupsFromJson(a.store.data.getString("groups", "[]")!!), backup.drawer.groups)
@@ -1344,12 +1359,12 @@ class DrawerPreview(private val a: MainActivity, backup: ImportedBackup, private
     private val frame =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            color = EDGE
+            color = inks.edge
             strokeWidth = dp
         }
     private val glass =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.argb(10 + 40 * opacity / 100, 255, 255, 255)
+            color = inks.veil(10 + 40 * opacity / 100)
         }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val pad = 10 * dp
@@ -1390,7 +1405,7 @@ class DrawerPreview(private val a: MainActivity, backup: ImportedBackup, private
         c.drawRoundRect(dp / 2, dp / 2, width - dp / 2, height - dp / 2, r, r, glass)
         c.drawRoundRect(dp / 2, dp / 2, width - dp / 2, height - dp / 2, r, r, frame)
         val k = (255 * p).toInt()
-        fill.color = 0xD6D3CC.toInt() or 0xFF000000.toInt()
+        fill.color = inks.text
         fill.alpha = k
         c.drawRoundRect(
             pad + 4 * dp,
@@ -1403,7 +1418,7 @@ class DrawerPreview(private val a: MainActivity, backup: ImportedBackup, private
         ) // search bar
         val chipW = (width - 2 * pad - 8 * dp - 2 * 4 * dp) / 3
         tabColors.take(3).forEachIndexed { i, color -> // All apps, then the first tabs
-            fill.color = color ?: if (i == 0) WARM_WHITE else EDGE
+            fill.color = color ?: if (i == 0) inks.text else inks.edge
             fill.alpha = k
             val left = pad + 4 * dp + i * (chipW + 4 * dp)
             c.drawRoundRect(left, pad + 23 * dp, left + chipW, pad + 30 * dp, 4 * dp, 4 * dp, fill)
