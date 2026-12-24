@@ -1,7 +1,5 @@
 package com.n4ssd.kairolauncher.settings
 
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Intent
 import android.graphics.Canvas
@@ -12,8 +10,6 @@ import android.text.SpannableStringBuilder
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
-import android.view.ViewConfiguration
-import android.view.animation.DecelerateInterpolator
 import android.view.ViewGroup
 import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
@@ -34,11 +30,6 @@ import com.n4ssd.kairolauncher.model.DOCK_PAD_Y_STEPS
 import com.n4ssd.kairolauncher.model.DRAWER
 import com.n4ssd.kairolauncher.model.FOLDERS
 import com.n4ssd.kairolauncher.model.NOW
-import com.n4ssd.kairolauncher.model.SEARCH_GROUP
-import com.n4ssd.kairolauncher.model.LOOKS
-import com.n4ssd.kairolauncher.model.LOOK
-import com.n4ssd.kairolauncher.model.HOME
-import com.n4ssd.kairolauncher.model.BADGES
 import com.n4ssd.kairolauncher.model.PADDING_STEPS
 import com.n4ssd.kairolauncher.model.Reload
 import com.n4ssd.kairolauncher.model.SEARCH_BUTTONS
@@ -78,47 +69,39 @@ import com.n4ssd.kairolauncher.ui.JADE
 import com.n4ssd.kairolauncher.ui.markEmblem
 import com.n4ssd.kairolauncher.ui.MarkColor
 import com.n4ssd.kairolauncher.ui.DropButton
-import com.n4ssd.kairolauncher.ui.EdgeSoft
-import kotlin.math.abs
 import android.view.animation.PathInterpolator
 
-/**
- * The settings row that opens the panel [target]: its sign, its name and what it holds. [tint] colours the sign, on
- * [tile] at night, as the categories beside it.
- */
-fun SettingsActivity.panelRow(target: String, tint: Int = m3.primary, ink: Int = m3.onPrimaryContainer, tile: Int? = null): View {
+const val PANEL_SEARCH = "search"
+const val PANEL_DOCK = "dock"
+const val PANEL_ICONS = "icons"
+const val PANEL_DRAWER = "drawer"
+const val PANEL_FOLDER = "folder"
+const val PANEL_NOW = "now"
+const val PANEL_MARK = "mark"
+
+/** The settings row that opens the panel [target]: its sign, its name and what its tabs hold. */
+fun SettingsActivity.panelRow(target: String): View {
     val (title, sign) = ENTRIES.getValue(target)
-    val holds = HOLDS[target]?.let(::getString) ?: TABS.getValue(target).joinToString(" · ") { getString(it.name) }
-    return listItem(symbol(sign, ink), getString(title), holds, tonalIcon = true, tint = tint, tile = tile) {
-        openPanel(target, null, this)
+    val holds = TABS.getValue(target).joinToString(" · ") { getString(it.name) }
+    return listItem(symbol(sign, m3.onPrimaryContainer), getString(title), holds, tonalIcon = true) {
+        reopened = true
+        PanelActivity.behind = WeakReference(this)
+        startActivity(Intent(this, PanelActivity::class.java).putExtra("target", target))
     }
 }
 
-/** Opens the window [target] on the tab holding [focus], over [behind] when there is a page to go back to. */
-internal fun SettingsActivity.openPanel(target: String, focus: String?, behind: SettingsActivity?) {
-    reopened = true
-    PanelActivity.behind = behind?.let { WeakReference(it) }
-    startActivity(Intent(this, PanelActivity::class.java).putExtra("target", target).putExtra("focus", focus))
-}
+/** A tab: its name, its sign, and what it holds: settings' keys and the panel's own "@" rows. */
+private class Tab(val name: Int, val sign: String, vararg val keys: String)
 
 private val TITLES =
     mapOf(
         PANEL_SEARCH to R.string.panel_search,
         PANEL_DOCK to R.string.group_dock,
-        PANEL_ICONS to R.string.panel_look_home,
+        PANEL_ICONS to R.string.panel_icons,
         PANEL_DRAWER to R.string.group_drawer,
         PANEL_FOLDER to R.string.panel_folders,
         PANEL_NOW to R.string.panel_now,
-        PANEL_THEME to R.string.panel_theme,
-        PANEL_APPICONS to R.string.panel_app_icons,
-        PANEL_ANIM to R.string.panel_animations,
-        PANEL_MENU to R.string.panel_long_menu,
-        PANEL_HOME_PAGES to R.string.panel_home_pages,
-        PANEL_WIDGETS to R.string.panel_widgets,
-        PANEL_BEHAVIOR to R.string.panel_behavior,
-        PANEL_FIND to R.string.panel_find_query,
-        PANEL_BADGES to R.string.group_badges,
-        PANEL_BAR to R.string.panel_settings_bar,
+        PANEL_MARK to R.string.panel_mark,
     )
 
 /** Each panel's row on its settings page: its name and its sign. */
@@ -126,52 +109,26 @@ private val ENTRIES =
     mapOf(
         PANEL_SEARCH to (R.string.sheet_home_search_bar to "search"),
         PANEL_ICONS to (R.string.panel_look_home to "apps"),
-        PANEL_THEME to (R.string.panel_theme to "palette"),
-        PANEL_APPICONS to (R.string.panel_app_icons to "apps"),
-        PANEL_ANIM to (R.string.panel_animations to "play"),
-        PANEL_MENU to (R.string.panel_long_menu to "rows_list"),
-        PANEL_HOME_PAGES to (R.string.panel_home_pages to "carousel"),
-        PANEL_WIDGETS to (R.string.panel_widgets to "widgets"),
-        PANEL_BEHAVIOR to (R.string.panel_behavior to "gesture"),
-        PANEL_BADGES to (R.string.group_badges to "badge"),
-        PANEL_BAR to (R.string.panel_settings_bar to "settings"),
-    )
-
-/** Windows of one tab say what they hold here. */
-private val HOLDS =
-    mapOf(
-        PANEL_MENU to R.string.holds_long_menu,
-        PANEL_HOME_PAGES to R.string.holds_home_pages,
-        PANEL_WIDGETS to R.string.holds_widgets,
-        PANEL_BEHAVIOR to R.string.holds_behavior,
-        PANEL_BAR to R.string.holds_settings_bar,
+        PANEL_MARK to (R.string.panel_mark to "layers"),
     )
 
 /** The settings pages that are a panel instead. */
 private val PANEL_PAGES =
-    mapOf(
-        DOCK_GROUP to PANEL_DOCK,
-        DRAWER to PANEL_DRAWER,
-        FOLDERS to PANEL_FOLDER,
-        NOW to PANEL_NOW,
-        BADGES to PANEL_BADGES,
-        SEARCH_GROUP to PANEL_FIND,
-    )
+    mapOf(DOCK_GROUP to PANEL_DOCK, DRAWER to PANEL_DRAWER, FOLDERS to PANEL_FOLDER, NOW to PANEL_NOW)
 
 /** The extra that opens the settings on one page only: Back closes it. */
 internal const val ONE_PAGE = "onePage"
 
-/** The name of the window that sets [key], if one does. */
-internal fun windowTitle(key: String): Int? = windowOf(key)?.let(TITLES::get)
-
 /** True when [page] was opened elsewhere: its panel, or, from a panel, a settings page of its own. */
 internal fun SettingsActivity.leftForPanel(page: String, focus: String?): Boolean {
-    val target = focus?.let(::windowOf) ?: PANEL_PAGES[page]
+    val target = PANEL_PAGES[page]
     when {
         target != null -> {
+            reopened = true
             // Nothing to show underneath, or the page below would only send back here.
             val alone = this.page == null || PARENT[this.page] == page
-            openPanel(target, focus, if (alone) null else this)
+            PanelActivity.behind = if (alone) null else WeakReference(this)
+            startActivity(Intent(this, PanelActivity::class.java).putExtra("target", target).putExtra("focus", focus))
             if (alone) finish()
         }
         this is PanelActivity -> {
@@ -198,27 +155,109 @@ private val AS_ON_PAGES =
         "folderSwipe", "folderClose", "folderCloseSpeed", "folderCloseEnd", "folderKeepIcon",
         "bubbleStyle", "bubbleColors", "bubbleColor", "bubbleGlow", "bubbleMosaic", "bubbleMosaicBg",
         "nowBrief", "nowBriefSentence", "nowBriefEvents", "nowBriefAlarm", "nowBriefNotifs", "nowBriefBattery",
-        "popupStyle", "popupItems", "wiggle", "searchEngine", "orientation", "wallpaperScroll", "scrollEffect",
     )
 
-/** The icon pack is picked among what's installed, so it has no list of values of its own. */
-private val PACK = Choice(LOOK, "iconPack", R.string.set_iconPack, "", listOf(""))
-
-/** What changes the colours of the window itself. */
-private val THEME_KEYS = setOf("accent", "nightMode", "nightStart", "nightEnd", "drawerTheme")
-
-/** Rows that draw themselves again: drawing the whole window over them would only make them blink. */
-private val SELF_DRAWN =
-    setOf(
-        "iconPack", "themedIcons", "autogen", "shape", "reshape", "normalize", "iconShadow", "legacyIcons",
-        "badges", "badgePos", "badgeShape", "badgeSize", "badgeColor", "glassBadge", "badgeRoll",
+private val TABS =
+    mapOf(
+        PANEL_SEARCH to
+            listOf(
+                Tab(R.string.panel_place, "screen_bottom", "@place", "searchBeam"),
+                Tab(R.string.panel_shape, "shape_pill", "searchStyle"),
+                Tab(R.string.panel_logo, "search", "@searchIcons"),
+                Tab(R.string.panel_color, "palette", "searchColor"),
+            ),
+        PANEL_MARK to
+            listOf(
+                Tab(R.string.panel_style, "sparkle", "markStyle", "markPulse", "markSound"),
+                Tab(R.string.panel_color, "palette", "markColor"),
+                Tab(R.string.panel_place, "screen_top", "markX", "markY"),
+                Tab(R.string.panel_size, "resize", "markSize"),
+            ),
+        PANEL_DOCK to
+            listOf(
+                Tab(R.string.panel_back, "shape_card", "dockBg", "dockColor", "dockAlpha", "dockShadow"),
+                Tab(R.string.panel_icons, "apps", "dockCols", "dockIconSize", "dockLabels", "@dockPadding"),
+                Tab(R.string.panel_pages, "carousel", "dockPages", "@dockPage", "dockPos", "dockBehindNav"),
+                Tab(R.string.panel_gestures, "gesture", "swipeIndicator", "dockOverlay", "dockInfinite", "dockAfterLaunch"),
+            ),
+        PANEL_ICONS to
+            listOf(
+                Tab(R.string.panel_grid, "apps", "cols", "rows", "subgrid", "@pageMargin"),
+                Tab(R.string.panel_size, "resize", "iconSize"),
+                Tab(R.string.panel_names, "letters", "labels", "labelSize", "labelColor", "labelFont", "labelLines", "labelShadow"),
+            ),
+        PANEL_DRAWER to
+            listOf(
+                Tab(R.string.panel_style, "palette", "drawerStyle", "drawerTheme", "drawerAlpha", "drawerFrost"),
+                Tab(R.string.panel_grid, "apps", "drawerCols", "drawerRows", "drawerGridLand", "drawerIconSize"),
+                Tab(R.string.panel_names, "letters", "drawerLabels", "drawerLabelSize"),
+                Tab(R.string.panel_find, "search", "drawerSearch", "pullToSearch", "showKeyboard", "drawerBarStyle"),
+                Tab(R.string.panel_opening, "play", "drawerAnim"),
+                Tab(
+                    R.string.panel_sort,
+                    "sort",
+                    "drawerSort",
+                    "frequent",
+                    "fillFromBottom",
+                    "fastScroll",
+                    "drawerInfinite",
+                    "closeAfterLaunch",
+                    "rememberPosition",
+                ),
+                Tab(R.string.panel_groups, "folders", "@tabs", "@folders", "@hidden"),
+            ),
+        PANEL_NOW to
+            listOf(
+                Tab(R.string.panel_style, "palette", "nowStyle", "nowAlpha", "@colors"),
+                Tab(R.string.panel_title, "letters", "nowTime", "@nowTitle"),
+                Tab(
+                    R.string.panel_summary,
+                    "rows_list",
+                    "nowBrief",
+                    "nowBriefSentence",
+                    "nowBriefEvents",
+                    "nowBriefAlarm",
+                    "nowBriefNotifs",
+                    "nowBriefBattery",
+                ),
+                Tab(R.string.panel_cards, "shape_card", "@nowCards"),
+            ),
+        PANEL_FOLDER to
+            listOf(
+                Tab(R.string.panel_preview, "show", "folderPreview", "folderClip", "folderFirstBig", "folderIconColor"),
+                Tab(R.string.panel_back, "shape_disc", "folderBg"),
+                Tab(R.string.panel_window, "window", "folderWindow", "folderGlass", "folderScroll", "folderColor", "folderAlpha", "folderRadius"),
+                Tab(R.string.panel_grid, "apps", "folderCols", "folderRows"),
+                Tab(
+                    R.string.panel_names,
+                    "letters",
+                    "folderIconSize",
+                    "folderNames",
+                    "folderLabelSize",
+                    "folderLabelFont",
+                    "folderLabelColor",
+                ),
+                Tab(
+                    R.string.panel_gestures,
+                    "gesture",
+                    "folderSwipe",
+                    "folderClose",
+                    "folderCloseSpeed",
+                    "folderCloseEnd",
+                    "folderKeepIcon",
+                ),
+                Tab(
+                    R.string.panel_bubbles,
+                    "dotcircle",
+                    "bubbleStyle",
+                    "bubbleColors",
+                    "bubbleColor",
+                    "bubbleGlow",
+                    "bubbleMosaic",
+                    "bubbleMosaicBg",
+                ),
+            ),
     )
-
-/** Switches that change what else the window shows. */
-private val REDRAWING = setOf("searchBar", "webSearch")
-
-/** The windows with nothing on home to step aside for. */
-private val NO_EYE = setOf(PANEL_THEME, PANEL_ANIM, PANEL_MENU, PANEL_BEHAVIOR, PANEL_FIND, PANEL_BAR)
 
 /** The choices drawn as tiles, and the sign each value wears. */
 private val SIGNS =
@@ -293,8 +332,6 @@ class PanelActivity : SettingsActivity() {
     private var tab = 0
     private val before = HashMap<Choice, String>()
     private var dockPageBefore = 0
-    private var packBefore = ""
-    private var pagesBefore = 1 to 0
     private var nowTitleBefore: String? = null
     private var lastBarPlace = "bottom"
     private var preview: View? = null
@@ -316,13 +353,27 @@ class PanelActivity : SettingsActivity() {
             return true
         }
         target = intent.getStringExtra("target") ?: PANEL_SEARCH
-        // Everything as it was, for ✕: the settings, the pack and the pages.
-        for (c in LOOKS) before[c] = looks[c]
-        packBefore = looks[PACK]
-        pagesBefore = home.pageLayout.pages to home.pageLayout.defaultPage
+        for (t in TABS.getValue(target)) for (k in t.keys) {
+            val key =
+                when (k) {
+                    "@place" -> "searchBar"
+                    "@searchIcons" -> "searchIcons"
+                    "@pageMargin" -> "pageMargin"
+                    "@dockPadding" -> "dockPadding"
+                    else -> k
+                }
+            choiceOf(key)?.let { before[it] = looks[it] }
+        }
+        MASTERS[target]?.let { choiceOf(it) }?.let { before[it] = looks[it] }
+        if (target == PANEL_NOW) for (k in NOW_CARD_KEYS) choiceOf(k)?.let { before[it] = looks[it] }
         // A setting found by the search opens on its tab.
         intent.getStringExtra("focus")?.let { key ->
-            tab = TABS.getValue(target).indexOfFirst { t -> t.keys.any { key in covers(it) } }.coerceAtLeast(0)
+            tab =
+                TABS.getValue(target)
+                    .indexOfFirst { t ->
+                        t.keys.any { it.removePrefix("@") == key || (it == "@nowCards" && key in NOW_CARD_KEYS) }
+                    }
+                    .coerceAtLeast(0)
         }
         // The panel rises by itself (see draw); the window doesn't animate as well.
         @Suppress("DEPRECATION")
@@ -364,23 +415,11 @@ class PanelActivity : SettingsActivity() {
 
     /** A setting was saved: the picture follows, and the controls that don't move by themselves are drawn again. */
     override fun applied(c: Choice?) {
-        if (c != null && c.key in THEME_KEYS) {
-            MainActivity.running?.get()?.takeUnless { it.isDestroyed }?.stale = true
-            recolor()
-        }
+        if (c?.key == "drawerTheme") recolor()
         preview?.invalidate()
         // Steppers and switches carry their own motion, and drawing them again would start it over.
-        if (
-            c == null ||
-                !(c.key in SELF_DRAWN || stepped(c) || (toggle(c) && c.key !in REDRAWING) || c.key in listOf("pageMargin", "dockPadding"))
-        )
+        if (c == null || !(stepped(c) || (toggle(c) && c.key != "searchBar") || c.key in listOf("pageMargin", "dockPadding")))
             root.post { draw() }
-    }
-
-    /** Back from granting notification access: the badges window says so. */
-    override fun onResume() {
-        super.onResume()
-        if (target == PANEL_BADGES && sheet != null) root.post { draw() }
     }
 
     override fun changed(reload: Reload) {
@@ -394,53 +433,14 @@ class PanelActivity : SettingsActivity() {
         return Unit
     }
 
-    private var leaving = false
-
-    /** The window slides away and the dimming clears, then it is gone: it leaves as it came. */
-    private fun leave() {
-        if (leaving || isFinishing) return
-        leaving = true
-        rising?.cancel()
-        sizing?.cancel()
-        val panel = sheet ?: return gone()
-        // Nothing else answers on the way out.
-        root.addView(View(this).apply { isClickable = true }, FrameLayout.LayoutParams(-1, -1))
-        val from = panel.translationY
-        ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 240
-            interpolator = PathInterpolator(0.4f, 0f, 1f, 1f)
-            addUpdateListener {
-                val t = it.animatedValue as Float
-                panel.translationY = from + (panel.height - from) * t
-                scrim?.alpha = 1f - t
-            }
-            addListener(
-                object : AnimatorListenerAdapter() {
-                    override fun onAnimationEnd(animation: Animator) = gone()
-                },
-            )
-            start()
-        }
-    }
-
-    private fun gone() {
-        finish()
-        @Suppress("DEPRECATION")
-        overridePendingTransition(0, 0)
-    }
-
     private fun cancel() {
-        if (leaving) return
         for ((c, v) in before) if (looks[c] != v) looks[c] = v
-        if (looks[PACK] != packBefore) looks[PACK] = packBefore
-        if (home.pageLayout.pages to home.pageLayout.defaultPage != pagesBefore)
-            home.editLayout(redraw = false) { it.withPages(pagesBefore.first).withDefault(pagesBefore.second) }
         if (store.data.getInt(DEFAULT_DOCK_PAGE, 0) != dockPageBefore)
             store.data.edit().putInt(DEFAULT_DOCK_PAGE, dockPageBefore).apply()
         if (store.data.getString(NOW_TITLE, null) != nowTitleBefore)
             store.data.edit().putString(NOW_TITLE, nowTitleBefore).apply()
         MainActivity.running?.get()?.takeUnless { it.isDestroyed }?.stale = true
-        leave()
+        finish()
     }
 
     /** Back from the real screen returns to the settings; from the settings it cancels. */
@@ -458,7 +458,7 @@ class PanelActivity : SettingsActivity() {
     private fun px(v: Int) = (v * dp).roundToInt()
 
     private fun draw() {
-        if (root.height == 0 || leaving) return
+        if (root.height == 0) return
         val scrolled = maxOf(controls?.scrollY ?: 0, keep)
         root.removeAllViews()
         val dim =
@@ -468,7 +468,6 @@ class PanelActivity : SettingsActivity() {
                 setOnClickListener { cancel() }
             }
         scrim = dim
-        dim.alpha = 1f - below.coerceIn(0f, 1f)
         root.addView(dim, FrameLayout.LayoutParams(-1, -1))
         val panel = panel()
         root.addView(
@@ -493,7 +492,6 @@ class PanelActivity : SettingsActivity() {
                     interpolator = OvershootInterpolator(1.1f)
                     addUpdateListener {
                         below = it.animatedValue as Float
-                        if (shield == null) scrim?.alpha = 1f - below.coerceIn(0f, 1f)
                         sheet?.let { s -> s.translationY = below * (if (s.height > 0) s.height else root.height) }
                     }
                     start()
@@ -545,8 +543,8 @@ class PanelActivity : SettingsActivity() {
                                 LinearLayout.LayoutParams(0, -2, 1f),
                             )
                             reduceButton?.let { addView(it, LinearLayout.LayoutParams(px(44), px(44))) }
-                            // Only where home shows what is set.
-                            if (target !in NO_EYE) addView(eyeButton(), LinearLayout.LayoutParams(px(44), px(44)))
+                            // The mark is on the settings, not on home: nothing to step aside for.
+                            if (target != PANEL_MARK) addView(eyeButton(), LinearLayout.LayoutParams(px(44), px(44)))
                             MASTERS[target]?.let { choiceOf(it) }?.let { addView(master(it)) }
                             clipChildren = false
                         },
@@ -564,7 +562,18 @@ class PanelActivity : SettingsActivity() {
                     true,
                     tabs.map { it.sign },
                 ) {
-                    turn(it) { gone, scrolled, new, rows -> dropIn(gone, scrolled, new, rows) }
+                    val old = controls
+                    val gone = old?.getChildAt(0)
+                    val scrolled = old?.scrollY ?: 0
+                    tab = it
+                    controls = null
+                    keep = minOf(scrolled, fold)
+                    draw()
+                    val kept = keep
+                    keep = 0
+                    val new = controls
+                    val rows = new?.getChildAt(0) as? ViewGroup
+                    if (gone != null && new != null && rows != null) dropIn(gone, scrolled - kept, new, rows)
                 }
             fun rowsOf(t: Tab) =
                 LinearLayout(context).apply {
@@ -581,7 +590,7 @@ class PanelActivity : SettingsActivity() {
             // The buttons' height at the foot: the last control scrolls up above them.
             val foot = px(54)
             // What the screen leaves to the picture and the controls together.
-            val room = root.height - insetTop - getChildAt(0).let(::tall) - (if (tabs.size > 1) tall(segments) + px(10) else 0) - px(8 + 6) - foot - edge
+            val room = root.height - insetTop - getChildAt(0).let(::tall) - tall(segments) - px(8 + 10 + 6) - foot - edge
             // The controls have theirs first, down to a picture that can still be read; the picture takes the rest. A
             // picture of rows takes what its rows need, leaving the controls enough to be scrolled through.
             fun pictureFor(all: Boolean) =
@@ -591,13 +600,11 @@ class PanelActivity : SettingsActivity() {
                     shown.natural(inside, rows).coerceIn(minOf(px(110), room / 2), maxOf(px(110), room - px(190)))
                 }
             var picture = pictureFor(!shown.reduced)
-            val tabbed = tabs.size > 1
-            val segmentsHeight = if (tabbed) tall(segments) else 0
-            val gap = if (tabbed) px(10) else 0
+            val segmentsHeight = tall(segments)
             fun viewFor(height: Int) = minOf(tallest, px(520), maxOf(0, room - height)) + foot + edge
             // Scrolling folds the picture down to this, and the controls get what it leaves.
             fold = (picture - px(96)).coerceAtLeast(0)
-            var head = picture + gap + segmentsHeight + px(6)
+            var head = picture + px(10) + segmentsHeight + px(6)
             val view = viewFor(picture)
             val was = minOf(maxOf(controls?.scrollY ?: 0, keep), fold)
             val top =
@@ -607,17 +614,10 @@ class PanelActivity : SettingsActivity() {
                     isClickable = true
                     setPadding(0, 0, 0, px(6))
                     addView(shown, LinearLayout.LayoutParams(-1, picture - was))
-                    if (tabbed) addView(segments, LinearLayout.LayoutParams(-1, -2).apply { topMargin = gap })
+                    addView(segments, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(10) })
                 }
             var dock: View? = null
             // The controls scroll under the picture and the tabs, one for one with the finger, and behind the buttons.
-            var edges: EdgeSoft? = null
-            /** Where the rows start showing: under the picture, as folded as it is, and the tabs. */
-            fun edgeAt(scrolled: Int) {
-                val at = head - scrolled.coerceIn(0, fold)
-                edges?.head = at
-                edges?.topAt = at
-            }
             val scroll =
                 object : ScrollView(context) {
                     override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
@@ -626,8 +626,6 @@ class PanelActivity : SettingsActivity() {
                         if (shown.layoutParams.height != height) {
                             shown.layoutParams = shown.layoutParams.apply { this.height = height }
                         }
-                        edgeAt(t)
-                        edges?.moved()
                         dock?.invalidate()
                     }
                 }
@@ -637,10 +635,8 @@ class PanelActivity : SettingsActivity() {
             rows.minimumHeight = head + view + was
             scroll.addView(rows)
             controls = scroll
-            val stage = SwipeStage(context, tabs.size > 1, { controls?.getChildAt(0) }, { tab == 0 }, { tab == tabs.lastIndex }, ::swipeTab)
-            if (looks.on("barFade")) edges = EdgeSoft(context, scroll, rows, looks.int("barFadeAlpha") / 100f)
-            edgeAt(was)
-            stage.addView(edges ?: scroll, FrameLayout.LayoutParams(-1, -1))
+            val stage = FrameLayout(context)
+            stage.addView(scroll, FrameLayout.LayoutParams(-1, -1))
             stage.addView(top, FrameLayout.LayoutParams(-1, -2))
             // The droplets of the buttons fly past the window's sides.
             clipChildren = false
@@ -653,13 +649,12 @@ class PanelActivity : SettingsActivity() {
             fun resize(height: Int) {
                 picture = height
                 fold = (height - px(96)).coerceAtLeast(0)
-                head = height + gap + segmentsHeight + px(6)
+                head = height + px(10) + segmentsHeight + px(6)
                 val view = viewFor(height)
                 shown.layoutParams = shown.layoutParams.apply { this.height = height - scroll.scrollY.coerceIn(0, fold) }
                 rows.setPadding(0, head, 0, foot + edge)
                 rows.minimumHeight = head + view
                 footed.layoutParams = footed.layoutParams.apply { this.height = head + view }
-                edgeAt(scroll.scrollY)
             }
             reduceButton?.let { button ->
                 button.onToggle = {
@@ -681,43 +676,6 @@ class PanelActivity : SettingsActivity() {
                         }
                 }
             }
-        }
-    }
-
-    /** Draws the tab [to]; [arrive] gets the old rows, how far up they were and the new ones, to move between them. */
-    private fun turn(to: Int, arrive: (View, Int, ScrollView, ViewGroup) -> Unit) {
-        val old = controls
-        val gone = old?.getChildAt(0)
-        val scrolled = old?.scrollY ?: 0
-        tab = to
-        controls = null
-        keep = minOf(scrolled, fold)
-        draw()
-        val kept = keep
-        keep = 0
-        val new = controls
-        val rows = new?.getChildAt(0) as? ViewGroup
-        if (gone != null && new != null && rows != null) arrive(gone, scrolled - kept, new, rows)
-    }
-
-    /** A swipe to the next tab ([step] 1) or the one before (-1): the rows go the way of the finger. */
-    private fun swipeTab(step: Int) {
-        val to = tab + step
-        val tabs = TABS.getValue(target)
-        if (to !in tabs.indices) return
-        root.tick()
-        val names = tabs.map { getString(it.name) }
-        PickMemory.remember(names, tab, to)
-        turn(to) { gone, scrolled, new, rows ->
-            if (!ValueAnimator.areAnimatorsEnabled()) return@turn
-            val away = root.width * 0.4f * step
-            (gone.parent as? ViewGroup)?.removeView(gone)
-            new.overlay.add(gone)
-            gone.translationY = -scrolled.toFloat()
-            gone.animate().translationX(-away).alpha(0f).setDuration(200).withEndAction { new.overlay.remove(gone) }
-            rows.translationX = away
-            rows.alpha = 0f
-            rows.animate().translationX(0f).alpha(1f).setDuration(300).setInterpolator(DecelerateInterpolator(1.6f))
         }
     }
 
@@ -753,7 +711,8 @@ class PanelActivity : SettingsActivity() {
                 MotionEvent.ACTION_MOVE ->
                     sheet.translationY = if (moved > 0) moved else -px(24) * (1 - exp(moved / px(120)))
                 MotionEvent.ACTION_UP ->
-                    if (moved > 90 * dp) leave()
+                    if (moved > 90 * dp)
+                        sheet.animate().translationY(sheet.height.toFloat()).setDuration(180).withEndAction { finish() }
                     else sheet.animate().translationY(0f).setDuration(260).setInterpolator(OvershootInterpolator(2f))
                 MotionEvent.ACTION_CANCEL -> sheet.animate().translationY(0f).setDuration(180)
             }
@@ -884,7 +843,7 @@ class PanelActivity : SettingsActivity() {
         dock.key(symbol("check", m3.onSurface), JADE.accent, getString(R.string.ok), true) {
             if (!isFinishing) {
                 dock.tick()
-                leave()
+                finish()
             }
         }
         return dock
@@ -945,23 +904,10 @@ class PanelActivity : SettingsActivity() {
             "@dockPadding" -> return dockPadding(list)
             "@dockPage" -> return dockPage(list)
             "@nowCards" -> return nowCardRows(list)
-            "@mode" -> return nightModeRows(list)
-            "@panelsTheme" -> return panelsThemeRows(list)
-            "@accent" -> return accentRows(list)
-            "@markStyle" -> return markStyleRows(list)
-            "@markColor" -> return markColorRows(list)
-            "@markPlace" -> return markPlaceRows(list)
-            "@pack" -> return iconPackPage(list)
-            "@shape" -> return iconShapeRows(list) { preview?.invalidate() }
-            "@badges" -> return badgesPage(list)
-            "@pages", "@defaultPage" -> return each(list) { settingsCategory(HOME, it, keys = listOf(key)) }
             "@tabs", "@folders", "@hidden" -> return each(list) { settingsCategory(DRAWER, it, keys = listOf(key)) }
             "@colors" -> return each(list) { settingsCategory(NOW, it, keys = listOf(key)) }
             "@nowTitle" -> return slot(list, nowTitleRow().apply { wear(this, "nowTitle") })
         }
-        // Rows of several settings are the home page's own.
-        if ('+' in key)
-            return each(list) { settingsCategory(HOME, it, keys = listOf(key)) }
         val c = choiceOf(key) ?: return
         if (key in AS_ON_PAGES) return each(list) { settingsCategory(c.group, it, keys = listOf(key)) }
         val value = looks[c]
@@ -1247,51 +1193,6 @@ class PanelActivity : SettingsActivity() {
                 }
                 .apply { wear(this, "defaultPage") },
         )
-    }
-}
-
-/**
- * Holds a window's controls: a swipe sideways goes to the next tab or the one before, the rows following the finger;
- * at the first and last they only give a little. What scrolls sideways itself keeps its touches.
- */
-private class SwipeStage(
-    context: android.content.Context,
-    private val tabbed: Boolean,
-    private val rows: () -> View?,
-    private val first: () -> Boolean,
-    private val last: () -> Boolean,
-    private val swipe: (Int) -> Unit,
-) : FrameLayout(context) {
-    private val slop = ViewConfiguration.get(context).scaledTouchSlop * 2
-    private val far = 56 * resources.displayMetrics.density
-    private var x0 = 0f
-    private var y0 = 0f
-
-    override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
-        when (e.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                x0 = e.rawX
-                y0 = e.rawY
-            }
-            MotionEvent.ACTION_MOVE -> {
-                val dx = abs(e.rawX - x0)
-                if (tabbed && dx > slop && dx > abs(e.rawY - y0) * 1.7f) return true
-            }
-        }
-        return false
-    }
-
-    override fun onTouchEvent(e: MotionEvent): Boolean {
-        val dx = e.rawX - x0
-        val ends = (dx > 0 && first()) || (dx < 0 && last())
-        when (e.actionMasked) {
-            MotionEvent.ACTION_MOVE -> rows()?.translationX = dx * if (ends) 0.1f else 0.35f
-            MotionEvent.ACTION_UP,
-            MotionEvent.ACTION_CANCEL ->
-                if (e.actionMasked == MotionEvent.ACTION_UP && abs(dx) > far && !ends) swipe(if (dx < 0) 1 else -1)
-                else rows()?.animate()?.translationX(0f)?.setDuration(220)?.setInterpolator(OvershootInterpolator(1.6f))
-        }
-        return true
     }
 }
 

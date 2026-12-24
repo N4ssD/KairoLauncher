@@ -150,13 +150,6 @@ class LooksTest {
         }
     }
 
-    /** Looks and the badges have no list page: each of their settings must be in one of the windows. */
-    @Test
-    fun everyLookAndBadgeSettingIsInAWindow() {
-        val keys = LOOKS.filter { it.group == LOOK || it.group == BADGES }.map { it.key } + "iconPack"
-        assertEquals(emptyList<String>(), keys.filter { com.n4ssd.kairolauncher.settings.windowOf(it) == null })
-    }
-
     /** A long-press menu style with no value in its setting (or the other way round) would never be reachable. */
     @Test
     fun everyMenuRevealStyleHasItsValueAndEveryValueItsStyle() {

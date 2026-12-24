@@ -95,6 +95,7 @@ private fun SettingsActivity.askSearchTemplate(current: String, onPicked: (Strin
     }
 }
 
+internal val NOW_CARD_KEYS = listOf("nowClock", "nowMedia", "nowCalendar", "nowContacts", "nowApps")
 
 /** The Radar page's cards, greyed while the page is off, and how to order them. */
 internal fun SettingsActivity.nowCardRows(list: LinearLayout) {

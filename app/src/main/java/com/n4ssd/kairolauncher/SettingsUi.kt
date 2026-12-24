@@ -70,8 +70,10 @@ import com.n4ssd.kairolauncher.model.missingApps
 import com.n4ssd.kairolauncher.model.name
 import com.n4ssd.kairolauncher.model.scheduleName
 import com.n4ssd.kairolauncher.settings.COLORS
+import com.n4ssd.kairolauncher.settings.ICON_PACK_PAGE
 import com.n4ssd.kairolauncher.settings.backupPage
 import com.n4ssd.kairolauncher.settings.HeroPreview
+import com.n4ssd.kairolauncher.settings.badgesPage
 import com.n4ssd.kairolauncher.settings.colorsLink
 import com.n4ssd.kairolauncher.settings.colorsPage
 import com.n4ssd.kairolauncher.settings.confirmRestoreFile
@@ -95,7 +97,12 @@ import com.n4ssd.kairolauncher.settings.homeStatusBarRow
 import com.n4ssd.kairolauncher.settings.homeTransitionRow
 import com.n4ssd.kairolauncher.settings.homeWallpaperScrollRow
 import com.n4ssd.kairolauncher.settings.homeWidgetFrameRow
+import com.n4ssd.kairolauncher.settings.iconPackPage
+import com.n4ssd.kairolauncher.settings.lookIconPackRow
+import com.n4ssd.kairolauncher.settings.lookIconShapeRow
+import com.n4ssd.kairolauncher.settings.lookNightModeRow
 import com.n4ssd.kairolauncher.settings.lookWiggleRow
+import com.n4ssd.kairolauncher.settings.pickTheme
 import com.n4ssd.kairolauncher.settings.popupItemsRow
 import com.n4ssd.kairolauncher.settings.popupStyleRow
 import com.n4ssd.kairolauncher.settings.searchEngineRow
@@ -103,16 +110,7 @@ import com.n4ssd.kairolauncher.settings.sheetToggle
 import com.n4ssd.kairolauncher.settings.ONE_PAGE
 import com.n4ssd.kairolauncher.settings.leftForPanel
 import com.n4ssd.kairolauncher.settings.panelRow
-import com.n4ssd.kairolauncher.settings.PANEL_APPICONS
-import com.n4ssd.kairolauncher.settings.PANEL_THEME
-import com.n4ssd.kairolauncher.settings.PANEL_ANIM
-import com.n4ssd.kairolauncher.settings.PANEL_MENU
-import com.n4ssd.kairolauncher.settings.PANEL_BADGES
-import com.n4ssd.kairolauncher.settings.PANEL_BAR
-import com.n4ssd.kairolauncher.settings.PANEL_HOME_PAGES
-import com.n4ssd.kairolauncher.settings.PANEL_WIDGETS
-import com.n4ssd.kairolauncher.settings.PANEL_BEHAVIOR
-import com.n4ssd.kairolauncher.settings.windowTitle
+import com.n4ssd.kairolauncher.settings.PANEL_MARK
 import com.n4ssd.kairolauncher.settings.PANEL_SEARCH
 import com.n4ssd.kairolauncher.settings.PANEL_ICONS
 import com.n4ssd.kairolauncher.settings.tabsLink
@@ -176,6 +174,8 @@ private val CATEGORY_INFO =
         HOME to CategoryInfo("home", R.string.cat_home, TINT_SCREEN),
         DRAWER to CategoryInfo("grid2", R.string.cat_drawer, TINT_SCREEN),
         FOLDERS to CategoryInfo("folders", R.string.cat_folders, TINT_SCREEN),
+        LOOK to CategoryInfo("palette", R.string.cat_look, TINT_STYLE),
+        BADGES to CategoryInfo("dotcircle", R.string.cat_badges, TINT_STYLE),
         GESTURES to CategoryInfo("hand", R.string.cat_gestures, TINT_GESTURES),
         NOW to CategoryInfo("radar", R.string.cat_now, TINT_STYLE),
         SEARCH_GROUP to CategoryInfo("search", R.string.cat_search, TINT_GESTURES),
@@ -185,9 +185,11 @@ private val CATEGORY_INFO =
 const val BACKUP = "Backup"
 const val PERMISSIONS = "Permissions"
 
-/** Dock sits under Home screen, as in Nova; Tabs and Folders under App drawer. */
+/** Colors sits under Look & feel and Dock under Home screen, as in Nova; Tabs and Folders under App drawer. */
 internal val PARENT =
     mapOf(
+        COLORS to LOOK,
+        ICON_PACK_PAGE to LOOK,
         DOCK_GROUP to HOME,
         TABS_GROUP to DRAWER,
         DRAWER_FOLDERS to DRAWER,
@@ -377,7 +379,7 @@ open class SettingsActivity : KairoActivity() {
         }
         // Back from the Android page that grants one: show its new state. (Not on the first resume: it was just built.)
         val searching = panel?.findViewWithTag<EditText>("settingsSearch")?.visibility == View.VISIBLE
-        if ((page == PERMISSIONS || (page == "" && !searching)) && panel?.isAttachedToWindow == true)
+        if ((page == PERMISSIONS || page == BADGES || (page == "" && !searching)) && panel?.isAttachedToWindow == true)
             refresh()
     }
 
@@ -645,7 +647,9 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
     var search: ((String) -> Unit)? = null
     when (page) {
         "" -> search = settingsHome(list)
+        BADGES -> badgesPage(list)
         COLORS -> colorsPage(list, restoring)
+        ICON_PACK_PAGE -> iconPackPage(list)
         BACKUP -> backupPage(list)
         PERMISSIONS -> permissionsPage(list)
         TABS_GROUP -> tabsPage(list)
@@ -685,6 +689,7 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
                     when (page) {
                         "" -> R.string.settings
                         COLORS -> R.string.custom_colors
+                        ICON_PACK_PAGE -> R.string.set_iconPack
                         BACKUP -> R.string.backup_restore
                         PERMISSIONS -> R.string.permissions
                         else -> GROUP_TITLES.getValue(page)
@@ -1100,7 +1105,7 @@ private fun SettingsActivity.settingsHome(page: LinearLayout): (String) -> Unit 
                     results,
                     null,
                     hits.map { c ->
-                        listItem(null, getString(c.title), getString(windowTitle(c.key) ?: GROUP_TITLES.getValue(c.group))) { v ->
+                        listItem(null, getString(c.title), getString(GROUP_TITLES.getValue(c.group))) { v ->
                             getSystemService(android.view.inputmethod.InputMethodManager::class.java)
                                 .hideSoftInputFromWindow(v.windowToken, 0)
                             showPage(c.group, focus = c.key)
@@ -1123,24 +1128,17 @@ private fun SettingsActivity.settingsHome(page: LinearLayout): (String) -> Unit 
                 showPage(name)
             }
         }
-    // The windows of "how it looks", tinted as their group.
-    fun window(target: String): View {
-        val night = if (m3.night) NIGHT_TINTS[TINT_STYLE] else null
-        return panelRow(target, TINT_STYLE, night?.ink ?: blend(TINT_STYLE, m3.onSurface, 0.55f), night?.tile)
-    }
-    val style = listOf(PANEL_APPICONS, PANEL_THEME, PANEL_ANIM, PANEL_MENU)
     if (looks.on("homeGroups")) {
         // By theme: where things sit, how they look, how they react.
         fun ink(tint: Int) = NIGHT_TINTS[tint]?.label?.takeIf { m3.night } ?: legendInk()
         panel(list, getString(R.string.theme_home), listOf(HOME, DRAWER, FOLDERS).map(::category), ink(TINT_SCREEN))
-        panel(list, getString(R.string.theme_style), style.map(::window) + window(PANEL_BADGES) + category(NOW), ink(TINT_STYLE))
+        panel(list, getString(R.string.theme_style), listOf(LOOK, BADGES, NOW).map(::category), ink(TINT_STYLE))
         panel(list, getString(R.string.theme_behaviour), listOf(GESTURES, SEARCH_GROUP).map(::category), ink(TINT_GESTURES))
     } else
         panel(
             list,
             getString(R.string.settings),
-            listOf(HOME, DRAWER, FOLDERS).map(::category) + style.map(::window) +
-                listOf(SEARCH_GROUP, GESTURES, NOW).map(::category) + window(PANEL_BADGES),
+            listOf(HOME, DRAWER, FOLDERS, LOOK, SEARCH_GROUP, GESTURES, NOW, BADGES).map(::category),
         )
     panel(
         list,
@@ -1155,7 +1153,6 @@ private fun SettingsActivity.settingsHome(page: LinearLayout): (String) -> Unit 
             ) {
                 pickLanguage()
             },
-            panelRow(PANEL_BAR, m3.onSurfaceVariant, m3.onSurfaceVariant),
             listItem(
                 symbol("floppy", m3.onSurfaceVariant),
                 getString(R.string.backup_restore),
@@ -1372,7 +1369,7 @@ private fun SettingsActivity.hero(): View {
                 )
                 // The mark sunk in its plate; three taps break it and start the secret.
                 addView(
-                    LogoView(context, markEmblem(framed = true)) { SecretMode.start(this@hero) }
+                    LogoView(context, markEmblem(framed = true), looks.on("markSound")) { SecretMode.start(this@hero) }
                         .apply {
                             // Where and how big it was put, for this screen.
                             translationX = looks.int("markX") * dp
@@ -1465,6 +1462,11 @@ internal fun SettingsActivity.settingsCategory(
     }
     fun pick(c: Choice) =
         when {
+            c.key == "accent" ->
+                pickTheme(c) {
+                    applyChoice(c, it)
+                    changed()
+                }
             // Any colour, in the same sheet as the other part colours (also listed on the Custom colours page).
             c.key == "bubbleColor" ->
                 pickColor(c) {
@@ -1517,10 +1519,7 @@ internal fun SettingsActivity.settingsCategory(
                 panelRow(PANEL_ICONS)
             "searchBar+searchStyle+searchIcons+searchColor+searchBeam" ->
                 panelRow(PANEL_SEARCH)
-            "@pages+@defaultPage+indicator+indicatorColor+scrollEffect+wallpaperScroll+infiniteScroll" ->
-                panelRow(PANEL_HOME_PAGES)
-            "widgetRadius+widgetPadding+widgetOverlap+widgetPopular+glanceStyle" -> panelRow(PANEL_WIDGETS)
-            "autoAdd+lockLayout+orientation" -> panelRow(PANEL_BEHAVIOR)
+            "markStyle+markColor+markPulse+markSound+markX+markY+markSize" -> panelRow(PANEL_MARK)
             // Consolidated Home screen rows (HomeSheets.kt)
             "@screen" -> homeScreenRow()
             "@pages" -> homePagesRow().apply { tag = "pages" }
@@ -1545,7 +1544,10 @@ internal fun SettingsActivity.settingsCategory(
             "drawerSort" -> drawerSortRow()
             "frequent" -> drawerFrequentRow()
             "fastScroll" -> drawerFastScrollRow()
-            // Rows of the windows that open a sheet (PopupSheets.kt, LookSheets.kt)
+            // Consolidated Look & feel rows (LookSheets.kt)
+            "iconPack+themedIcons+autogen" -> lookIconPackRow()
+            "shape+reshape+normalize+iconShadow+legacyIcons" -> lookIconShapeRow()
+            "nightMode+nightStart+nightEnd" -> lookNightModeRow()
             "popupStyle" -> popupStyleRow()
             "popupItems" -> popupItemsRow()
             "wiggle" -> lookWiggleRow()
@@ -1572,8 +1574,6 @@ internal fun SettingsActivity.settingsCategory(
     // A panel asks for single rows.
     if (keys != null) return keys.mapNotNull(::link).forEach(list::addView)
     val sections = SECTIONS[group] ?: return panel(list, null, choices.map(::row))
-    // The home screen is one short list: each row is a window or a setting of its own.
-    if (group == HOME) return panel(list, null, sections.single().second.mapNotNull(::link))
     for ((title, keys) in sections) if (only == null || title in only) keys
         .mapNotNull(::link)
         .takeIf { it.isNotEmpty() }
@@ -1586,7 +1586,7 @@ private fun inlineChoice(c: Choice) =
         !c.action &&
         !c.isSchedule &&
         c.values.none { it.startsWith("#") } &&
-        c.key !in listOf("bubbleColor", "shape")
+        c.key !in listOf("accent", "bubbleColor", "shape")
 
 /**
  * A choice that unfolds in place: the row, then its options sliding out under it (the rows below move down), the

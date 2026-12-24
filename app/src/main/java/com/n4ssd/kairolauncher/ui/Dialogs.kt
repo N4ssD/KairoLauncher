@@ -186,14 +186,6 @@ fun KairoActivity.styleDialog(d: AlertDialog, sheet: Boolean = false) {
         }
     }
     if (sheet) tightenButtonBar(d)
-    // A sheet's list settles at its edges as the settings pages do.
-    if (sheet && looks.on("barFade"))
-        d.window?.decorView?.let { decor ->
-            val strength = looks.int("barFadeAlpha") / 100f
-            val settle = { (d.listView ?: tallestScroll(decor))?.let { riseRows(it, strength) } ?: Unit }
-            decor.viewTreeObserver.addOnScrollChangedListener(settle)
-            decor.viewTreeObserver.addOnGlobalLayoutListener(settle)
-        }
     // Glass buttons: neutral until pressed, then green to confirm, red to give up, violet for the rest.
     for ((which, hue) in
         listOf(AlertDialog.BUTTON_POSITIVE to JADE, AlertDialog.BUTTON_NEGATIVE to RED, AlertDialog.BUTTON_NEUTRAL to VIOLET))

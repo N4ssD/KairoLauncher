@@ -20,9 +20,6 @@ import com.n4ssd.kairolauncher.panel
 import com.n4ssd.kairolauncher.showPage
 import com.n4ssd.kairolauncher.ui.pinnedStage
 import com.n4ssd.kairolauncher.ui.attachStickyStage
-import com.n4ssd.kairolauncher.ui.tick
-import com.n4ssd.kairolauncher.ui.frost
-import com.n4ssd.kairolauncher.ui.chosenCard
 import com.n4ssd.kairolauncher.ui.COLOR_ROLES
 import com.n4ssd.kairolauncher.ui.Palette
 import com.n4ssd.kairolauncher.ui.SURFACE_ROLES
@@ -1147,7 +1144,7 @@ fun KairoActivity.pickWidgetColor(current: String, done: (String?) -> Unit) {
  * before, the system colours are the wallpaper's), AMOLED Black, and your own colour, which opens the colour sheet to
  * pick the colour the theme is built from. Saves "appliance", "system", "wallpaper", "amoled" or a hex.
  */
-internal fun SettingsActivity.themeCards(c: Choice, save: (String) -> Unit): View {
+fun SettingsActivity.pickTheme(c: Choice, save: (String) -> Unit) {
     val pad = (12 * dp).toInt()
     // Android 12+ has system colours of its own, beside the wallpaper's; before, the system colours are the
     // wallpaper's, so a "wallpaper" restored from a newer phone is the same card as "system" (FW4A11-01).
@@ -1162,6 +1159,7 @@ internal fun SettingsActivity.themeCards(c: Choice, save: (String) -> Unit): Vie
             "amoled" to R.string.theme_amoled,
             (mine ?: "#1E88E5") to R.string.theme_yours,
         )
+    lateinit var d: android.app.AlertDialog
     fun card(value: String, title: Int): View {
         val p = palette(this, darkPanels, value, looks.colors(darkPanels))
         val chosen = value == now || title == R.string.theme_yours && mine != null
@@ -1196,7 +1194,7 @@ internal fun SettingsActivity.themeCards(c: Choice, save: (String) -> Unit): Vie
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(pad / 2, pad / 2, pad / 2, pad / 2)
-            background = pressable(if (chosen) chosenCard(18 * dp) else frost(18 * dp), 18 * dp)
+            background = if (chosen) rounded(m3.secondaryContainer, 18 * dp) else pressable(null, 18 * dp)
             addView(picture)
             addView(
                 text((if (chosen) "✓  " else "") + getString(title), 14f).apply {
@@ -1206,12 +1204,12 @@ internal fun SettingsActivity.themeCards(c: Choice, save: (String) -> Unit): Vie
             contentDescription = getString(title)
             isSelected = chosen
             setOnClickListener {
-                tick()
+                d.dismiss()
                 if (title != R.string.theme_yours) return@setOnClickListener save(value)
                 // Your color: the sheet's chip goes back to the wallpaper's colours ("system" before Android 12).
                 val (preview, paintScheme) = schemePreview()
                 val reset = if (android.os.Build.VERSION.SDK_INT >= 31) "wallpaper" else "system"
-                val wallpaper = palette(this@themeCards, darkPanels, reset).signal
+                val wallpaper = palette(this@pickTheme, darkPanels, reset).signal
                 colorSheet(
                     R.string.theme_yours,
                     mine?.let { runCatching { Color.parseColor(it) }.getOrNull() } ?: wallpaper,
@@ -1219,23 +1217,24 @@ internal fun SettingsActivity.themeCards(c: Choice, save: (String) -> Unit): Vie
                     wallpaper,
                     R.string.theme_wallpaper,
                     preview,
-                    { paintScheme(palette(this@themeCards, darkPanels, hex(it), looks.colors(darkPanels))) },
+                    { paintScheme(palette(this@pickTheme, darkPanels, hex(it), looks.colors(darkPanels))) },
                 ) { picked ->
                     save(picked?.let(::hex) ?: reset)
                 }
             }
         }
     }
-    return LinearLayout(this).apply {
-        orientation = LinearLayout.VERTICAL
-        cards.chunked(3).forEach { line ->
-            addView(
-                LinearLayout(context).apply {
-                    isBaselineAligned = false
-                    line.forEach { (v, t) -> addView(card(v, t), LinearLayout.LayoutParams(0, -2, 1f)) }
-                    repeat(3 - line.size) { addView(View(context), LinearLayout.LayoutParams(0, 1, 1f)) }
-                },
-            )
+    val grid =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, 0, pad, 0)
+            cards.chunked(2).forEach { two ->
+                addView(
+                    LinearLayout(context).apply {
+                        two.forEach { (v, t) -> addView(card(v, t), LinearLayout.LayoutParams(0, -2, 1f)) }
+                    },
+                )
+            }
         }
-    }
+    d = sheet().setTitle(c.title).setView(grid).setNegativeButton(R.string.cancel, null).show()
 }
