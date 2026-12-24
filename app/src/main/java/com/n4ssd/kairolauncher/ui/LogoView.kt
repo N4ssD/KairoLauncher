@@ -503,7 +503,7 @@ class LogoView(
         const val TURN = 3000L
 
         /** How long the glass waits for the next tap, ms, and how long its cracks take to fade, s. */
-        const val PAUSE = 1400L
+        const val PAUSE = 9000L
         const val FADE = 0.5f
 
         /** The middle of the glass, and where a blow with no finger lands. */

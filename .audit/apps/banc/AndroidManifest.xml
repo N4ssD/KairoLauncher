@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="test.kairo.banc">
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+  <application android:label="Banc" android:icon="@drawable/ic">
+    <activity android:name=".Main" android:exported="true">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+      <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>
+    </activity>
+    <receiver android:name=".Wid" android:exported="true" android:label="Widget Banc">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/wid"/>
+    </receiver>
+  </application>
+</manifest>

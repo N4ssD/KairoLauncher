@@ -1,0 +1,6 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+  <shortcut android:shortcutId="s1" android:enabled="true" android:shortcutShortLabel="@string/s1" android:icon="@drawable/ic">
+    <intent android:action="android.intent.action.VIEW" android:targetPackage="test.kairo.banc" android:targetClass="test.kairo.banc.Main"/></shortcut>
+  <shortcut android:shortcutId="s2" android:enabled="true" android:shortcutShortLabel="@string/s2" android:icon="@drawable/ic">
+    <intent android:action="android.intent.action.VIEW" android:targetPackage="test.kairo.banc" android:targetClass="test.kairo.banc.Main"/></shortcut>
+</shortcuts>
