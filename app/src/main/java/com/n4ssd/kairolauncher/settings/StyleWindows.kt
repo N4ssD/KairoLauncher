@@ -189,7 +189,7 @@ private fun SettingsActivity.emblem(style: String, color: String, framed: Boolea
         setImageDrawable(GlassEmblem(resources, made, MarkColor.of(color), framed, false, framed && markDay))
     }
 
-/** What the logo and its ground are made of; the OLED one may breathe, and the glass is heard breaking. */
+/** What the logo and its ground are made of; the OLED one may breathe. */
 internal fun SettingsActivity.markStyleRows(list: LinearLayout) {
     val c = choiceOf("markStyle") ?: return
     val now = looks[c]
@@ -201,17 +201,16 @@ internal fun SettingsActivity.markStyleRows(list: LinearLayout) {
         },
         c.values.size,
     )
-    for (key in listOfNotNull("markPulse".takeIf { now == "oled" }, "markSound")) {
-        val switch = choiceOf(key) ?: continue
+    val pulse = choiceOf("markPulse") ?: return
+    if (now == "oled")
         list.addView(
             card(
-                sheetToggle(getString(switch.title), getString(switch.info), checked = looks[switch] == "on") {
-                    applyChoice(switch, if (it) "on" else "off")
+                sheetToggle(getString(pulse.title), getString(pulse.info), checked = looks[pulse] == "on") {
+                    applyChoice(pulse, if (it) "on" else "off")
                 },
             ),
             cardParams(),
         )
-    }
 }
 
 /** The logo's own colour, each shown on the logo. */

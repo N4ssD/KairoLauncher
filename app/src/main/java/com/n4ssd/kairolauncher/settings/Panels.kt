@@ -119,6 +119,7 @@ private val TITLES =
         PANEL_FIND to R.string.panel_find_query,
         PANEL_BADGES to R.string.group_badges,
         PANEL_BAR to R.string.panel_settings_bar,
+        PANEL_SOUND to R.string.panel_sounds,
     )
 
 /** Each panel's row on its settings page: its name and its sign. */
@@ -135,6 +136,7 @@ private val ENTRIES =
         PANEL_BEHAVIOR to (R.string.panel_behavior to "gesture"),
         PANEL_BADGES to (R.string.group_badges to "badge"),
         PANEL_BAR to (R.string.panel_settings_bar to "settings"),
+        PANEL_SOUND to (R.string.panel_sounds to "speaker"),
     )
 
 /** Windows of one tab say what they hold here. */
@@ -145,6 +147,7 @@ private val HOLDS =
         PANEL_WIDGETS to R.string.holds_widgets,
         PANEL_BEHAVIOR to R.string.holds_behavior,
         PANEL_BAR to R.string.holds_settings_bar,
+        PANEL_SOUND to R.string.holds_sounds,
     )
 
 /** The settings pages that are a panel instead. */
@@ -218,7 +221,7 @@ private val SELF_DRAWN =
 private val REDRAWING = setOf("searchBar", "webSearch")
 
 /** The windows with nothing on home to step aside for. */
-private val NO_EYE = setOf(PANEL_THEME, PANEL_ANIM, PANEL_MENU, PANEL_BEHAVIOR, PANEL_FIND, PANEL_BAR)
+private val NO_EYE = setOf(PANEL_THEME, PANEL_ANIM, PANEL_MENU, PANEL_BEHAVIOR, PANEL_FIND, PANEL_BAR, PANEL_SOUND)
 
 /** The choices drawn as tiles, and the sign each value wears. */
 private val SIGNS =
@@ -297,7 +300,7 @@ class PanelActivity : SettingsActivity() {
     private var pagesBefore = 1 to 0
     private var nowTitleBefore: String? = null
     private var lastBarPlace = "bottom"
-    private var preview: View? = null
+    private var preview: PanelPreview? = null
     private var controls: ScrollView? = null
 
     /** How far the window has given way to the real screen: 0 the settings, 1 nothing but home. */
@@ -954,6 +957,7 @@ class PanelActivity : SettingsActivity() {
             "@pack" -> return iconPackPage(list)
             "@shape" -> return iconShapeRows(list) { preview?.invalidate() }
             "@badges" -> return badgesPage(list)
+            "@sounds" -> return sounds(list)
             "@pages", "@defaultPage" -> return each(list) { settingsCategory(HOME, it, keys = listOf(key)) }
             "@tabs", "@folders", "@hidden" -> return each(list) { settingsCategory(DRAWER, it, keys = listOf(key)) }
             "@colors" -> return each(list) { settingsCategory(NOW, it, keys = listOf(key)) }
@@ -1016,7 +1020,62 @@ class PanelActivity : SettingsActivity() {
         }
     }
 
-    /** A stepper's row: the sign of [key] and a short word; [name] says in full what it changes. */
+    /** How loud Kairo is, then each of its sounds, to listen to and to switch off. */
+    private fun sounds(list: LinearLayout) {
+        val volume = choiceOf("soundVolume") ?: return
+        fun level() = looks[volume].toInt() / 100f
+        val cards = mutableListOf<View>()
+        groupName(list, R.string.sounds_volume)
+        val name = getString(volume.title)
+        slot(
+            list,
+            number(
+                volume.key,
+                name,
+                name,
+                volume.values.indexOf(looks[volume]),
+                volume.values.lastIndex,
+                { if (it == 0) getString(R.string.sounds_muted) else volume.shown[it] },
+                getString(R.string.sounds_volume_info),
+            ) {
+                applyChoice(volume, volume.values[it])
+                preview?.logo?.hear(level())
+                cards.forEach { v -> v.animate().alpha(if (it == 0) 0.5f else 1f).setDuration(180) }
+            },
+        )
+        groupName(list, R.string.sounds_list)
+        for (key in SOUND_KEYS) {
+            val c = choiceOf(key) ?: continue
+            val row =
+                sheetToggle(getString(c.title), getString(c.info), checked = looks[c] == "on") {
+                    applyChoice(c, if (it) "on" else "off")
+                } as LinearLayout
+            // Heard even while its switch is off: that is what one listens for before switching it on.
+            val listen = listenButton(getString(c.title)) { preview?.logo?.demo(level()) }
+            row.addView(listen, row.childCount - 1, LinearLayout.LayoutParams(px(40), px(40)).apply { marginEnd = px(12) })
+            if (level() == 0f) row.alpha = 0.5f
+            cards += row
+            slot(list, row)
+        }
+        list.addView(text(getString(R.string.sounds_silent), 12.5f, m3.onSurfaceVariant).apply { setPadding(px(6), px(2), px(6), px(6)) })
+    }
+
+    /** Plays the sound [name]. */
+    private fun listenButton(name: String, play: () -> Unit) =
+        ImageView(this).apply {
+            setImageDrawable(symbol("play", m3.onSurface, 18f))
+            scaleType = ImageView.ScaleType.CENTER
+            contentDescription = getString(R.string.sounds_listen, name)
+            background = pressable(frost(20 * dp), 20 * dp)
+            setOnClickListener {
+                tick()
+                play()
+            }
+        }
+
+    /**
+     * A stepper's row: the sign of [key] and a short word; [name] says in full what it changes, [note] what that does.
+     */
     private fun number(
         key: String,
         word: String,
@@ -1024,11 +1083,13 @@ class PanelActivity : SettingsActivity() {
         at: Int,
         last: Int,
         label: (Int) -> String,
+        note: String? = null,
         onStep: (Int) -> Unit,
     ): View =
         listItem(
             null,
             word,
+            note,
             trailing =
                 liquidStepper(
                     name,

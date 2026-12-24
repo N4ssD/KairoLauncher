@@ -115,7 +115,7 @@ private val WORN =
         "sparkle" to
             "markPulse liquid quickAnswers searchAnim searchBeam",
         "speaker" to
-            "markSound",
+            "markSound soundVolume",
         "star" to
             "glanceStyle nowBriefSentence",
         "sun" to

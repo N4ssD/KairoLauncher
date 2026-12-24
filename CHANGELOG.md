@@ -5,6 +5,11 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.54.0
+
+- **Une fenêtre « Sons »**, en bas des paramètres dans le groupe Kairo : le volume de tous les sons de l'appli (à zéro, plus aucun bruit), puis chaque son avec son interrupteur et un bouton pour l'écouter. Le logo s'y casse pour de vrai.
+- « Son de la casse » quitte Thème > Logo pour cette fenêtre, sous le nom « Casse du logo ». Le choix déjà fait est gardé.
+
 ## 1.53.1
 
 - **Son de la casse** : il restait muet dès que « Ne pas déranger » ou un mode du téléphone était actif, même sonnerie allumée. Seuls le silencieux et le vibreur le coupent. Si le volume multimédia est à zéro, il suit celui du système.

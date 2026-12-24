@@ -31,16 +31,16 @@ import kotlin.random.Random
 
 /**
  * The mark as glass that breaks where it is tapped: the first blow cracks it, the second splits it to the edges, the
- * third in a row shatters it. One time they come at you slowly, turning in the
- * light, and fall, and a new pane sets itself down; the next they hang in the air and come back together; [onBreak] runs once
- * the glass is whole again. Cracks left alone fade. [sounds]: each blow is heard. All of it is drawn in the units of the mark's picture.
+ * third in a row shatters it. One time the pieces come at you slowly, turning in the light, and fall, and a new pane
+ * sets itself down; the next they hang in the air and come back together; [onBreak] runs once the glass is whole again.
+ * Cracks left alone fade. Each blow is heard at [volume], 0 to 1. All of it is drawn in the units of the mark's picture.
  */
 @SuppressLint("ViewConstructor")
 class LogoView(
     context: Context,
     private val emblem: GlassEmblem,
-    private val sounds: Boolean,
-    private val onBreak: () -> Unit,
+    private val volume: () -> Float,
+    private val onBreak: () -> Unit = {},
 ) : View(context) {
     /** How a piece flies: its speed, across and toward the eye, the axis it tips about, and how fast it tips and turns. */
     private class Flight(
@@ -88,6 +88,8 @@ class LogoView(
         }
     private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
     private val fade = Runnable { animate(FADE, ::whole) { show = 1f - it / FADE } }
+    private val next = Runnable { blow(level) }
+    private var level = 0f
     private val breath = Breath()
 
     init {
@@ -97,11 +99,12 @@ class LogoView(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        if (sounds) sound = GlassSound(context)
+        sound = GlassSound(context)
     }
 
     override fun onDetachedFromWindow() {
         removeCallbacks(fade)
+        removeCallbacks(next)
         motion?.cancel()
         whole()
         sound?.release()
@@ -148,7 +151,24 @@ class LogoView(
             }
     }
 
-    private fun blow() {
+    /** Lets the volume [level] be heard, without a blow. */
+    fun hear(level: Float) {
+        sound?.play(1, level)
+    }
+
+    /** The three blows by themselves, to see the break and hear it at [level]. */
+    fun demo(level: Float) {
+        if (broken >= 0f) return
+        removeCallbacks(next)
+        this.level = level
+        lastBlow = 0L
+        finger = Spot(BLOW_X, BLOW_Y)
+        blow(level)
+        postDelayed(next, 520)
+        postDelayed(next, 1080)
+    }
+
+    private fun blow(level: Float = volume()) {
         if (broken >= 0f || width == 0) return
         val now = SystemClock.uptimeMillis()
         if (now - lastBlow > PAUSE) blows = 0
@@ -156,7 +176,7 @@ class LogoView(
         removeCallbacks(fade)
         if (blows == 0) crackAt(finger)
         blows++
-        sound?.play(blows)
+        sound?.play(blows, level)
         performHapticFeedback(if (blows < 3) HapticFeedbackConstants.VIRTUAL_KEY else HapticFeedbackConstants.LONG_PRESS)
         if (blows >= 3) return shatter()
         show = 1f
@@ -174,7 +194,7 @@ class LogoView(
     /** The first blow settles how the pane will break; the pieces are cut from the mark as it is now. */
     private fun crackAt(spot: Spot) {
         glass = GlassBreak(spot, pane, Random)
-        val side = (width * 1.5f).roundToInt()
+        val side = (minOf(width, height) * 1.5f).roundToInt()
         skin.shader =
             BitmapShader(emblem.picture(side), Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
                 setLocalMatrix(Matrix().also { emblem.place(side.toFloat(), side.toFloat()).invert(it) })
@@ -203,12 +223,10 @@ class LogoView(
             invalidate()
             return onBreak()
         }
-        // The pieces fly past this view: its parents let them be seen.
-        var p = parent
-        repeat(3) {
-            (p as? ViewGroup)?.clipChildren = false
-            (p as? ViewGroup)?.clipToPadding = false
-            p = p?.parent
+        // The pieces fly past this view: its parents let them be seen, up to one that keeps to its own shape.
+        for (p in generateSequence(parent as? ViewGroup) { if (it.clipToOutline) null else it.parent as? ViewGroup }.take(3)) {
+            p.clipChildren = false
+            p.clipToPadding = false
         }
         rewinds = !rewinds
         specks = List(54) { speck(120f, 560f, 0.7f, 1.7f, 140f) }

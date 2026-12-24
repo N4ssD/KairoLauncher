@@ -994,10 +994,12 @@ val LOOKS =
         Choice(LOOK, "markStyle", R.string.set_markStyle, "glass", listOf("mat", "glass", "oled"), listOf(R.string.mark_mat, R.string.mark_glass, R.string.mark_oled)),
         Choice(LOOK, "markColor", R.string.set_markColor, "violet", MarkColor.entries.map { it.value }, MarkColor.entries.map { it.label }),
         onOff(LOOK, "markPulse", R.string.set_markPulse, true, R.string.set_markPulse_info),
-        onOff(LOOK, "markSound", R.string.set_markSound, true, R.string.set_markSound_info),
         Choice(LOOK, "markX", R.string.set_markX, "0", range(-200, 24, 8), shown = range(-200, 24, 8).map { "$it" }),
         Choice(LOOK, "markY", R.string.set_markY, "0", range(-24, 64, 8), shown = range(-24, 64, 8).map { "$it" }),
         Choice(LOOK, "markSize", R.string.set_markSize, "100", range(60, 160, 10), shown = range(60, 160, 10).map { "$it%" }),
+        // How loud Kairo is, then its sounds, each with its own switch (SOUND_KEYS, settings/Windows.kt).
+        Choice(LOOK, "soundVolume", R.string.set_soundVolume, "80", range(0, 100, 10), shown = range(0, 100, 10).map { "$it%" }, reload = Reload.LIVE),
+        onOff(LOOK, "markSound", R.string.set_markSound, true, R.string.set_markSound_info, reload = Reload.LIVE),
         onOff(LOOK, "barFade", R.string.set_barFade, true, R.string.set_barFade_info),
         percent(LOOK, "barFadeAlpha", R.string.set_barFadeAlpha, "100"),
         onOff(LOOK, "homeGroups", R.string.set_homeGroups, true, R.string.set_homeGroups_info),
