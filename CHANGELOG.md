@@ -5,6 +5,10 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.53.1
+
+- **Son de la casse** : il restait muet dès que « Ne pas déranger » ou un mode du téléphone était actif, même sonnerie allumée. Seuls le silencieux et le vibreur le coupent. Si le volume multimédia est à zéro, il suit celui du système.
+
 ## 1.53.0
 
 - **Le logo des paramètres se brise pour de vrai** : la fissure part du doigt, le deuxième coup fend le verre jusqu'au bord, le troisième le casse. Une fois sur deux les éclats volent au ralenti puis tombent et une vitre neuve se pose ; l'autre fois ils reviennent se recoller.
