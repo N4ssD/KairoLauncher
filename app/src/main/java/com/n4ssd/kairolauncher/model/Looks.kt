@@ -213,14 +213,6 @@ fun subFor(v: String?) =
         else -> 1
     }
 
-/** The `subgrid` setting value of subgrid factor [sub]. */
-fun subValue(sub: Int) =
-    when (sub) {
-        4 -> "fine"
-        2 -> "on"
-        else -> "off"
-    }
-
 private fun onOff(
     group: String,
     key: String,

@@ -1,8 +1,6 @@
 package com.n4ssd.kairolauncher.settings
 
 import com.n4ssd.kairolauncher.home.nowTitle
-import com.n4ssd.kairolauncher.model.NOW
-import com.n4ssd.kairolauncher.settingsCategory
 import com.n4ssd.kairolauncher.home.NOW_TITLE
 import android.view.View
 import android.widget.FrameLayout
@@ -20,10 +18,7 @@ import com.n4ssd.kairolauncher.panel
 import com.n4ssd.kairolauncher.ui.field
 import com.n4ssd.kairolauncher.ui.listItem
 import com.n4ssd.kairolauncher.ui.symbol
-import com.n4ssd.kairolauncher.ui.legend
-import com.n4ssd.kairolauncher.ui.rounded
 import com.n4ssd.kairolauncher.ui.text
-import com.n4ssd.kairolauncher.ui.well
 import kotlin.math.roundToInt
 import com.n4ssd.kairolauncher.ui.wear
 

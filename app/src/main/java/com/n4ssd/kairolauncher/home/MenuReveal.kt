@@ -15,7 +15,6 @@ import android.view.ViewOutlineProvider
 import android.view.animation.LinearInterpolator
 import android.view.animation.OvershootInterpolator
 import com.n4ssd.kairolauncher.MainActivity
-import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.sin

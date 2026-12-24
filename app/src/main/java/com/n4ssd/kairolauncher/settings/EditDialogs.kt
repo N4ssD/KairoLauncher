@@ -13,7 +13,6 @@ import com.n4ssd.kairolauncher.IconGridActivity
 import com.n4ssd.kairolauncher.MainActivity
 import com.n4ssd.kairolauncher.home.BUBBLE_STYLES
 import com.n4ssd.kairolauncher.home.bubbleSpec
-import com.n4ssd.kairolauncher.model.choiceOf
 import com.n4ssd.kairolauncher.R
 import com.n4ssd.kairolauncher.icons.iconPacks
 import com.n4ssd.kairolauncher.icons.imageIcon
@@ -28,7 +27,6 @@ import com.n4ssd.kairolauncher.model.nightMode
 import com.n4ssd.kairolauncher.ui.Toggle
 import com.n4ssd.kairolauncher.ui.field
 import com.n4ssd.kairolauncher.ui.listItem
-import com.n4ssd.kairolauncher.ui.pickList
 import com.n4ssd.kairolauncher.ui.pressable
 import com.n4ssd.kairolauncher.ui.readAsSwitch
 import com.n4ssd.kairolauncher.ui.rounded
@@ -383,9 +381,6 @@ fun MainActivity.appIconPreview(app: App): (String) -> Drawable? = { ic ->
     icons.get(app.pkg, app.cls, ic, older = { repo.older(app) }) { app.info.getBadgedIcon(0) }
 }
 
-/** The icon value set for [app] everywhere ("" when it keeps its own). */
-fun MainActivity.appIconValue(app: App): String = repo.customs.optJSONObject(app.key)?.optString("icon") ?: ""
-
 /** Drawer edits apply to the app everywhere it has no home-screen override. */
 fun MainActivity.editApp(app: App, into: ((EditBody, () -> Unit) -> Unit)? = null) {
     val c = repo.customs.optJSONObject(app.key)
@@ -413,22 +408,6 @@ fun MainActivity.editApp(app: App, into: ((EditBody, () -> Unit) -> Unit)? = nul
         drawerOrNull?.let { d -> if (d.visible) d.refresh() else d.invalidate() }
         render()
     }
-}
-
-/**
- * Sets [app]'s own [label] and/or [icon] everywhere (the menu's inline editor); what is left null stays. An empty label
- * brings the app's own back.
- */
-fun MainActivity.updateAppCustom(app: App, label: String? = null, icon: String? = null) {
-    synchronized(repo.customs) {
-        val entry = repo.customs.optJSONObject(app.key) ?: JSONObject().also { repo.customs.put(app.key, it) }
-        if (label != null) entry.put("label", if (label == app.info.label.toString()) "" else label)
-        if (icon != null) entry.put("icon", icon)
-        store.putObj("custom", repo.customs)
-    }
-    repo.loadApps(listOf(app.pkg))
-    drawerOrNull?.let { d -> if (d.visible) d.refresh() else d.invalidate() }
-    render()
 }
 
 /**

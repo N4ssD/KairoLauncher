@@ -1901,14 +1901,6 @@ internal fun SettingsActivity.applyChoice(c: Choice, value: String) {
 
 // ---- Backup, permissions ----
 
-/**
- * Says how many restored icons home is about to drop because their apps aren't installed; the backup file still has
- * them.
- */
-fun KairoActivity.toastMissing() {
-    missingNote()?.let(::toast)
-}
-
 /** How many of the restored apps aren't on this phone, said; null when all are. */
 private fun KairoActivity.missingNote(): String? {
     val n = missingApps(store.load(looks.sub).items, home.repo::uninstalled)

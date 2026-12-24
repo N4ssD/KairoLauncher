@@ -407,7 +407,6 @@
     <string name="restore_failed">Échec de la restauration : %1$s</string>
     <string name="reset_confirm">Supprimer tous les paramètres et toute la disposition de l’écran d’accueil ?</string>
     <string name="reset">Réinitialiser</string>
-    <string name="import_failed">Échec de l’importation : %1$s</string>
     <string name="import_">Importer</string>
     <string name="picker_restarted">Kairo a redémarré pendant que le sélecteur était ouvert. Réessayez</string>
     <string name="no_web_search_app">Aucune appli ne gère la recherche web</string>
@@ -973,6 +972,7 @@
     <string name="custom_colors_day_night">%1$d jour · %2$d nuit</string>
     <string name="set_indicatorColor">Couleur de l’indicateur</string>
     <string name="indicatorColor_labels">Identique aux libellés</string>
+    <string name="night_black_note">Le thème Noir AMOLED est toujours sombre : ce réglage ne sert plus qu’aux icônes de nuit et aux couleurs personnalisées de jour ou de nuit.</string>
     <string name="night_surface_hint">Pour garder le tiroir ou Radar clairs la nuit, leur attribuer une couleur de nuit dans Couleurs personnalisées.</string>
     <string name="action_first_in_folder">Premier élément du dossier</string>
     <string name="widget_padding">Marge intérieure</string>
@@ -1000,6 +1000,7 @@
     <string name="quick_light">Clair</string>
     <string name="quick_dark">Sombre</string>
     <string name="quick_system">Suivre le téléphone</string>
+    <string name="quick_always_dark">Toujours sombre</string>
     <string name="quick_grid">Grille</string>
     <string name="quick_pages">Pages</string>
     <string name="import_unreadable">Kairo ne peut pas lire cette sauvegarde %1$s</string>
@@ -1404,7 +1405,6 @@
     <string name="set_folderCloseEnd">Fin de la fermeture</string>
     <string name="closeEnd_membrane">Membrane</string>
     <string name="closeEnd_push">Rebond (push)</string>
-    <string name="disable_app">Désactiver</string>
     <string name="set_glassBadge">Badges en verre</string>
     <string name="set_glassBadge_info">Pastille de verre teintée avec un bord brillant</string>
     <string name="set_controlMotion">Mouvement des boutons, interrupteurs et sélecteurs</string>

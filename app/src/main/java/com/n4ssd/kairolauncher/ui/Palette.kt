@@ -106,11 +106,9 @@ class Palette(
     /** The housing's primary is its legends, the text colour; a custom accent only replaces M3's. */
     private val accent = if (housing) ov["onSurface"] else ov["accent"]
     val primary = accent ?: r(a1, 40, 80, 0xFF14161D, 0xFFEDEFF6)
-    val onPrimary = accent?.let(::onColor) ?: r(a1, 100, 20, 0xFFEDEFF6, 0xFF14161D)
     val primaryContainer = r(a1, 90, 30, 0xFFD3D7E4, 0xFF2A2D3A)
     val onPrimaryContainer = r(a1, 10, 90, 0xFF14161D, 0xFFEDEFF6)
     val secondaryContainer = r(a2, 90, 30, 0xFFD3D7E4, 0xFF2A2D3A)
-    val onSecondaryContainer = r(a2, 10, 90, 0xFF14161D, 0xFFEDEFF6)
     val onSurface = ov["onSurface"] ?: r(n1, 10, 90, 0xFF14161D, 0xFFEDEFF6)
     val surface = ov["surface"] ?: r(n1, 98, 6, 0xFFEDEFF6, 0xFF14161D)
 
@@ -127,9 +125,6 @@ class Palette(
     val onSurfaceVariant = ov["onSurfaceVariant"] ?: r(n2, 30, 80, 0xFF555A6E, 0xFFA3A8BC)
     val outline = r(n2, 50, 60, 0xFF8187A0, 0xFF8187A0)
     val outlineVariant = ov["outlineVariant"] ?: r(n2, 80, 30, 0xFFC7CBDC, 0xFF3C4050)
-    val inverseSurface = n1(t(20, 90))
-    val inverseOnSurface = n1(t(95, 20))
-    val inversePrimary = a1(t(80, 40))
     val error = t(0xFFB3261E.toInt(), 0xFFF2B8B5.toInt())
     val onError = t(Color.WHITE, 0xFF601410.toInt())
     val errorContainer = t(0xFFF9DEDC.toInt(), 0xFF8C1D18.toInt())

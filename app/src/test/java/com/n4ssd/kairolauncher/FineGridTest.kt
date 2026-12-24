@@ -4,7 +4,6 @@ import com.n4ssd.kairolauncher.home.cellCount
 import com.n4ssd.kairolauncher.model.Item
 import com.n4ssd.kairolauncher.model.layoutIn
 import com.n4ssd.kairolauncher.model.subFor
-import com.n4ssd.kairolauncher.model.subValue
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -12,7 +11,6 @@ import org.junit.Test
 class FineGridTest {
     @Test
     fun settingValuesAndFactorsMatch() {
-        for (v in listOf("off", "on", "fine")) assertEquals(v, subValue(subFor(v)))
         assertEquals(listOf(1, 2, 4), listOf("off", "on", "fine").map(::subFor))
         assertEquals(1, subFor("garbage"))
     }

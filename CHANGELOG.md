@@ -5,6 +5,12 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.49.0
+
+- **Personnalisez-le** (premier démarrage, et Sauvegarde > Démarrage rapide) : un aperçu de l’accueil et du tiroir, avec tes applis et ton fond, change dès que tu touches une case, avant « Continuer ». Le logo est à côté du titre.
+- « Clair ou sombre » se grise quand « Noir » est choisi, car ce thème est toujours sombre. Paramètres > Mode nuit le dit aussi.
+- Code inutilisé retiré.
+
 ## 1.48.1
 
 - Tiroir : le flou de la barre de recherche (et la vitre des résultats) part avec la page quand on la ferme ; plus rien ne reste sur l'accueil.

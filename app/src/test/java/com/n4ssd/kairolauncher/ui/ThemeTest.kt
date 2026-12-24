@@ -96,12 +96,6 @@ class ThemeTest {
             3.0,
             seedPalette(0xFF1E88E5.toInt(), true, mapOf("accent" to 0xFF1C1DE8.toInt())).lowContrast()?.second,
         )
-        // A custom accent on M3 gets readable text on it.
-        assertTrue(
-            seedPalette(0xFF1E88E5.toInt(), false, mapOf("accent" to 0xFFFDD835.toInt())).let {
-                contrast(it.onPrimary, it.primary) >= 4.5
-            },
-        )
     }
 
     /**
@@ -133,10 +127,7 @@ class ThemeTest {
             mapOf(
                 "surface" to (p.onSurface to p.surfaceHigh),
                 "variant" to (p.onSurfaceVariant to p.surfaceHigh),
-                "primary" to (p.onPrimary to p.primary),
                 "primaryContainer" to (p.onPrimaryContainer to p.primaryContainer),
-                "secondaryContainer" to (p.onSecondaryContainer to p.secondaryContainer),
-                "inverse" to (p.inverseOnSurface to p.inverseSurface),
                 "error" to (p.onError to p.error),
             )) {
             val ratio = contrast(pair.first, pair.second)

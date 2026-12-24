@@ -8,7 +8,6 @@ import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -81,10 +80,11 @@ const val WELCOME = "welcome"
 /** In Store.data: the step on screen, so a restart (becoming the home app relaunches Kairo) resumes there. */
 private const val WELCOME_STEP = "welcomeStep"
 
-private const val CHARCOAL = 0xFF14161D.toInt()
 private const val WARM_WHITE = 0xFFEDEFF6.toInt()
 private const val QUIET = 0xFFA3A8BC.toInt()
 private const val EDGE = 0xFF3C4050.toInt()
+/** The height of Make it yours' head, the mark beside its title, in dp. */
+private const val HEAD = 56f
 private const val HAIR = 0xFF45443F.toInt()
 /** Material's emphasized decelerate: things arrive fast and settle slowly. */
 private val ARRIVE = PathInterpolator(0.05f, 0.7f, 0.1f, 1f)
@@ -312,8 +312,8 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
     private val mark = EmblemView(a, risen = steps[at] != "hello") { ground.light = it }
     private val markArea = View(a)
     private val stage = FrameLayout(a)
-    private var topInset = 0
-    private var area = 0
+    // Already known when added over a home on screen: the first frame stands where it stays.
+    private var topInset = a.window.decorView.rootWindowInsets?.systemWindowInsetTop ?: 0
     private var areaAnim: ValueAnimator? = null
 
     /**
@@ -345,7 +345,7 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
         setOnApplyWindowInsetsListener { _, ins ->
             topInset = ins.systemWindowInsetTop
             stage.setPadding(px(28f), 0, px(28f), ins.systemWindowInsetBottom + px(20f))
-            post { place(animate = false) }
+            place(animate = false)
             ins
         }
         val first = build(steps[at])
@@ -362,41 +362,71 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
         super.onSizeChanged(w, h, ow, oh)
         place(animate = false) // the mark's place, before its first frame
-        post { place(animate = false) } // and the room under it: a size set during this layout pass would be dropped
     }
 
-    /** The mark's room at the top: large for the hello, then small above each step's title. */
+    /** The room at the top is settled here, in time for the pass: asked for during the layout, it could be dropped. */
+    override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+        val room = room(MeasureSpec.getSize(heightSpec))
+        if (areaAnim?.isRunning != true && markArea.layoutParams.height != room) {
+            markArea.layoutParams.height = room
+            markArea.forceLayout()
+            (markArea.parent as View).forceLayout()
+        }
+        super.onMeasure(widthSpec, heightSpec)
+    }
+
+    /** The mark's room at the top of a view [h] high, for the current step. */
+    private fun room(h: Int) =
+        topInset +
+            when (steps[at]) {
+                "style" -> px(16f)
+                "hello" -> (h * 0.47f).roundToInt()
+                "review", "widgets" -> (h * 0.1f).roundToInt()
+                else -> (h * 0.25f).roundToInt()
+            }
+
+    /**
+     * The mark's room at the top: large for the hello, then small above each step's title; Make it yours needs the room
+     * for its preview, so the mark stands beside its title there.
+     */
     private fun place(animate: Boolean) {
         if (height == 0) return
-        val hello = steps[at] == "hello"
-        val review = steps[at] == "review" || steps[at] == "widgets"
-        val target = topInset + (height * if (hello) 0.47f else if (review) 0.1f else 0.25f).roundToInt()
-        val scale = if (hello) 1f else if (review) 0.26f else 0.4f
+        val step = steps[at]
+        val beside = step == "style"
+        val room = room(height)
+        val scale =
+            when (step) {
+                "hello" -> 1f
+                "review", "widgets" -> 0.26f
+                "style" -> 0.32f
+                else -> 0.4f
+            }
+        val column = minOf(width, px(460f))
+        val x = if (beside) (width - column) / 2f + stage.paddingLeft + px(HEAD / 2) - width / 2f else 0f
+        val y =
+            when {
+                beside -> room + HEAD / 2 * dp
+                step == "hello" -> room * 0.6f
+                else -> room * 0.62f + 8 * dp
+            }
         areaAnim?.cancel()
-        fun set(v: Int) {
-            area = v
-            markArea.layoutParams = markArea.layoutParams.apply { height = v }
-            mark.translationY = v * (if (hello) 0.6f else 0.62f) - markSize / 2f + (if (hello) 0f else px(8f).toFloat())
+        val lp = markArea.layoutParams
+        val from = floatArrayOf(lp.height.toFloat(), mark.scaleX, mark.translationX, mark.translationY)
+        fun set(f: Float) {
+            fun at(i: Int, to: Float) = from[i] + (to - from[i]) * f
+            val area = at(0, room.toFloat()).roundToInt()
+            if (lp.height != area) markArea.layoutParams = lp.apply { height = area }
+            mark.scaleX = at(1, scale)
+            mark.scaleY = mark.scaleX
+            mark.translationX = at(2, x)
+            mark.translationY = at(3, y - markSize / 2f)
         }
-        if (!animate || !ValueAnimator.areAnimatorsEnabled()) {
-            set(target)
-            mark.scaleX = scale
-            mark.scaleY = scale
-            return
-        }
-        val from = area
-        val fromScale = mark.scaleX
+        if (!animate || !ValueAnimator.areAnimatorsEnabled()) return set(1f)
         areaAnim =
             ValueAnimator.ofFloat(0f, 1f).apply {
                 duration = 640
                 interpolator = PathInterpolator(0.2f, 0f, 0f, 1f)
-                addUpdateListener {
-                    val f = it.animatedValue as Float
-                    set((from + (target - from) * f).roundToInt())
-                    val s = fromScale + (scale - fromScale) * f
-                    mark.scaleX = s
-                    mark.scaleY = s
-                }
+                addUpdateListener { set(it.animatedValue as Float) }
                 start()
             }
     }
@@ -514,11 +544,42 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
             }
         }
 
+    /** Make it yours: the title beside the mark, a live preview of the picks, and the picks themselves. */
     private fun buildStyle() =
         LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            // The picks scroll on a short screen (landscape, Large display size); Continue stays put.
+            val preview = QuickPreview(a)
+            val rows = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
+            /** The rows' tiles in the picks' colours, and what they give. */
+            fun refresh() {
+                QUICK_PICKS.forEachIndexed { i, q -> markRow(rows.getChildAt(i) as LinearLayout, q) }
+                preview.show(picks.getValue("accent"), picks.getValue("nightMode"), picks.getValue("drawerStyle"))
+            }
+            for (q in QUICK_PICKS) {
+                picks.getOrPut(q.key) { a.looks.str(q.key) }
+                rows.addView(
+                    pickRow(q) { refresh() },
+                    LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(14f) },
+                )
+            }
+            refresh()
+            addView(
+                LinearLayout(a).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    minimumHeight = px(HEAD)
+                    setPaddingRelative(px(HEAD + 12f), 0, 0, 0)
+                    addView(title(a.getString(R.string.quick_start_title), 24f).apply { gravity = Gravity.START })
+                    addView(
+                        body(a.getString(R.string.quick_start_body)).apply {
+                            textSize = 13f
+                            gravity = Gravity.START
+                        },
+                    )
+                },
+                LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(12f) },
+            )
+            // The preview and the picks scroll on a short screen (landscape, Large display size); Continue stays put.
             addView(
                 ScrollView(a).apply {
                     isFillViewport = true
@@ -528,17 +589,8 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
                     addView(
                         LinearLayout(a).apply {
                             orientation = LinearLayout.VERTICAL
-                            gravity = Gravity.CENTER_HORIZONTAL
-                            addView(title(a.getString(R.string.quick_start_title), 32f))
-                            addView(
-                                body(a.getString(R.string.quick_start_body)),
-                                LinearLayout.LayoutParams(-2, -2).apply { topMargin = px(16f) },
-                            )
-                            addView(View(a), LinearLayout.LayoutParams(1, 0, 1f))
-                            for (q in QUICK_PICKS) addView(
-                                pickRow(q),
-                                LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(14f) },
-                            )
+                            addView(preview, LinearLayout.LayoutParams(-1, px(150f)))
+                            addView(rows)
                             addView(View(a), LinearLayout.LayoutParams(1, px(12f), 1f))
                         },
                         FrameLayout.LayoutParams(-1, -2),
@@ -549,100 +601,69 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
             addView(primary(R.string.widgets_continue) { applyPicks() }, keyParams())
         }
 
-    /** A pick's legend in small tracked capitals, then a tile per value, the chosen one outlined in warm white. */
-    private fun pickRow(q: QuickPick) =
+    /** A pick's legend in small tracked capitals, room for a note beside it, then a tile per value. */
+    private fun pickRow(q: QuickPick, onPick: () -> Unit) =
         LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
-            picks.getOrPut(q.key) { a.looks.str(q.key) }
-            addView(
+            fun small(s: String) =
                 TextView(a).apply {
-                    text = a.getString(q.legend).uppercase()
+                    text = s
                     textSize = 11f
-                    letterSpacing = 0.12f
                     setTextColor(QUIET)
                     typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                }
+            addView(
+                LinearLayout(a).apply {
+                    addView(
+                        small(a.getString(q.legend).uppercase()).apply { letterSpacing = 0.12f },
+                        LinearLayout.LayoutParams(0, -2, 1f),
+                    )
+                    addView(small(""))
                 },
-                LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = px(6f) },
+                LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(6f) },
             )
             val row = LinearLayout(a)
-            fun mark() =
-                q.values.forEachIndexed { i, value ->
-                    val on = picks[q.key] == value
-                    row.getChildAt(i).apply {
-                        radioAccessibility(on)
-                        background = if (on) a.chosenCard(14 * dp) else a.frost(14 * dp, WARM_WHITE)
-                    }
-                }
             q.values.forEachIndexed { i, value ->
                 row.addView(
-                    LinearLayout(a).apply {
-                        orientation = LinearLayout.VERTICAL
+                    TextView(a).apply {
+                        text = a.getString(q.names[i])
+                        textSize = 13f
                         gravity = Gravity.CENTER
-                        // At least 76dp, taller when a large font wraps a name onto a second line.
-                        minimumHeight = px(76f)
-                        setPadding(px(4f), px(8f), px(4f), px(8f))
-                        addView(mini(q.key, value), LinearLayout.LayoutParams(px(44f), px(28f)))
-                        addView(
-                            TextView(a).apply {
-                                text = a.getString(q.names[i])
-                                textSize = 13f
-                                gravity = Gravity.CENTER
-                                maxLines = 2
-                                ellipsize = android.text.TextUtils.TruncateAt.END
-                                setTextColor(WARM_WHITE)
-                            },
-                            LinearLayout.LayoutParams(-2, -2).apply { topMargin = px(6f) },
-                        )
+                        maxLines = 2
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                        setTextColor(WARM_WHITE)
+                        minimumHeight = px(48f)
+                        setPadding(px(4f), px(6f), px(4f), px(6f))
                         setOnClickListener {
                             it.tick()
                             picks[q.key] = value
                             savePicks()
-                            mark()
+                            onPick()
                         }
                     },
                     // Match the row's height: a tile whose name wraps makes all three as tall.
                     LinearLayout.LayoutParams(0, -1, 1f).apply { if (i > 0) marginStart = px(8f) },
                 )
             }
-            mark()
             addView(row, LinearLayout.LayoutParams(-1, -2))
         }
 
-    /** A small picture of a pick's value: its colours, light or dark, or the drawer's shape. */
-    private fun mini(key: String, value: String) =
-        android.widget.ImageView(a).apply {
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            scaleType = android.widget.ImageView.ScaleType.CENTER
-            val light = 0xFFF4F2EE.toInt()
-            val dark = 0xFF1C1B19.toInt()
-            val colors =
-                when ("$key:$value") {
-                    "accent:system",
-                    "accent:wallpaper" -> intArrayOf(0xFF5B7FA3.toInt(), 0xFF9DB89A.toInt())
-                    "accent:amoled" -> intArrayOf(0xFF000000.toInt(), 0xFF000000.toInt())
-                    "nightMode:on" -> intArrayOf(dark, dark)
-                    "nightMode:system" -> intArrayOf(light, dark)
-                    else -> intArrayOf(light, light)
-                }
-            background =
-                GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, colors).apply {
-                    cornerRadius = 6 * dp
-                    setStroke(px(1f), EDGE)
-                }
-            val glyph =
-                if (key == "drawerStyle") mapOf("grid" to "apps", "list" to "sort", "pages" to "carousel")[value]
-                else null
-            if (glyph != null) setImageDrawable(Symbol(glyph, CHARCOAL, px(18f)))
-            // Kairo's own signal orange; Black keeps the wallpaper's colour on black.
-            else if (key == "accent" && value != "system" && value != "wallpaper")
-                setImageDrawable(
-                    GradientDrawable().apply {
-                        shape = GradientDrawable.OVAL
-                        setColor(if (value == "appliance") SIGNAL else 0xFF7FA3C8.toInt())
-                        setSize(px(8f), px(8f))
-                    },
-                )
+    /** Marks the chosen tile of [q]'s row. Light or dark rests while Black is chosen, which is always dark. */
+    private fun markRow(box: LinearLayout, q: QuickPick) {
+        val rests = q.key == "nightMode" && picks["accent"] == "amoled"
+        val note = (box.getChildAt(0) as LinearLayout).getChildAt(1) as TextView
+        note.text = if (rests) a.getString(R.string.quick_always_dark) else ""
+        val row = box.getChildAt(1) as LinearLayout
+        row.animate().alpha(if (rests) 0.35f else 1f).setDuration(200).start()
+        q.values.forEachIndexed { i, value ->
+            val on = picks[q.key] == value && !rests
+            row.getChildAt(i).apply {
+                isEnabled = !rests
+                radioAccessibility(on)
+                background = if (on) a.chosenCard(14 * dp) else a.frost(14 * dp, WARM_WHITE)
+            }
         }
+    }
 
     /** Continue: what changed is set and home starts again in it; with nothing changed, home is already right. */
     private fun applyPicks() {

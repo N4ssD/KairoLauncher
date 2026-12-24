@@ -47,17 +47,11 @@ import com.n4ssd.kairolauncher.settings.addToGroup
 import com.n4ssd.kairolauncher.settings.appSwitches
 import com.n4ssd.kairolauncher.settings.EditBody
 import com.n4ssd.kairolauncher.settings.editApp
-import com.n4ssd.kairolauncher.settings.appIconPreview
-import com.n4ssd.kairolauncher.settings.appIconValue
-import com.n4ssd.kairolauncher.settings.pickIcon
-import com.n4ssd.kairolauncher.settings.updateAppCustom
 import com.n4ssd.kairolauncher.settings.editGroup
 import com.n4ssd.kairolauncher.settings.editItem
 import com.n4ssd.kairolauncher.showSettings
-import com.n4ssd.kairolauncher.ui.field
 import com.n4ssd.kairolauncher.ui.tonalButton
 import com.n4ssd.kairolauncher.ui.rounded
-import com.n4ssd.kairolauncher.ui.legend
 import com.n4ssd.kairolauncher.ui.listItem
 import com.n4ssd.kairolauncher.ui.onHold
 import com.n4ssd.kairolauncher.ui.pickList

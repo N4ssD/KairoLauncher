@@ -6,7 +6,6 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
@@ -1414,7 +1413,12 @@ internal fun SettingsActivity.lookNightModeRow(): View {
         } else {
             lookChoiceLabel(modeChoice, mode)
         }
-    return thumbRow(getString(R.string.set_nightMode), summary, nightThumbDrawable()) { showNightModeSheet() }
+    // The black theme has no light side. The row stays open: night icons still follow this setting.
+    val black = looks.str("accent") == "amoled"
+    val said = if (black) "$summary · ${getString(R.string.quick_always_dark)}" else summary
+    return thumbRow(getString(R.string.set_nightMode), said, nightThumbDrawable()) { showNightModeSheet() }.apply {
+        if (black) alpha = 0.6f
+    }
 }
 
 private fun SettingsActivity.showNightModeSheet() {
@@ -1665,6 +1669,7 @@ private fun SettingsActivity.showNightModeSheet() {
             )
         val noteRes =
             when {
+                looks.str("accent") == "amoled" -> R.string.night_black_note
                 isSun -> R.string.night_sun_note
                 isSched -> R.string.night_surface_hint
                 else -> R.string.night_schedule_unused

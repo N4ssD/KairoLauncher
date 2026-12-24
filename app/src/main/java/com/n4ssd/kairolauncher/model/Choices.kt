@@ -18,14 +18,6 @@ enum class DockBg(val key: String) {
     val floats
         get() = this == HOUSING || this == CARD || this == GLASS
 
-    /** Dock transparency only tints the plain shapes; the housing, glass and no background ignore it. */
-    val usesAlpha
-        get() = this != HOUSING && this != GLASS && this != NONE
-
-    /** No background has no colour to use. */
-    val usesColor
-        get() = this != NONE
-
     /** The dock shadow: the housing has its own, and no background has none to cast. */
     val castsShadow
         get() = this != HOUSING && this != NONE

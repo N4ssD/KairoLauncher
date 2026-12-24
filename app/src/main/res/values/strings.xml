@@ -482,7 +482,6 @@
     <string name="restore_failed">Restore failed: %1$s</string>
     <string name="reset_confirm">Remove every setting and the whole home screen layout?</string>
     <string name="reset">Reset</string>
-    <string name="import_failed">Import failed: %1$s</string>
     <string name="import_">Import</string>
     <string name="picker_restarted">Kairo restarted while the picker was open. Please try again</string>
     <string name="no_web_search_app">No app handles web search</string>
@@ -743,6 +742,7 @@
     <string name="custom_colors_day_night">%1$d day · %2$d night</string>
     <string name="set_indicatorColor">Indicator color</string>
     <string name="indicatorColor_labels">Same as labels</string>
+    <string name="night_black_note">The AMOLED black theme is always dark: this setting is then only used for night icons and your own day or night colors.</string>
     <string name="night_surface_hint">To keep the drawer or Radar light at night, give it a night color in Custom colors.</string>
     <string name="set_drawerSearch">Search bar</string>
     <string name="drawerSearch_style">Follows the drawer style</string>
@@ -901,6 +901,7 @@
     <string name="quick_light">Light</string>
     <string name="quick_dark">Dark</string>
     <string name="quick_system">Follow phone</string>
+    <string name="quick_always_dark">Always dark</string>
     <string name="quick_grid">Grid</string>
     <string name="quick_pages">Pages</string>
     <string name="widget_slot_add">Tap to add</string>
@@ -1422,7 +1423,6 @@
     <string name="set_folderCloseEnd">End of closing</string>
     <string name="closeEnd_membrane">Membrane</string>
     <string name="closeEnd_push">Push</string>
-    <string name="disable_app">Disable</string>
     <string name="set_glassBadge">Glass badges</string>
     <string name="set_glassBadge_info">A tinted glass drop with a bright rim</string>
     <string name="set_controlMotion">Button, switch and selector motion</string>
