@@ -40,4 +40,16 @@ class SettingsPagesTest {
         }
         assertEquals(emptyList<String>(), missing)
     }
+
+    /** A window's row in the settings needs its title and sign: without them the page crashes as it opens. */
+    @Test
+    fun everyWindowRowInTheSettingsHasItsTitleAndSign() {
+        fun source(name: String) = java.io.File("src/main/java/com/n4ssd/kairolauncher/$name").readText()
+        val ui = source("SettingsUi.kt")
+        val rows =
+            Regex("(?:panelRow|window)\\((PANEL_\\w+)").findAll(ui).map { it.groupValues[1] }.toSet() +
+                Regex("PANEL_\\w+").findAll(ui.substringAfter("val style = listOf(").substringBefore(")")).map { it.value }
+        val entries = source("settings/Panels.kt").substringAfter("private val ENTRIES =").substringBefore("\n    )")
+        assertEquals(emptyList<String>(), rows.filterNot { "$it to (" in entries })
+    }
 }

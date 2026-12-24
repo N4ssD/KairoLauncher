@@ -133,6 +133,7 @@ private val ENTRIES =
         PANEL_HOME_PAGES to (R.string.panel_home_pages to "carousel"),
         PANEL_WIDGETS to (R.string.panel_widgets to "widgets"),
         PANEL_BEHAVIOR to (R.string.panel_behavior to "gesture"),
+        PANEL_BADGES to (R.string.group_badges to "badge"),
         PANEL_BAR to (R.string.panel_settings_bar to "settings"),
     )
 

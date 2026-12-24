@@ -5,6 +5,10 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.52.1
+
+- **Plantage des paramètres corrigé** : la page des paramètres fermait Kairo dès son ouverture (ligne « Pastilles »).
+
 ## 1.52.0
 
 - **Fenêtre Thème** : clair et sombre au même endroit (mode, horaire, soleil, style des fenêtres, couleur d'accent) et le logo (style, couleur, place) dans trois onglets.
