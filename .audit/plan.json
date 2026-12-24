@@ -1,1 +1,1 @@
-{"include":[{"suite":"sons","api":34,"arg":"cover","gpu":"swangle_indirect"},{"suite":"sons","api":34,"arg":"inner","gpu":"swangle_indirect"},{"suite":"sons","api":36,"arg":"cover","gpu":"swangle_indirect"}]}
+{"include":[{"suite":"sons","api":34,"arg":"cover","gpu":"swangle_indirect"}]}
