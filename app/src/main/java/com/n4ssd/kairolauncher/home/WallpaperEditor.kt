@@ -22,6 +22,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.n4ssd.kairolauncher.MainActivity
 import com.n4ssd.kairolauncher.R
+import com.n4ssd.kairolauncher.model.homeScreen
 import kotlin.math.max
 import com.n4ssd.kairolauncher.ui.VIOLET
 
@@ -217,6 +218,8 @@ fun MainActivity.editWallpaper(uri: Uri) {
                 pill(getString(R.string.wallpaper_apply), true) {
                     val hint = crop.crop()
                     val flag = target
+                    val screen = homeScreen()
+                    val height = crop.height
                     dialog.dismiss()
                     Thread {
                             val ok =
@@ -225,6 +228,10 @@ fun MainActivity.editWallpaper(uri: Uri) {
                                             .setBitmap(bitmap, hint, true, flag)
                                     }
                                     .isSuccess
+                            // For the glass of the edit mode. Without its copy it does with a simpler glass.
+                            if (ok && flag and WallpaperManager.FLAG_SYSTEM != 0)
+                                runCatching { WallpaperCopy.save(applicationContext, screen, bitmap, hint, height) }
+                                    .onFailure { android.util.Log.w("Kairo", "wallpaper copy failed", it) }
                             runOnUiThread { toast(if (ok) R.string.wallpaper_set else R.string.no_app_handles) }
                         }
                         .start()

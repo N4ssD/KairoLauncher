@@ -1074,6 +1074,7 @@ val LOOKS =
         Choice(LOOK, "popupItems", R.string.set_popupItems, POPUP_ITEMS_DEFAULT, listOf(POPUP_ITEMS_DEFAULT)),
         onOff(LOOK, "dragZoom", R.string.set_dragZoom, false, R.string.set_dragZoom_info),
         onOff(LOOK, "dropSettle", R.string.set_dropSettle, true, R.string.set_dropSettle_info),
+        onOff(LOOK, "glassTilt", R.string.set_glassTilt, true, R.string.set_glassTilt_info),
         onOff(LOOK, "pressFloat", R.string.set_pressFloat, true, R.string.set_pressFloat_info),
         onOff(LOOK, "smoothHz", R.string.set_smoothHz, true, R.string.set_smoothHz_info),
         onOff(LOOK, "liquid", R.string.set_liquid, false, R.string.set_liquid_info),
@@ -1314,7 +1315,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                 R.string.sec_mark to listOf("markStyle+markColor+markPulse+markX+markY+markSize"),
                 R.string.sec_motion to
                     listOf(
-                        "pressFloat", "blur", "smoothHz", "dropSettle", "liquid", "controlMotion", "menuReveal",
+                        "pressFloat", "blur", "smoothHz", "dropSettle", "glassTilt", "liquid", "controlMotion", "menuReveal",
                         "toastGlass", "dialogMorph", "spotlight",
                     ),
                 R.string.sec_effects to

@@ -5,6 +5,13 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.48.0
+
+- **Mode édition en verre** (appui long sur l’accueil) : la page devient une plaque de verre dont le bord déforme le fond d’écran et prend la lumière, tout le reste passe dans le flou, les autres pages se tiennent en retrait.
+- Points de page dans une **capsule**, et **barre flottante** de cinq boutons colorés : Fond d’écran, Widgets, Pages, Paramètres, Plus. Toutes les actions d’avant y sont.
+- Les reflets prennent la couleur du thème dynamique et suivent l’inclinaison du téléphone (Apparence > Mouvements et animations, désactivable).
+- Le fond d’écran posé **depuis Kairo** est gardé en copie pour ce verre (Android ne laisse plus une appli le relire). Avec un fond posé ailleurs, le verre reste, sans la déformation ni le flou.
+
 ## 1.47.0
 
 - Deux réglages indépendants dans Apparence > Fond et logo : **Style** (Mat, Glass, OLED) et **Couleur** (Violet, Jade, Rouge, Corail, Ardoise, Taupe). Glass violet par défaut.

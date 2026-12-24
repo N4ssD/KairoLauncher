@@ -20,6 +20,8 @@ class Hue(val back: Int, val accent: Int, val shine: Int)
 val CORAL = Hue(0xFF50362C.toInt(), 0xFFF7582A.toInt(), 0xFFFDA288.toInt())
 val VIOLET = Hue(0xFF3E3B77.toInt(), 0xFF6853BA.toInt(), 0xFFACA0EB.toInt())
 val JADE = Hue(0xFF244F45.toInt(), 0xFF00B17A.toInt(), 0xFF61BE95.toInt())
+val STEEL = Hue(0xFF484952.toInt(), 0xFF7F8EE9.toInt(), 0xFF9798A1.toInt())
+val TAUPE = Hue(0xFF52443B.toInt(), 0xFF8B7B70.toInt(), 0xFFBAAAA0.toInt())
 val RED = Hue(0xFF562D35.toInt(), 0xFFE94450.toInt(), 0xFFFF9299.toInt())
 
 /** A switch: green with a white thumb when on, grey with a grey thumb when off, the same in every theme. */

@@ -158,6 +158,9 @@ class Workspace(context: Context) : ViewGroup(context) {
             if (width > 0) onScrollChanged(scrollX, 0, scrollX, 0)
         }
 
+    /** The hold-home edit mode, 0 to 1: the neighbours stand back from the page in front, smaller and fainter. */
+    var peek = 0f
+
     /**
      * The overview: a tap picks the page under it (-1 for none), a hold lifts it ([onPageHold]); swipes still turn
      * pages, but nothing else (drawer, gestures), and the pages' icons take no touches meanwhile.
@@ -302,7 +305,17 @@ class Workspace(context: Context) : ViewGroup(context) {
             val shift = wrapShift(i, l, w)
             val o = (i * w + shift - l) / w.toFloat()
             applyTransform(if (gap > 0f) IDENTITY_TRANSFORM else pageTransform(effect, o))
-            if (gap > 0f) translationX = gap * o.coerceIn(-1f, 1f)
+            if (gap > 0f) {
+                val far = o.coerceIn(-1f, 1f)
+                val back = abs(far) * peek
+                // Brought in by what its shrinking takes off its near side.
+                translationX = gap * far - far * peek * 0.035f * w
+                if (back > 0f) {
+                    alpha = 1 - 0.6f * back
+                    scaleX = 1 - 0.07f * back
+                    scaleY = scaleX
+                }
+            }
             if (shift != 0) translationX += shift
             val type = if (useLayer && abs(o) < 1f) LAYER_TYPE_HARDWARE else LAYER_TYPE_NONE
             if (layerType != type) setLayerType(type, null)

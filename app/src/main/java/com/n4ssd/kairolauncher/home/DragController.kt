@@ -8,6 +8,7 @@ import android.graphics.Point
 import android.graphics.PointF
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.os.UserHandle
 import android.view.DragEvent
 import android.view.Gravity
@@ -81,6 +82,7 @@ class DragController(private val a: MainActivity) {
         springAnim = null
         spring = 0f
         homeState = HomeState.NORMAL
+        dropStage()
         removePlusPage()
         dragPage?.let {
             a.detachPage(it)
@@ -96,6 +98,7 @@ class DragController(private val a: MainActivity) {
             a.workspace.apply {
                 scaleX = 1f
                 scaleY = 1f
+                peek = 0f
                 gap = 0f
                 onPageTap = null
                 onPageHold = null
@@ -143,6 +146,7 @@ class DragController(private val a: MainActivity) {
         springAnim?.cancel()
         springAnim = null
         spring = 0f
+        dropStage()
         a.pages.forEach {
             it.background = null
             it.landing = null
@@ -152,6 +156,7 @@ class DragController(private val a: MainActivity) {
         a.workspace.apply {
             scaleX = 1f
             scaleY = 1f
+            peek = 0f
             gap = 0f
             onPageTap = null
             onPageHold = null
@@ -465,7 +470,19 @@ class DragController(private val a: MainActivity) {
             }
 
     var spring = 0f
+        private set
+
     private var springAnim: ValueAnimator? = null
+
+    /** The glass behind the pages of the hold-home edit mode, there until they have grown back. */
+    var stage: GlassStage? = null
+        private set
+
+    private fun dropStage() {
+        val s = stage ?: return
+        stage = null
+        (s.parent as? ViewGroup)?.removeView(s)
+    }
 
     /** Space [homeOverview]'s buttons take at the bottom of the screen; 0 for a drag, which has none. */
     var springBottom = 0
@@ -505,7 +522,8 @@ class DragController(private val a: MainActivity) {
             a.workspace.clipChildren = false
             box.clipChildren = false
         }
-        if (on)
+        // The edit mode's cards are the glass behind the pages; a drag's are drawn by the pages themselves.
+        if (on && stage == null)
             a.pages.forEach {
                 if (it.background == null) it.background = pageCard().apply { alpha = (spring * 255).toInt() }
             }
@@ -514,7 +532,7 @@ class DragController(private val a: MainActivity) {
         val alive = a.lifetime.token()
         springAnim =
             ValueAnimator.ofFloat(spring, if (on) 1f else 0f).apply {
-                duration = 300
+                duration = if (stage != null) 380 else 300
                 interpolator = EASE
                 addUpdateListener {
                     if (!alive()) return@addUpdateListener
@@ -522,6 +540,7 @@ class DragController(private val a: MainActivity) {
                     val s = 1 - (1 - cardScale) * spring
                     a.workspace.scaleX = s
                     a.workspace.scaleY = s
+                    a.workspace.peek = if (stage != null) spring else 0f
                     // 16 dp between the cards on screen.
                     a.workspace.gap = 16 * a.dp / cardScale * spring
                     a.pages.forEach { p -> p.background?.alpha = (spring * 255).toInt() }
@@ -533,6 +552,7 @@ class DragController(private val a: MainActivity) {
                             override fun onAnimationEnd(a: android.animation.Animator) {
                                 if (spring != 0f || !alive()) return
                                 dropBar.visibility = View.GONE
+                                dropStage()
                                 this@DragController.a.pages.forEach { it.background = null }
                                 this@DragController.a.workspace.clipChildren = true
                                 box.clipChildren = true
@@ -622,6 +642,10 @@ class DragController(private val a: MainActivity) {
         if (s == homeState) return
         homeState = s
         if (s == HomeState.OVERVIEW) addPlusPage() else removePlusPage()
+        if (s == HomeState.DRAG) dropStage()
+        else if (s == HomeState.OVERVIEW && stage == null) {
+            stage = GlassStage(a).also { a.root.addView(it, 0, ViewGroup.LayoutParams(-1, -1)) }
+        }
         springLoad(s != HomeState.NORMAL, animate)
         a.workspace.onPageTap = if (s == HomeState.OVERVIEW) ::overviewTap else null
         a.workspace.onPageHold = if (s == HomeState.OVERVIEW) ::overviewHold else null
@@ -696,21 +720,15 @@ class DragController(private val a: MainActivity) {
         a.indicator.count = a.pages.size
         page.tick()
         addPlusPage()
-        // Its card and "+" fade in; not the view's alpha, which the shrunk workspace sets on every layout.
-        plusPage?.let { next ->
-            val card = pageCard().also { next.background = it }
-            val plus = next.foreground
-            ValueAnimator.ofInt(0, 255).apply {
+        // It fades in with its glass; not by the view's alpha, which the shrunk workspace sets on every layout.
+        if (Build.VERSION.SDK_INT >= 29) plusPage?.let { next ->
+            next.transitionAlpha = 0f
+            ValueAnimator.ofFloat(0f, 1f).apply {
                 duration = 260
                 startDelay = 80
-                addUpdateListener {
-                    card.alpha = it.animatedValue as Int
-                    plus?.alpha = it.animatedValue as Int
-                }
+                addUpdateListener { next.transitionAlpha = it.animatedValue as Float }
                 start()
             }
-            card.alpha = 0
-            plus?.alpha = 0
         }
     }
 
@@ -734,6 +752,7 @@ class DragController(private val a: MainActivity) {
 
                     override fun onDrawShadow(c: android.graphics.Canvas) {
                         c.scale(s, s)
+                        pageCard().apply { setBounds(0, 0, page.width, page.height) }.draw(c)
                         runCatching { page.draw(c) }
                     }
                 },

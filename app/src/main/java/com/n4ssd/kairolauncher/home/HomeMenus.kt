@@ -9,12 +9,16 @@ import android.content.pm.PackageManager
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RotateDrawable
 import android.os.Bundle
 import android.os.Process
 import android.speech.RecognizerIntent
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.view.ViewTreeObserver
+import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -64,9 +68,16 @@ import com.n4ssd.kairolauncher.ui.text
 import com.n4ssd.kairolauncher.ui.tick
 import com.n4ssd.kairolauncher.ui.viewBlur
 import java.io.File
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import com.n4ssd.kairolauncher.ui.RED
 import com.n4ssd.kairolauncher.ui.VIOLET
+import com.n4ssd.kairolauncher.ui.blend
+import com.n4ssd.kairolauncher.ui.TAUPE
+import com.n4ssd.kairolauncher.ui.STEEL
+import com.n4ssd.kairolauncher.ui.JADE
+import com.n4ssd.kairolauncher.ui.Hue
+import com.n4ssd.kairolauncher.ui.CORAL
 import com.n4ssd.kairolauncher.ui.TITLE_TAG
 import com.n4ssd.kairolauncher.ui.windowFace
 import com.n4ssd.kairolauncher.ui.glassButton
@@ -1139,31 +1150,38 @@ class HomeMenus(private val a: MainActivity) {
     // ---- Home menu, widgets and shortcuts ----
 
     /**
-     * Nova's hold on empty space: the page shrinks into its outline (as while dragging), the dock steps aside, and the
-     * main home actions sit at the bottom as large buttons; More has the rest ([homeMore]). Tap anywhere or Back to
-     * leave.
+     * The hold on empty space, home's edit mode: the pages shrink into panes of glass over the blurred wallpaper
+     * ([GlassStage]), the dock steps aside, and the home actions sit in a floating bar under the page dots; More has the
+     * rest ([homeMore]). Tap anywhere or Back to leave.
      */
     fun homeOverview(animate: Boolean = true) {
         closeMenu()
-        val row = LinearLayout(a)
-        // The main buttons sit in a row of four, and More is a link under them, as in Samsung's page editor.
-        val more =
-            a.text(a.getString(R.string.home_more), 14f, a.looks.color("labelColor")).apply {
-                gravity = Gravity.CENTER
-                minHeight = (48 * a.dp).toInt()
-                setPadding((24 * a.dp).toInt(), 0, (24 * a.dp).toInt(), 0)
-                background = a.pressable(null, 24 * a.dp, a.looks.color("labelColor"))
+        val side = (10 * a.dp).toInt()
+        val row =
+            LinearLayout(a).apply {
+                val p = (6 * a.dp).toInt()
+                setPadding(p, p, p, p)
+                clipToPadding = false
+                clipChildren = false
             }
+        val dots = Indicator(a, 0, "dots", 0xFFFFFFFF.toInt(), shadow = false, collapseWhenSingle = false)
         val column =
             LinearLayout(a).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_HORIZONTAL
-                addView(row, LinearLayout.LayoutParams(-1, -2))
-                addView(more, LinearLayout.LayoutParams(-2, -2))
+                clipChildren = false
+                addView(
+                    dots,
+                    LinearLayout.LayoutParams((48 * a.dp).toInt(), (20 * a.dp).toInt()).apply {
+                        bottomMargin = (12 * a.dp).toInt()
+                    },
+                )
+                addView(row, LinearLayout.LayoutParams(minOf(a.root.width - 2 * side, (480 * a.dp).toInt()), -2))
             }
-        homeButtons(row, more)
+        homeButtons(row)
         val shade =
             FrameLayout(a).apply {
+                clipChildren = false
                 // Off the buttons, touches go to the shrunk pages: swipe between them, tap one to open it, hold one to
                 // move it.
                 @SuppressLint("ClickableViewAccessibility")
@@ -1174,87 +1192,130 @@ class HomeMenus(private val a: MainActivity) {
                 addView(
                     column,
                     FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply {
-                        val p = (16 * a.dp).toInt()
-                        setMargins(p, 0, p, a.insets.bottom + (24 * a.dp).toInt())
+                        setMargins(side, 0, side, a.insets.bottom + side)
                     },
                 )
             }
+        // The capsule keeps up with the pages: their number (the "+" one counts) and the one in front.
+        val follow =
+            ViewTreeObserver.OnPreDrawListener {
+                val n = a.workspace.childCount
+                if (dots.count != n) {
+                    dots.count = n
+                    dots.layoutParams = dots.layoutParams.apply { width = ((36 + 12 * n) * a.dp).toInt() }
+                }
+                val at = a.workspace.scrollX / maxOf(1f, a.workspace.width.toFloat())
+                if (dots.position != at) dots.position = at.coerceIn(0f, maxOf(0f, n - 1f))
+                true
+            }
+        shade.addOnAttachStateChangeListener(
+            object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) = v.viewTreeObserver.addOnPreDrawListener(follow)
+
+                override fun onViewDetachedFromWindow(v: View) = v.viewTreeObserver.removeOnPreDrawListener(follow)
+            },
+        )
         a.showOverlay(
             Overlay(
                 OverlayKind.MENU,
                 shade,
-                exit = { done -> shade.animate().alpha(0f).setDuration(120).withEndAction(done).start() },
+                exit = { done ->
+                    column.animate().translationY(48 * a.dp).setDuration(180).setInterpolator(EASE).start()
+                    shade.animate().alpha(0f).setDuration(160).withEndAction(done).start()
+                },
                 exitInRoot = true,
             ) {
                 if (a.drag.homeState == HomeState.OVERVIEW) a.drag.setHomeState(HomeState.NORMAL)
             },
         )
         column.measure(
-            View.MeasureSpec.makeMeasureSpec(a.root.width - (32 * a.dp).toInt(), View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(a.root.width - 2 * side, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.UNSPECIFIED,
         )
-        a.drag.springBottom = column.measuredHeight + a.insets.bottom + (24 * a.dp).toInt()
+        a.drag.springBottom = column.measuredHeight + a.insets.bottom + side
         a.root.tick()
         a.drag.setHomeState(HomeState.OVERVIEW, animate)
         a.drag.springBottom = 0
+        a.drag.stage?.let {
+            it.capsule = dots
+            it.bar = row
+            it.veil = shade
+        }
+        if (animate) {
+            // The bar rises with a small rebound, its buttons just after it, from the middle out.
+            column.translationY = 72 * a.dp
+            column.animate().translationY(0f).setDuration(440).setInterpolator(OvershootInterpolator(1.1f)).start()
+            shade.alpha = 0f
+            shade.animate().alpha(1f).setDuration(200).start()
+        }
     }
 
+    /** One button of the edit mode's bar. */
+    private class HomeKey(val sign: String, val title: String, val hue: Hue, val click: () -> Unit)
+
     /** [homeOverview]'s main buttons, into [row]. */
-    private fun homeButtons(row: LinearLayout, more: View): Unit {
-        more.setOnClickListener { homeMore(row, more) }
-        more.visibility = View.VISIBLE
+    private fun homeButtons(row: LinearLayout): Unit =
         fillHomeRow(
             row,
-            listOf(
-                    Triple("image", a.getString(R.string.wallpaper)) {
+            buildList {
+                add(
+                    HomeKey("image", a.getString(R.string.wallpaper), CORAL) {
                         closeMenu()
                         perform("wallpaper")
                     },
-                    Triple("widgets", a.getString(R.string.widgets)) {
-                        closeMenu()
-                        a.widgetFlow.pickWidget()
-                    },
-                    Triple("carousel", a.getString(R.string.pages)) {
+                )
+                if (!a.locked)
+                    add(
+                        HomeKey("widgets", a.getString(R.string.widgets), VIOLET) {
+                            closeMenu()
+                            a.widgetFlow.pickWidget()
+                        },
+                    )
+                add(
+                    HomeKey("carousel", a.getString(R.string.pages), JADE) {
                         closeMenu()
                         a.showOverview()
                     },
-                    Triple("settings", a.getString(R.string.settings)) {
+                )
+                add(
+                    HomeKey("settings", a.getString(R.string.settings), STEEL) {
                         closeMenu()
                         a.showSettings()
                     },
                 )
-                .filter { !a.locked || it.first != "widgets" },
+                add(HomeKey("more", a.getString(R.string.home_more), TAUPE) { homeMore(row) })
+            },
         )
-    }
 
     /**
-     * More: the same row turns into Back, Shortcuts, Clock and Lock, in the same style and place, so nothing new lands
-     * on the page. Back turns it into the main buttons again; an action, a tap outside or the Back key closes it all.
+     * More: the same bar turns into Back, Shortcuts, Clock, Lock and Android's settings, in the same style and place, so
+     * nothing new lands on the page. Back turns it into the main buttons again; an action, a tap outside or the Back key
+     * closes it all.
      */
-    private fun homeMore(row: LinearLayout, more: View): Unit {
-        more.visibility = View.INVISIBLE
+    private fun homeMore(row: LinearLayout): Unit =
         fillHomeRow(
             row,
             buildList {
-                add(Triple("back", a.getString(R.string.back)) { homeButtons(row, more) })
+                add(HomeKey("back", a.getString(R.string.back), TAUPE) { homeButtons(row) })
                 if (!a.locked) {
                     add(
-                        Triple("add", a.getString(R.string.menu_add)) {
+                        HomeKey("add", a.getString(R.string.menu_add), VIOLET) {
                             closeMenu()
                             addShortcutMenu()
                         },
                     )
                     add(
-                        Triple("clock", a.getString(R.string.clock)) {
+                        HomeKey("clock", a.getString(R.string.clock), JADE) {
                             closeMenu()
                             addClock()
                         },
                     )
                 }
                 add(
-                    Triple(
+                    HomeKey(
                         if (a.locked) "unlock" else "lock",
                         a.getString(if (a.locked) R.string.unlock else R.string.lock),
+                        CORAL,
                     ) {
                         closeMenu()
                         perform("locklayout")
@@ -1262,57 +1323,106 @@ class HomeMenus(private val a: MainActivity) {
                 )
                 // Android's own Settings: it changes nothing on home, so a locked layout shows it too.
                 add(
-                    Triple("settings", a.getString(R.string.system_settings)) {
+                    HomeKey("settings", a.getString(R.string.system_settings), STEEL) {
                         closeMenu()
                         startAny(Intent(android.provider.Settings.ACTION_SETTINGS))
                     },
                 )
             },
         )
-    }
 
-    /** Fills [row] with [entries] as large buttons: fading in when it's new, cross-fading when it had some. */
-    private fun fillHomeRow(row: LinearLayout, entries: List<Triple<String, String, () -> Unit>>) {
-        val ink = a.looks.color("labelColor")
+    /** Fills [row] with [keys]: rising one after the other when it's new, cross-fading when it had some. */
+    private fun fillHomeRow(row: LinearLayout, keys: List<HomeKey>) {
+        val first = row.childCount == 0
         val fill = {
             row.removeAllViews()
-            entries.forEach { (sym, title, click) ->
-                row.addView(homeButton(sym, title, ink, click), LinearLayout.LayoutParams(0, -2, 1f))
+            keys.forEachIndexed { i, key ->
+                val b = homeButton(key)
+                row.addView(b, LinearLayout.LayoutParams(0, -2, 1f))
+                if (first) {
+                    b.translationY = 28 * a.dp
+                    b.animate()
+                        .translationY(0f)
+                        .setStartDelay((60 + 36 * abs(i - keys.size / 2)).toLong())
+                        .setDuration(380)
+                        .setInterpolator(OvershootInterpolator(1.4f))
+                        .start()
+                }
             }
             // One size for every label, small enough for the longest (German cut "Einstellungen", L4-07); sizing each
             // button on its own mixed sizes across the row (d0dd2fc).
             a.afterLayout(row) {
-                val labels = (0 until row.childCount).mapNotNull { row.getChildAt(it) as? TextView }
+                val labels =
+                    (0 until row.childCount).mapNotNull {
+                        row.getChildAt(it).findViewWithTag<TextView>(HOME_LABEL)
+                    }
                 if (labels.isEmpty()) return@afterLayout
                 val sp =
                     sharedLabelSp(
                         labels.map { it.paint.measureText(it.text.toString()) },
-                        labels.minOf { it.width - it.compoundPaddingLeft - it.compoundPaddingRight }.toFloat(),
+                        labels.minOf { it.width }.toFloat(),
                         HOME_BUTTON_SP,
                     )
                 if (sp < HOME_BUTTON_SP) labels.forEach { it.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp) }
             }
             row.animate().alpha(1f).setDuration(150).start()
         }
-        if (row.childCount == 0) {
-            row.alpha = 0f
-            fill()
-        } else row.animate().alpha(0f).setDuration(100).withEndAction(fill).start()
+        if (first) fill() else row.animate().alpha(0f).setDuration(100).withEndAction(fill).start()
     }
 
-    /** One of [homeOverview]'s buttons: its symbol over its title, in the labels' colour. */
-    private fun homeButton(sym: String, title: String, ink: Int, click: () -> Unit) =
-        a.text(title, HOME_BUTTON_SP, ink).apply {
-            gravity = Gravity.CENTER
-            maxLines = 2
-            ellipsize = android.text.TextUtils.TruncateAt.END
-            compoundDrawablePadding = (8 * a.dp).toInt()
-            setCompoundDrawablesWithIntrinsicBounds(null, a.symbol(sym, ink, 32f), null, null)
-            setPadding(0, (12 * a.dp).toInt(), 0, (12 * a.dp).toInt())
-            background = a.glassButton(VIOLET, 20 * a.dp, insetX = (4 * a.dp).toInt())
-            stateListAnimator = null
-            setOnClickListener { click() }
+    /** A button of the bar: its sign on a tile of its colour, which lights up under the finger, over its title. */
+    private fun homeButton(key: HomeKey): View {
+        val corner = 13 * a.dp
+        val rest =
+            GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(blend(key.hue.back, key.hue.accent, 0.3f), key.hue.back),
+            )
+                .apply {
+                    cornerRadius = corner
+                    setStroke(maxOf(1, a.dp.roundToInt()), key.hue.shine and 0xFFFFFF or (0x99 shl 24).toInt())
+                }
+        val tile =
+            ImageView(a).apply {
+                val sign = a.symbol(key.sign, blend(key.hue.shine, 0xFFFFFFFF.toInt(), 0.25f), 24f)
+                // The bar's three dots lie down.
+                setImageDrawable(
+                    if (key.sign != "more") sign
+                    else
+                        RotateDrawable().apply {
+                            drawable = sign
+                            fromDegrees = 90f
+                            toDegrees = 90f
+                            level = 1 // it only turns once its level has changed
+                        },
+                )
+                scaleType = ImageView.ScaleType.CENTER
+                background = a.glassButton(key.hue, corner, rest = rest)
+                isDuplicateParentStateEnabled = true
+            }
+        val label =
+            a.text(key.title, HOME_BUTTON_SP, 0xFFFFFFFF.toInt()).apply {
+                tag = HOME_LABEL
+                gravity = Gravity.CENTER
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            }
+        return LinearLayout(a).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            contentDescription = key.title
+            // The ripple marks it as a button for the press spring too.
+            background = a.pressable(null, 18 * a.dp, 0xFFFFFFFF.toInt())
+            val p = (6 * a.dp).toInt()
+            setPadding(p / 3, p, p / 3, p)
+            addView(tile, LinearLayout.LayoutParams((44 * a.dp).toInt(), (44 * a.dp).toInt()))
+            addView(label, LinearLayout.LayoutParams(-1, -2).apply { topMargin = p })
+            setOnClickListener {
+                tick()
+                key.click()
+            }
         }
+    }
 
     /** As a clock widget: one row across the page, sized and moved like one. */
     private fun addClock() {
@@ -1677,7 +1787,8 @@ class HomeMenus(private val a: MainActivity) {
     }
 }
 
-private const val HOME_BUTTON_SP = 14f
+private const val HOME_BUTTON_SP = 12f
+private const val HOME_LABEL = "home label"
 
 /**
  * One text size for a row of labels: [sp], or less until the widest of [widths] (measured at [sp]) fits [avail], in

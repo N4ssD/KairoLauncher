@@ -1395,6 +1395,8 @@
     <string name="set_pressFloat">Appui long fluide</string>
     <string name="set_pressFloat_info">Sous le doigt l’icône s’enfonce peu à peu, puis à l’appui long elle se soulève avec une ombre et flotte ; rien d’autre ne bouge à l’écran</string>
     <string name="set_dropSettle_info">Quand tu lâches une icône ou un widget, il se pose en rebondissant légèrement</string>
+    <string name="set_glassTilt">Reflets qui suivent le téléphone</string>
+    <string name="set_glassTilt_info">Dans le mode édition (appui long sur l’accueil), la lumière du verre bouge quand tu inclines le téléphone. Coupé en économie d’énergie</string>
     <string name="set_smoothHz">Fluidité maximale</string>
     <string name="set_smoothHz_info">Demande le taux de rafraîchissement le plus haut de l’écran (120 Hz) pendant les animations. Consomme un peu plus de batterie</string>
     <string name="set_liquid">Effet liquide</string>

@@ -42,7 +42,7 @@ private val WORN =
         "half" to
             "barFade barFadeAlpha",
         "hand" to
-            "dragZoom dropSettle haptics pressFloat",
+            "dragZoom dropSettle glassTilt haptics pressFloat",
         "hide" to
             "hidden hiddenSearch",
         "homecheck" to

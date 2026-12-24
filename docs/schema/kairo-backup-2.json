@@ -298,6 +298,7 @@
             "blur",
             "smoothHz",
             "dropSettle",
+            "glassTilt",
             "liquid",
             "controlMotion",
             "menuReveal",
@@ -3254,6 +3255,26 @@
           ],
           "description": "Look & feel. Values: on (On), off (Off).",
           "title": "Icons settle with a small bounce"
+        },
+        "glassTilt": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Look & feel. Values: on (On), off (Off).",
+          "title": "Reflections follow the phone"
         },
         "pressFloat": {
           "default": "on",
