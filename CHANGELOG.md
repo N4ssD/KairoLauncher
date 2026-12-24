@@ -5,6 +5,11 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.50.0
+
+- **L'icône Kairo prend la forme des icônes** (accueil, dock, tiroir) : le verre se coule dans la forme choisie ou dessinée, sans réglage, dans la couleur du logo. Le K se réduit un peu dans les formes pointues. Un pack d'icônes et les icônes à thème passent toujours avant.
+- L'icône de l'application change de référence, pour que le téléphone la relise au lieu de garder l'ancienne image.
+
 ## 1.49.0
 
 - **Personnalisez-le** (premier démarrage, et Sauvegarde > Démarrage rapide) : un aperçu de l’accueil et du tiroir, avec tes applis et ton fond, change dès que tu touches une case, avant « Continuer ». Le logo est à côté du titre.

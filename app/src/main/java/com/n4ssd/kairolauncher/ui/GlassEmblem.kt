@@ -15,6 +15,7 @@ import android.graphics.PixelFormat
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.RadialGradient
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
@@ -24,9 +25,13 @@ import android.util.LruCache
 import android.view.View
 import com.n4ssd.kairolauncher.KairoActivity
 import com.n4ssd.kairolauncher.R
+import com.n4ssd.kairolauncher.icons.outlinePath
+import com.n4ssd.kairolauncher.icons.shapeOutline
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -162,6 +167,28 @@ class GlassEmblem(
             c.concat(place(side.toFloat(), side.toFloat()))
             piece(c, gem, 1f)
             if (travels) drawShine(c, 1f)
+            drawK(c)
+        }
+    }
+
+    /**
+     * The square's glass poured into [outline] (an icon shape, in the unit square), its rim following the shape's edge,
+     * with the K on it: Kairo's own icon, [size] pixels.
+     */
+    fun shaped(size: Int, outline: List<Pair<Float, Float>>): Bitmap {
+        val w = art.width
+        val from = IntArray(w * art.height).also { art.getPixels(it, 0, w, 0, 0, w, art.height) }
+        val limit = reach(outline)
+        val pixels = poured(from, w, limit, size)
+        val skin = Bitmap.createBitmap(pixels, size, size, Bitmap.Config.ARGB_8888)
+        return Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also {
+            val c = Canvas(it)
+            val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = BitmapShader(skin, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP) }
+            c.drawPath(outlinePath(outline, Rect(0, 0, size, size)), fill)
+            val scale = size / GLASS.width() * kFit(limit)
+            c.translate(size / 2f, size / 2f)
+            c.scale(scale, scale)
+            c.translate(-GLASS.centerX(), -GLASS.centerY())
             drawK(c)
         }
     }
@@ -343,6 +370,94 @@ class GlassEmblem(
         private const val CY = 195.5f
         private const val INK = 0xFFFCFCFE.toInt()
     }
+}
+
+/** How many angles an edge is measured at, clockwise from the right. */
+private const val ANGLE_STEPS = 720
+
+/** How far the edge of [outline], a closed shape round the middle of the unit square, is from that middle, at every angle. */
+fun reach(outline: List<Pair<Float, Float>>): FloatArray =
+    FloatArray(ANGLE_STEPS) { i ->
+        val a = 2.0 * PI * i / ANGLE_STEPS
+        val dx = cos(a)
+        val dy = sin(a)
+        var far = 0.0
+        outline.indices.forEach { k ->
+            val x = outline[k].first - 0.5
+            val y = outline[k].second - 0.5
+            val next = outline[(k + 1) % outline.size]
+            val ex = next.first - 0.5 - x
+            val ey = next.second - 0.5 - y
+            val cross = dx * ey - dy * ex
+            if (abs(cross) > 1e-12) {
+                val t = (x * ey - y * ex) / cross
+                val u = (x * dy - y * dx) / cross
+                if (t > far && u >= -1e-6 && u <= 1 + 1e-6) far = t
+            }
+        }
+        far.toFloat()
+    }
+
+/** [reach] at [angle], between the two measured nearest. */
+fun reachAt(reach: FloatArray, angle: Float): Float {
+    val at = (angle / (2f * PI.toFloat())).mod(1f) * reach.size
+    val i = at.toInt()
+    val part = at - i
+    return reach[i % reach.size] * (1 - part) + reach[(i + 1) % reach.size] * part
+}
+
+/**
+ * The K's corners, from the middle of the square (185.75, 195.75 on its picture), as parts of its width (233.5). Plain
+ * numbers, not [GlassEmblem.GLASS], so the tests can read them without Android.
+ */
+private val K_CORNERS =
+    listOf(
+        125f to 125f, 165f to 125f, 165f to 265.5f, 125f to 265.5f, 233f to 132.75f, 256f to 132.75f,
+        198.25f to 192.5f, 256.75f to 251.25f, 233f to 251.25f, 173.75f to 192.5f,
+    ).map { (x, y) -> (x - 185.75f) / 233.5f to (y - 195.75f) / 233.5f }
+
+/** How big the K can be in a shape of [reach], as a part of its size on the square, to stay clear of the edge. */
+fun kFit(reach: FloatArray): Float =
+    minOf(1f, K_CORNERS.minOf { (x, y) -> reachAt(reach, atan2(y, x)) * 0.86f / hypot(x, y) })
+
+/** The square's own corners, as an icon shape: what the glass is read from. */
+private val SQUARE by lazy { reach(shapeOutline("custom:r18,r18,r18,r18")!!) }
+
+/**
+ * The glass of the picture [from] ([width] wide), stretched along every line from the middle so that the square's edge
+ * falls on [edge], as [size]×[size] pixels. Past the edge the rim goes on, for the shape to cut cleanly.
+ */
+private fun poured(from: IntArray, width: Int, edge: FloatArray, size: Int): IntArray {
+    val glass = GlassEmblem.GLASS
+    return IntArray(size * size) { i ->
+        val dx = (i % size + 0.5f) / size - 0.5f
+        val dy = (i / size + 0.5f) / size - 0.5f
+        val angle = atan2(dy, dx)
+        // Just short of the square's own edge, whose last pixel is already half the plate under it.
+        val out = minOf(1f, hypot(dx, dy) / reachAt(edge, angle)) * 0.992f * reachAt(SQUARE, angle)
+        val u = glass.centerX() + out * cos(angle) * glass.width() - 0.5f
+        val v = glass.centerY() + out * sin(angle) * glass.height() - 0.5f
+        mixedAt(from, width, u, v)
+    }
+}
+
+/** The colour at ([u], [v]) of [pixels], mixed from the four pixels round it. */
+private fun mixedAt(pixels: IntArray, width: Int, u: Float, v: Float): Int {
+    val x = u.toInt()
+    val y = v.toInt()
+    val fx = u - x
+    val fy = v - y
+    val a = pixels[y * width + x]
+    val b = pixels[y * width + x + 1]
+    val c = pixels[(y + 1) * width + x]
+    val d = pixels[(y + 1) * width + x + 1]
+    var mixed = 0
+    for (shift in 0..24 step 8) {
+        val top = (a ushr shift and 0xFF) * (1 - fx) + (b ushr shift and 0xFF) * fx
+        val low = (c ushr shift and 0xFF) * (1 - fx) + (d ushr shift and 0xFF) * fx
+        mixed = mixed or ((top * (1 - fy) + low * fy).roundToInt() shl shift)
+    }
+    return mixed
 }
 
 /** The mark's pictures, one for each style and colour, kept once read. */

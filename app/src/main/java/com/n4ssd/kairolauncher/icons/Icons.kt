@@ -24,6 +24,9 @@ import com.n4ssd.kairolauncher.R
 import com.n4ssd.kairolauncher.model.App
 import com.n4ssd.kairolauncher.model.Looks
 import com.n4ssd.kairolauncher.model.labelOrder
+import com.n4ssd.kairolauncher.ui.GlassEmblem
+import com.n4ssd.kairolauncher.ui.MarkColor
+import com.n4ssd.kairolauncher.ui.MarkStyle
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
@@ -1293,6 +1296,8 @@ class Icons(private val context: Context, private val looks: Looks) {
                 packPkg,
                 packUpdated,
                 looks.str("shape"),
+                // Kairo's own icon is drawn in it.
+                looks.str("markColor"),
                 looks.str("reshape"),
                 looks.on("normalize"),
                 looks.on("autogen"),
@@ -1330,6 +1335,10 @@ class Icons(private val context: Context, private val looks: Looks) {
         val themed =
             p?.calendars?.get("$pkg/$cls")?.let { p.drawable(it + day) }
                 ?: p?.map?.get("$pkg/$cls")?.let { p.drawable(it) }
+        // Kairo's own: its glass is poured into the icon shape, rather than its square cut to it. A pack's icon or plate
+        // and the themed colours still win.
+        val plated = p != null && looks.on("autogen") && p.back.isNotEmpty()
+        if (pkg == context.packageName && themed == null && themeColors == null && !plated) return ownMark()
         var icon = themed ?: base()
         if (themed == null && older != null && icon is AdaptiveIconDrawable && looks.on("legacyIcons")) {
             val themes = themeColors != null && android.os.Build.VERSION.SDK_INT >= 33 && icon.monochrome != null
@@ -1349,6 +1358,20 @@ class Icons(private val context: Context, private val looks: Looks) {
                 return it
             }
         return finished(icon, fromPack = themed != null || icon is OlderIcon)
+    }
+
+    /** Kairo's mark in the icon shape (the system's own mask included) and the mark's colour. */
+    private fun ownMark(): Drawable {
+        val shape = outline ?: maskOutline()
+        val mark = GlassEmblem(context.resources, MarkStyle.GLASS, MarkColor.of(looks.str("markColor")))
+        return BitmapDrawable(context.resources, mark.shaped(size, shape))
+    }
+
+    /** The system's adaptive-icon mask as an outline in the unit square. */
+    private fun maskOutline(): List<Pair<Float, Float>> {
+        // Its points as (part of the way, x, y).
+        val points = shapePath("system", Rect(0, 0, 1000, 1000)).approximate(0.5f)
+        return (0 until points.size / 3).map { points[it * 3 + 1] / 1000f to points[it * 3 + 2] / 1000f }
     }
 
     /**
