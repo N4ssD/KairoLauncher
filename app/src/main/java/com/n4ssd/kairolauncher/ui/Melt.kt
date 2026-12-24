@@ -21,13 +21,13 @@ private val RADII = floatArrayOf(2f, 5.5f, 12f)
 /**
  * How one edge melts, in pixels down the view: between [fadeFrom] and [fadeTo] what's there goes from gone to whole
  * (at the top) or from whole to gone (at the bottom), and between [blurFrom] and [blurTo] the blur goes from most to
- * none, or from none to most.
+ * none, or from none to most. An edge that only fades leaves the blur's two out.
  */
-data class MeltEdge(val fadeFrom: Float, val fadeTo: Float, val blurFrom: Float, val blurTo: Float)
+data class MeltEdge(val fadeFrom: Float, val fadeTo: Float, val blurFrom: Float = fadeFrom, val blurTo: Float = fadeTo)
 
 /**
  * Draws a view's content with soft edges: toward an edge it blurs more and more and fades into whatever is behind,
- * with no veil and no line. Android 12 and later blur; before, the edges only fade.
+ * with no veil and no line. Android 12 and later blur unless [blurred] is off; before, the edges only fade.
  */
 class Melt(private val dp: Float) {
     var top: MeltEdge? = null
@@ -36,6 +36,9 @@ class Melt(private val dp: Float) {
     /** How much of each edge shows, 0 to 1: nothing at the top of a list, or at its end. */
     var above = 0f
     var below = 0f
+
+    /** Off, the edges only fade. */
+    var blurred = true
 
     /** How strong the whole effect is, 0 to 1. */
     var strength = 1f
@@ -103,7 +106,7 @@ class Melt(private val dp: Float) {
         val w = width.toFloat()
         val h = height.toFloat()
         val flat = strength == 0f || (above == 0f && below == 0f)
-        if (Build.VERSION.SDK_INT >= 31 && canvas.isHardwareAccelerated) {
+        if (blurred && Build.VERSION.SDK_INT >= 31 && canvas.isHardwareAccelerated) {
             val blur = blurs ?: Blurs().also { blurs = it }
             blur.record(width, height, content)
             if (flat) {

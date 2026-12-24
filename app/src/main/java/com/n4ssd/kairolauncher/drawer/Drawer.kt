@@ -112,6 +112,7 @@ import com.n4ssd.kairolauncher.ui.well
 import kotlin.math.abs
 import com.n4ssd.kairolauncher.ui.Melt
 import com.n4ssd.kairolauncher.ui.MeltEdge
+import com.n4ssd.kairolauncher.ui.canViewBlur
 
 internal data class TabChipBounds(val left: Int, val top: Int, val right: Int, val bottom: Int)
 
@@ -669,6 +670,24 @@ class Drawer(private val a: MainActivity) {
         if (bottomBar && !bottomControls && !barOff && style != DrawerStyle.PAGES && android.os.Build.VERSION.SDK_INT >= 31)
             (64 * a.dp).toInt()
         else 0
+    private val barCorner
+        get() = (if (housing) 24 else 28) * a.dp
+    /** The colour the frosted search bar carries over its blur: the bar's own, thinned so the blur shows. */
+    private val barTint: Int
+        get() {
+            val color =
+                barColor
+                    ?: if (housing) m3.well
+                    else if (glass) (if (m3.dark) 0x1FFFFFFF else 0x8CFFFFFF.toInt())
+                    else m3.surfaceHighest
+            return color and 0xFFFFFF or (minOf(color ushr 24, 0x99) shl 24)
+        }
+
+    /** Samsung's view blur on the search bar where the list doesn't run under it; [show] false takes it off. */
+    private fun frostBar(bar: View, show: Boolean) {
+        if (under == 0 && a.canViewBlur) bar.semBlur(if (show) (24 * a.dp).toInt() else 0, barTint, barCorner)
+    }
+
     private val stackFromBottom = a.looks.str("fillFromBottom") == "on" && style != DrawerStyle.PAGES
     /** As Nova: the grid's height holds this many rows; the icons shrink to fit if they must. */
     private val rows = drawerGridRows(a.looks, screen)
@@ -1137,9 +1156,13 @@ class Drawer(private val a: MainActivity) {
                                 )
                             else a.rounded(thin(m3.surfaceHighest), 28 * a.dp)
                         background =
-                            if (under > 0)
-                                FrostBehind(face, this, content, { content.page }, (if (housing) 24 else 28) * a.dp, a.dp)
-                            else face
+                            when {
+                                under > 0 -> FrostBehind(face, this, content, { content.page }, barCorner, a.dp)
+                                // Nothing of the list behind it: it frosts the wallpaper itself.
+                                a.canViewBlur -> a.rounded(barTint, barCorner, 0x33FFFFFF, a.dp / 2)
+                                else -> face
+                            }
+                        frostBar(this, true)
                         setPaddingRelative(pad, 0, (4 * a.dp).toInt(), 0)
                         addView(searchIcon, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = pad })
                         // The bar's full height, so the field TalkBack focuses is a 48 dp target too.
@@ -1209,6 +1232,7 @@ class Drawer(private val a: MainActivity) {
                                 m3.onSurface,
                                 barColor == null,
                                 a.dp,
+                                { frostBar(bar, it) },
                             ) {
                                 search.text.isNotBlank()
                             }

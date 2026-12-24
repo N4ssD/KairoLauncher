@@ -93,6 +93,7 @@ class Palette(
     n2: (Int) -> Int,
     val housing: Boolean = false,
     val ov: Map<String, Int> = emptyMap(),
+    val night: Boolean = false,
 ) {
     val ramps = listOf(a1, a2, n1, n2)
 
@@ -116,9 +117,9 @@ class Palette(
     /** A container tone; under a custom background, that background stepped toward the text by [f]. */
     private fun step(f: Float, tone: Int) = ov["surface"]?.let { blend(it, onSurface, f) } ?: tone
 
-    val surfaceContainer = step(0.05f, r(n1, 94, 12, 0xFFDDE0EC, 0xFF22252F))
-    val surfaceHigh = step(0.08f, r(n1, 92, 17, 0xFFD8DBE8, 0xFF272A35))
-    val surfaceHighest = step(0.11f, r(n1, 90, 22, 0xFFD3D7E4, 0xFF2A2D3A))
+    val surfaceContainer = if (night) 0xFF0A0B11.toInt() else step(0.05f, r(n1, 94, 12, 0xFFDDE0EC, 0xFF22252F))
+    val surfaceHigh = if (night) 0xFF0E1018.toInt() else step(0.08f, r(n1, 92, 17, 0xFFD8DBE8, 0xFF272A35))
+    val surfaceHighest = if (night) 0xFF161929.toInt() else step(0.11f, r(n1, 90, 22, 0xFFD3D7E4, 0xFF2A2D3A))
     /** A raised key or card on the housing: menus and folder windows. */
     val raised = ov["raised"] ?: r(n1, 97, 22, 0xFFF6F7FB, 0xFF262935)
     /** A recessed well (search slot, dock channel): always darker than the housing around it. */
@@ -141,6 +142,30 @@ class Palette(
     val on = if (housing) t(0xFF4E8F3A.toInt(), 0xFF7DB862.toInt()) else primary
     /** A slider's thumb and filled track: legend ink on the housing, since switch green is for toggles only. */
     val slider = if (housing) onSurface else primary
+}
+
+/**
+ * The settings' look in the dark: pure black, which an OLED screen leaves off, cards a hair above it, white text, and a
+ * vivid blue for what's live unless a theme colour was picked ([accent]). A background of the user's own keeps the
+ * usual dark look, and their colours ([ov]) stay on top either way.
+ */
+fun nightSettings(accent: String, ov: Map<String, Int>): Palette {
+    val picked = runCatching { Color.parseColor(accent) }.getOrNull()
+    val colors =
+        buildMap {
+            put("surface", Color.BLACK)
+            put("onSurface", Color.WHITE)
+            put("onSurfaceVariant", 0xFFA9AEC4.toInt())
+            put("raised", 0xFF0A0B11.toInt())
+            put("well", 0xFF05060A.toInt())
+            put("outlineVariant", 0xFF20243A.toInt())
+            if (picked == null) put("accent", 0xFF8E9BFF.toInt())
+            putAll(ov)
+        }
+    val seed = picked ?: SIGNAL
+    val base = seedPalette(seed, true, colors)
+    val (a1, a2, n1, n2) = base.ramps
+    return Palette(true, a1, a2, n1, n2, ov = colors, night = "surface" !in ov)
 }
 
 /** Black or white, whichever reads better on [bg]. */

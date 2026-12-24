@@ -1063,7 +1063,7 @@ class EmblemView(private val a: KairoActivity, risen: Boolean) : View(a) {
     private var played = t == LAST
     /** Runs as the arrival starts (the words follow it). */
     var onRise: (() -> Unit)? = null
-    private val emblem = GlassEmblem(a.m3.signal, framed = true, ground = CHARCOAL)
+    private val emblem = GlassEmblem(a.m3.signal, framed = true)
     private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
 
     init {
@@ -1132,6 +1132,8 @@ class EmblemView(private val a: KairoActivity, risen: Boolean) : View(a) {
         emblem.bar = settle((drawn / 0.45f).coerceIn(0f, 1f))
         emblem.chevron = settle(((drawn - 0.35f) / 0.5f).coerceIn(0f, 1f))
         emblem.sweep = part(2.45f, 0.9f)
+        // The light comes round as the mark arrives and rests where the still mark has it.
+        emblem.turn = (0.62f + (t - LAST) / 3f + 2f) % 1f
         val side = (width * 0.76f).roundToInt()
         val left = (width - side) / 2
         val top = (height - side) / 2

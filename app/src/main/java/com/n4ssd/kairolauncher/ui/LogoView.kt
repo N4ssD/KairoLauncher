@@ -164,6 +164,11 @@ class LogoView(context: Context, private val emblem: GlassEmblem, private val on
     }
 
     override fun onDraw(canvas: Canvas) {
+        // The light goes round the steps for as long as the mark shows.
+        if (ValueAnimator.areAnimatorsEnabled()) {
+            emblem.turn = (SystemClock.uptimeMillis() % TURN) / TURN.toFloat()
+            postInvalidateOnAnimation()
+        }
         emblem.setBounds(0, 0, width, height)
         emblem.draw(canvas)
         if (show > 0f) cracks(canvas)
@@ -173,7 +178,7 @@ class LogoView(context: Context, private val emblem: GlassEmblem, private val on
     private fun cracks(canvas: Canvas) {
         val g = gem()
         val (cx, cy) = impact(g)
-        val round = g.width() * 78f / 458f
+        val round = g.width() * 82f / 458f
         canvas.save()
         canvas.clipPath(Path().apply { addRoundRect(g, round, round, Path.Direction.CW) })
         val path = Path()
@@ -240,6 +245,9 @@ class LogoView(context: Context, private val emblem: GlassEmblem, private val on
     }
 
     private companion object {
+        /** One turn of the light, ms. */
+        const val TURN = 3000L
+
         /** How long the glass waits for the next tap. */
         const val PAUSE = 900L
 

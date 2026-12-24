@@ -33,6 +33,13 @@ const val CARD_RADIUS = 24f
 
 /** A card of frosted glass: the ink very faint, brighter at the top, with a hairline rim. */
 fun KairoActivity.frost(radius: Float, ink: Int = m3.onSurface): GradientDrawable {
+    // On the settings' pure black, a card is a near-black face with a blue-grey edge, the accent's a shade brighter.
+    if (m3.night && (ink == m3.onSurface || ink == m3.primary))
+        return GradientDrawable().apply {
+            setColor(m3.raised)
+            cornerRadius = radius
+            setStroke(maxOf(1, dp.roundToInt()), if (ink == m3.primary) 0xFF252A45.toInt() else m3.outlineVariant)
+        }
     val rgb = ink and 0xFFFFFF
     return GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(rgb or (0x17 shl 24), rgb or (0x0D shl 24)))
         .apply {

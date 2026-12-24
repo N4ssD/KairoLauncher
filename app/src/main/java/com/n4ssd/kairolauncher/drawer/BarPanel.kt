@@ -44,6 +44,8 @@ internal class BarPanel(
     ink: Int,
     private val hideBar: Boolean,
     private val dp: Float,
+    /** Told when the bar's own face hides into the panel (false) and comes back. */
+    private val faced: (Boolean) -> Unit,
     private val typing: () -> Boolean,
 ) : ViewTreeObserver.OnPreDrawListener, View.OnAttachStateChangeListener {
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
@@ -123,7 +125,10 @@ internal class BarPanel(
         // A bar of the theme's own colour melts into the panel; a colour the user chose stays as the field within it.
         if (hideBar) {
             val alpha = if (height > bar.height + 1) 0 else 255
-            if (bar.background?.alpha != alpha) bar.background?.alpha = alpha
+            if (bar.background?.alpha != alpha) {
+                bar.background?.alpha = alpha
+                faced(alpha != 0)
+            }
         }
         if (height != before || height != to || barEdge != drawnEdge) host.invalidate()
         return true

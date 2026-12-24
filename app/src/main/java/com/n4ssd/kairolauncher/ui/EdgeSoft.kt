@@ -12,8 +12,8 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 
 /**
- * A scrolling page whose edges are soft: toward the top, under the bar, and toward the bottom, what scrolls blurs more
- * and more and melts into the one background behind, with no veil and no line; cards rise into place as they come in.
+ * A scrolling page whose edges are soft: toward the top, under the bar, and toward the bottom, what scrolls fades
+ * into the one background behind, with no veil and no line; cards rise into place as they come in.
  * [strength], 0 to 1, is how much of it shows.
  */
 class EdgeSoft(context: Context, private val scroll: ScrollView, private val content: ViewGroup, private val strength: Float) :
@@ -28,7 +28,11 @@ class EdgeSoft(context: Context, private val scroll: ScrollView, private val con
             moved()
         }
 
-    private val melt = Melt(dp).also { it.strength = strength }
+    private val melt =
+        Melt(dp).also {
+            it.strength = strength
+            it.blurred = false
+        }
     private val moves = Matrix()
     private val rising = HashSet<View>()
 
@@ -95,13 +99,13 @@ class EdgeSoft(context: Context, private val scroll: ScrollView, private val con
 
     override fun dispatchDraw(canvas: Canvas) {
         val h = height.toFloat()
-        melt.top = MeltEdge(head * 0.66f, head + 66 * dp, head * 0.4f, head + 90 * dp)
-        melt.bottom = MeltEdge(h - 112 * dp, h, h - 165 * dp, h)
+        melt.top = MeltEdge(head * 0.66f, head + 66 * dp)
+        melt.bottom = MeltEdge(h - 112 * dp, h)
         melt.draw(canvas, width, height) { super.dispatchDraw(it) }
         pinned(canvas)
     }
 
-    /** A preview pinned under the bar stays sharp over the soft edge. */
+    /** A preview pinned under the bar stays whole over the soft edge. */
     private fun pinned(canvas: Canvas) {
         val stage = content.findViewWithTag<View>(SHEET_STAGE) ?: return
         if (stage.translationY <= 0.5f) return

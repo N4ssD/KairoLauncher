@@ -254,7 +254,7 @@ abstract class KairoActivity : Activity() {
         else null
 
     /** Night mode and the palette, from the settings now. */
-    fun recolor() {
+    open fun recolor() {
         wallpaperColorsChanged = false
         night = computeNight()
         m3 = palette(this, darkPanels, looks.str("accent"), looks.colors(darkPanels))

@@ -5,6 +5,16 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.45.0
+
+- **Logo « Nuit »** : verre presque noir éclairé par le bas, encastré dans des marches qu’une lumière fait sans cesse le tour (3 s par tour) ; il suit la couleur du thème et reste vif même avec un thème pâle.
+- **Noir pur dans les réglages** (mode sombre) : fond noir, cartes presque noires, bleu et orange vifs, barre de l’écran avec sa lueur.
+- **Recherche** : un bouton rond flottant en bas à droite remplace la loupe du haut.
+- **Barre de recherche du tiroir** : en verre flouté sur le fond d’écran (téléphones Samsung), même quand la liste ne passe pas dessous.
+- **Icône de l’application** dans le même style.
+- **Accueil des réglages** : le logo monte dans le coin libre, à côté du titre.
+- **Plus de flou au défilement** : les réglages s’effacent simplement aux bords, et les cartes montent en douceur (cette montée ne fonctionnait pas).
+
 ## 1.44.0
 
 - **Nouveau style partout** : réglages en capsules avec icônes en deux tons, barre d’onglets en verre dépoli, boutons neutres qui ne prennent leur couleur qu’au toucher (rouge : annuler, retour ; vert : valider ; violet : aperçu), interrupteurs verts.

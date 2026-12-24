@@ -112,6 +112,8 @@ fun KairoActivity.listItem(
     tint: Int = m3.primary,
     appIcon: Boolean = false,
     summaryLines: Int = 10,
+    /** The icon tile's own colour, in place of a wash of [tint]. */
+    tile: Int? = null,
     onClick: ((View) -> Unit)?,
 ) =
     LinearLayout(this).apply {
@@ -135,7 +137,7 @@ fun KairoActivity.listItem(
                         background =
                             GradientDrawable().apply {
                                 cornerRadius = 12 * dp
-                                setColor((tint and 0xFFFFFF) or 0x40000000)
+                                setColor(tile ?: ((tint and 0xFFFFFF) or 0x40000000))
                             }
                     }
                 },
