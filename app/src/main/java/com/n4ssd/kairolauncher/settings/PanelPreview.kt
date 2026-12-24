@@ -21,7 +21,9 @@ import com.n4ssd.kairolauncher.R
 import com.n4ssd.kairolauncher.ui.CARD_RADIUS
 import com.n4ssd.kairolauncher.ui.GlassEmblem
 import com.n4ssd.kairolauncher.ui.MarkBackdrop
-import com.n4ssd.kairolauncher.ui.markTint
+import com.n4ssd.kairolauncher.ui.markEmblem
+import com.n4ssd.kairolauncher.ui.markStyle
+import com.n4ssd.kairolauncher.ui.Breath
 
 /** A row's height in a picture that shows them all, in dp of the picture. */
 private const val ROW = 34f
@@ -37,7 +39,11 @@ internal class PanelPreview(
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val clip = Path()
     private val box = RectF()
-    private val mark by lazy { GlassEmblem(settings.resources, settings.markTint()) }
+    private val mark by lazy { settings.markEmblem(framed = false) }
+    private val breath = Breath()
+
+    /** The big mark and its ground as last set, so that breathing doesn't make them again at each frame. */
+    private var shown: Triple<String, GlassEmblem, MarkBackdrop>? = null
     private val dp = resources.displayMetrics.density
     private val looks
         get() = settings.looks
@@ -120,10 +126,12 @@ internal class PanelPreview(
         val size = looks.int("markSize") / 100f
         val cx = screen - 143 * dp + side / 2 + looks.int("markX") * dp
         val cy = 31 * dp + side / 2 + looks.int("markY") * dp
-        val ground = MarkBackdrop(dp)
+        val set = listOf("markStyle", "markColor", "markPulse").joinToString { looks.str(it) }
+        val (_, emblem, ground) =
+            shown?.takeIf { it.first == set } ?: Triple(set, settings.markEmblem(framed = true), MarkBackdrop(settings.markStyle())).also { shown = it }
         ground.setBounds(0, 0, screen.toInt(), (h / f).toInt())
-        ground.centre(cx, cy)
         ground.draw(canvas)
+        breath.drive(this, emblem)
         paint.style = Paint.Style.FILL
         paint.color = 0xFFFFFFFF.toInt()
         paint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
@@ -140,7 +148,6 @@ internal class PanelPreview(
         fill(canvas, 16 * dp, 132 * dp, screen - 16 * dp, 220 * dp, CARD_RADIUS * dp, 0x24242B4F)
         canvas.translate(cx, cy)
         canvas.scale(size, size)
-        val emblem = GlassEmblem(settings.resources, settings.markTint(), framed = true)
         emblem.setBounds((-side / 2).toInt(), (-side / 2).toInt(), (side / 2).toInt(), (side / 2).toInt())
         emblem.draw(canvas)
         canvas.restore()

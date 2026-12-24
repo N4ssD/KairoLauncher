@@ -350,12 +350,14 @@
         },
         {
           "keys": [
+            "markStyle",
+            "markColor",
+            "markPulse",
             "markX",
             "markY",
-            "markSize",
-            "markColor"
+            "markSize"
           ],
-          "title": "Mark and ground"
+          "title": "Ground and mark"
         }
       ],
       "group": "Look & feel"
@@ -6685,32 +6687,61 @@
             "160"
           ]
         },
+        "markStyle": {
+          "default": "glass",
+          "x-names": {
+            "mat": "Matte",
+            "glass": "Glass",
+            "oled": "OLED"
+          },
+          "description": "Look & feel. Values: mat (Matte), glass (Glass), oled (OLED).",
+          "title": "Ground style",
+          "enum": [
+            "mat",
+            "glass",
+            "oled"
+          ]
+        },
         "markColor": {
           "default": "violet",
           "x-names": {
             "violet": "Violet",
-            "theme": "Theme",
-              "#F7582A": "Coral",
-            "#00B17A": "Jade",
-            "#E94450": "Red"
+            "jade": "Jade",
+            "rouge": "Red",
+            "corail": "Coral",
+            "ardoise": "Slate",
+            "taupe": "Taupe"
+          },
+          "description": "Look & feel. Values: violet (Violet), jade (Jade), rouge (Red), corail (Coral), ardoise (Slate), taupe (Taupe).",
+          "title": "Colour",
+          "enum": [
+            "violet",
+            "jade",
+            "rouge",
+            "corail",
+            "ardoise",
+            "taupe"
+          ]
+        },
+        "markPulse": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
           },
           "anyOf": [
             {
               "enum": [
-                "violet",
-                "theme",
-                    "#F7582A",
-                "#00B17A",
-                "#E94450"
+                "on",
+                "off"
               ]
             },
             {
-              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-              "type": "string"
+              "type": "boolean"
             }
           ],
-          "description": "Look & feel. Values: violet (Violet), theme (Theme), #F7582A (Coral), #00B17A (Jade), #E94450 (Red).",
-          "title": "Mark colour"
+          "description": "Look & feel. Values: on (On), off (Off).",
+          "title": "Breathing (OLED)"
         },
         "barFade": {
           "default": "on",

@@ -58,9 +58,10 @@ import com.n4ssd.kairolauncher.ui.confirm
 import com.n4ssd.kairolauncher.ui.tick
 import kotlin.math.pow
 import kotlin.math.roundToInt
-import com.n4ssd.kairolauncher.ui.GlassEmblem
 import com.n4ssd.kairolauncher.ui.MarkBackdrop
-import com.n4ssd.kairolauncher.ui.markTint
+import com.n4ssd.kairolauncher.ui.markEmblem
+import com.n4ssd.kairolauncher.ui.markStyle
+import com.n4ssd.kairolauncher.ui.Breath
 import com.n4ssd.kairolauncher.ui.VIOLET
 import com.n4ssd.kairolauncher.ui.glassButton
 import com.n4ssd.kairolauncher.ui.frost
@@ -306,8 +307,8 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
                 steps.indexOf(saved).takeIf { it >= 0 } ?: if (saved.isEmpty()) 0 else steps.indexOf("setup")
             }
     private val markSize = px(300f)
-    /** The mat ground the mark arrives in; its halo comes up with the mark. */
-    private val ground = MarkBackdrop(a.dp).apply { light = 0f }
+    /** The ground the mark arrives in; its light comes up with the mark. */
+    private val ground = MarkBackdrop(a.markStyle()).apply { light = 0f }
     private val mark = EmblemView(a, risen = steps[at] != "hello") { ground.light = it }
     private val markArea = View(a)
     private val stage = FrameLayout(a)
@@ -376,7 +377,6 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
             area = v
             markArea.layoutParams = markArea.layoutParams.apply { height = v }
             mark.translationY = v * (if (hello) 0.6f else 0.62f) - markSize / 2f + (if (hello) 0f else px(8f).toFloat())
-            ground.centre(width / 2f, mark.translationY + markSize / 2f)
         }
         if (!animate || !ValueAnimator.areAnimatorsEnabled()) {
             set(target)
@@ -1057,8 +1057,8 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
 }
 
 /**
- * Kairo's mark arriving on its ground, with the light it gives off ([onLight], 0 to 1): the three steps sink one after
- * another, the glass falls into them and bounces, the K draws itself on it and a light crosses.
+ * Kairo's mark arriving on its ground, with the light it gives off ([onLight], 0 to 1): the plate's rings sink one after
+ * the other, the glass falls into them and bounces, the K draws itself on it and a light crosses.
  */
 class EmblemView(a: KairoActivity, risen: Boolean, private val onLight: (Float) -> Unit) : View(a) {
     /** Seconds into the arrival. */
@@ -1066,7 +1066,8 @@ class EmblemView(a: KairoActivity, risen: Boolean, private val onLight: (Float) 
     private var played = t == LAST
     /** Runs as the arrival starts (the words follow it). */
     var onRise: (() -> Unit)? = null
-    private val emblem = GlassEmblem(a.resources, a.markTint(), framed = true)
+    private val emblem = a.markEmblem(framed = true)
+    private val breath = Breath()
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -1109,7 +1110,7 @@ class EmblemView(a: KairoActivity, risen: Boolean, private val onLight: (Float) 
 
     override fun onDraw(c: Canvas) {
         onLight(settle(part(0.4f, 1.4f)))
-        for (i in 0..2) emblem.sunk[i] = settle(part(0.15f + i * 0.16f, 0.6f))
+        for (i in 0..1) emblem.sunk[i] = settle(part(0.15f + i * 0.2f, 0.6f))
         val fall = part(0.75f, 0.8f)
         emblem.glass = minOf(1f, fall * 3)
         emblem.zoom = 1.45f - 0.45f * bounce(fall)
@@ -1119,6 +1120,8 @@ class EmblemView(a: KairoActivity, risen: Boolean, private val onLight: (Float) 
         emblem.sweep = part(2.45f, 0.9f)
         // The light comes round as the mark arrives and rests where the still mark has it.
         emblem.turn = (0.62f + (t - LAST) / 3f + 2f) % 1f
+        // Once arrived, the OLED breathes.
+        if (t >= LAST) breath.drive(this, emblem)
         val side = (width * 0.76f).roundToInt()
         val left = (width - side) / 2
         val top = (height - side) / 2

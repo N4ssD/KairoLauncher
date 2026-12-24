@@ -1521,14 +1521,23 @@
     <string name="import_done">Import complete</string>
     <string name="import_failed_title">Import failed</string>
     <string name="retry">Try again</string>
-    <string name="sec_mark">Mark and ground</string>
-    <string name="panel_mark">Mark</string>
+    <string name="sec_mark">Ground and mark</string>
+    <string name="panel_mark">Ground and mark</string>
     <string name="set_markX">Across</string>
     <string name="set_markY">Up and down</string>
     <string name="set_markSize">Mark size</string>
-    <string name="set_markColor">Mark colour</string>
+    <string name="set_markColor">Colour</string>
     <string name="mark_violet">Violet</string>
-    <string name="mark_theme">Theme</string>
     <string name="mark_coral">Coral</string>
     <string name="mark_jade">Jade</string>
+    <string name="set_markStyle">Ground style</string>
+    <string name="mark_rouge">Red</string>
+    <string name="mark_slate">Slate</string>
+    <string name="mark_taupe">Taupe</string>
+    <string name="mark_mat">Matte</string>
+    <string name="mark_glass">Glass</string>
+    <string name="mark_oled">OLED</string>
+    <string name="set_markPulse">Breathing (OLED)</string>
+    <string name="set_markPulse_info">The mark’s light rises and falls softly. Paused while saving battery.</string>
+    <string name="mark_pulse_unused">With the OLED style only</string>
 </resources>

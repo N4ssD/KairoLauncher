@@ -41,7 +41,6 @@ import com.n4ssd.kairolauncher.ui.well
 import kotlin.math.roundToInt
 import com.n4ssd.kairolauncher.ui.frost
 import com.n4ssd.kairolauncher.ui.pageCard
-import com.n4ssd.kairolauncher.ui.markDot
 import com.n4ssd.kairolauncher.ui.CARD_RADIUS
 import com.n4ssd.kairolauncher.ui.CHOSEN_INK
 import com.n4ssd.kairolauncher.ui.chosenFace
@@ -661,7 +660,6 @@ fun SettingsActivity.colorLinkRow(
 ): View {
     val resolvedColor =
         when {
-            c.key == "markColor" -> markDot(currentValue)
             currentValue == "window" -> {
                 val base = if (looks.str("folderColor") == "system") m3.surfaceHigh else looks.color("folderColor")
                 (base and 0xFFFFFF) or ((0xE6 * looks.int("folderAlpha") / 100) shl 24)

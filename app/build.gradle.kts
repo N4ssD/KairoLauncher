@@ -346,7 +346,7 @@ android {
         // à chaque compilation : il s'affiche dans les réglages et dans la publication pour savoir quelle version on a.
         val build = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0
         versionCode = 100 + build
-        versionName = "1.46.0"
+        versionName = "1.47.0"
         versionNameSuffix = if (build > 0) " (build $build)" else ""
         // On-device gesture check (app/src/androidTest); a plain Instrumentation, no test libraries.
         testInstrumentationRunner = "com.n4ssd.kairolauncher.DeviceCheck"

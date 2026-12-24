@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The mat ground alone: the opening animation of the phone enlarges this layer. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient android:angle="270" android:startColor="#101017" android:endColor="#06060C" />
+    <gradient android:angle="270" android:startColor="#1A1A24" android:endColor="#101018" />
 </shape>

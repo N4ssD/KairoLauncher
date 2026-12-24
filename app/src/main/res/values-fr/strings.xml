@@ -1503,14 +1503,23 @@
     <string name="import_done">Importation terminée</string>
     <string name="import_failed_title">Échec de l’importation</string>
     <string name="retry">Réessayer</string>
-    <string name="sec_mark">Logo et fond</string>
-    <string name="panel_mark">Logo</string>
+    <string name="sec_mark">Fond et logo</string>
+    <string name="panel_mark">Fond et logo</string>
     <string name="set_markX">Position horizontale</string>
     <string name="set_markY">Position verticale</string>
     <string name="set_markSize">Taille du logo</string>
-    <string name="set_markColor">Couleur du logo</string>
+    <string name="set_markColor">Couleur</string>
     <string name="mark_violet">Violet</string>
-    <string name="mark_theme">Thème</string>
     <string name="mark_coral">Corail</string>
     <string name="mark_jade">Jade</string>
+    <string name="set_markStyle">Style du fond</string>
+    <string name="mark_rouge">Rouge</string>
+    <string name="mark_slate">Ardoise</string>
+    <string name="mark_taupe">Taupe</string>
+    <string name="mark_mat">Mat</string>
+    <string name="mark_glass">Glass</string>
+    <string name="mark_oled">OLED</string>
+    <string name="set_markPulse">Respiration (OLED)</string>
+    <string name="set_markPulse_info">La lumière du logo monte et descend doucement. En pause en économie d’énergie.</string>
+    <string name="mark_pulse_unused">Seulement avec le style OLED</string>
 </resources>

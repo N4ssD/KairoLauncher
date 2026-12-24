@@ -52,7 +52,7 @@ private val WORN =
         "info" to
             "titleExpand",
         "layers" to
-            "dockOverlay folderPreview popupStyle",
+            "markStyle dockOverlay folderPreview popupStyle",
         "letters" to
             "dockLabels drawerLabelSize drawerLabels folderLabelFont folderLabelSize folderNames " +
             "labelFont labelSize labels",
@@ -69,9 +69,9 @@ private val WORN =
         "notifications" to
             "badges calendarSearch nowBriefNotifs popupNotifMax popupNotifications",
         "padding" to
-            "dockPadding pageMargin widgetPadding",
+            "markX dockPadding pageMargin widgetPadding",
         "palette" to
-            "accent badgeColor colors bubbleColor bubbleColors dockColor drawerStyle folderColor " +
+            "markColor accent badgeColor colors bubbleColor bubbleColors dockColor drawerStyle folderColor " +
             "folderIconColor folderLabelColor indicatorColor labelColor searchColor",
         "pause" to
             "folderCloseEnd",
@@ -90,7 +90,7 @@ private val WORN =
         "refresh" to
             "dockInfinite drawerInfinite infiniteScroll resumeSettings",
         "resize" to
-            "badgeSize dockIconSize drawerIconSize folderIconSize iconSize",
+            "markSize badgeSize dockIconSize drawerIconSize folderIconSize iconSize",
         "return" to
             "closeAfterLaunch dockAfterLaunch undoBar",
         "rows_list" to
@@ -113,7 +113,7 @@ private val WORN =
         "sort" to
             "drawerSort frequent",
         "sparkle" to
-            "liquid quickAnswers searchAnim searchBeam",
+            "markPulse liquid quickAnswers searchAnim searchBeam",
         "star" to
             "glanceStyle nowBriefSentence",
         "sun" to
@@ -121,7 +121,7 @@ private val WORN =
         "tabs" to
             "isolateTabs tabs",
         "vertical" to
-            "fillFromBottom pullToSearch showKeyboard",
+            "markY fillFromBottom pullToSearch showKeyboard",
         "widgets" to
             "widgetOverlap widgetPopular widgetRadius",
         "window" to

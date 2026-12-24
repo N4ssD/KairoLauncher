@@ -44,6 +44,7 @@ class LogoView(context: Context, private val emblem: GlassEmblem, private val on
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val fade = Runnable { fadeCracks() }
+    private val breath = Breath()
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -153,7 +154,7 @@ class LogoView(context: Context, private val emblem: GlassEmblem, private val on
                 // Whole again as the last pieces go.
                 val back = ((it - 0.75f) / 0.4f).coerceIn(0f, 1f)
                 emblem.glass = back
-                emblem.drop = (1f - back) * 60f
+                emblem.drop = (1f - back) * 36f
                 if (it >= 1.15f) {
                     broken = -1f
                     taps = 0
@@ -164,8 +165,9 @@ class LogoView(context: Context, private val emblem: GlassEmblem, private val on
     }
 
     override fun onDraw(canvas: Canvas) {
-        // The light goes round the steps for as long as the mark shows.
-        if (ValueAnimator.areAnimatorsEnabled()) {
+        // For as long as the mark shows: the light goes round matte and glass, the OLED's breathes.
+        if (!emblem.travels) breath.drive(this, emblem)
+        else if (ValueAnimator.areAnimatorsEnabled()) {
             emblem.turn = (SystemClock.uptimeMillis() % TURN) / TURN.toFloat()
             postInvalidateOnAnimation()
         }
@@ -214,7 +216,7 @@ class LogoView(context: Context, private val emblem: GlassEmblem, private val on
     private fun pieces(canvas: Canvas) {
         val t = broken
         val (cx, cy) = impact(gem())
-        val round = gem().width() * (GlassEmblem.GLASS_ROUND - 4f) / GlassEmblem.GLASS.width()
+        val round = gem().width() * (GlassEmblem.GLASS_ROUND - 3f) / GlassEmblem.GLASS.width()
         val whole = Path().apply { addRoundRect(gem(), round, round, Path.Direction.CW) }
         fill.alpha = ((1f - (t - 0.45f) / 0.55f).coerceIn(0f, 1f) * 255).roundToInt()
         val cut = Path()

@@ -5,6 +5,13 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.47.0
+
+- Deux réglages indépendants dans Apparence > Fond et logo : **Style** (Mat, Glass, OLED) et **Couleur** (Violet, Jade, Rouge, Corail, Ardoise, Taupe). Glass violet par défaut.
+- Les 18 variantes viennent du document de référence : fond des réglages et de l'écran de démarrage, grand logo ; les petits logos restent en Glass, dans la couleur choisie.
+- OLED : la lumière du logo « respire » (5 secondes), désactivable, en pause en économie d'énergie.
+- La couleur du logo ne suit plus le thème : ses six couleurs remplacent « Thème » et « Autres couleurs ».
+
 ## 1.46.0
 
 - Nouveau logo en verre bombé, encastré : accueil des réglages, écran de démarrage, barre de recherche et icône de l'application.

@@ -136,11 +136,10 @@ import com.n4ssd.kairolauncher.ui.chosenFace
 import com.n4ssd.kairolauncher.ui.chosenCard
 import com.n4ssd.kairolauncher.ui.VIOLET
 import com.n4ssd.kairolauncher.ui.wear
-import com.n4ssd.kairolauncher.ui.GlassEmblem
 import com.n4ssd.kairolauncher.ui.LogoView
 import com.n4ssd.kairolauncher.ui.MarkBackdrop
-import com.n4ssd.kairolauncher.ui.markTint
-import com.n4ssd.kairolauncher.ui.markDot
+import com.n4ssd.kairolauncher.ui.markEmblem
+import com.n4ssd.kairolauncher.ui.markStyle
 import com.n4ssd.kairolauncher.ui.litAccent
 import com.n4ssd.kairolauncher.ui.glassMark
 import com.n4ssd.kairolauncher.ui.DropButton
@@ -927,24 +926,9 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
         if ((fade || m3.night) && android.os.Build.VERSION.SDK_INT >= 30) android.graphics.Color.TRANSPARENT else m3.surface
     // No shade of the system's own under the navigation buttons.
     if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
-    // The dark look stands on the mat ground the mark is sunk in; the light one keeps its halo of the accent.
-    val glow: Drawable = if (m3.night) MarkBackdrop(dp) else pageGlow()
+    // The dark look stands on the ground the mark is sunk in; the light one keeps its halo of the accent.
+    val glow: Drawable = if (m3.night) MarkBackdrop(markStyle()) else pageGlow()
     panel.background = glow
-    // The ground's halo stays round the mark, wherever it is put.
-    if (glow is MarkBackdrop)
-        list.findViewWithTag<View>(MARK_TAG)?.let { mark ->
-            mark.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
-                var x = v.width / 2f + v.translationX
-                var y = v.height / 2f + v.translationY
-                var at: View = v
-                while (at !== panel) {
-                    x += at.left
-                    y += at.top
-                    at = at.parent as? View ?: break
-                }
-                glow.centre(x, y)
-            }
-        }
     // The halo belongs to the top of the page and scrolls away with it.
     onScrolled = { y ->
         (glow as Scrolling).shift = y.toFloat()
@@ -1287,7 +1271,6 @@ fun SettingsActivity.panel(list: LinearLayout, title: String?, rows: List<View>,
 
 /** The settings page's ground: the surface, with a visible halo of the accent in its top right corner. */
 /** The mark at the top of the settings' first page. */
-private const val MARK_TAG = "heroMark"
 
 private fun SettingsActivity.pageGlow(): PageGlow {
     // On a dark surface the accent is deepened into a coloured light: pale accents would only grey it.
@@ -1387,18 +1370,17 @@ private fun SettingsActivity.hero(): View {
                         bottomMargin = (8 * dp).toInt()
                     },
                 )
-                // The mark sunk in its frames; three taps break it and start the secret.
+                // The mark sunk in its plate; three taps break it and start the secret.
                 addView(
-                    LogoView(context, GlassEmblem(resources, markTint(), framed = true)) { SecretMode.start(this@hero) }
+                    LogoView(context, markEmblem(framed = true)) { SecretMode.start(this@hero) }
                         .apply {
-                            tag = MARK_TAG
                             // Where and how big it was put, for this screen.
                             translationX = looks.int("markX") * dp
                             translationY = looks.int("markY") * dp
                             scaleX = looks.int("markSize") / 100f
                             scaleY = scaleX
                         },
-                    // The picture holds the halo round the steps: it runs past the row, which keeps the steps' height.
+                    // The picture holds the soft edge round the plate: it runs past the row, which keeps the plate's height.
                     LinearLayout.LayoutParams((84 * dp).toInt(), (84 * dp).toInt()).apply {
                         marginEnd = (35 * dp).toInt()
                         topMargin = (-4 * dp).toInt()
@@ -1540,7 +1522,7 @@ internal fun SettingsActivity.settingsCategory(
                 panelRow(PANEL_ICONS)
             "searchBar+searchStyle+searchIcons+searchColor+searchBeam" ->
                 panelRow(PANEL_SEARCH)
-            "markX+markY+markSize+markColor" -> panelRow(PANEL_MARK)
+            "markStyle+markColor+markPulse+markX+markY+markSize" -> panelRow(PANEL_MARK)
             // Consolidated Home screen rows (HomeSheets.kt)
             "@screen" -> homeScreenRow()
             "@pages" -> homePagesRow().apply { tag = "pages" }
@@ -1825,7 +1807,6 @@ internal fun SettingsActivity.swatch(c: Choice): View? {
                 // "system" on a housing-coloured part shows the housing it really draws in.
                 setColor(
                     when (looks[c]) {
-                        "violet", "theme" -> markDot(looks[c])
                         "system" ->
                             when {
                                 !m3.housing -> m3.primary

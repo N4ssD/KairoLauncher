@@ -2,6 +2,7 @@ package com.n4ssd.kairolauncher.model
 
 import android.content.Context
 import com.n4ssd.kairolauncher.R
+import com.n4ssd.kairolauncher.ui.MarkColor
 import com.n4ssd.kairolauncher.home.EFFECTS
 import com.n4ssd.kairolauncher.home.EFFECT_NAMES
 import com.n4ssd.kairolauncher.home.FOLDER_BGS
@@ -997,18 +998,13 @@ val LOOKS =
         ),
         percent(LOOK, "iconAnimPower", R.string.set_iconAnimPower, "50"),
         // The settings' top bar: see-through, the page scrolls under it and fades out of view (SettingsUi.kt).
-        // The mark at the top of the settings: where it sits from its place, its size and its colour.
+        // The mark and its ground: what they are made of, their colour, and where the mark sits at the top of the settings.
+        Choice(LOOK, "markStyle", R.string.set_markStyle, "glass", listOf("mat", "glass", "oled"), listOf(R.string.mark_mat, R.string.mark_glass, R.string.mark_oled)),
+        Choice(LOOK, "markColor", R.string.set_markColor, "violet", MarkColor.entries.map { it.value }, MarkColor.entries.map { it.label }),
+        onOff(LOOK, "markPulse", R.string.set_markPulse, true, R.string.set_markPulse_info),
         Choice(LOOK, "markX", R.string.set_markX, "0", range(-200, 24, 8), shown = range(-200, 24, 8).map { "$it" }),
         Choice(LOOK, "markY", R.string.set_markY, "0", range(-24, 64, 8), shown = range(-24, 64, 8).map { "$it" }),
         Choice(LOOK, "markSize", R.string.set_markSize, "100", range(60, 160, 10), shown = range(60, 160, 10).map { "$it%" }),
-        Choice(
-            LOOK,
-            "markColor",
-            R.string.set_markColor,
-            "violet",
-            listOf("violet", "theme", "#F7582A", "#00B17A", "#E94450"),
-            listOf(R.string.mark_violet, R.string.mark_theme, R.string.mark_coral, R.string.mark_jade, R.string.color_red),
-        ),
         onOff(LOOK, "barFade", R.string.set_barFade, true, R.string.set_barFade_info),
         percent(LOOK, "barFadeAlpha", R.string.set_barFadeAlpha, "100"),
         onOff(LOOK, "homeGroups", R.string.set_homeGroups, true, R.string.set_homeGroups_info),
@@ -1315,7 +1311,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                 R.string.sec_icons to
                     listOf("iconPack+themedIcons+autogen", "shape+reshape+normalize+iconShadow+legacyIcons"),
                 R.string.sec_colors_night to listOf("accent", "@colors", "nightMode+nightStart+nightEnd"),
-                R.string.sec_mark to listOf("markX+markY+markSize+markColor"),
+                R.string.sec_mark to listOf("markStyle+markColor+markPulse+markX+markY+markSize"),
                 R.string.sec_motion to
                     listOf(
                         "pressFloat", "blur", "smoothHz", "dropSettle", "liquid", "controlMotion", "menuReveal",
@@ -1406,6 +1402,8 @@ class Looks(context: Context, screen: Screen = context.homeScreen()) {
         (if (ownKey(key)) innerPrefs else prefs).edit().putString(key, value).apply()
     private val prefs =
         context.getSharedPreferences("looks", Context.MODE_PRIVATE).apply {
+            // 1.46 let the mark take the theme's colour or any other: it has its own six now.
+            getString("markColor", null)?.let { if (MarkColor.entries.none { c -> c.value == it }) edit().remove("markColor").apply() }
             // Before 0.16 the home button had its own values; "default" is now the "defaultpage" action.
             if (getString("homeButton", null) == "default") edit().putString("homeButton", "defaultpage").apply()
             // folderNames grew from on/off to off/top/bottom; legacy "on" sits at the bottom as before.

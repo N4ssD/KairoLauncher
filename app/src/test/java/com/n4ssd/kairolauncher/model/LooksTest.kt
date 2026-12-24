@@ -290,7 +290,9 @@ class LooksTest {
         // ou non", 2026-12-22.
         // 202 for the mark's place (two), size and colour: the owner's "La position, la taille et la couleur du logo doivent
         // être personnalisables", 2026-12-24.
-        const val SETTINGS_BUDGET = 202
+        // 204 for the mark's style and the OLED's breathing: the owner's "Style — Mat, Glass ou OLED [...] Animation
+        // désactivable", 2026-12-24, then "oui parfait go".
+        const val SETTINGS_BUDGET = 204
         // 9 rows for "Effets visuels", which now holds the icon animations too: the owner's "on part sur le A", 2026-12-21.
         // 11 for the two new effects rows, same message.
         // 12 for the liquid effect row, same message.
