@@ -15,8 +15,8 @@ def reach(name):
     for _ in range(14):
         e = d()(text=name)
         if e.exists and e[e.count - 1].info['bounds']['bottom'] < h * .86: return e[e.count - 1]
-        sh('input swipe %d %d %d %d 500' % (w // 3, int(h * .7), w // 3, int(h * .4))); time.sleep(1)
-    raise RuntimeError('introuvable ' + name)
+        d().swipe(w // 2, int(h * .72), w // 2, int(h * .40), 0.25); time.sleep(1.2)
+    keep('z_cherche'); raise RuntimeError('introuvable ' + name)
 def window():
     kill(); start(5); settings(); e = reach('Sons'); return e
 def shut(what): click(what, wait=2.5)
