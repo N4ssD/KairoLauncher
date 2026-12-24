@@ -5,6 +5,16 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.46.0
+
+- Nouveau logo en verre bombé, encastré : accueil des réglages, écran de démarrage, barre de recherche et icône de l'application.
+- Fond des réglages mat et violet nuit, avec un halo sous le logo ; le même à l'écran de démarrage.
+- Réglages > Apparence > Logo et fond : position, taille et couleur du logo, séparément sur chaque écran du Fold pour la position et la taille.
+- Au défilement, le flou reste en haut ; plus aucun voile en bas.
+- **Ouverture par l’icône Kairo** : quand Kairo est le launcher par défaut, son icône (barre des applis récentes comprise) ouvre les réglages au lieu de revenir à l’accueil.
+- **Animation d’ouverture** : le grand cadre en verre vide ne s’affiche plus en plein écran.
+- **Launcher par défaut** : Kairo ne se croit plus launcher par défaut quand c’en est un autre.
+
 ## 1.45.0
 
 - **Logo « Nuit »** : verre presque noir éclairé par le bas, encastré dans des marches qu’une lumière fait sans cesse le tour (3 s par tour) ; il suit la couleur du thème et reste vif même avec un thème pâle.

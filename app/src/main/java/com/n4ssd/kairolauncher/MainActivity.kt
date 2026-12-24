@@ -460,6 +460,8 @@ class MainActivity : KairoActivity() {
         pickingDocument = state?.getString("pickingDocument")
         layoutLock.restore(state)
         homeMenus.restore(state)
+        // Before the hand-off, which finishes this copy: home opens settings when it next shows.
+        if (state == null && openedFromIcon(intent)) EntryActivity.askSettings()
         if (handOffToHome()) return
         if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) {
             // Debug builds only: log main-thread disk and network access, and leaked activities and registrations.
@@ -1492,8 +1494,8 @@ class MainActivity : KairoActivity() {
         // Every resume, not only the first: a restyle or memory pressure may have emptied the cache since. Last, so a
         // rebuild above can't drop it with the views it replaced.
         afterLayout(root) { repo.warm { resumed } }
-        // Settings asked for from outside: App info, Kairo's icon shortcut or a backup opened from another app.
-        EntryActivity.take()?.let { showSettings(it.page, opened = it.name, openedFile = it.file) }
+        // Settings asked for from outside: Kairo's icon, App info, an icon shortcut or a backup opened from another app.
+        EntryActivity.take()?.let { if (!welcoming) showSettings(it.page, opened = it.name, openedFile = it.file) }
     }
 
     private val chargeReceiver =
@@ -1508,23 +1510,37 @@ class MainActivity : KairoActivity() {
         if (loadedRevision < rev) loadedRevision = rev
     }
 
+    /** Kairo is the default home app. */
+    private fun isDefaultHome(): Boolean {
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        return packageManager.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName ==
+            packageName
+    }
+
+    /**
+     * Kairo's own icon was tapped while it is the home app: home is already there, so the icon stands for settings. Not
+     * a task brought back from Recents, which keeps the intent it was first started with.
+     */
+    private fun openedFromIcon(i: Intent) =
+        i.action == Intent.ACTION_MAIN &&
+            i.hasCategory(Intent.CATEGORY_LAUNCHER) &&
+            !i.hasCategory(Intent.CATEGORY_HOME) &&
+            i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0 &&
+            isDefaultHome()
+
     /**
      * Started outside the home task (another launcher's icon, Settings → Open, `am start -n`) while Kairo is the
      * default home: hands over to the home copy and finishes, so only one activity ever edits the layout. Two copies
      * each saved their own [items], and the one in the background overwrote the other's changes.
      */
     private fun handOffToHome(): Boolean {
-        if (intent.hasCategory(Intent.CATEGORY_HOME)) return false
-        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-        if (
-            packageManager.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName !=
-                packageName
-        )
-            return false
+        if (intent.hasCategory(Intent.CATEGORY_HOME) || !isDefaultHome()) return false
         // Task removed first: on Android 11 this singleTask copy otherwise took the home intent itself and then
         // finished, leaving the previous app in front.
         finishAndRemoveTask()
-        startActivity(home.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        startActivity(
+            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
         return true
     }
 
@@ -1652,6 +1668,12 @@ class MainActivity : KairoActivity() {
             // The welcome (or an import's review) covers home: a panel opened now would sit over it, and Back would
             // step the hidden welcome.
             welcoming -> {}
+            openedFromIcon(intent) -> {
+                homeMenus.closeMenu()
+                closeOverlay()
+                drawerOrNull?.hide()
+                showSettings()
+            }
             homeMenus.menu != null -> homeMenus.closeMenu()
             overlay != null -> closeOverlay()
             drawerOrNull?.visible == true -> drawerOrNull?.hide()
@@ -1752,15 +1774,7 @@ class MainActivity : KairoActivity() {
             homeMenus.menu != null -> homeMenus.closeMenu()
             overlay != null -> overlay?.onBack()
             drawerOrNull?.visible == true -> drawerOrNull?.hide()
-            else -> {
-                val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-                val isDefault =
-                    packageManager
-                        .resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)
-                        ?.activityInfo
-                        ?.packageName == packageName
-                if (!isDefault) finish()
-            }
+            else -> if (!isDefaultHome()) finish()
         }
     }
 

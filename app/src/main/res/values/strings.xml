@@ -1318,7 +1318,7 @@
     </plurals>
     <string name="sec_bar">Settings bar</string>
     <string name="set_barFade">Soft scrolling</string>
-    <string name="set_barFade_info">The settings blur and melt away at the edges, and the cards rise gently</string>
+    <string name="set_barFade_info">The settings blur and melt away at the top, and the cards rise gently</string>
     <string name="set_barFadeAlpha">Fade strength</string>
 
     <string name="sec_search_preview">Results preview</string>
@@ -1521,4 +1521,14 @@
     <string name="import_done">Import complete</string>
     <string name="import_failed_title">Import failed</string>
     <string name="retry">Try again</string>
+    <string name="sec_mark">Mark and ground</string>
+    <string name="panel_mark">Mark</string>
+    <string name="set_markX">Across</string>
+    <string name="set_markY">Up and down</string>
+    <string name="set_markSize">Mark size</string>
+    <string name="set_markColor">Mark colour</string>
+    <string name="mark_violet">Violet</string>
+    <string name="mark_theme">Theme</string>
+    <string name="mark_coral">Coral</string>
+    <string name="mark_jade">Jade</string>
 </resources>

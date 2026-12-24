@@ -16,7 +16,12 @@ import com.n4ssd.kairolauncher.model.dockBg
 import com.n4ssd.kairolauncher.model.dockPaddingOf
 import com.n4ssd.kairolauncher.model.drawerStyle
 import com.n4ssd.kairolauncher.model.paddingOf
+import android.graphics.Typeface
+import com.n4ssd.kairolauncher.R
+import com.n4ssd.kairolauncher.ui.CARD_RADIUS
 import com.n4ssd.kairolauncher.ui.GlassEmblem
+import com.n4ssd.kairolauncher.ui.MarkBackdrop
+import com.n4ssd.kairolauncher.ui.markTint
 
 /** A row's height in a picture that shows them all, in dp of the picture. */
 private const val ROW = 34f
@@ -32,7 +37,7 @@ internal class PanelPreview(
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val clip = Path()
     private val box = RectF()
-    private val mark by lazy { GlassEmblem(settings.m3.signal) }
+    private val mark by lazy { GlassEmblem(settings.resources, settings.markTint()) }
     private val dp = resources.displayMetrics.density
     private val looks
         get() = settings.looks
@@ -99,7 +104,45 @@ internal class PanelPreview(
             PANEL_DRAWER -> drawer(canvas, w, h)
             PANEL_FOLDER -> folder(canvas, w, h)
             PANEL_NOW -> now(canvas, w, h)
+            PANEL_MARK -> mark(canvas, w, h)
         }
+        canvas.restore()
+    }
+
+    /** The top of the settings' first page in small, the mark where and as big as it is set. */
+    private fun mark(canvas: Canvas, w: Float, h: Float) {
+        val screen = resources.displayMetrics.widthPixels.toFloat()
+        val f = minOf(w / screen, h / (170 * dp))
+        canvas.save()
+        canvas.translate((w - screen * f) / 2f, 0f)
+        canvas.scale(f, f)
+        val side = 84 * dp
+        val size = looks.int("markSize") / 100f
+        val cx = screen - 143 * dp + side / 2 + looks.int("markX") * dp
+        val cy = 31 * dp + side / 2 + looks.int("markY") * dp
+        val ground = MarkBackdrop(dp)
+        ground.setBounds(0, 0, screen.toInt(), (h / f).toInt())
+        ground.centre(cx, cy)
+        ground.draw(canvas)
+        paint.style = Paint.Style.FILL
+        paint.color = 0xFFFFFFFF.toInt()
+        paint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+        paint.textSize = 22 * dp
+        canvas.drawText(settings.getString(R.string.settings), 24 * dp, 40 * dp, paint)
+        paint.color = 0xFFA9AEC4.toInt()
+        paint.textSize = 12 * dp
+        canvas.drawText(settings.getString(R.string.version, settings.packageManager.getPackageInfo(settings.packageName, 0).versionName), 24 * dp, 70 * dp, paint)
+        paint.color = 0xFFFFFFFF.toInt()
+        paint.textSize = 34 * dp
+        paint.typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+        canvas.drawText(settings.getString(R.string.app_name), 24 * dp, 108 * dp, paint)
+        paint.typeface = null
+        fill(canvas, 16 * dp, 132 * dp, screen - 16 * dp, 220 * dp, CARD_RADIUS * dp, 0x24242B4F)
+        canvas.translate(cx, cy)
+        canvas.scale(size, size)
+        val emblem = GlassEmblem(settings.resources, settings.markTint(), framed = true)
+        emblem.setBounds((-side / 2).toInt(), (-side / 2).toInt(), (side / 2).toInt(), (side / 2).toInt())
+        emblem.draw(canvas)
         canvas.restore()
     }
 

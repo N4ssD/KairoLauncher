@@ -997,6 +997,18 @@ val LOOKS =
         ),
         percent(LOOK, "iconAnimPower", R.string.set_iconAnimPower, "50"),
         // The settings' top bar: see-through, the page scrolls under it and fades out of view (SettingsUi.kt).
+        // The mark at the top of the settings: where it sits from its place, its size and its colour.
+        Choice(LOOK, "markX", R.string.set_markX, "0", range(-200, 24, 8), shown = range(-200, 24, 8).map { "$it" }),
+        Choice(LOOK, "markY", R.string.set_markY, "0", range(-24, 64, 8), shown = range(-24, 64, 8).map { "$it" }),
+        Choice(LOOK, "markSize", R.string.set_markSize, "100", range(60, 160, 10), shown = range(60, 160, 10).map { "$it%" }),
+        Choice(
+            LOOK,
+            "markColor",
+            R.string.set_markColor,
+            "violet",
+            listOf("violet", "theme", "#F7582A", "#00B17A", "#E94450"),
+            listOf(R.string.mark_violet, R.string.mark_theme, R.string.mark_coral, R.string.mark_jade, R.string.color_red),
+        ),
         onOff(LOOK, "barFade", R.string.set_barFade, true, R.string.set_barFade_info),
         percent(LOOK, "barFadeAlpha", R.string.set_barFadeAlpha, "100"),
         onOff(LOOK, "homeGroups", R.string.set_homeGroups, true, R.string.set_homeGroups_info),
@@ -1303,6 +1315,7 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                 R.string.sec_icons to
                     listOf("iconPack+themedIcons+autogen", "shape+reshape+normalize+iconShadow+legacyIcons"),
                 R.string.sec_colors_night to listOf("accent", "@colors", "nightMode+nightStart+nightEnd"),
+                R.string.sec_mark to listOf("markX+markY+markSize+markColor"),
                 R.string.sec_motion to
                     listOf(
                         "pressFloat", "blur", "smoothHz", "dropSettle", "liquid", "controlMotion", "menuReveal",

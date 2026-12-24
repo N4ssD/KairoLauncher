@@ -36,6 +36,11 @@ class EntryActivity : Activity() {
 
         fun take(): Pending? = pending.also { pending = null }
 
+        /** Kairo's own icon asks for the settings home; a backup already waiting keeps its place. */
+        fun askSettings() {
+            if (pending == null) pending = Pending("", null, null)
+        }
+
         private fun openDir(context: Context): File {
             val d = File(context.cacheDir, "backup-open")
             // Upgrade from older builds that wrote a single regular file named "backup-open".

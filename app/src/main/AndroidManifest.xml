@@ -27,6 +27,12 @@
 
     <!-- Lets us see launchable apps without QUERY_ALL_PACKAGES. -->
     <queries>
+        <!-- Which app is home: without it another default launcher is hidden from Kairo, which could then read itself
+             as the default one. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.SET_WALLPAPER" />
         </intent>

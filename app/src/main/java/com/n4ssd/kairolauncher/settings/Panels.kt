@@ -2,6 +2,7 @@ package com.n4ssd.kairolauncher.settings
 
 import android.animation.ValueAnimator
 import android.content.Intent
+import android.graphics.drawable.Drawable
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -67,6 +68,8 @@ import com.n4ssd.kairolauncher.settings.cardParams
 import com.n4ssd.kairolauncher.ui.RED
 import com.n4ssd.kairolauncher.ui.JADE
 import com.n4ssd.kairolauncher.ui.GlassEmblem
+import com.n4ssd.kairolauncher.ui.markTint
+import com.n4ssd.kairolauncher.ui.markDot
 import com.n4ssd.kairolauncher.ui.DropButton
 import android.view.animation.PathInterpolator
 
@@ -76,6 +79,7 @@ const val PANEL_ICONS = "icons"
 const val PANEL_DRAWER = "drawer"
 const val PANEL_FOLDER = "folder"
 const val PANEL_NOW = "now"
+const val PANEL_MARK = "mark"
 
 /** The settings row that opens the panel [target]: its sign, its name and what its tabs hold. */
 fun SettingsActivity.panelRow(target: String): View {
@@ -99,6 +103,7 @@ private val TITLES =
         PANEL_DRAWER to R.string.group_drawer,
         PANEL_FOLDER to R.string.panel_folders,
         PANEL_NOW to R.string.panel_now,
+        PANEL_MARK to R.string.panel_mark,
     )
 
 /** Each panel's row on its settings page: its name and its sign. */
@@ -106,6 +111,7 @@ private val ENTRIES =
     mapOf(
         PANEL_SEARCH to (R.string.sheet_home_search_bar to "search"),
         PANEL_ICONS to (R.string.panel_look_home to "apps"),
+        PANEL_MARK to (R.string.panel_mark to "layers"),
     )
 
 /** The settings pages that are a panel instead. */
@@ -161,6 +167,12 @@ private val TABS =
                 Tab(R.string.panel_shape, "shape_pill", "searchStyle"),
                 Tab(R.string.panel_logo, "search", "@searchIcons"),
                 Tab(R.string.panel_color, "palette", "searchColor"),
+            ),
+        PANEL_MARK to
+            listOf(
+                Tab(R.string.panel_place, "screen_top", "markX", "markY"),
+                Tab(R.string.panel_size, "resize", "markSize"),
+                Tab(R.string.panel_color, "palette", "markColor"),
             ),
         PANEL_DOCK to
             listOf(
@@ -532,7 +544,8 @@ class PanelActivity : SettingsActivity() {
                                 LinearLayout.LayoutParams(0, -2, 1f),
                             )
                             reduceButton?.let { addView(it, LinearLayout.LayoutParams(px(44), px(44))) }
-                            addView(eyeButton(), LinearLayout.LayoutParams(px(44), px(44)))
+                            // The mark is on the settings, not on home: nothing to step aside for.
+                            if (target != PANEL_MARK) addView(eyeButton(), LinearLayout.LayoutParams(px(44), px(44)))
                             MASTERS[target]?.let { choiceOf(it) }?.let { addView(master(it)) }
                             clipChildren = false
                         },
@@ -1001,7 +1014,7 @@ class PanelActivity : SettingsActivity() {
                         setPadding(px(2), px(10), px(2), px(8))
                         addView(
                             ImageView(context).apply {
-                                setImageDrawable(if (key == "searchLogo" && v == "kairo") GlassEmblem(m3.signal) else symbol(signs[v] ?: "more", ink, 28f))
+                                setImageDrawable(if (key == "searchLogo" && v == "kairo") GlassEmblem(resources, markTint()) else symbol(signs[v] ?: "more", ink, 28f))
                             },
                             LinearLayout.LayoutParams(px(28), px(28)),
                         )
@@ -1034,7 +1047,7 @@ class PanelActivity : SettingsActivity() {
     private fun colors(list: LinearLayout, c: Choice, value: String) {
         list.addView(caption(getString(c.title), c.key))
         val dots = LinearLayout(this).apply { setPadding(px(8), px(4), px(8), px(6)) }
-        fun dot(color: Int, name: String, chosen: Boolean, tap: () -> Unit) {
+        fun dot(color: Int, name: String, chosen: Boolean, badge: Drawable?, tap: () -> Unit) {
             val view =
                 object : View(this) {
                     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -1048,6 +1061,11 @@ class PanelActivity : SettingsActivity() {
                         paint.strokeWidth = (if (chosen) 3 else 1) * dp
                         paint.color = if (chosen) VIOLET.shine else m3.outline
                         canvas.drawCircle(r, r, r - (if (chosen) 1.5f else 4f) * dp, paint)
+                        badge?.let {
+                            val half = (9 * dp).toInt()
+                            it.setBounds(r.toInt() - half, r.toInt() - half, r.toInt() + half, r.toInt() + half)
+                            it.draw(canvas)
+                        }
                     }
                 }
             view.contentDescription = name
@@ -1059,10 +1077,21 @@ class PanelActivity : SettingsActivity() {
             dots.addView(view, LinearLayout.LayoutParams(px(42), px(42)).apply { marginEnd = px(6) })
         }
         // The theme's own, then a few that are asked for most.
-        val offered = (c.values.filter { !it.startsWith("#") } + listOf("#000000", "#FFFFFF", "#1E88E5", "#8E24AA")).filter { it in c.values }
-        for (v in offered.take(5)) {
-            val color = if (v.startsWith("#")) Color.parseColor(v) else m3.surfaceHighest
-            dot(color, choiceName(c, c.values.indexOf(v)), v == value) { applyChoice(c, v) }
+        // The mark offers all of its own colours.
+        val own = c.key == "markColor"
+        val offered =
+            if (own) c.values
+            else (c.values.filter { !it.startsWith("#") } + listOf("#000000", "#FFFFFF", "#1E88E5", "#8E24AA")).filter { it in c.values }.take(5)
+        for (v in offered) {
+            val color =
+                when {
+                    own -> markDot(v)
+                    v.startsWith("#") -> Color.parseColor(v)
+                    else -> m3.surfaceHighest
+                }
+            // The theme's dot wears the palette: in the default theme it is as blue as the blue one.
+            val badge = if (v == "theme" && own) symbol("palette", 0xFFFFFFFF.toInt(), 18f) else null
+            dot(color, choiceName(c, c.values.indexOf(v)), v == value, badge) { applyChoice(c, v) }
         }
         list.addView(dots)
         list.addView(colorLinkRow(c, value, title = getString(R.string.panel_more_colors)) { applyChoice(c, it) })

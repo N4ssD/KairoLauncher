@@ -45,6 +45,10 @@ val SCREEN_KEYS =
         "dockCols",
         "dockPages",
         "dockIconSize",
+        // The mark sits where each screen has room for it.
+        "markX",
+        "markY",
+        "markSize",
         // The look too, so the cover can stay plain and the inner screen lively: each starts from the cover's value.
         "shape",
         "iconShadow",

@@ -8,7 +8,6 @@ import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.RadialGradient
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -57,10 +56,11 @@ import com.n4ssd.kairolauncher.settings.radioAccessibility
 import com.n4ssd.kairolauncher.ui.SIGNAL
 import com.n4ssd.kairolauncher.ui.confirm
 import com.n4ssd.kairolauncher.ui.tick
-import com.n4ssd.kairolauncher.ui.withAlpha
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import com.n4ssd.kairolauncher.ui.GlassEmblem
+import com.n4ssd.kairolauncher.ui.MarkBackdrop
+import com.n4ssd.kairolauncher.ui.markTint
 import com.n4ssd.kairolauncher.ui.VIOLET
 import com.n4ssd.kairolauncher.ui.glassButton
 import com.n4ssd.kairolauncher.ui.frost
@@ -306,7 +306,9 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
                 steps.indexOf(saved).takeIf { it >= 0 } ?: if (saved.isEmpty()) 0 else steps.indexOf("setup")
             }
     private val markSize = px(300f)
-    private val mark = EmblemView(a, risen = steps[at] != "hello")
+    /** The mat ground the mark arrives in; its halo comes up with the mark. */
+    private val ground = MarkBackdrop(a.dp).apply { light = 0f }
+    private val mark = EmblemView(a, risen = steps[at] != "hello") { ground.light = it }
     private val markArea = View(a)
     private val stage = FrameLayout(a)
     private var topInset = 0
@@ -328,7 +330,7 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
 
     init {
         tag = WELCOME
-        setBackgroundColor(CHARCOAL)
+        background = ground
         isClickable = true // nothing reaches home under it
         addView(mark, LayoutParams(markSize, markSize, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
         addView(
@@ -374,6 +376,7 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
             area = v
             markArea.layoutParams = markArea.layoutParams.apply { height = v }
             mark.translationY = v * (if (hello) 0.6f else 0.62f) - markSize / 2f + (if (hello) 0f else px(8f).toFloat())
+            ground.centre(width / 2f, mark.translationY + markSize / 2f)
         }
         if (!animate || !ValueAnimator.areAnimatorsEnabled()) {
             set(target)
@@ -1054,17 +1057,16 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
 }
 
 /**
- * Kairo's mark arriving on the charcoal, with the light it gives off: its three frames sink one after another, the
- * glass falls into them and bounces, the K draws itself on it and a light crosses.
+ * Kairo's mark arriving on its ground, with the light it gives off ([onLight], 0 to 1): the three steps sink one after
+ * another, the glass falls into them and bounces, the K draws itself on it and a light crosses.
  */
-class EmblemView(private val a: KairoActivity, risen: Boolean) : View(a) {
+class EmblemView(a: KairoActivity, risen: Boolean, private val onLight: (Float) -> Unit) : View(a) {
     /** Seconds into the arrival. */
     private var t = if (risen || !ValueAnimator.areAnimatorsEnabled()) LAST else 0f
     private var played = t == LAST
     /** Runs as the arrival starts (the words follow it). */
     var onRise: (() -> Unit)? = null
-    private val emblem = GlassEmblem(a.m3.signal, framed = true)
-    private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val emblem = GlassEmblem(a.resources, a.markTint(), framed = true)
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -1106,24 +1108,7 @@ class EmblemView(private val a: KairoActivity, risen: Boolean) : View(a) {
     private fun bounce(x: Float) = if (x >= 1f) 1f else 1f - exp(-6f * x) * cos(8.5f * x)
 
     override fun onDraw(c: Canvas) {
-        val cx = width / 2f
-        val cy = height / 2f
-        val light = settle(part(0.4f, 1.4f))
-        if (light > 0f) {
-            // Gone before the view's edges: a light cut at them would show as a square.
-            val r = minOf(cx, cy)
-            val accent = a.m3.signal
-            glow.shader =
-                RadialGradient(
-                    cx,
-                    cy,
-                    r,
-                    intArrayOf(accent.withAlpha((87 * light).roundToInt()), accent.withAlpha((26 * light).roundToInt()), 0),
-                    floatArrayOf(0f, 0.45f, 1f),
-                    Shader.TileMode.CLAMP,
-                )
-            c.drawCircle(cx, cy, r, glow)
-        }
+        onLight(settle(part(0.4f, 1.4f)))
         for (i in 0..2) emblem.sunk[i] = settle(part(0.15f + i * 0.16f, 0.6f))
         val fall = part(0.75f, 0.8f)
         emblem.glass = minOf(1f, fall * 3)

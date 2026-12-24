@@ -91,7 +91,7 @@ class LogoView(context: Context, private val emblem: GlassEmblem, private val on
             }
     }
 
-    private fun gem(): RectF = RectF(132f, 134f, 590f, 586f).also { emblem.place(width.toFloat(), height.toFloat()).mapRect(it) }
+    private fun gem(): RectF = RectF(GlassEmblem.GLASS).also { emblem.place(width.toFloat(), height.toFloat()).mapRect(it) }
 
     /** Where the finger's blow spreads from. */
     private fun impact(g: RectF) = g.left + g.width() * 0.57f to g.top + g.height() * 0.4f
@@ -178,7 +178,7 @@ class LogoView(context: Context, private val emblem: GlassEmblem, private val on
     private fun cracks(canvas: Canvas) {
         val g = gem()
         val (cx, cy) = impact(g)
-        val round = g.width() * 82f / 458f
+        val round = g.width() * GlassEmblem.GLASS_ROUND / GlassEmblem.GLASS.width()
         canvas.save()
         canvas.clipPath(Path().apply { addRoundRect(g, round, round, Path.Direction.CW) })
         val path = Path()
@@ -214,7 +214,7 @@ class LogoView(context: Context, private val emblem: GlassEmblem, private val on
     private fun pieces(canvas: Canvas) {
         val t = broken
         val (cx, cy) = impact(gem())
-        val round = gem().width() * 78f / 458f
+        val round = gem().width() * (GlassEmblem.GLASS_ROUND - 4f) / GlassEmblem.GLASS.width()
         val whole = Path().apply { addRoundRect(gem(), round, round, Path.Direction.CW) }
         fill.alpha = ((1f - (t - 0.45f) / 0.55f).coerceIn(0f, 1f) * 255).roundToInt()
         val cut = Path()

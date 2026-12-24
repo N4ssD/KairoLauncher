@@ -12,8 +12,8 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 
 /**
- * A scrolling page whose edges are soft: toward the top, under the bar, and toward the bottom, what scrolls fades
- * into the one background behind, with no veil and no line; cards rise into place as they come in.
+ * A scrolling page soft at the top: under the bar, what scrolls blurs more and more and melts into the one background
+ * behind, with no veil and no line. The bottom is left whole; cards rise into place as they come in.
  * [strength], 0 to 1, is how much of it shows.
  */
 class EdgeSoft(context: Context, private val scroll: ScrollView, private val content: ViewGroup, private val strength: Float) :
@@ -28,11 +28,7 @@ class EdgeSoft(context: Context, private val scroll: ScrollView, private val con
             moved()
         }
 
-    private val melt =
-        Melt(dp).also {
-            it.strength = strength
-            it.blurred = false
-        }
+    private val melt = Melt(dp).also { it.strength = strength }
     private val moves = Matrix()
     private val rising = HashSet<View>()
 
@@ -46,7 +42,6 @@ class EdgeSoft(context: Context, private val scroll: ScrollView, private val con
         val view = scroll.getChildAt(0) ?: return
         val left = view.height + scroll.paddingTop + scroll.paddingBottom - scroll.height - scroll.scrollY
         melt.above = (scroll.scrollY / (46 * dp)).coerceIn(0f, 1f)
-        melt.below = (left / (46 * dp)).coerceIn(0f, 1f)
         rise(left)
         invalidate()
     }
@@ -58,7 +53,7 @@ class EdgeSoft(context: Context, private val scroll: ScrollView, private val con
 
     private fun smooth(t: Float) = t.coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
 
-    /** The cards near an edge sit a little low, small and faint, and settle as they're scrolled into the page. */
+    /** The cards near an edge sit a little low and small, and settle as they're scrolled into the page; only the top fades them. */
     private fun rise(left: Int) {
         if (Build.VERSION.SDK_INT < 29 || height == 0 || !ValueAnimator.areAnimatorsEnabled()) return
         // Near the page's end nothing more can be scrolled up: what's there settles all the same.
@@ -75,7 +70,7 @@ class EdgeSoft(context: Context, private val scroll: ScrollView, private val con
             val bottom = top + v.height
             val low = maxOf(smooth((height - 20 * dp - top) / (150 * dp)), ending)
             val high = 1f - (1f - smooth((bottom - 46 * dp) / (132 * dp))) * melt.above
-            val part = 1f - strength * (1f - low * (0.25f + 0.75f * high))
+            val part = 1f - strength * 0.75f * (1f - high)
             val size = 1f - strength * 0.07f * (1f - minOf(low, high))
             if (part >= 1f && size >= 1f) return
             moves.reset()
@@ -98,9 +93,7 @@ class EdgeSoft(context: Context, private val scroll: ScrollView, private val con
     }
 
     override fun dispatchDraw(canvas: Canvas) {
-        val h = height.toFloat()
-        melt.top = MeltEdge(head * 0.66f, head + 66 * dp)
-        melt.bottom = MeltEdge(h - 112 * dp, h)
+        melt.top = MeltEdge(head * 0.66f, head + 66 * dp, head * 0.4f, head + 90 * dp)
         melt.draw(canvas, width, height) { super.dispatchDraw(it) }
         pinned(canvas)
     }

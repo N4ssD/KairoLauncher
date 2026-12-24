@@ -48,6 +48,10 @@ fun KairoActivity.frost(radius: Float, ink: Int = m3.onSurface): GradientDrawabl
         }
 }
 
+/** A settings page's card: on the mat ground of the dark look, a glass that lets it through; else [frost]. */
+fun KairoActivity.pageCard(radius: Float, ink: Int = m3.onSurface): GradientDrawable =
+    frost(radius, ink).apply { if (m3.night && (ink == m3.onSurface || ink == m3.primary)) setColor(0x24242B4F) }
+
 /**
  * A button's glass: neutral at rest, [hue]'s accent while pressed, fading out after. [inset] keeps the glass smaller than
  * what can be touched.

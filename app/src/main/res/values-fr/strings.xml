@@ -1300,7 +1300,7 @@
     </plurals>
     <string name="sec_bar">Barre des réglages</string>
     <string name="set_barFade">Défilement doux</string>
-    <string name="set_barFade_info">Les réglages se floutent et s’effacent aux bords, les cartes montent en douceur</string>
+    <string name="set_barFade_info">Les réglages se floutent en haut, les cartes montent en douceur</string>
     <string name="set_barFadeAlpha">Force du fondu</string>
 
     <string name="sec_search_preview">Aperçu des résultats</string>
@@ -1503,4 +1503,14 @@
     <string name="import_done">Importation terminée</string>
     <string name="import_failed_title">Échec de l’importation</string>
     <string name="retry">Réessayer</string>
+    <string name="sec_mark">Logo et fond</string>
+    <string name="panel_mark">Logo</string>
+    <string name="set_markX">Position horizontale</string>
+    <string name="set_markY">Position verticale</string>
+    <string name="set_markSize">Taille du logo</string>
+    <string name="set_markColor">Couleur du logo</string>
+    <string name="mark_violet">Violet</string>
+    <string name="mark_theme">Thème</string>
+    <string name="mark_coral">Corail</string>
+    <string name="mark_jade">Jade</string>
 </resources>

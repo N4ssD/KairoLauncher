@@ -110,6 +110,7 @@ import com.n4ssd.kairolauncher.settings.sheetToggle
 import com.n4ssd.kairolauncher.settings.ONE_PAGE
 import com.n4ssd.kairolauncher.settings.leftForPanel
 import com.n4ssd.kairolauncher.settings.panelRow
+import com.n4ssd.kairolauncher.settings.PANEL_MARK
 import com.n4ssd.kairolauncher.settings.PANEL_SEARCH
 import com.n4ssd.kairolauncher.settings.PANEL_ICONS
 import com.n4ssd.kairolauncher.settings.tabsLink
@@ -127,6 +128,8 @@ import kotlin.math.roundToInt
 import org.json.JSONObject
 import com.n4ssd.kairolauncher.settings.cards
 import com.n4ssd.kairolauncher.ui.frost
+import com.n4ssd.kairolauncher.ui.pageCard
+import com.n4ssd.kairolauncher.ui.Scrolling
 import com.n4ssd.kairolauncher.ui.CARD_RADIUS
 import com.n4ssd.kairolauncher.ui.CHOSEN_INK
 import com.n4ssd.kairolauncher.ui.chosenFace
@@ -135,6 +138,10 @@ import com.n4ssd.kairolauncher.ui.VIOLET
 import com.n4ssd.kairolauncher.ui.wear
 import com.n4ssd.kairolauncher.ui.GlassEmblem
 import com.n4ssd.kairolauncher.ui.LogoView
+import com.n4ssd.kairolauncher.ui.MarkBackdrop
+import com.n4ssd.kairolauncher.ui.markTint
+import com.n4ssd.kairolauncher.ui.markDot
+import com.n4ssd.kairolauncher.ui.litAccent
 import com.n4ssd.kairolauncher.ui.glassMark
 import com.n4ssd.kairolauncher.ui.DropButton
 import com.n4ssd.kairolauncher.ui.EdgeSoft
@@ -142,7 +149,6 @@ import com.n4ssd.kairolauncher.ui.TaskWords
 import com.n4ssd.kairolauncher.ui.taskWindow
 import com.n4ssd.kairolauncher.ui.nightSettings
 import com.n4ssd.kairolauncher.ui.pressable
-import com.n4ssd.kairolauncher.ui.markAccent
 
 // Settings: a screen of its own (SettingsActivity), as Launcher3's: categories, then one page per category. Picking a
 // value opens a dialog; a change only marks home stale, and home is built again once, when it shows
@@ -915,15 +921,33 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
         place(ins.systemWindowInsetTop, ins.systemWindowInsetBottom)
         ins
     }
-    window.navigationBarColor = if (fade) android.graphics.Color.TRANSPARENT else m3.surface
+    window.navigationBarColor = if (fade || m3.night) android.graphics.Color.TRANSPARENT else m3.surface
     // Below Android 11 the page does not run under the status bar: it keeps the surface colour.
     window.statusBarColor =
-        if (fade && android.os.Build.VERSION.SDK_INT >= 30) android.graphics.Color.TRANSPARENT else m3.surface
-    val glow = pageGlow()
+        if ((fade || m3.night) && android.os.Build.VERSION.SDK_INT >= 30) android.graphics.Color.TRANSPARENT else m3.surface
+    // No shade of the system's own under the navigation buttons.
+    if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
+    // The dark look stands on the mat ground the mark is sunk in; the light one keeps its halo of the accent.
+    val glow: Drawable = if (m3.night) MarkBackdrop(dp) else pageGlow()
     panel.background = glow
+    // The ground's halo stays round the mark, wherever it is put.
+    if (glow is MarkBackdrop)
+        list.findViewWithTag<View>(MARK_TAG)?.let { mark ->
+            mark.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+                var x = v.width / 2f + v.translationX
+                var y = v.height / 2f + v.translationY
+                var at: View = v
+                while (at !== panel) {
+                    x += at.left
+                    y += at.top
+                    at = at.parent as? View ?: break
+                }
+                glow.centre(x, y)
+            }
+        }
     // The halo belongs to the top of the page and scrolls away with it.
     onScrolled = { y ->
-        glow.shift = y.toFloat()
+        (glow as Scrolling).shift = y.toFloat()
         soft?.moved()
     }
     panel.isClickable = true
@@ -1222,8 +1246,8 @@ private val SettingsActivity.versionName
 private fun SettingsActivity.searchFab(onClick: (View) -> Unit): View {
     val theme = runCatching { android.graphics.Color.parseColor(looks.str("accent")) }.getOrNull()
     val picked = theme != null
-    // A picked theme's button takes the logo's colour: the dark look's accent is too pale for a lit button.
-    val light = theme?.let(::markAccent) ?: 0xFF7B8CFF.toInt()
+    // A picked theme's button takes it lit: the dark look's accent is too pale for that.
+    val light = theme?.let(::litAccent) ?: 0xFF7B8CFF.toInt()
     val deep = theme?.let { blend(light, android.graphics.Color.BLACK, 0.5f) } ?: 0xFF3D489E.toInt()
     val face =
         GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(deep, light)).apply {
@@ -1262,13 +1286,10 @@ fun SettingsActivity.panel(list: LinearLayout, title: String?, rows: List<View>,
 }
 
 /** The settings page's ground: the surface, with a visible halo of the accent in its top right corner. */
+/** The mark at the top of the settings' first page. */
+private const val MARK_TAG = "heroMark"
+
 private fun SettingsActivity.pageGlow(): PageGlow {
-    // On pure black: a small, faint light of the accent, the rest of the screen left off.
-    if (m3.night) {
-        val light = if (looks.str("accent").startsWith("#")) m3.primary else 0xFF3C50FF.toInt()
-        val halo = blend(m3.surface, light, 0.22f)
-        return PageGlow(intArrayOf(halo, blend(halo, m3.surface, 0.5f), m3.surface), 215 * dp)
-    }
     // On a dark surface the accent is deepened into a coloured light: pale accents would only grey it.
     val halo =
         if (onColor(m3.surface) != android.graphics.Color.WHITE) blend(m3.surface, m3.primary, 0.35f)
@@ -1282,8 +1303,8 @@ private fun SettingsActivity.pageGlow(): PageGlow {
 }
 
 /** A radial halo centred near the top right corner, moved up by [shift] as the page scrolls. */
-private class PageGlow(private val colors: IntArray, private val radius: Float) : Drawable() {
-    var shift = 0f
+private class PageGlow(private val colors: IntArray, private val radius: Float) : Drawable(), Scrolling {
+    override var shift = 0f
         set(value) {
             if (field == value) return
             field = value
@@ -1368,7 +1389,15 @@ private fun SettingsActivity.hero(): View {
                 )
                 // The mark sunk in its frames; three taps break it and start the secret.
                 addView(
-                    LogoView(context, GlassEmblem(m3.signal, framed = true)) { SecretMode.start(this@hero) },
+                    LogoView(context, GlassEmblem(resources, markTint(), framed = true)) { SecretMode.start(this@hero) }
+                        .apply {
+                            tag = MARK_TAG
+                            // Where and how big it was put, for this screen.
+                            translationX = looks.int("markX") * dp
+                            translationY = looks.int("markY") * dp
+                            scaleX = looks.int("markSize") / 100f
+                            scaleY = scaleX
+                        },
                     // The picture holds the halo round the steps: it runs past the row, which keeps the steps' height.
                     LinearLayout.LayoutParams((84 * dp).toInt(), (84 * dp).toInt()).apply {
                         marginEnd = (35 * dp).toInt()
@@ -1381,7 +1410,7 @@ private fun SettingsActivity.hero(): View {
         addView(
             LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                background = frost(CARD_RADIUS * dp, m3.primary)
+                background = pageCard(CARD_RADIUS * dp, m3.primary)
                 setPadding((16 * dp).toInt(), (14 * dp).toInt(), (16 * dp).toInt(), (14 * dp).toInt())
                 val preview = HeroPreview(this@hero, cols, rows, pages)
                 // Which screen is being set up, and the button that reduces the preview.
@@ -1511,6 +1540,7 @@ internal fun SettingsActivity.settingsCategory(
                 panelRow(PANEL_ICONS)
             "searchBar+searchStyle+searchIcons+searchColor+searchBeam" ->
                 panelRow(PANEL_SEARCH)
+            "markX+markY+markSize+markColor" -> panelRow(PANEL_MARK)
             // Consolidated Home screen rows (HomeSheets.kt)
             "@screen" -> homeScreenRow()
             "@pages" -> homePagesRow().apply { tag = "pages" }
@@ -1795,6 +1825,7 @@ internal fun SettingsActivity.swatch(c: Choice): View? {
                 // "system" on a housing-coloured part shows the housing it really draws in.
                 setColor(
                     when (looks[c]) {
+                        "violet", "theme" -> markDot(looks[c])
                         "system" ->
                             when {
                                 !m3.housing -> m3.primary

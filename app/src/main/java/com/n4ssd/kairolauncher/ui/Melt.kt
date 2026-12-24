@@ -27,7 +27,7 @@ data class MeltEdge(val fadeFrom: Float, val fadeTo: Float, val blurFrom: Float 
 
 /**
  * Draws a view's content with soft edges: toward an edge it blurs more and more and fades into whatever is behind,
- * with no veil and no line. Android 12 and later blur unless [blurred] is off; before, the edges only fade.
+ * with no veil and no line. Android 12 and later blur; before, the edges only fade.
  */
 class Melt(private val dp: Float) {
     var top: MeltEdge? = null
@@ -36,9 +36,6 @@ class Melt(private val dp: Float) {
     /** How much of each edge shows, 0 to 1: nothing at the top of a list, or at its end. */
     var above = 0f
     var below = 0f
-
-    /** Off, the edges only fade. */
-    var blurred = true
 
     /** How strong the whole effect is, 0 to 1. */
     var strength = 1f
@@ -106,7 +103,7 @@ class Melt(private val dp: Float) {
         val w = width.toFloat()
         val h = height.toFloat()
         val flat = strength == 0f || (above == 0f && below == 0f)
-        if (blurred && Build.VERSION.SDK_INT >= 31 && canvas.isHardwareAccelerated) {
+        if (Build.VERSION.SDK_INT >= 31 && canvas.isHardwareAccelerated) {
             val blur = blurs ?: Blurs().also { blurs = it }
             blur.record(width, height, content)
             if (flat) {

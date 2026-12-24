@@ -8,6 +8,8 @@ import android.view.Gravity
 import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
+import com.n4ssd.kairolauncher.ui.GlassEmblem
+import com.n4ssd.kairolauncher.ui.markDot
 import com.n4ssd.kairolauncher.R
 import com.n4ssd.kairolauncher.SettingsActivity
 import com.n4ssd.kairolauncher.KairoActivity
@@ -416,9 +418,11 @@ fun SettingsActivity.pickColor(c: Choice, initial: String = looks[c], save: (Str
     val matchesWindow = c.default == "window"
     val dynamicDefault = themed || matchesWindow
     val allowAlpha = c.takesAlpha
-    val auto = if (dynamicDefault) partTheme(c.key) else Color.parseColor(c.default)
+    val mark = c.key == "markColor"
+    val auto = if (dynamicDefault) partTheme(c.key) else if (mark) markDot(c.default) else Color.parseColor(c.default)
     val startColor =
         if (initial == "system" || initial == "window") auto
+        else if (mark) markDot(initial)
         else runCatching { Color.parseColor(initial) }.getOrDefault(auto)
     val (sample, paint) = partSample(c.key)
     colorSheet(
@@ -567,6 +571,15 @@ private fun SettingsActivity.partSample(key: String): Pair<View, (Int) -> Unit> 
                     pills.forEachIndexed { i, v ->
                         v.background = rounded(if (i == 0) c else c and 0xFFFFFF or 0x80000000.toInt(), 3 * dp)
                     }
+                }
+            }
+            "markColor" -> {
+                val shown = android.widget.ImageView(this)
+                wall.background = rounded(0xFF0A0A12.toInt(), 16 * dp)
+                wall.addView(shown, LinearLayout.LayoutParams((104 * dp).toInt(), (104 * dp).toInt()));
+                { c ->
+                    val art = GlassEmblem(resources, c, framed = true)
+                    shown.setImageDrawable(android.graphics.drawable.BitmapDrawable(resources, art.picture((104 * dp).toInt())))
                 }
             }
             "badgeColor" -> {
