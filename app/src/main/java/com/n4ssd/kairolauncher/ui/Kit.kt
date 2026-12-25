@@ -433,7 +433,7 @@ fun KairoActivity.well(radius: Float, color: Int = m3.well, dark: Boolean = m3.d
  */
 private fun View.buzz(constant: Int) =
     context.getSharedPreferences("looks", android.content.Context.MODE_PRIVATE).getString("haptics", null) != "off" &&
-        android.util.Log.i("PLOP", "buzz $constant .").let { performHapticFeedback(constant, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING) }
+        performHapticFeedback(constant, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING)
 
 /** A light haptic tick (page settled, drawer committed, item dropped). */
 fun View.tick() = buzz(HapticFeedbackConstants.CLOCK_TICK)

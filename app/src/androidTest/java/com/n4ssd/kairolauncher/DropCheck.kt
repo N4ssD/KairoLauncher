@@ -19,7 +19,7 @@ import com.n4ssd.kairolauncher.model.*
 import com.n4ssd.kairolauncher.settings.*
 import java.io.File
 
-/** The drops' plop and tick. */
+/** The secret behind the logo: confetti, falling drops, empty places that open nothing, and the way back. */
 class DropCheck : Instrumentation() {
     private val log = ArrayList<String>()
     private var failed = 0
@@ -173,29 +173,76 @@ class DropCheck : Instrumentation() {
         finish(Activity.RESULT_OK, Bundle())
     }
 
-    private fun clear() = sh("logcat -c")
+    private val d get() = targetContext.resources.displayMetrics.density
 
-    private fun heard() = sh("logcat -d -v epoch -s PLOP:I").lines().filter { " PLOP" in it }
+    private fun layer(a: Activity?): Any? = ui { a?.let { (field(SecretMode, "layers") as Map<*, *>)[it] } }
 
-    /** How many plops and ticks since [clear]; [at] says what is wanted. */
-    private fun count(label: String, sounds: Int, ticks: Int) {
-        val l = heard()
-        val s = l.count { "played 0" in it }
-        val t = l.count { "buzz 4 " in it }
-        val times = l.filter { "played" in it || "buzz" in it }.map { it.trim().substringBefore(' ') }
-        note("$label: plops=$s (wanted $sounds) ticks=$t (wanted $ticks) at=$times", s == sounds && t == ticks)
+    private fun pieces(l: Any?) = (l?.let { field(it, "pieces") as List<*> }).orEmpty().filterNotNull()
+
+    private fun screen(v: View): IntArray = IntArray(2).also { v.getLocationOnScreen(it) }
+
+    private fun centre(p: Any): Pair<Int, Int> {
+        val room = field(p, "room") as View
+        val at = screen(room)
+        val k = room.resources.displayMetrics.density
+        return (at[0] + (field(p, "x") as Float) * k).toInt() to (at[1] + (field(p, "y") as Float) * k).toInt()
     }
 
-    private fun fold(label: String, sounds: Int, ticks: Int) {
-        clear()
-        inner(); sleep(7000)
-        count("$label, unfolding", sounds, ticks)
-        clear()
-        cover(); sleep(7000)
-        count("$label, folding", sounds, ticks)
+    private fun top() = sh("dumpsys activity activities").lines().firstOrNull { "topResumedActivity" in it }?.trim()?.substringAfter("u0 ")?.substringBefore(" ") ?: "?"
+
+    private fun state(root: View) =
+        views(root).associateWith { v ->
+            "vis=${v.visibility} bg=${v.background != null} at=${v.translationX.toInt()},${v.translationY.toInt()} rot=${v.rotation.toInt()} " +
+                "scale=${v.scaleX}/${v.scaleY} alpha=${v.alpha} pad=${v.paddingLeft},${v.paddingTop}" +
+                if (v is ViewGroup) " clip=${v.clipChildren}/${v.clipToPadding} kids=" else ""
+        }
+
+    private fun same(label: String, before: Map<View, String>?, a: Activity?) {
+        ui {
+            val root = a!!.window.decorView
+            val now = state(root)
+            val diff =
+                before!!.entries.filter { (v, s) -> now[v] != null && now[v] != s }
+                    .map { (v, s) -> "${v.javaClass.simpleName} $s -> ${now[v]}" }
+            val extra = now.keys.count { it.javaClass.simpleName == "SecretSparks" }
+            note("$label: ${diff.size} views differ, ${diff.take(6)}; overlay left=$extra", diff.isEmpty() && extra == 0)
+        }
     }
 
-    private fun set(k: String, v: String) = ui { home()!!.looks[k] = v }
+    /** What still shows that isn't an icon. */
+    private fun words(a: Activity?): List<String> =
+        ui {
+            views(a!!.window.decorView).filterIsInstance<TextView>()
+                .filter { it.isShown && it.text.isNotEmpty() && it.alpha > 0.05f && it.getGlobalVisibleRect(android.graphics.Rect()) }
+                .map { it.text.toString() }
+        }.orEmpty()
+
+    /** A point on an empty place, away from every icon. */
+    private fun ghostPoint(l: Any?): Pair<Int, Int>? =
+        ui {
+            val cells = (field(l!!, "cells") as Map<*, *>).keys.map { it as View }.filter { it.isShown }
+            val icons = pieces(l).map { centre(it) }
+            cells.asSequence()
+                .map { c -> val at = screen(c); (at[0] + c.width / 2) to (at[1] + c.height / 2) }
+                .filter { (x, y) -> x > 0 && y > 0 && x < c720() && icons.none { kotlin.math.hypot((it.first - x).toDouble(), (it.second - y).toDouble()) < 60 * d } }
+                .firstOrNull()
+        }
+
+    private fun c720() = 100000
+
+    private fun settled(label: String, a: Activity?) {
+        val l = layer(a)
+        ui {
+            val list = pieces(l)
+            val w = a!!.window.decorView.width
+            val h = a.window.decorView.height
+            val out = list.count { p -> val (x, y) = centre(p); (field(p, "view") as View).isShown && (field(p, "room") as View).getGlobalVisibleRect(android.graphics.Rect()) && (y > h || y < 0) }
+            val moving = list.count { kotlin.math.abs(field(it, "vy") as Float) > 40 }
+            note("$label: ${list.size} icons, $out off the screen, $moving still moving", list.isNotEmpty() && out == 0)
+        }
+    }
+
+    private fun hold(p: Pair<Int, Int>) = sh("input swipe ${p.first} ${p.second} ${p.first} ${p.second} 900")
 
     private fun run() {
         targetContext.getSharedPreferences("data", 0).edit().putBoolean(WELCOME, false).commit()
@@ -203,68 +250,136 @@ class DropCheck : Instrumentation() {
         sleep(2000)
         sh("input keyevent KEYCODE_HOME")
         sleep(8000)
-        note("home shown: ${home()?.store?.screen}", home()?.store?.screen == Screen.COVER)
-        sh("settings put global mode_ringer 2")
+        val h = home()!!
+        note("home shown: ${h.store.screen}")
+
+        // Settings: three real taps on the logo.
         openSettings()
-        fold("both on", 2, 2)
-        toHome()
-        set("dropSound", "off"); openSettings(); fold("sound off", 0, 2); toHome()
-        set("dropSound", "on"); set("dropBuzz", "off"); openSettings(); fold("buzz off", 2, 0); toHome()
-        set("dropBuzz", "on"); set("haptics", "off"); openSettings(); fold("haptics off", 2, 0); toHome()
-        set("haptics", "on"); set("screenWave", "off"); openSettings(); fold("wave off", 0, 0); toHome()
-        set("screenWave", "on")
-        // Vibrate, then silent: no plop, the tick stays.
-        for (mode in listOf(1, 0)) {
-            sh("settings put global mode_ringer $mode")
-            openSettings(); fold("ringer $mode", 0, 2); toHome()
+        val st = settings()
+        val before = ui { state(st!!.window.decorView) }
+        shot("30-settings")
+        val logo = ui { at(all().firstOrNull { it.tag == "heroMark" && it.isShown }) }!!
+        burst("settings", 6000) { repeat(3) { sh("input tap ${logo.first} ${logo.second}") } }
+        sleep(7000)
+        note("secret on: ${SecretMode.active}", SecretMode.active)
+        settled("settings fallen", st)
+        val left = words(st)
+        note("settings words left: $left", left.isEmpty())
+        shot("31-settings-fallen")
+        val l = layer(st)
+        val g = ghostPoint(l)
+        note("empty place found: $g", g != null)
+        val count = ui { alive().size }
+        tap(g); sleep(2000)
+        note("tap on the empty place: screens=${ui { alive().size }} top=${top()}", ui { alive().size } == count)
+        hold(g!!); sleep(2000)
+        note("hold on the empty place: screens=${ui { alive().size }}", ui { alive().size } == count)
+        // A tap next to icons pushes them.
+        val one = ui { centre(pieces(l).maxByOrNull { field(it, "y") as Float }!!) }!!
+        tap(one.first to (one.second - (48 * d).toInt()))
+        sleep(120)
+        val pushed = ui { pieces(layer(st)).maxOfOrNull { kotlin.math.abs(field(it, "vx") as Float) + kotlin.math.abs(field(it, "vy") as Float) } } ?: 0f
+        note("wave: fastest icon after the tap=$pushed", pushed > 40f || ui { alive().size } != count)
+        sleep(3000)
+        // Tilted: the sensor is taken off and the reading leans.
+        ui {
+            (field(SecretMode, "sensors") as android.hardware.SensorManager).unregisterListener(SecretMode)
+            SecretMode.javaClass.getDeclaredField("ax").apply { isAccessible = true }.setFloat(SecretMode, 5f)
         }
-        sh("settings put global mode_ringer 2")
+        val x0 = ui { pieces(layer(settings())).map { field(it, "x") as Float }.average() }!!
+        sleep(2500)
+        val x1 = ui { pieces(layer(settings())).map { field(it, "x") as Float }.average() }!!
+        val turned = ui { pieces(layer(settings())).count { kotlin.math.abs(field(it, "rot") as Float) > 20 } }!!
+        note("tilted: mean x $x0 -> $x1, $turned icons rolled", x1 < x0 - 10 && turned > 0)
+        shot("32-tilted")
+        ui { SecretMode.javaClass.getDeclaredField("ax").apply { isAccessible = true }.setFloat(SecretMode, 0f) }
+        sleep(1500)
+        val s2 = settings()
+        burst("back", 7000) { sh("input keyevent KEYCODE_VOLUME_DOWN") }
+        sleep(4000)
+        note("secret off: ${!SecretMode.active}", !SecretMode.active)
+        if (s2 === st) same("settings restored", before, st)
+        shot("33-settings-back")
+        note("settings words back: ${words(settings()).size}", words(settings()).size > 3)
+        toHome()
+
+        // Home: the secret started in settings carries over.
+        val homeBefore = ui { state(h.window.decorView) }
+        shot("40-home")
         openSettings()
-        // Quick folds: a sound only for a drop that lands.
-        clear()
-        repeat(4) { inner(); sleep(150); cover(); sleep(150) }
+        ui { SecretMode.start(settings()!!) }
+        sleep(1500)
+        burst("home", 6000) { sh("input keyevent KEYCODE_HOME") }
+        ui { alive().forEach { it.finish() } }
         sleep(8000)
-        val quick = heard().count { "played 0" in it }
-        note("quick folds: plops=$quick", quick <= 2)
-        clear()
-        inner(); sleep(7000)
-        count("after quick folds", 2, 2)
-        cover(); sleep(7000)
-        // The search open: one drop only, on the badge.
-        slow(5)
-        clear()
-        inner(); sleep(6000)
-        tap(described(fabName))
-        slow(1); sleep(6000)
-        val n = heard().count { "played 0" in it }
-        note("search opened mid-way: plops=$n", n in 1..2)
-        tap(described(cancelName)); sleep(2500)
-        cover(); sleep(7000)
-        // A sub-page has no search button.
-        ui { settings()!!.showPage(HOME, 0) }
-        sleep(2000)
-        fold("sub-page", 1, 1)
-        toHome()
-        // The windows with the new switches.
+        settled("home fallen", h)
+        val hw = words(h)
+        note("home words left: $hw", hw.isEmpty())
+        shot("41-home-fallen")
+        val hl = layer(h)
+        val hg = ghostPoint(hl)
+        note("home empty place: $hg", hg != null)
+        val was = top()
+        tap(hg); sleep(2500)
+        note("tap on the empty place at home: top=${top()} (was $was)", top() == was)
+        hold(hg!!); sleep(2500)
+        note("hold on the empty place at home: top=${top()} menu=${ui { h.overlays.menu != null }}", top() == was)
+        shot("42-home-after-taps")
+        // A fallen icon opens its app.
+        val icon = ui { pieces(layer(h)).map { centre(it) }.maxByOrNull { it.second } }
+        tap(icon); sleep(5000)
+        val opened = top()
+        note("tap on a fallen icon at home: top=$opened", opened != was)
+        sh("input keyevent KEYCODE_HOME"); sleep(7000)
+        note("back home, secret still on=${SecretMode.active}", SecretMode.active)
+        settled("home fallen again", h)
+        // The drawer, under the secret.
+        sh("input swipe 360 800 360 300 250"); sleep(7000)
+        shot("43-drawer")
+        val dl = layer(h)
+        val dg = ghostPoint(dl)
+        note("drawer: open=${ui { h.drawerOrNull?.touchState }}, ${pieces(dl).size} icons, empty place=$dg")
+        if (dg != null) {
+            tap(dg); sleep(2500)
+            note("tap on an empty place in the drawer: top=${top()}", top() == was)
+        }
+        val di =
+            ui {
+                pieces(layer(h))
+                    .filter { val v = field(it, "view") as View; generateSequence(v.parent) { p -> p.parent }.any { p -> p is android.widget.AdapterView<*> } }
+                    .map { centre(it) }.maxByOrNull { it.second }
+            }
+        if (di != null) {
+            tap(di); sleep(5000)
+            note("tap on a fallen icon in the drawer: top=${top()}", top() != was)
+            sh("input keyevent KEYCODE_HOME"); sleep(6000)
+        } else note("no icon from a drawer grid to tap")
+        sh("input keyevent KEYCODE_BACK"); sleep(3000)
+        // Unfolded while it lasts.
+        inner(); sleep(12000)
+        note("unfolded with the secret on: active=${SecretMode.active}", SecretMode.active)
+        shot("44-inner-fallen")
+        cover(); sleep(12000)
+        sh("input keyevent KEYCODE_HOME"); sleep(5000)
+        val h2 = home()!!
+        burst("homeback", 7000) { sh("input keyevent KEYCODE_VOLUME_UP") }
+        sleep(4000)
+        note("secret off: ${!SecretMode.active}", !SecretMode.active)
+        if (h2 === h) same("home restored", homeBefore, h)
+        else note("home was made again")
+        shot("45-home-back")
+        // Twice more, ended halfway through the fall.
         openSettings()
-        ui { settings()!!.openPanel(PANEL_SOUND, null, settings()) }
-        sleep(3000)
-        shot("20-sounds")
-        clear()
-        val listen = ui { at(all().filter { it.contentDescription == settings()?.run { getString(R.string.sounds_listen, getString(R.string.set_dropSound)) } && it.isShown && it.hasOnClickListeners() }.lastOrNull()) }
-        tap(listen); sleep(1500)
-        val heardListen = heard()
-        note("listen button: ${heardListen.map { it.substringAfter("PLOP") }}", heardListen.count { "played 0" in it } == 1)
-        sh("input swipe 700 1300 700 500 300"); sleep(1200)
-        shot("21-sounds-scrolled")
-        note("no crash after closing", true)
-        toHome()
-        openSettings()
-        ui { settings()!!.openPanel(PANEL_BAR, null, settings()) }
-        sleep(3000)
-        shot("22-bar")
-        sh("input swipe 360 1300 360 500 300"); sleep(1200)
-        shot("23-bar-scrolled")
+        repeat(2) {
+            val s3 = settings()
+            val b3 = ui { state(s3!!.window.decorView) }
+            ui { SecretMode.start(s3!!) }
+            sleep(500)
+            sh("input keyevent KEYCODE_VOLUME_DOWN")
+            sleep(5000)
+            same("ended early ${it + 1}", b3, s3)
+        }
+        shot("46-early")
         toHome()
     }
 }

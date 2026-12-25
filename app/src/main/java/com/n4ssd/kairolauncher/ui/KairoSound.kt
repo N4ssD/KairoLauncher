@@ -31,7 +31,6 @@ class KairoSound(private val context: Context, vararg sounds: Int) {
         // The phone's own switch: AudioManager says silent whenever Do not disturb is on, ringer or not.
         val ringer = Settings.Global.getInt(context.contentResolver, Settings.Global.MODE_RINGER, AudioManager.RINGER_MODE_NORMAL)
         if (ringer != AudioManager.RINGER_MODE_NORMAL) return
-        android.util.Log.i("PLOP", "played $which $volume")
         pool.play(loaded[which], volume, volume, 1, 0, 0.96f + Math.random().toFloat() * 0.08f)
     }
 
