@@ -5,6 +5,10 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.54.1
+
+- **Tiroir : plus de flou au défilement.** Les noms restent nets et s'effacent en fondu, juste au bord de la barre. Le flou en haut des paramètres ne change pas.
+
 ## 1.54.0
 
 - **Une fenêtre « Sons »**, en bas des paramètres dans le groupe Kairo : le volume de tous les sons de l'appli (à zéro, plus aucun bruit), puis chaque son avec son interrupteur et un bouton pour l'écouter. Le logo s'y casse pour de vrai.
