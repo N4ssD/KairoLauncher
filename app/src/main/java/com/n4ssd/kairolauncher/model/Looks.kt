@@ -1352,7 +1352,7 @@ class Looks(context: Context, screen: Screen = context.homeScreen()) {
     /** Where the page settings live since layout version 3 ([Store.adoptPages]). */
     private val layout = context.getSharedPreferences("layout", Context.MODE_PRIVATE)
 
-    // The grid, icons and dock ([SCREEN_KEYS]) are set for each screen of a foldable. The cover (or a phone) keeps them
+    // The grid, icons, dock and search bars ([SCREEN_KEYS]) are set for each screen of a foldable. The cover (or a phone) keeps them
     // in `looks`, with everything else; the inner screen keeps its own in `looks_inner`, and until it has set one,
     // starts from [INNER_DEFAULTS] (a bigger grid), then from the cover's value.
     private val onInner = screen == Screen.INNER
@@ -1365,8 +1365,17 @@ class Looks(context: Context, screen: Screen = context.homeScreen()) {
         if (!ownKey(key)) prefs.getString(key, null)
         else innerPrefs.getString(key, null) ?: INNER_DEFAULTS[key] ?: prefs.getString(key, null)
 
-    private fun write(key: String, value: String) =
+    private fun write(key: String, value: String) {
+        keepInner(key)
         (if (ownKey(key)) innerPrefs else prefs).edit().putString(key, value).apply()
+    }
+
+    /** Before the cover changes its search bar, the inner screen keeps what both showed until now. */
+    private fun keepInner(key: String) {
+        if (onInner || key !in SEARCH_KEYS || innerPrefs.contains(key)) return
+        val shown = prefs.getString(key, null) ?: LOOKS_BY_KEY.getValue(key).default
+        innerPrefs.edit().putString(key, shown).apply()
+    }
     private val prefs =
         context.getSharedPreferences("looks", Context.MODE_PRIVATE).apply {
             // 1.46 let the mark take the theme's colour or any other: it has its own six now.
@@ -1431,7 +1440,10 @@ class Looks(context: Context, screen: Screen = context.homeScreen()) {
     fun applyStyle(settings: Map<String, String>) {
         val shared = prefs.edit()
         val own = innerPrefs.edit()
-        settings.forEach { (k, v) -> (if (ownKey(k)) own else shared).putString(k, v) }
+        settings.forEach { (k, v) ->
+            keepInner(k)
+            (if (ownKey(k)) own else shared).putString(k, v)
+        }
         shared.apply()
         own.apply()
     }

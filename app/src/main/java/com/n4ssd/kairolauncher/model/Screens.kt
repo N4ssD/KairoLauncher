@@ -30,11 +30,18 @@ fun screenFor(smallestWidthDp: Int) = if (smallestWidthDp >= INNER_MIN_DP) Scree
 fun Context.homeScreen() = screenFor(resources.configuration.smallestScreenWidthDp)
 
 /**
- * The settings each screen has its own value of: the grid, the icons and the dock. Everything else (colours, gestures,
- * the drawer, search) is shared, so setting those up once is enough.
+ * The search bars, home's and the drawer's: each screen has its own, so one can show a bar the other doesn't. Unlike the
+ * rest of [SCREEN_KEYS], a change on the cover never moves the inner screen's (see Looks.keepInner).
+ */
+val SEARCH_KEYS =
+    setOf("searchBar", "searchStyle", "searchIcons", "searchBeam", "searchColor", "drawerSearch", "drawerBarStyle")
+
+/**
+ * The settings each screen has its own value of: the grid, the icons, the dock and the search bars. Everything else
+ * (colours, gestures, the rest of the drawer and of search) is shared, so setting those up once is enough.
  */
 val SCREEN_KEYS =
-    setOf(
+    SEARCH_KEYS + setOf(
         "cols",
         "dockPos",
         "rows",

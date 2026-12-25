@@ -7441,7 +7441,7 @@
           }
         },
         "settings": {
-          "description": "The settings the inner screen has its own value of (cols, rows, subgrid, iconSize, pageMargin, labelSize, dockCols, dockPages, dockIconSize, dockPos, shape, iconShadow, labelShadow, folderBg, bubbleStyle, bubbleColors, iconAnim, iconAnimTarget, iconAnimPower, touchAnim).",
+          "description": "The settings the inner screen has its own value of (cols, rows, subgrid, iconSize, pageMargin, labelSize, dockCols, dockPages, dockIconSize, dockPos, shape, iconShadow, labelShadow, folderBg, bubbleStyle, bubbleColors, iconAnim, iconAnimTarget, iconAnimPower, touchAnim, searchBar, searchStyle, searchIcons, searchBeam, searchColor, drawerSearch, drawerBarStyle).",
           "type": "object",
           "additionalProperties": {
             "type": "string"
