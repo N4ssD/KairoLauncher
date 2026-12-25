@@ -278,7 +278,21 @@ class DropCheck : Instrumentation() {
         val before = ui { state(st!!.window.decorView) }
         shot("30-settings")
         val logo = ui { at(all().firstOrNull { it.tag == "heroMark" && it.isShown }) }!!
-        burst("settings", 6000) { repeat(3) { touch(logo.first, logo.second); sleep(250) } }
+        // Up to three tries: the taps must be under 1.4 s apart, and each one's time and count are noted.
+        for (attempt in 1..3) {
+            if (SecretMode.active) break
+            val mark = ui { all().firstOrNull { it.tag == "heroMark" && it.isShown } }!!
+            var seen = ""
+            repeat(3) {
+                val t = SystemClock.uptimeMillis()
+                touch(logo.first, logo.second)
+                seen += " [${SystemClock.uptimeMillis() - t}ms blows=${ui { field(mark, "blows") }} broken=${ui { field(mark, "broken") }}]"
+                sleep(150)
+            }
+            note("try $attempt:$seen", true)
+            if (attempt == 1) burst("settings", 4000) {}
+            sleep(6000)
+        }
         sleep(7000)
         note("secret on: ${SecretMode.active}", SecretMode.active)
         settled("settings fallen", st)
