@@ -21,6 +21,7 @@ import android.widget.LinearLayout
 import com.n4ssd.kairolauncher.GroupChild
 import com.n4ssd.kairolauncher.MainActivity
 import com.n4ssd.kairolauncher.R
+import com.n4ssd.kairolauncher.SecretMode
 import com.n4ssd.kairolauncher.home.CellLayout
 import com.n4ssd.kairolauncher.home.GlyphIcon
 import com.n4ssd.kairolauncher.home.HomeRoot
@@ -795,6 +796,8 @@ class Drawer(private val a: MainActivity) {
 
     /** Focuses search with the keyboard up, showing the bar first when it's turned off. */
     internal fun focusSearch() {
+        // No keyboard for whoever the phone was handed to (see SecretMode).
+        if (SecretMode.active) return
         searchBar.visibility = View.VISIBLE
         search.requestFocus()
         a.getSystemService(InputMethodManager::class.java).showSoftInput(search, 0)
@@ -1077,6 +1080,8 @@ class Drawer(private val a: MainActivity) {
             }
 
             override fun dispatchDraw(canvas: android.graphics.Canvas) {
+                // The soft edges are drawn through a layer cut to the list: icons fallen below it would vanish.
+                if (SecretMode.active) return super.dispatchDraw(canvas)
                 val h = height.toFloat()
                 melt.top = MeltEdge(0f, 30 * a.dp)
                 // No soft edge where the list runs to the foot of the screen: it stays sharp there.

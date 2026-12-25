@@ -5,6 +5,14 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.62.0
+
+- **Les icônes des menus s'animent** : au toucher, la bulle se remplit de la couleur de sa rubrique, le dessin bouge, puis la fenêtre s'ouvre. Les boutons ✕ ✓ − + et ceux qui avaient déjà leur animation ne changent pas.
+- **Le mode secret est à l'épreuve des enfants** : les pages, le tiroir et le retour marchent, les icônes se lancent dans tous les sens, mais aucun appui n'ouvre quoi que ce soit. Seul un bouton de volume l'arrête. Sur l'accueil, Android propose d'épingler Kairo à l'écran.
+- **Les confettis sont remplacés par de petites lumières violettes.** Les cercles violets, les icônes qui disparaissaient en bas ou au rebond d'une page, et le retour brusque des réglages quand on les quitte sont corrigés.
+- Après avoir fermé une fenêtre de réglage, la page reste à l'endroit où vous étiez.
+- « Animation de fermeture » (Paramètres › Dossiers › Gestes) : la liste reste ouverte après un choix, pour essayer chacun avec l'œil.
+
 ## 1.61.0
 
 - Plier ou déplier le téléphone avec une fenêtre de réglage ouverte ne laisse plus voir l'accueil : la fenêtre reste en place.

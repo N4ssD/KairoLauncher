@@ -30,6 +30,7 @@ import com.n4ssd.kairolauncher.GroupChild
 import com.n4ssd.kairolauncher.HomeState
 import com.n4ssd.kairolauncher.MainActivity
 import com.n4ssd.kairolauncher.R
+import com.n4ssd.kairolauncher.SecretMode
 import com.n4ssd.kairolauncher.activityName
 import com.n4ssd.kairolauncher.drawer.EASE
 import com.n4ssd.kairolauncher.icons.IconView
@@ -76,6 +77,9 @@ import com.n4ssd.kairolauncher.ui.TITLE_TAG
 import com.n4ssd.kairolauncher.ui.windowFace
 import com.n4ssd.kairolauncher.ui.glassButton
 import com.n4ssd.kairolauncher.ui.PressDrop
+
+/** The gestures' actions that only move about Kairo. */
+private val SECRET_ACTIONS = setOf("drawer", "search", "now", "defaultpage")
 
 /** The long-press menu, the home overview and menu, and the actions a gesture or a menu row can run. */
 class HomeMenus(private val a: MainActivity) {
@@ -1578,6 +1582,8 @@ class HomeMenus(private val a: MainActivity) {
     // ---- Actions ----
 
     fun perform(action: String) {
+        // With the secret on, a gesture only moves about Kairo: see SecretMode.
+        if (SecretMode.active && !(action in SECRET_ACTIONS || action.startsWith("page:"))) return
         when {
             action.startsWith("page:") -> a.workspace.snapTo(action.removePrefix("page:").toIntOrNull() ?: 0)
             action.startsWith("app:") ->

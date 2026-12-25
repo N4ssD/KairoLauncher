@@ -45,7 +45,7 @@ private const val FAINT = 0.28f
  * Kairo's signs, two-tone: a faint shape under round lines. Most are Phosphor's ([DUOTONE]); the simple marks and the
  * small diagrams of Kairo's own settings are drawn here on a 24-unit grid with 2-unit strokes, in the same manner.
  */
-class Symbol(private val name: String, private val color: Int, private val size: Int) : Drawable() {
+class Symbol(val name: String, val color: Int, private val size: Int) : Drawable() {
     private val paint =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             strokeWidth = 2f

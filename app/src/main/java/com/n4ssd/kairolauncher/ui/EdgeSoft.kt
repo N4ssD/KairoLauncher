@@ -34,6 +34,10 @@ class EdgeSoft(context: Context, private val scroll: ScrollView, private val con
     private val melt = Melt(dp).also { it.strength = strength }
     private val moves = Matrix()
     private val rising = HashSet<View>()
+    /** How far the cards rise and settle: 1 as always, 0 while they are asked to stay put ([calm]). */
+    private var lively = 1f
+    private var calmed = false
+    private var calming: ValueAnimator? = null
 
     init {
         addView(scroll, LayoutParams(-1, -1))
@@ -47,6 +51,22 @@ class EdgeSoft(context: Context, private val scroll: ScrollView, private val con
         melt.above = (scroll.scrollY / (46 * dp)).coerceIn(0f, 1f)
         rise(left)
         invalidate()
+    }
+
+    /** The cards come to rest where they are laid out and stay there, or go back to settling as they scroll in. */
+    fun calm(on: Boolean) {
+        if (on == calmed) return
+        calmed = on
+        calming?.cancel()
+        calming =
+            ValueAnimator.ofFloat(lively, if (on) 0f else 1f).apply {
+                duration = 250
+                addUpdateListener {
+                    lively = it.animatedValue as Float
+                    moved()
+                }
+                start()
+            }
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
@@ -73,12 +93,12 @@ class EdgeSoft(context: Context, private val scroll: ScrollView, private val con
             val bottom = top + v.height
             val low = maxOf(smooth((height - 20 * dp - top) / (150 * dp)), ending)
             val high = 1f - (1f - smooth((bottom - topAt - 46 * dp) / (132 * dp))) * melt.above
-            val part = 1f - strength * 0.75f * (1f - high)
-            val size = 1f - strength * 0.07f * (1f - minOf(low, high))
+            val part = 1f - strength * lively * 0.75f * (1f - high)
+            val size = 1f - strength * lively * 0.07f * (1f - minOf(low, high))
             if (part >= 1f && size >= 1f) return
             moves.reset()
             moves.postScale(size, size, v.width / 2f, v.height / 2f)
-            moves.postTranslate(0f, strength * 30 * dp * (1f - low))
+            moves.postTranslate(0f, strength * lively * 30 * dp * (1f - low))
             v.animationMatrix = moves
             v.transitionAlpha = part
             seen += v
