@@ -1,9 +1,7 @@
 set -e
-ui=app/src/main/java/com/n4ssd/kairolauncher
-drop=$ui/ui/SearchDrop.kt
-page=$(grep -rl "fun openSearch\|var openSearch" $ui)
-case $1 in
-  nodraw) sed -i 's/override fun onDraw(canvas: Canvas) {$/override fun onDraw(canvas: Canvas) { if (true) return/' $drop ;;
-  nokbd) sed -i -e '/ime.showSoftInput(field, 0)/d' -e '/field.requestFocus()/d' $page ;;
-esac
+test=app/src/androidTest/java/com/n4ssd/kairolauncher/DropCheck.kt
+# "click": press the views from inside the app (no touch ripple on screen).
+if [ "$1" = click ]; then
+  sed -i 's/sh("input tap ${p.first} ${p.second}")/ui { all().lastOrNull { it.isClickable \&\& it.isShown \&\& at(it) == p }?.performClick() }/' $test
+fi
 git diff --stat

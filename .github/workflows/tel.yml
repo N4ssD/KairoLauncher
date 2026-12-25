@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        v: [base, nodraw, nokbd, api33]
+        v: [swangle, click]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -30,15 +30,36 @@ jobs:
         continue-on-error: true
         timeout-minutes: 25
         with:
-          api-level: ${{ matrix.v == 'api33' && 33 || 35 }}
+          api-level: 35
           arch: x86_64
           target: google_apis
           profile: pixel_6
           cores: 4
           ram-size: 4096M
           disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -feature -Vulkan -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu ${{ matrix.v == 'swangle' && 'swangle_indirect' || 'swiftshader_indirect' }} -noaudio -no-boot-anim -camera-back none
           script: bash .github/tel.sh
       - name: Verdict
         if: always()
         run: grep -a "I/FOLD" resultats/logcat.txt | cut -c1-400 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-${{ matrix.v }}
+          path: resultats
+  envoyer:
+    needs: tel
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: tout
+      - run: |
+          git config user.name tel && git config user.email tel@localhost
+          git checkout --orphan tel-resultats
+          git rm -rfq --cached .
+          git add -f tout
+          git commit -qm resultats
+          git push -f origin tel-resultats

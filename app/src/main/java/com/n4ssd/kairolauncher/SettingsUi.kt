@@ -583,6 +583,8 @@ open class SettingsActivity : KairoActivity() {
     /** The page slides a little towards the side it will leave by, as it does when it closes. */
     override fun backPreview(progress: Float) {
         val p = panel ?: return
+        // With the search open, Back only closes it: the page stays put.
+        if (p.findViewWithTag<View>("settingsSearch")?.visibility == View.VISIBLE) return
         p.animate().cancel()
         val dir = if (resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) -1 else 1
         p.translationX = 24 * dp * progress * dir
