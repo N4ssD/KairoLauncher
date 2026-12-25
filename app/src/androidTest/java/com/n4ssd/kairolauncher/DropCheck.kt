@@ -174,6 +174,14 @@ class DropCheck : Instrumentation() {
 
     private fun press(v: View?, what: String) = tap(ui { at(v) }, what)
 
+    override fun onStart() {
+        note("test thread started")
+        try { run() } catch (e: Throwable) { note("test stopped: $e\n${Log.getStackTraceString(e)}", false) }
+        cover(); sh("wm size reset"); sh("wm density reset")
+        note("END")
+        finish(Activity.RESULT_OK, Bundle())
+    }
+
     private fun run() {
         targetContext.getSharedPreferences("data", 0).edit().putBoolean(WELCOME, false).commit()
         note("welcome off")
