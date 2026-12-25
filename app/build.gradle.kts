@@ -349,7 +349,7 @@ android {
         versionName = "1.55.0"
         versionNameSuffix = if (build > 0) " (build $build)" else ""
         // On-device gesture check (app/src/androidTest); a plain Instrumentation, no test libraries.
-        testInstrumentationRunner = "com.n4ssd.kairolauncher.DeviceCheck"
+        testInstrumentationRunner = "com.n4ssd.kairolauncher.FoldCheck"
     }
 
     // No encrypted dependency metadata in the APK signing block: nothing in it is needed, and the APK stays plain.
