@@ -363,14 +363,15 @@ class PanelActivity : SettingsActivity() {
             if (changed || sheet == null)
                 root.post {
                     // Other bars while the window is coming into place: it comes into place with them.
-                    if (inPlace && rising?.isStarted == true) {
+                    if (inPlace && changed && rising?.isStarted == true) {
                         rising?.cancel()
                         rising = null
                     }
-                    draw()
+                    if (!inPlace || changed || sheet == null) draw()
                 }
         }
-        root.post { draw() }
+        // In place, drawn once: a second panel would show at once, over the one still coming in.
+        root.post { if (!inPlace || sheet == null) draw() }
         return true
     }
 
@@ -613,7 +614,8 @@ class PanelActivity : SettingsActivity() {
     private fun draw() {
         if (waiting || root.height == 0 || leaving) return
         val scrolled = maxOf(controls?.scrollY ?: 0, keep)
-        val old = controls?.getChildAt(0) as? ViewGroup
+        // Rows never laid out have no place to slide from, after a fold.
+        val old = (controls?.getChildAt(0) as? ViewGroup)?.takeIf { !inPlace || it.isLaidOut }
         val picture = preview
         root.removeAllViews()
         val dim =
