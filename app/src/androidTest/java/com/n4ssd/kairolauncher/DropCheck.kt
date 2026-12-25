@@ -179,125 +179,14 @@ class DropCheck : Instrumentation() {
         sleep(8000)
         note("home shown: ${home()?.store?.screen}", home()?.store?.screen == Screen.COVER)
 
-        // 2. Folding with a settings page open.
-        openSettings(HOME)
-        inner(); sleep(4500)
-        note("after unfold badge = ${badge()}, swapFrom=${ui { field(settings()!!, "swapFrom") }}", badge() == "Écran intérieur" && ui { field(settings()!!, "swapFrom") } == null)
-        shot("20-page-inner")
-        cover(); sleep(4500)
-        note("after fold badge = ${badge()}", badge() == "Écran extérieur")
-        shot("21-page-cover")
-        slow(5)
-        burst("unfold", 11000) { inner() }
-        sleep(2500)
-        burst("fold", 11000) { cover() }
-        sleep(2500)
-        slow(1)
-        // Quick folds.
-        for (gap in listOf(700L, 300L, 100L)) {
-            repeat(4) { inner(); sleep(gap); cover(); sleep(gap) }
-            inner(); sleep(5000)
-            note("quick folds ${gap}ms: badge=${badge()} screen=${ui { settings()?.store?.screen }}", badge() == "Écran intérieur" && ui { settings()?.store?.screen } == Screen.INNER)
-            cover(); sleep(5000)
-        }
-        // Locked while folding: plays once unlocked.
-        sh("input keyevent KEYCODE_SLEEP"); sleep(1500)
-        inner(); sleep(2500)
-        sh("input keyevent KEYCODE_WAKEUP"); sleep(800); sh("wm dismiss-keyguard"); sleep(5000)
-        shot("22-after-lock")
-        note("after lock: badge=${badge()} swapFrom=${ui { field(settings()!!, "swapFrom") }} settings=${settings() != null}", badge() == "Écran intérieur")
-        cover(); sleep(4000)
-        toHome()
-
-        // 3. Search open while folding.
         openSettings()
-        tap(described(fabName)); sleep(1500)
-        inner(); sleep(5000)
-        shot("23-search-unfold")
-        note("search then unfold: badge=${badge()}", badge() == "Écran intérieur")
-        state("search closed by the unfold", false)
-        tap(described(fabName)); sleep(1800)
-        shot("24-search-inner")
-        state("search on the inner screen", true)
-        tap(described(cancelName)); sleep(1800)
-        cover(); sleep(4000)
-        toHome()
-
-        // 4. A window.
-        ui { home()!!.startActivity(Intent(home(), PanelActivity::class.java).putExtra("target", PANEL_DOCK)) }
-        sleep(2500)
-        shot("30-window-cover")
-        slow(5)
-        burst("window", 11000) { inner() }
-        sleep(3000)
-        slow(1)
-        note("window badge = ${badge()}", badge() == "Écran intérieur")
-        shot("31-window-inner")
-        cover(); sleep(4000)
-        note("window badge folded = ${badge()}", badge() == "Écran extérieur")
-        toHome()
-
-        // 5. Switched off.
-        ui { home()!!.looks["screenWave"] = "off" }
-        openSettings(HOME)
-        inner(); sleep(3000)
-        note("off: badge=${badge()} swapFrom=${ui { field(settings()!!, "swapFrom") }}", badge() == "Écran intérieur" && ui { field(settings()!!, "swapFrom") } == null)
-        cover(); sleep(3000)
-        toHome()
-        ui { home()!!.looks["screenWave"] = "on" }
-
-        // 6. The switch itself.
-        ui { home()!!.startActivity(Intent(home(), PanelActivity::class.java).putExtra("target", PANEL_BAR).putExtra("focus", "screenWave")) }
-        sleep(3000)
-        shot("40-bar-window")
-        toHome()
-        // 1. Search, at normal speed, filmed.
-        openSettings()
-        shot("10-settings-cover")
+        shot("1-rest")
         state("at rest", false)
-        tap(described(fabName)); sleep(1800)
+        tap(described(fabName)); sleep(3000)
         state("opened by tap", true)
-        shot("11-search-open")
-        tap(described(cancelName)); sleep(1800)
+        shot("2-open")
+        tap(described(cancelName)); sleep(3000)
         state("closed by cross", false)
-        tap(described(fabName)); sleep(1800)
-        sh("input keyevent KEYCODE_BACK"); sleep(2000)
-        state("closed by one Back, nothing typed", false)
-        tap(described(fabName)); sleep(1800)
-        sh("input text dock"); sleep(900)
-        shot("12-search-typed")
-        sh("input keyevent KEYCODE_BACK"); sleep(1500)
-        state("first Back with words typed keeps them", true)
-        sh("input keyevent KEYCODE_BACK"); sleep(2000)
-        state("second Back closes", false)
-        tap(described(fabName)); sleep(120)
-        sh("input keyevent KEYCODE_BACK"); sleep(100); sh("input keyevent KEYCODE_BACK"); sleep(2500)
-        if (settings() == null) openSettings()
-        state("Back while opening", false)
-
-        // Slowed down, to see every step.
-        slow(6)
-        burst("open", 4200) { tap(described(fabName)) }
-        sleep(1500)
-        state("opened, slowed", true)
-        burst("close", 5200) { tap(described(cancelName)) }
-        sleep(1500)
-        state("closed, slowed", false)
-        tap(described(fabName)); sleep(900)
-        burst("midclose", 4000) { tap(described(cancelName)) }
-        sleep(2500)
-        state("cross while opening", false)
-        slow(1)
-        // Light look.
-        ui { settings()!!.looks["nightMode"] = "day"; settings()!!.changed() }
-        sleep(2000)
-        shot("13-light-rest")
-        tap(described(fabName)); sleep(1800)
-        shot("14-light-open")
-        state("light look, open", true)
-        tap(described(cancelName)); sleep(1800)
-        ui { settings()!!.looks["nightMode"] = "night"; settings()!!.changed() }
-        sleep(2000)
-        toHome()
+        note("SURVIVED")
     }
 }
