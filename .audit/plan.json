@@ -1,1 +1,1 @@
-{"include":[{"suite":"tiroir","api":34,"arg":"cover","gpu":"swangle_indirect"},{"suite":"tiroir","api":34,"arg":"inner","gpu":"swangle_indirect"},{"suite":"tiroir","api":36,"arg":"cover","gpu":"swangle_indirect"}]}
+{"include":[{"suite":"choix","api":34,"arg":"cover","gpu":"swangle_indirect"},{"suite":"choix","api":34,"arg":"inner","gpu":"swangle_indirect"},{"suite":"choix","api":36,"arg":"cover","gpu":"swangle_indirect"}]}
