@@ -174,6 +174,27 @@ class DropCheck : Instrumentation() {
 
     private fun press(v: View?, what: String) = tap(ui { at(v) }, what)
 
+    private fun dump(tag: String) {
+        ui {
+            val layers = field(com.n4ssd.kairolauncher.SecretMode, "layers") as Map<*, *>
+            val layer = layers.entries.firstOrNull { it.key is MainActivity }?.value ?: return@ui note("$tag: no layer on home")
+            val pieces = field(layer, "pieces") as List<*>
+            note("$tag: ${pieces.size} pieces")
+            for (p in pieces.filterNotNull()) {
+                val v = field(p, "view") as View
+                val room = field(p, "room") as View
+                val on = IntArray(2).also { v.getLocationOnScreen(it) }
+                val ro = IntArray(2).also { room.getLocationOnScreen(it) }
+                val drawn = android.graphics.Rect()
+                val visible = v.getGlobalVisibleRect(drawn)
+                val chain = generateSequence(v) { it.parent as? View }.takeWhile { it !== room.rootView }
+                    .joinToString(">") { "${it.javaClass.simpleName.ifEmpty { "anon:" + it.javaClass.superclass?.simpleName }}[${it.width}x${it.height} a${it.alpha} t${if (android.os.Build.VERSION.SDK_INT >= 29) it.transitionAlpha else 1f} v${it.visibility} ty${it.translationY.toInt()}]" }
+                Log.i("FOLD", "$tag piece x=${field(p, "x")} y=${field(p, "y")} by=${field(p, "by")} on=${on[0]},${on[1]} room=${room.javaClass.simpleName}@${ro[0]},${ro[1]} ${room.width}x${room.height} vis=$visible $drawn $chain")
+                log += "     $tag y=${(field(p, "y") as Float).toInt()} by=${(field(p, "by") as Float).toInt()} on=${on[0]},${on[1]} room@${ro[1]} h${room.height} vis=$visible $chain"
+            }
+        }
+    }
+
     override fun onStart() {
         note("test thread started")
         try { run() } catch (e: Throwable) { note("test stopped: $e\n${Log.getStackTraceString(e)}", false) }
@@ -280,7 +301,8 @@ class DropCheck : Instrumentation() {
         note("secret still on at home", com.n4ssd.kairolauncher.SecretMode.active)
         note("pin state on arrival: ${pinState()}")
         val accepted = clickNode(listOf("OK", "Got it", "J'ai compris", "Activer", "Épingler", "Pin"))
-        note("pin question answered: $accepted")
+        if (!accepted) sh("input tap 655 1714")
+        note("pin question answered by ${if (accepted) "node" else "tap"}")
         sleep(4000); shot("i-home-pinned")
         note("screen pinned: ${pinState()}", pinState() == android.app.ActivityManager.LOCK_TASK_MODE_PINNED)
 
@@ -299,7 +321,10 @@ class DropCheck : Instrumentation() {
         film("k-pages", 8) { sh("input swipe 700 900 80 900 250"); sleep(2500); sh("input swipe 80 900 700 900 250") }
         film("k-throw", 8) { for (n in 0..3) { sh("input swipe ${150 + 150 * n} 1600 ${700 - 150 * n} 300 90"); sleep(900) } }
         shot("k-thrown")
+        sh("input keyevent KEYCODE_BACK"); sleep(4000)
+        dump("before-drawer")
         film("l-drawer", 10) { sh("input swipe 400 1100 400 250 180") }
+        dump("in-drawer")
         sleep(2000); shot("l-drawer")
         val c1 = alive()
         for (y in listOf(500, 900, 1300)) for (x in listOf(120, 400, 700)) { touch(x, y); sleep(150) }
