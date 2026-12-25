@@ -269,10 +269,10 @@ class DropCheck : Instrumentation() {
         sleep(3000); shot("h-settings-secret")
         note("secret started after $touches touches", com.n4ssd.kairolauncher.SecretMode.active)
         val n0 = alive()
-        val before = page()
+        val shownPage = page()
         val row = ui { signs(pageViews()).map { it.parent as View }.firstOrNull { at(it)!!.second in 300..1500 } }
         press(row, "a row during the secret"); sleep(3000)
-        note("no window from the settings during the secret", panel() == null && alive() == n0 && page() === before && field(page()!!, "page") == "")
+        note("no window from the settings during the secret", panel() == null && alive() == n0 && page() === shownPage && field(page()!!, "page") == "")
         sh("input swipe 700 600 100 400 120"); sleep(2500); shot("h-thrown")
 
         film("i-home", 9) { sh("input keyevent KEYCODE_HOME") }
