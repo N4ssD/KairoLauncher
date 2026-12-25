@@ -9,8 +9,10 @@ adb shell cmd package set-home-activity $P/.MainActivity
 adb shell pm clear $P
 adb shell cmd locale set-app-locales $P --locales fr-FR
 adb shell cmd package set-home-activity $P/.MainActivity
+adb shell settings put secure show_ime_with_hard_keyboard 1
 adb logcat -c
 adb logcat -s FOLD:* AndroidRuntime:E > resultats/logcat.txt &
-timeout 1000 adb shell am instrument -w $P.test/$P.FoldCheck > resultats/instrument.txt 2>&1
+timeout 900 adb shell am instrument -w $P.test/$P.DropCheck > resultats/instrument.txt 2>&1
 adb exec-out run-as $P tar c -C files shots > resultats/shots.tar || true
 kill %1 || true
+for v in search fold; do adb pull /sdcard/$v.mp4 resultats/$v.mp4 || true; done

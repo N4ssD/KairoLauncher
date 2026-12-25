@@ -1,5 +1,7 @@
 package com.n4ssd.kairolauncher.settings
 
+import com.n4ssd.kairolauncher.ui.popBadge
+import com.n4ssd.kairolauncher.paintBadge
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
@@ -623,7 +625,20 @@ class PanelActivity : SettingsActivity() {
                                     orientation = LinearLayout.VERTICAL
                                     setPadding(px(4), px(6), 0, px(6))
                                     addView(text(getString(TITLES.getValue(target)), 19f, m3.onSurface, medium = true))
-                                    addView(screenBadge(), LinearLayout.LayoutParams(-2, -2).apply { topMargin = px(3) })
+                                    addView(
+                                        screenBadge().also { badge ->
+                                            // A window has no bar: after a fold its badge takes the drop's shake alone.
+                                            if (swapFrom != null)
+                                                badge.postDelayed({
+                                                    if (swapFrom != null && badge.isAttachedToWindow)
+                                                        popBadge(badge) {
+                                                            swapFrom = null
+                                                            paintBadge(badge as LinearLayout, store.screen)
+                                                        }
+                                                }, 520)
+                                        },
+                                        LinearLayout.LayoutParams(-2, -2).apply { topMargin = px(3) },
+                                    )
                                 },
                                 LinearLayout.LayoutParams(0, -2, 1f),
                             )
