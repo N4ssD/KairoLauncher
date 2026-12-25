@@ -28,6 +28,7 @@ class DropCheck : Instrumentation() {
 
     override fun onCreate(arguments: Bundle?) {
         super.onCreate(arguments)
+        Log.i("FOLD", "ok   test created")
         start()
     }
 
@@ -175,9 +176,12 @@ class DropCheck : Instrumentation() {
 
     private fun run() {
         targetContext.getSharedPreferences("data", 0).edit().putBoolean(WELCOME, false).commit()
+        note("welcome off")
         cover()
+        note("cover size set")
         sleep(3000)
         sh("input keyevent KEYCODE_HOME")
+        note("home key sent")
         sleep(12000)
         note("home shown: ${home()?.store?.screen}", home() != null)
         inner(); sleep(9000); backHome(); cover(); sleep(9000); backHome()
