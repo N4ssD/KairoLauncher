@@ -167,11 +167,11 @@ abstract class KairoActivity : Activity() {
     lateinit var store: Store
     lateinit var looks: Looks
 
-    /** Buttons give under the finger and spring back (see [com.n4ssd.kairolauncher.ui.PressSpring]). */
+    /** Buttons flatten under the finger and wobble back (see [com.n4ssd.kairolauncher.ui.PressDrop]). */
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
         // A fallen thing under the finger is the secret's to carry (see [SecretMode]).
         if (SecretMode.touch(this, ev)) return true
-        if (::looks.isInitialized) com.n4ssd.kairolauncher.ui.PressSpring.touch(window.decorView, ev, looks)
+        if (::looks.isInitialized) com.n4ssd.kairolauncher.ui.PressDrop.touch(window.decorView, ev, looks)
         DialogMorph.touch(this, ev)
         return super.dispatchTouchEvent(ev)
     }

@@ -36,7 +36,7 @@ class WaveButton(
     var act: () -> Unit = {}
 
     init {
-        PressSpring.skip(this)
+        PressDrop.skip(this)
         setOnClickListener { tap() }
     }
 

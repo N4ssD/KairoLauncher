@@ -94,7 +94,7 @@ class GlassDock(context: Context, private val back: Int, private val glass: Int,
         view.background = InsetDrawable(face, side, top, side, top)
         view.setPadding(0, 0, 0, 0)
         // It has its own press motion.
-        PressSpring.skip(view)
+        PressDrop.skip(view)
         val key = Key(view, color, face)
         view.setOnClickListener { tap(key, act) }
         keys += key
