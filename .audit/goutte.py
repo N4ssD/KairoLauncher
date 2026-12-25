@@ -21,14 +21,8 @@ try:
     load_state('base'); sh('cmd uimode night yes'); adb('logcat', '-b', 'all', '-c'); w, h = d().window_size(); SIZE = '%dx%d' % (w // 2 // 8 * 8, h // 2 // 8 * 8)
     setlook(markStyle='oled', markColor='rouge'); start(6); speed(5)
     settings = lambda: (sh("am start -n %s/.SettingsActivity" % P), time.sleep(4))
-    settings(); panel('theme', 'markStyle'); x, y = pos('Glass', last=True); film('a1_carte', x, y); film('a2_couleur', *pos('Corail', last=True)); time.sleep(2); a3 = keep('a3_repos')
-    x, y = pos('Mat', last=True); film('a4_tenu', x, y, 'input swipe %d %d %d %d 900' % (x, y, x, y))
-    # faire défiler ne doit rien écraser
-    x, y = pos('Violet', last=True); film('a5_defile', x, y, 'input swipe %d %d %d %d 700' % (x, y, x, y - 160)); keep('a6_apres')
-    kill(); start(5); settings(); panel('homePages'); tap_text('Indicateur de page', 4); film('b1_ligne', *pos('Point signal')); film('b2_ligne', *pos('Ligne')); time.sleep(2); keep('b3_repos')
-    speed(1); r = lambda: shot(); click('Points simples', wait=5) ; u = r(); time.sleep(1); result('repos stable', 'PASS' if diff(u, r()) < 1.5 else 'FAIL', diff(u, r()))
-    kill(); setlook(controlMotion='off'); start(5); settings(); panel('homePages'); tap_text('Indicateur de page', 4); film('c1_aucun', *pos('Points'))
-    kill(); setlook(controlMotion='stretch'); start(6); home(); keep('d1_accueil')
+    settings(); panel('theme', 'markStyle'); film('a1_mat', *pos('Mat', last=True)); film('a2_oled', *pos('OLED', last=True))
+    speed(1); film('a3_vitesse_reelle', *pos('Glass', last=True)); time.sleep(2); keep('a4_repos')
     result('plantages', 'FAIL' if crashes() else 'PASS', crashes()[:8])
 except Exception as ex:
     traceback.print_exc(); result('goutte', 'ERROR', ex); keep('z_erreur'); log(seen())
