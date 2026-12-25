@@ -639,7 +639,7 @@ class SecretLayer(private val a: Activity) {
         p.vy -= ny * push * mine
         q.vx += nx * push * theirs
         q.vy += ny * push * theirs
-        if (closing > KNOCK) knock()
+        if (closing > KNOCK && shows(p.view)) knock()
         if (closing > HARD) {
             p.qv += 2
             q.qv += 2
@@ -653,7 +653,7 @@ class SecretLayer(private val a: Activity) {
             val left = p.x < w[0] + r
             p.x = if (left) w[0] + r else w[2] - r
             val hit = if (left) -p.vx else p.vx
-            if (hit > KNOCK) knock()
+            if (hit > KNOCK && shows(p.view)) knock()
             if (hit > HARD) p.qv += 3
             if (hit > 0) p.vx = if (hit > SETTLE) -p.vx * WALL else 0f
         }
@@ -665,7 +665,7 @@ class SecretLayer(private val a: Activity) {
             p.y = w[3] - r
             val v = p.vy
             if (v > SPLASH) splash(p, v)
-            if (v > KNOCK) knock()
+            if (v > KNOCK && shows(p.view)) knock()
             if (v > SETTLE) p.vy = -v * EDGE else if (v > 0) p.vy = 0f
             p.vx *= 0.998f
         }
@@ -675,7 +675,8 @@ class SecretLayer(private val a: Activity) {
     private fun splash(p: Piece, v: Float) {
         p.qv += min(9f, v / 70)
         val wp = worlds[p.room] ?: return
-        sparks.splash(p.x + wp[4], p.y + wp[5] + p.r, p.color ?: VIOLET.shine)
+        // Home's icons go on falling out of sight: nothing of them is drawn over what covers them.
+        if (shows(p.view)) sparks.splash(p.x + wp[4], p.y + wp[5] + p.r, p.color ?: VIOLET.shine)
         if (v < JOLT) return
         for (q in pieces) {
             if (q === p || q.wait > 0 || q.held || q.surface !== p.surface || abs(q.vy) > AIRBORNE) continue
@@ -689,6 +690,18 @@ class SecretLayer(private val a: Activity) {
             q.vx += (if (dx >= 0) 1 else -1) * f * 0.35f
             q.qv += 3
         }
+    }
+
+    /** Whether [v] can be seen: home fades right out under the drawer and the page beside it, its icons still there. */
+    private fun shows(v: View): Boolean {
+        var p: View? = v
+        var through = 1f
+        while (p != null) {
+            if (p.visibility != View.VISIBLE) return false
+            through *= p.alpha
+            p = p.parent as? View
+        }
+        return through > 0.5f
     }
 
     /** A small tick for a hard knock, not more often than the hand can tell apart. */
@@ -734,7 +747,7 @@ class SecretLayer(private val a: Activity) {
             val p =
                 pieces.lastOrNull {
                     val w = worlds[it.room] ?: return@lastOrNull false
-                    it.wait <= 0 && it.view.isShown && hypot(it.x + w[4] - x, it.y + w[5] - y) <= it.r
+                    it.wait <= 0 && shows(it.view) && hypot(it.x + w[4] - x, it.y + w[5] - y) <= it.r
                 }
             downX = ev.x
             downY = ev.y

@@ -66,8 +66,13 @@ abstract class KairoActivity : Activity() {
 
     override fun onPause() {
         activeCount = (activeCount - 1).coerceAtLeast(0)
-        SecretMode.detach(this)
         super.onPause()
+    }
+
+    /** Only once out of sight: while the screen can still be seen leaving, what has fallen in it stays fallen. */
+    override fun onStop() {
+        SecretMode.detach(this)
+        super.onStop()
     }
 
     /** A volume key ends the secret (see [SecretMode]) and does nothing else while it does. */
