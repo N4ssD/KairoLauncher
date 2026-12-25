@@ -180,22 +180,30 @@ class DropCheck : Instrumentation() {
         sleep(8000)
         note("home shown: ${home()?.store?.screen}", home()?.store?.screen == Screen.COVER)
 
+        openSettings()
+        ui { settings()!!.looks["nightMode"] = "on"; settings()!!.changed() }
+        sleep(3000)
+        shot("1-dark-rest")
+        tap(described(fabName)); sleep(2500)
+        shot("2-dark-open")
+        state("dark, open", true)
+        sh("input text dock"); sleep(2000)
+        shot("3-dark-typed")
+        tap(described(cancelName)); sleep(2500)
+        shot("4-dark-closed")
+        state("dark, closed with words typed", false)
+        slow(5)
+        burst("dopen", 4500) { tap(described(fabName)) }
+        sleep(1500)
+        burst("dclose", 4500) { tap(described(cancelName)) }
+        sleep(2000)
+        slow(1)
+        toHome()
         openSettings(HOME)
-        fun why() = ui {
-            val a = settings()!!
-            "badge=${badge2()} screen=${a.store.screen} swapFrom=${field(a, "swapFrom")} waiting=${field(a, "waiting")} focus=${a.hasWindowFocus()} " +
-                "bar=${field(a, "edge")?.let { field(it, "time") }} alive=${alive().map { System.identityHashCode(it) % 1000 to it.hasWindowFocus() }}"
-        }
-        for (round in 1..3) for (gap in listOf(700L, 300L, 100L)) {
-            repeat(4) { inner(); sleep(gap); cover(); sleep(gap) }
-            inner()
-            for (t in 1..8) {
-                sleep(if (t == 1) 3000L else 1500L)
-                note("r$round gap $gap t${3000 + (t - 1) * 1500}: ${why()}")
-                if (badge() == "Écran intérieur") break
-            }
-            note("r$round gap $gap ends right: ${badge()}", badge() == "Écran intérieur")
-            cover(); sleep(6000)
-        }
+        slow(5)
+        burst("dunfold", 11000) { inner() }
+        sleep(2500)
+        slow(1)
+        note("dark unfold badge = ${badge()}", badge() == "Écran intérieur")
     }
 }
