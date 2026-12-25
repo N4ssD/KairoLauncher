@@ -13,6 +13,8 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.graphics.drawable.RippleDrawable
 import android.view.animation.PathInterpolator
+import android.widget.HorizontalScrollView
+import android.widget.ScrollView
 import com.n4ssd.kairolauncher.KairoActivity
 import com.n4ssd.kairolauncher.MainActivity
 import com.n4ssd.kairolauncher.icons.IconView
@@ -89,6 +91,51 @@ object PressDrop {
     /** How long a press flattens at the least, ms: a quick tap is seen too. */
     private const val LEAST = 130f
 
+    /**
+     * The room around [view] to swing past its own edges: the lines and columns that hold it and would cut it there let
+     * it through until [close]. Not [free] where a page scrolls, a card has its shape or home shows.
+     */
+    private class Room(view: View) {
+        private val undo = ArrayList<() -> Unit>()
+        val free = open(view)
+
+        private fun open(view: View): Boolean {
+            if (view.context is MainActivity) return false
+            val more = (view.height * 0.08f).toInt()
+            val aside = (view.width * 0.02f).toInt()
+            var left = 0
+            var top = 0
+            var at = view
+            while (true) {
+                val holder = at.parent as? ViewGroup ?: return true
+                left += at.left - holder.scrollX
+                top += at.top - holder.scrollY
+                if (holder.clipToPadding) {
+                    undo += { holder.clipToPadding = true }
+                    holder.clipToPadding = false
+                }
+                if (left >= aside && top >= more && left + view.width + aside <= holder.width && top + view.height + more <= holder.height)
+                    return true
+                val over = holder.parent as? ViewGroup
+                if (over == null || scrolling(holder) || holder.clipToOutline || (0 until over.childCount).any { scrolling(over.getChildAt(it)) })
+                    return false
+                if (over.clipChildren) {
+                    undo += { over.clipChildren = true }
+                    over.clipChildren = false
+                }
+                at = holder
+            }
+        }
+
+        private fun scrolling(v: View) =
+            v is ScrollView || v is HorizontalScrollView || v.canScrollVertically(1) || v.canScrollVertically(-1) || v.canScrollHorizontally(1) || v.canScrollHorizontally(-1)
+
+        fun close() {
+            undo.forEach { it() }
+            undo.clear()
+        }
+    }
+
     /** One button's motion: [flat] is 1 squashed as it is under the finger, 0 at rest, and swings past both. */
     private class Drop(var view: View) {
         var held = false
@@ -96,6 +143,7 @@ object PressDrop {
         private var speed = 0f
         private var age = 0f
         private var clock: ValueAnimator? = null
+        private var room: Room? = null
 
         fun press() {
             held = true
@@ -113,6 +161,7 @@ object PressDrop {
 
         private fun run() {
             if (clock != null) return
+            room = Room(view)
             var last = 0L
             clock =
                 ValueAnimator.ofFloat(0f, 1f).apply {
@@ -139,14 +188,25 @@ object PressDrop {
                 speed = 0f
                 clock?.cancel()
                 clock = null
+                room?.close()
             }
             show(flat)
         }
 
-        private fun show(flat: Float) {
+        /** The same drop in [v], made again in place of its view. */
+        fun moveTo(v: View) {
+            room?.close()
+            view = v
+            room = Room(v)
+        }
+
+        private fun show(swing: Float) {
+            val free = room?.free == true
+            // With nowhere to grow it only flattens: past its place its rim would be cut.
+            val flat = if (free) swing else maxOf(0f, swing)
             val dp = view.resources.displayMetrics.density
             // A line as wide as its page has no room to spread, and what is tall gives no more than a tile does.
-            val spread = if (view.width > 4 * view.height) 0f else 0.035f
+            val spread = if (!free || view.width > 4 * view.height) 0f else 0.035f
             view.scaleX = 1 + spread * flat
             view.scaleY = 1 - minOf(0.17f, 18 * dp / maxOf(1, view.height)) * flat
         }
@@ -185,7 +245,7 @@ object PressDrop {
     /** [v] takes the place of the button just tapped, made again by its page: the drop goes on wobbling in it. */
     fun carryOn(v: View) {
         val drop = last?.takeIf { it.live && !it.view.isAttachedToWindow } ?: return
-        drop.view = body(v)
+        drop.moveTo(body(v))
         drop.view.setTag(com.n4ssd.kairolauncher.R.id.press_anim, drop)
     }
 
