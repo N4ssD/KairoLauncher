@@ -1,7 +1,7 @@
 mkdir -p resultats
 P=com.n4ssd.kairolauncher
-adb shell wm size 1080x2300
-adb shell wm density 420
+adb shell wm size 720x1560
+adb shell wm density 280
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb shell cmd locale set-app-locales $P --locales fr-FR

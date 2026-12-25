@@ -66,15 +66,17 @@ class FoldCheck : Instrumentation() {
     }
 
     private fun shot(name: String) {
+        Log.i("FOLD", "shot $name")
         val b = uiAutomation.takeScreenshot() ?: return
         val s = 500f / maxOf(b.width, b.height)
         val small = Bitmap.createScaledBitmap(b, (b.width * s).toInt(), (b.height * s).toInt(), true)
         File(out, "$name.jpg").outputStream().use { small.compress(Bitmap.CompressFormat.JPEG, 82, it) }
     }
 
-    private fun cover() = sh("wm size 1080x2300")
-    private fun inner() = sh("wm size 1968x2184")
+    private fun cover() { sh("wm size 720x1560"); sh("wm density 280") }
+    private fun inner() { sh("wm size 1400x1560"); sh("wm density 320") }
     private fun fold(open: Boolean, wait: Long = 4000) {
+        Log.i("FOLD", "fold open=$open wait=$wait")
         if (open) inner() else cover()
         sleep(wait)
     }
