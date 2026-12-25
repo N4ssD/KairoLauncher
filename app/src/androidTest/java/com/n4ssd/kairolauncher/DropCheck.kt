@@ -250,6 +250,17 @@ class DropCheck : Instrumentation() {
         }
     }
 
+    /** A touch injected as a finger's: the shell's own taps are too slow on this phone to come three in a row. */
+    private fun touch(x: Int, y: Int) {
+        val down = SystemClock.uptimeMillis()
+        for ((action, at) in listOf(android.view.MotionEvent.ACTION_DOWN to down, android.view.MotionEvent.ACTION_UP to down + 40)) {
+            val e = android.view.MotionEvent.obtain(down, at, action, x.toFloat(), y.toFloat(), 0)
+            e.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+            uiAutomation.injectInputEvent(e, true)
+            e.recycle()
+        }
+    }
+
     private fun hold(p: Pair<Int, Int>) = sh("input swipe ${p.first} ${p.second} ${p.first} ${p.second} 900")
 
     private fun run() {
@@ -267,7 +278,7 @@ class DropCheck : Instrumentation() {
         val before = ui { state(st!!.window.decorView) }
         shot("30-settings")
         val logo = ui { at(all().firstOrNull { it.tag == "heroMark" && it.isShown }) }!!
-        burst("settings", 6000) { repeat(3) { sh("input tap ${logo.first} ${logo.second}") } }
+        burst("settings", 6000) { repeat(3) { touch(logo.first, logo.second); sleep(250) } }
         sleep(7000)
         note("secret on: ${SecretMode.active}", SecretMode.active)
         settled("settings fallen", st)
