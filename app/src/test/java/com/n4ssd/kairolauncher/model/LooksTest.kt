@@ -227,7 +227,7 @@ class LooksTest {
         val live = LOOKS.filter { it.reload == Reload.LIVE }.map { it.key }.toSet()
         assertEquals(
             GESTURE_KEYS.toSet() - setOf("g_swipeUp", "g_swipeRight") +
-                setOf("homeButton", "homeFirst", "longMenu", "haptics", "resumeSettings", "screenWave", "soundVolume", "markSound"),
+                setOf("homeButton", "homeFirst", "longMenu", "haptics", "resumeSettings", "screenWave", "dropBuzz", "soundVolume", "markSound", "dropSound"),
             live,
         )
     }
@@ -301,7 +301,7 @@ class LooksTest {
         // désactivable", 2026-12-24, then "oui parfait go".
         // 205 for the edit mode's reflections following the phone: the owner's "oui go" on its preview, 2026-12-24.
         // 206 for the volume of Kairo's sounds: the owner's "Parfait go" on the preview of the sounds window, 2026-12-24.
-        const val SETTINGS_BUDGET = 206
+        const val SETTINGS_BUDGET = 208
         // 9 rows for "Effets visuels", which now holds the icon animations too: the owner's "on part sur le A", 2026-12-21.
         // 11 for the two new effects rows, same message.
         // 12 for the liquid effect row, same message.

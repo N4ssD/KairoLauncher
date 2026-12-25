@@ -1000,6 +1000,7 @@ val LOOKS =
         // How loud Kairo is, then its sounds, each with its own switch (SOUND_KEYS, settings/Windows.kt).
         Choice(LOOK, "soundVolume", R.string.set_soundVolume, "80", range(0, 100, 10), shown = range(0, 100, 10).map { "$it%" }, reload = Reload.LIVE),
         onOff(LOOK, "markSound", R.string.set_markSound, true, R.string.set_markSound_info, reload = Reload.LIVE),
+        onOff(LOOK, "dropSound", R.string.set_dropSound, true, R.string.set_dropSound_info, reload = Reload.LIVE),
         onOff(LOOK, "barFade", R.string.set_barFade, true, R.string.set_barFade_info),
         percent(LOOK, "barFadeAlpha", R.string.set_barFadeAlpha, "100"),
         onOff(LOOK, "homeGroups", R.string.set_homeGroups, true, R.string.set_homeGroups_info),
@@ -1014,6 +1015,7 @@ val LOOKS =
         ),
         // After a fold or an unfold, the screen's bar and badge take the new colour with a wave and a drop.
         onOff(LOOK, "screenWave", R.string.set_screenWave, true, R.string.set_screenWave_info, reload = Reload.LIVE),
+        onOff(LOOK, "dropBuzz", R.string.set_dropBuzz, true, R.string.set_dropBuzz_info, reload = Reload.LIVE),
         // A page title cut short unfolds when tapped, the badge beside it gliding out of the way.
         onOff(LOOK, "titleExpand", R.string.set_titleExpand, true, R.string.set_titleExpand_info),
         Choice(

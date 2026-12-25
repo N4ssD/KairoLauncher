@@ -1322,7 +1322,9 @@
     <string name="set_resumeSettings">Rouvrir les réglages là où je me suis arrêté</string>
     <string name="set_resumeSettings_info">En quittant les réglages pour voir l’effet sur l’accueil, ils se rouvrent à la même page et au même endroit</string>
     <string name="set_screenWave">Vague au pliage</string>
-    <string name="set_screenWave_info">Après un pliage, la barre et la bulle de l’écran changent de couleur avec une vague et une goutte</string>
+    <string name="set_screenWave_info">Après un pliage, la barre, la bulle de l’écran et la loupe changent de couleur avec une vague et des gouttes</string>
+    <string name="set_dropBuzz">Vibration des gouttes</string>
+    <string name="set_dropBuzz_info">Un petit tic quand une goutte arrive sur la bulle de l’écran puis sur la loupe</string>
     <string name="set_titleExpand">Titre dépliable</string>
     <string name="set_titleExpand_info">Un titre coupé se déplie d’un appui, le badge de l’écran se range à côté</string>
     <string name="set_titleExpandSpeed">Vitesse du dépliage</string>
@@ -1495,9 +1497,11 @@
     <string name="set_markPulse_info">La lumière du logo monte et descend doucement. En pause en économie d’énergie.</string>
     <string name="set_markSound">Casse du logo</string>
     <string name="set_markSound_info">Trois coups sur le logo des paramètres.</string>
+    <string name="set_dropSound">Goutte au pliage</string>
+    <string name="set_dropSound_info">Un « plop » quand une goutte arrive sur la bulle de l’écran puis sur la loupe.</string>
     <string name="set_soundVolume">Volume des sons</string>
     <string name="panel_sounds">Sons</string>
-    <string name="holds_sounds">Volume · Casse du logo</string>
+    <string name="holds_sounds">Volume · Casse du logo · Goutte</string>
     <string name="sounds_volume">Volume</string>
     <string name="sounds_volume_info">À zéro, Kairo ne fait plus aucun bruit.</string>
     <string name="sounds_muted">Coupé</string>

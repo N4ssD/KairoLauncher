@@ -27,7 +27,7 @@ const val PANEL_BAR = "settingsBar"
 const val PANEL_SOUND = "sounds"
 
 /** Every sound Kairo makes, by its switch: a new one gets its row in the sounds window from here. */
-internal val SOUND_KEYS = listOf("markSound")
+internal val SOUND_KEYS = listOf("markSound", "dropSound")
 
 /** A tab: its name, its sign, and what it holds: settings' keys and the panel's own "@" rows. */
 internal class Tab(val name: Int, val sign: String, vararg val keys: String)
@@ -134,6 +134,7 @@ internal val TABS =
                     "titleExpandSpeed",
                     "resumeSettings",
                     "screenWave",
+                    "dropBuzz",
                 ),
             ),
         PANEL_DOCK to

@@ -42,7 +42,7 @@ private val WORN =
         "half" to
             "barFade barFadeAlpha",
         "hand" to
-            "dragZoom dropSettle glassTilt haptics pressFloat",
+            "dragZoom dropBuzz dropSettle glassTilt haptics pressFloat",
         "hide" to
             "hidden hiddenSearch",
         "homecheck" to
@@ -115,7 +115,7 @@ private val WORN =
         "sparkle" to
             "markPulse liquid quickAnswers searchAnim searchBeam",
         "speaker" to
-            "markSound soundVolume",
+            "dropSound markSound soundVolume",
         "star" to
             "glanceStyle nowBriefSentence",
         "sun" to

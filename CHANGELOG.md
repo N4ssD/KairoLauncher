@@ -5,6 +5,10 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.58.0
+
+- **Les gouttes du pliage s'entendent et se sentent** : un « plop » et un petit tic quand elles arrivent sur la bulle « Écran intérieur / extérieur », puis sur la loupe. Deux interrupteurs : « Goutte au pliage » (Paramètres › Kairo › Sons) et « Vibration des gouttes » (Paramètres › Barre des réglages). Muet quand le téléphone est en silencieux ou en vibreur ; « Retour haptique » désactivé coupe aussi la vibration.
+
 ## 1.57.1
 
 - **L'aperçu de l'accueil, en haut des Paramètres, est réduit par défaut** (les applis sur 2 lignes). La flèche l'ouvre en entier ; en pliant ou dépliant, il reste comme vous l'avez mis ; à la prochaine ouverture des Paramètres, il est de nouveau réduit.

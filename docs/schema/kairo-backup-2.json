@@ -346,7 +346,8 @@
             "titleExpand",
             "titleExpandSpeed",
             "resumeSettings",
-            "screenWave"
+            "screenWave",
+            "dropBuzz"
           ],
           "title": "Settings bar"
         },
@@ -364,7 +365,8 @@
         {
           "keys": [
             "soundVolume",
-            "markSound"
+            "markSound",
+            "dropSound"
           ],
           "title": "Sounds"
         }
@@ -6823,6 +6825,26 @@
           "description": "Look & feel. Values: on (On), off (Off).",
           "title": "Breaking logo"
         },
+        "dropSound": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Look & feel. Values: on (On), off (Off).",
+          "title": "Fold drop"
+        },
         "barFade": {
           "default": "on",
           "x-names": {
@@ -6933,6 +6955,26 @@
           ],
           "description": "Look & feel. Values: on (On), off (Off).",
           "title": "Fold wave"
+        },
+        "dropBuzz": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Look & feel. Values: on (On), off (Off).",
+          "title": "Drop vibration"
         },
         "titleExpand": {
           "default": "on",
