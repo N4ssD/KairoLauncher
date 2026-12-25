@@ -90,16 +90,6 @@ class DropCheck : Instrumentation() {
 
     private fun slow(x: Int) = sh("settings put global animator_duration_scale $x")
 
-    private fun record(name: String, seconds: Int) {
-        uiAutomation.executeShellCommand("screenrecord --time-limit $seconds --bit-rate 6000000 /sdcard/$name.mp4").close()
-        sleep(900)
-    }
-
-    private fun recorded() {
-        sh("pkill -INT screenrecord")
-        sleep(1500)
-    }
-
     private fun cover() { sh("wm size 720x1560"); sh("wm density 280") }
     private fun inner() { sh("wm size 1400x1560"); sh("wm density 320") }
 
@@ -124,7 +114,7 @@ class DropCheck : Instrumentation() {
         sh("input tap ${p.first} ${p.second}")
     }
 
-    private fun described(d: String) = ui { at(all().lastOrNull { it.contentDescription == d && it.isShown }) }
+    private fun described(d: String): Pair<Int, Int>? = ui { at(all().lastOrNull { it.contentDescription == d && it.isShown }) }
     private val fabName get() = ui { settings()?.getString(R.string.settings_search) } ?: ""
     private val cancelName get() = ui { settings()?.getString(R.string.cancel) } ?: ""
 
@@ -132,9 +122,10 @@ class DropCheck : Instrumentation() {
     private fun badge() = ui { all().filterIsInstance<ViewGroup>().lastOrNull { it.tag == "screenBadge" && it.isShown }?.let { (it.getChildAt(1) as TextView).text.toString() } }
 
     private fun state(label: String, open: Boolean) {
+        val loupe = fabName
         ui {
             val f = all().filterIsInstance<EditText>().firstOrNull { it.tag == "settingsSearch" }
-            val fab = all().lastOrNull { it.contentDescription == fabName }
+            val fab = all().lastOrNull { it.contentDescription == loupe }
             val bar = f?.parent as? View
             val title = all().filterIsInstance<TextView>().firstOrNull { it.text.toString() == settings()?.getString(R.string.settings) && it.textSize > 30 }
             val desc = "field=${f?.visibility} bar=${bar?.visibility} barAlpha=${bar?.alpha} barBg=${bar?.background?.javaClass?.simpleName} fab=${fab?.visibility} title=${title?.alpha} flights=${all().count { it.javaClass.simpleName == "Flight" }} focus=${f?.hasFocus()}"
@@ -192,7 +183,6 @@ class DropCheck : Instrumentation() {
         openSettings()
         shot("10-settings-cover")
         state("at rest", false)
-        record("search", 40)
         tap(described(fabName)); sleep(1800)
         state("opened by tap", true)
         shot("11-search-open")
@@ -212,7 +202,6 @@ class DropCheck : Instrumentation() {
         sh("input keyevent KEYCODE_BACK"); sleep(100); sh("input keyevent KEYCODE_BACK"); sleep(2500)
         if (settings() == null) openSettings()
         state("Back while opening", false)
-        recorded()
 
         // Slowed down, to see every step.
         slow(6)
@@ -241,14 +230,12 @@ class DropCheck : Instrumentation() {
 
         // 2. Folding with a settings page open.
         openSettings(HOME)
-        record("fold", 30)
         inner(); sleep(4500)
         note("after unfold badge = ${badge()}, swapFrom=${ui { field(settings()!!, "swapFrom") }}", badge() == "Écran intérieur" && ui { field(settings()!!, "swapFrom") } == null)
         shot("20-page-inner")
         cover(); sleep(4500)
         note("after fold badge = ${badge()}", badge() == "Écran extérieur")
         shot("21-page-cover")
-        recorded()
         slow(5)
         burst("unfold", 11000) { inner() }
         sleep(2500)
