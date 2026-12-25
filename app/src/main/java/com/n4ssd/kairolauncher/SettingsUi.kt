@@ -294,6 +294,11 @@ open class SettingsActivity : KairoActivity() {
         awaitHome(android.os.SystemClock.uptimeMillis() + HOME_WAIT) {
             if (this !is com.n4ssd.kairolauncher.settings.PanelActivity) seeThrough(false)
             open(state, back)
+            // The page fades in rather than popping up; a window rises by itself.
+            if (this !is com.n4ssd.kairolauncher.settings.PanelActivity && hasRoot) {
+                root.alpha = 0f
+                root.animate().alpha(1f).setDuration(220).start()
+            }
         }
     }
 

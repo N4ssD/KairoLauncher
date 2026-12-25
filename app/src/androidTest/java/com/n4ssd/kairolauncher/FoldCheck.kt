@@ -136,6 +136,22 @@ class FoldCheck : Instrumentation() {
         sleep(2500)
     }
 
+    /** Every picture the screen shows in the three seconds after folding or unfolding. */
+    private fun burst(label: String, open: Boolean) {
+        val t = SystemClock.uptimeMillis()
+        if (open) inner() else cover()
+        val frames = ArrayList<Pair<Long, Bitmap>>()
+        while (SystemClock.uptimeMillis() - t < 3200 && frames.size < 40) {
+            val b = uiAutomation.takeScreenshot() ?: continue
+            val s = 220f / maxOf(b.width, b.height)
+            frames += (SystemClock.uptimeMillis() - t) to Bitmap.createScaledBitmap(b, (b.width * s).toInt(), (b.height * s).toInt(), true)
+        }
+        frames.forEachIndexed { i, (at, b) ->
+            File(out, "b-%s-%02d-%dms.jpg".format(label, i, at)).outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 85, it) }
+        }
+        sleep(2000)
+    }
+
     private fun toHome() {
         repeat(3) {
             ui { alive().forEach { it.finish() } }
@@ -190,6 +206,10 @@ class FoldCheck : Instrumentation() {
         timed("page unfold", true)
         shot("15-page-timed-inner")
         timed("page fold", false)
+        burst("page", true)
+        checkSettings("page after burst", Screen.INNER, HOME)
+        burst("pageback", false)
+        checkSettings("page after burst back", Screen.COVER, HOME)
         toHome()
         // One change only (density), as a real fold is.
         ui { home()!!.showSettings(HOME) }
