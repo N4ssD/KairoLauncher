@@ -35,6 +35,13 @@ class FoldCheck : Instrumentation() {
         front = activity
     }
 
+    private val made = java.util.concurrent.CopyOnWriteArrayList<Activity>()
+
+    override fun callActivityOnCreate(activity: Activity, icicle: Bundle?) {
+        made += activity
+        super.callActivityOnCreate(activity, icicle)
+    }
+
     override fun onException(obj: Any?, e: Throwable): Boolean {
         note("CRASH $e\n${Log.getStackTraceString(e)}", false)
         return true
@@ -86,7 +93,7 @@ class FoldCheck : Instrumentation() {
         listOf(v) + if (v is ViewGroup) (0 until v.childCount).flatMap { views(v.getChildAt(it)) } else emptyList()
 
     private fun texts(): List<String> =
-        ui { front?.let { a -> views(a.window.decorView).filterIsInstance<TextView>().filter { it.isShown }.map { it.text.toString() } } } ?: emptyList()
+        ui { (settings() ?: front)?.let { a -> views(a.window.decorView).filterIsInstance<TextView>().filter { it.isShown }.map { it.text.toString() } } } ?: emptyList()
 
     private fun field(o: Any, name: String): Any? =
         generateSequence<Class<*>>(o.javaClass) { it.superclass }
@@ -94,7 +101,8 @@ class FoldCheck : Instrumentation() {
             .apply { isAccessible = true }
             .get(o)
 
-    private fun settings() = front as? SettingsActivity
+    private fun alive() = made.filterIsInstance<SettingsActivity>().filter { !it.isDestroyed && !it.isFinishing }
+    private fun settings() = alive().lastOrNull { it.hasWindowFocus() } ?: alive().lastOrNull()
 
     private fun checkSettings(label: String, screen: Screen, page: String? = null) {
         ui {
@@ -106,15 +114,31 @@ class FoldCheck : Instrumentation() {
                 else -> {
                     val got = s.store.screen
                     val homeGot = home()?.store?.screen
-                    note("$label: screen=$got home=$homeGot page=${s.page}", got == screen && homeGot == screen && (page == null || s.page == page))
+                    note("$label: screen=$got home=$homeGot page=${s.page} focus=${s.hasWindowFocus()} open=${alive().size}", got == screen && homeGot == screen && s.hasWindowFocus() && (page == null || s.page == page))
                 }
             }
         }
     }
 
+    /** Unfolds (or folds) and says how long the settings took to be there for the other screen. */
+    private fun timed(label: String, open: Boolean) {
+        val screen = if (open) Screen.INNER else Screen.COVER
+        val t = SystemClock.uptimeMillis()
+        if (open) inner() else cover()
+        val sent = SystemClock.uptimeMillis() - t
+        var took = -1L
+        while (SystemClock.uptimeMillis() - t < 8000) {
+            val ok = ui { settings()?.let { !it.waiting && it.store.screen == screen && it.hasRoot && it.root.isLaidOut } } == true
+            if (ok) { took = SystemClock.uptimeMillis() - t; break }
+            sleep(20)
+        }
+        note("$label: ready after ${took}ms (size commands ${sent}ms)", took >= 0)
+        sleep(2500)
+    }
+
     private fun toHome() {
         repeat(3) {
-            ui { (front as? SettingsActivity)?.finish() }
+            ui { alive().forEach { it.finish() } }
             sleep(500)
         }
         sh("input keyevent KEYCODE_HOME")
@@ -162,6 +186,30 @@ class FoldCheck : Instrumentation() {
         fold(false)
         checkSettings("page folded", Screen.COVER, HOME)
         shot("14-page-cover-again")
+        note("home hidden again under the page", home()?.resumed == false)
+        timed("page unfold", true)
+        shot("15-page-timed-inner")
+        timed("page fold", false)
+        toHome()
+        // One change only (density), as a real fold is.
+        ui { home()!!.showSettings(HOME) }
+        sleep(2000)
+        sh("wm density 160"); sleep(5000)
+        checkSettings("page, single change to inner", Screen.INNER, HOME)
+        note("home hidden again under the page", home()?.resumed == false)
+        shot("16-single-inner")
+        sh("wm density 280"); sleep(5000)
+        checkSettings("page, single change back", Screen.COVER, HOME)
+        toHome()
+        ui { home()!!.homeMenus.homeOverview() }
+        sleep(1500)
+        sh("wm density 160"); sleep(5000)
+        note("edit mode, single change: ${home()?.drag?.homeState} ${home()?.store?.screen}", home()?.drag?.homeState == HomeState.OVERVIEW && home()?.store?.screen == Screen.INNER)
+        shot("17-single-edit-inner")
+        sh("wm density 280"); sleep(5000)
+        note("edit mode, single change back: ${home()?.drag?.homeState}", home()?.drag?.homeState == HomeState.OVERVIEW)
+        sh("input keyevent KEYCODE_BACK")
+        sleep(1200)
         toHome()
 
         // 2. A window over home, on its second tab, then ✕ after unfolding.
