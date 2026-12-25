@@ -136,7 +136,7 @@ import com.n4ssd.kairolauncher.ui.Scrolling
 import com.n4ssd.kairolauncher.ui.CARD_RADIUS
 import com.n4ssd.kairolauncher.ui.CHOSEN_INK
 import com.n4ssd.kairolauncher.ui.chosenFace
-import com.n4ssd.kairolauncher.ui.chosenCard
+import com.n4ssd.kairolauncher.ui.glidingCard
 import com.n4ssd.kairolauncher.ui.VIOLET
 import com.n4ssd.kairolauncher.ui.wear
 import com.n4ssd.kairolauncher.ui.LogoView
@@ -1673,7 +1673,7 @@ private fun SettingsActivity.inlineMenuRow(c: Choice): View {
                 listItem(null, choiceName(c, i), null, trailing = if (chosen) check(VIOLET.accent) else null, dense = true) {
                     pickValue(v)
                 }
-            if (chosen) item.background = chosenCard(12 * dp)
+            if (chosen) item.background = glidingCard(item, c.key, v, 12 * dp)
             body.addView(
                 item,
                 LinearLayout.LayoutParams(-1, -2).apply {
@@ -1738,7 +1738,7 @@ private fun SettingsActivity.inlineMenuRow(c: Choice): View {
                         orientation = LinearLayout.VERTICAL
                         gravity = Gravity.CENTER_HORIZONTAL
                         setPadding(0, (8 * dp).toInt(), 0, (10 * dp).toInt())
-                        background = if (chosen) chosenCard(16 * dp) else frost(16 * dp)
+                        background = if (chosen) glidingCard(this, c.key, v, 16 * dp) else frost(16 * dp)
                         addView(stage, LinearLayout.LayoutParams(-1, (40 * dp).toInt()))
                         addView(text(choiceName(c, i), 12.5f, m3.onSurface).apply { gravity = Gravity.CENTER; maxLines = 2 })
                         setOnClickListener { pickValue(v) }

@@ -20,6 +20,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.TextView
 import com.n4ssd.kairolauncher.MainActivity
 import com.n4ssd.kairolauncher.PARENT
 import com.n4ssd.kairolauncher.R
@@ -69,7 +70,8 @@ import kotlin.math.roundToInt
 import com.n4ssd.kairolauncher.ui.TITLE_TAG
 import com.n4ssd.kairolauncher.ui.wear
 import com.n4ssd.kairolauncher.ui.frost
-import com.n4ssd.kairolauncher.ui.chosenCard
+import com.n4ssd.kairolauncher.ui.glidingCard
+import com.n4ssd.kairolauncher.ui.beforeDraw
 import com.n4ssd.kairolauncher.ui.VIOLET
 import com.n4ssd.kairolauncher.settings.card
 import com.n4ssd.kairolauncher.settings.cardParams
@@ -463,6 +465,8 @@ class PanelActivity : SettingsActivity() {
     private fun draw() {
         if (root.height == 0 || leaving) return
         val scrolled = maxOf(controls?.scrollY ?: 0, keep)
+        val old = controls?.getChildAt(0) as? ViewGroup
+        val picture = preview
         root.removeAllViews()
         val dim =
             View(this).apply {
@@ -481,7 +485,14 @@ class PanelActivity : SettingsActivity() {
                 topMargin = insetTop
             },
         )
-        controls?.let { s -> s.post { s.scrollTo(0, scrolled) } }
+        if (picture != null) preview?.follow(picture)
+        // Before it is seen, not after: a window shown at its top first, then scrolled, blinks at every choice.
+        controls?.let { s ->
+            root.beforeDraw {
+                s.scrollTo(0, scrolled)
+                if (old != null) settle(old, s.getChildAt(0) as ViewGroup)
+            }
+        }
         sheet = panel
         // How far down the panel still is is kept apart from the view: the insets draw it again while it rises.
         panel.translationY = below * root.height
@@ -501,6 +512,42 @@ class PanelActivity : SettingsActivity() {
                     }
                     start()
                 }
+    }
+
+    /** The rows of [list] by what they are called; two of a name are told apart by their order. */
+    private fun named(list: ViewGroup): Map<String, View> {
+        fun name(v: View): String? =
+            v.contentDescription?.toString()
+                ?: (v as? TextView)?.text?.toString()
+                ?: (v as? ViewGroup)?.let { g -> (0 until g.childCount).firstNotNullOfOrNull { name(g.getChildAt(it)) } }
+        val times = HashMap<String, Int>()
+        return (0 until list.childCount).map(list::getChildAt).associateBy { v ->
+            val n = name(v).orEmpty()
+            val k = times.getOrDefault(n, 0)
+            times[n] = k + 1
+            "$n $k"
+        }
+    }
+
+    /** The window drawn again: the rows [old] had slide to their place in [rows], new ones come in, the others fade out. */
+    private fun settle(old: ViewGroup, rows: ViewGroup) {
+        if (!ValueAnimator.areAnimatorsEnabled()) return
+        val was = named(old)
+        val now = named(rows)
+        for ((name, v) in now) {
+            val from = was[name]
+            if (from == null) {
+                v.alpha = 0f
+                v.translationY = -px(12).toFloat()
+            } else v.translationY = from.top - old.paddingTop + from.translationY - (v.top - rows.paddingTop)
+            if (from == null || v.translationY != 0f)
+                v.animate().alpha(1f).translationY(0f).setDuration(320).setInterpolator(PathInterpolator(0.3f, 0f, 0.1f, 1f))
+        }
+        for ((name, v) in was) if (name !in now) {
+            old.removeView(v)
+            rows.overlay.add(v)
+            v.animate().alpha(0f).setDuration(160).withEndAction { rows.overlay.remove(v) }
+        }
     }
 
     private var sheet: View? = null
@@ -1139,7 +1186,7 @@ class PanelActivity : SettingsActivity() {
                                 maxLines = 2
                             },
                         )
-                        background = pressable(if (chosen) chosenCard(16 * dp) else frost(16 * dp), 16 * dp)
+                        background = pressable(if (chosen) glidingCard(this, key, v, 16 * dp) else frost(16 * dp), 16 * dp)
                         isClickable = true
                         contentDescription = names[i]
                         isSelected = chosen

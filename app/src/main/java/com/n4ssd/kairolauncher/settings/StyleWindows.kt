@@ -19,7 +19,7 @@ import com.n4ssd.kairolauncher.model.scheduleTime
 import com.n4ssd.kairolauncher.ui.GlassEmblem
 import com.n4ssd.kairolauncher.ui.MarkColor
 import com.n4ssd.kairolauncher.ui.MarkStyle
-import com.n4ssd.kairolauncher.ui.chosenCard
+import com.n4ssd.kairolauncher.ui.glidingCard
 import com.n4ssd.kairolauncher.ui.frost
 import com.n4ssd.kairolauncher.ui.legend
 import com.n4ssd.kairolauncher.ui.listItem
@@ -40,13 +40,21 @@ internal fun SettingsActivity.groupName(list: LinearLayout, name: Int) =
         legend(getString(name), 12f, legendInk()).apply { setPadding(px(6), px(8), px(6), px(8)) },
     )
 
-/** A card to touch, one of several: [picture] over [name], the chosen one ticked. */
-private fun SettingsActivity.choiceCard(picture: View, pictureWidth: Int, pictureHeight: Int, name: String, chosen: Boolean, tap: () -> Unit): View =
+/** A card to touch, one of a [group]: [picture] over [name], the chosen one ticked. */
+private fun SettingsActivity.choiceCard(
+    group: String,
+    picture: View,
+    pictureWidth: Int,
+    pictureHeight: Int,
+    name: String,
+    chosen: Boolean,
+    tap: () -> Unit,
+): View =
     LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER_HORIZONTAL
         setPadding(px(6), px(8), px(6), px(8))
-        background = pressable(if (chosen) chosenCard(16 * dp) else frost(16 * dp), 16 * dp)
+        background = pressable(if (chosen) glidingCard(this, group, name, 16 * dp) else frost(16 * dp), 16 * dp)
         addView(picture, LinearLayout.LayoutParams(pictureWidth, pictureHeight))
         addView(
             text((if (chosen) "✓  " else "") + name, 13f, if (chosen) m3.onSurface else m3.onSurfaceVariant, medium = chosen).apply {
@@ -107,7 +115,7 @@ internal fun SettingsActivity.nightModeRows(list: LinearLayout) {
     cardLines(
         list,
         listOf("off" to R.string.drawerTheme_light, "on" to R.string.drawerTheme_dark).map { (value, name) ->
-            choiceCard(miniScreen(value == "on"), -1, px(52), getString(name), now == value) { pick(value) }
+            choiceCard(mode.key, miniScreen(value == "on"), -1, px(52), getString(name), now == value) { pick(value) }
         },
         2,
     )
@@ -116,7 +124,7 @@ internal fun SettingsActivity.nightModeRows(list: LinearLayout) {
         listOf("system" to R.string.night_system_short, "schedule" to R.string.theme_hours, "sun" to R.string.night_sun_short)
             .map { (value, name) ->
                 val sign = ImageView(this).apply { setImageDrawable(nightModeGlyph(value, m3.onSurface)) }
-                choiceCard(sign, px(22), px(22), getString(name), now == value) { pick(value) }
+                choiceCard(mode.key, sign, px(22), px(22), getString(name), now == value) { pick(value) }
             },
         3,
     )
@@ -197,7 +205,7 @@ internal fun SettingsActivity.markStyleRows(list: LinearLayout) {
     cardLines(
         list,
         c.values.mapIndexed { i, value ->
-            choiceCard(emblem(value, looks.str("markColor"), true), -1, px(62), choiceName(c, i), now == value) { applyChoice(c, value) }
+            choiceCard(c.key, emblem(value, looks.str("markColor"), true), -1, px(62), choiceName(c, i), now == value) { applyChoice(c, value) }
         },
         c.values.size,
     )
@@ -225,7 +233,7 @@ internal fun SettingsActivity.markColorRows(list: LinearLayout) {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_HORIZONTAL
                 setPadding(px(2), px(8), px(2), px(6))
-                background = pressable(if (value == now) chosenCard(14 * dp) else null, 14 * dp)
+                background = pressable(if (value == now) glidingCard(this, c.key, value, 14 * dp) else null, 14 * dp)
                 addView(emblem("glass", value, false), LinearLayout.LayoutParams(px(36), px(36)))
                 addView(
                     text(name, 10.5f, if (value == now) m3.onSurface else m3.onSurfaceVariant, medium = value == now).apply {

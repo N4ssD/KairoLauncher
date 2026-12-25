@@ -1082,7 +1082,8 @@ class Drawer(private val a: MainActivity) {
                 // No soft edge where the list runs to the foot of the screen: it stays sharp there.
                 melt.bottom =
                     when {
-                        under > 0 -> MeltEdge(h - 22 * a.dp, h)
+                        // Behind the frosted bar what passes blurs, or it would be read through it.
+                        under > 0 -> MeltEdge(h - 22 * a.dp, h, h - under - 12 * a.dp, h)
                         bottomControls || bottomBar && !barOff -> MeltEdge(h - 34 * a.dp, h)
                         else -> null
                     }

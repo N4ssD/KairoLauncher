@@ -61,6 +61,10 @@ internal class PanelPreview(
 
     /** The big mark and its ground as last set, so that breathing doesn't make them again at each frame. */
     private var shown: Triple<String, GlassEmblem, MarkBackdrop>? = null
+
+    /** The mark and ground before those, while they give way to them, and since when. */
+    private var gone: Triple<String, GlassEmblem, MarkBackdrop>? = null
+    private var since = 0L
     private val dp = resources.displayMetrics.density
     private val looks
         get() = settings.looks
@@ -182,9 +186,25 @@ internal class PanelPreview(
         val cy = 31 * dp + side / 2 + looks.int("markY") * dp
         val set = listOf("markStyle", "markColor", "markPulse").joinToString { looks.str(it) }
         val (_, emblem, ground) =
-            shown?.takeIf { it.first == set } ?: Triple(set, settings.markEmblem(framed = true), settings.markGround()).also { shown = it }
-        ground.setBounds(0, 0, screen.toInt(), (h / f).toInt())
-        ground.draw(canvas)
+            shown?.takeIf { it.first == set }
+                ?: Triple(set, settings.markEmblem(framed = true), settings.markGround()).also {
+                    gone = shown
+                    since = SystemClock.uptimeMillis()
+                    shown = it
+                }
+        val come = if (ValueAnimator.areAnimatorsEnabled()) (SystemClock.uptimeMillis() - since) / 280f else 1f
+        if (come >= 1f) gone = null else postInvalidateOnAnimation()
+        // Both of a kind, the one that comes over the one that goes.
+        fun both(old: Drawable?, new: Drawable, l: Int, t: Int, r: Int, b: Int) {
+            for (d in listOfNotNull(old, new)) {
+                d.setBounds(l, t, r, b)
+                val over = old != null && d === new
+                if (over) canvas.saveLayerAlpha(2f * l - r, 2f * t - b, 2f * r - l, 2f * b - t, (come * 255).toInt())
+                d.draw(canvas)
+                if (over) canvas.restore()
+            }
+        }
+        both(gone?.third, ground, 0, 0, screen.toInt(), (h / f).toInt())
         breath.drive(this, emblem)
         paint.style = Paint.Style.FILL
         paint.color = settings.m3.onSurface
@@ -204,9 +224,16 @@ internal class PanelPreview(
         pill(canvas, screen - 84 * dp, 142 * dp, 48 * dp, true)
         canvas.translate(cx, cy)
         canvas.scale(size, size)
-        emblem.setBounds((-side / 2).toInt(), (-side / 2).toInt(), (side / 2).toInt(), (side / 2).toInt())
-        emblem.draw(canvas)
+        val half = (side / 2).toInt()
+        both(gone?.second, emblem, -half, -half, half, half)
         canvas.restore()
+    }
+
+    /** Takes over from [old], the same picture before the window was drawn again: what was changing goes on. */
+    fun follow(old: PanelPreview) {
+        shown = old.shown
+        gone = old.gone
+        since = old.since
     }
 
     private fun fill(canvas: Canvas, l: Float, t: Float, r: Float, b: Float, radius: Float, color: Int) {
