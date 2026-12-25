@@ -5,6 +5,11 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.59.0
+
+- **Le secret du logo, refait** : tout ce qui porte du texte (cartes, bulles, widgets, noms) éclate en confettis, du haut vers le bas ; il ne reste que les icônes, qui tombent en gouttes. Une goutte qui atterrit fort éclabousse et fait sauter ses voisines ; téléphone penché, les icônes roulent ; un appui envoie une onde à travers elles. Au bouton de volume, les icônes reviennent et les confettis reforment les bulles.
+- La place laissée vide par une icône tombée n'ouvre plus rien, ni à l'appui, ni à l'appui long, ni au balayage. Seule l'icône tombée s'ouvre, y compris dans le tiroir.
+
 ## 1.58.0
 
 - **Les gouttes du pliage s'entendent et se sentent** : un « plop » et un petit tic quand elles arrivent sur la bulle « Écran intérieur / extérieur », puis sur la loupe. Deux interrupteurs : « Goutte au pliage » (Paramètres › Kairo › Sons) et « Vibration des gouttes » (Paramètres › Barre des réglages). Muet quand le téléphone est en silencieux ou en vibreur ; « Retour haptique » désactivé coupe aussi la vibration.

@@ -10,6 +10,7 @@ import android.graphics.SweepGradient
 import android.graphics.drawable.Drawable
 import android.os.SystemClock
 import android.view.View
+import com.n4ssd.kairolauncher.SecretMode
 
 /** One turn of the light around the search bar. */
 private const val TURN_MS = 3500L
@@ -39,6 +40,8 @@ class SearchBeam(private val host: View, private val radius: Float, private val 
     }
 
     override fun draw(canvas: Canvas) {
+        // Its bar has burst (see SecretMode): no light left around nothing.
+        if (SecretMode.active) return
         val sweep = sweep ?: return
         if (!ValueAnimator.areAnimatorsEnabled()) return
         turn.setRotate(
