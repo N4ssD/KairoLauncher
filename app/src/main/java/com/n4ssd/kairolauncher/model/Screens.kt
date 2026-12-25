@@ -30,18 +30,19 @@ fun screenFor(smallestWidthDp: Int) = if (smallestWidthDp >= INNER_MIN_DP) Scree
 fun Context.homeScreen() = screenFor(resources.configuration.smallestScreenWidthDp)
 
 /**
- * The search bars, home's and the drawer's: each screen has its own, so one can show a bar the other doesn't. Unlike the
- * rest of [SCREEN_KEYS], a change on the cover never moves the inner screen's (see Looks.keepInner).
- */
-val SEARCH_KEYS =
-    setOf("searchBar", "searchStyle", "searchIcons", "searchBeam", "searchColor", "drawerSearch", "drawerBarStyle")
-
-/**
- * The settings each screen has its own value of: the grid, the icons, the dock and the search bars. Everything else
- * (colours, gestures, the rest of the drawer and of search) is shared, so setting those up once is enough.
+ * The settings each screen has its own value of: the grid, the icons, the dock and the search bars. A change on one
+ * screen never moves the other's (see Looks.keepInner). Everything else (colours, gestures, the rest of the drawer and
+ * of search) is shared, so setting those up once is enough.
  */
 val SCREEN_KEYS =
-    SEARCH_KEYS + setOf(
+    setOf(
+        "searchBar",
+        "searchStyle",
+        "searchIcons",
+        "searchBeam",
+        "searchColor",
+        "drawerSearch",
+        "drawerBarStyle",
         "cols",
         "dockPos",
         "rows",
@@ -56,7 +57,7 @@ val SCREEN_KEYS =
         "markX",
         "markY",
         "markSize",
-        // The look too, so the cover can stay plain and the inner screen lively: each starts from the cover's value.
+        // The look too, so the cover can stay plain and the inner screen lively.
         "shape",
         "iconShadow",
         "labelShadow",
@@ -72,6 +73,12 @@ val SCREEN_KEYS =
         "iconAnimPower",
         "touchAnim",
     )
+
+/**
+ * Where home's search bar last stood, noted when it is switched off so that switching it on puts it back. Not a setting
+ * of its own, but each screen's as the bar is.
+ */
+const val BAR_WAS = "searchBarWas"
 
 /**
  * What the inner screen starts with where the user hasn't set a value: a bigger grid than the cover's, since the screen

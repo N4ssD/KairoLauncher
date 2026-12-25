@@ -43,6 +43,7 @@ import com.n4ssd.kairolauncher.model.LOOKS
 import com.n4ssd.kairolauncher.model.LOOK
 import com.n4ssd.kairolauncher.model.HOME
 import com.n4ssd.kairolauncher.model.BADGES
+import com.n4ssd.kairolauncher.model.BAR_WAS
 import com.n4ssd.kairolauncher.model.PADDING_STEPS
 import com.n4ssd.kairolauncher.model.Reload
 import com.n4ssd.kairolauncher.model.SEARCH_BUTTONS
@@ -191,6 +192,9 @@ internal fun SettingsActivity.leftForPanel(page: String, focus: String?): Boolea
     return true
 }
 
+/** What dims home behind a window. */
+private const val DIM = 0x66000000
+
 /** The eye lights violet, the way back red. */
 private val EYE_WAVES = Waves(VIOLET.accent, VIOLET.shine, intArrayOf(VIOLET.accent, VIOLET.shine, VIOLET.accent))
 private val BACK_WAVES = Waves(RED.accent, RED.shine, intArrayOf(RED.accent, RED.shine, RED.accent))
@@ -310,7 +314,7 @@ class PanelActivity : SettingsActivity() {
     private var packBefore = ""
     private var pagesBefore = 1 to 0
     private var nowTitleBefore: String? = null
-    private var lastBarPlace = "bottom"
+    private var placeBefore: String? = null
     private var preview: PanelPreview? = null
     private var controls: ScrollView? = null
 
@@ -335,28 +339,60 @@ class PanelActivity : SettingsActivity() {
         intent.getStringExtra("focus")?.takeIf { state == null }?.let { key ->
             tab = TABS.getValue(target).indexOfFirst { t -> t.keys.any { key in covers(it) } }.coerceAtLeast(0)
         }
-        // The panel rises by itself (see draw); the window doesn't animate as well.
-        @Suppress("DEPRECATION")
-        overridePendingTransition(0, 0)
+        // Made again (a fold, a turn): the window is where it was, unless it had stepped aside for the real screen.
+        inPlace = state != null && !state.getBoolean("away")
+        if (inPlace) {
+            below = 0f
+            tall = state?.getFloat("tall", 1f) ?: 1f
+        }
         dockPageBefore = store.data.getInt(DEFAULT_DOCK_PAGE, 0)
         nowTitleBefore = store.data.getString(NOW_TITLE, null)
+        placeBefore = looks.raw(BAR_WAS)
         // Still the same screen (turned, dark mode): ✕ goes back to what was there when the window opened.
         if (state?.getString("screen") == store.screen.name) recall(state)
-        looks.str("searchBar").takeIf { it != "off" }?.let { lastBarPlace = it }
         root = FrameLayout(this).apply { clipChildren = false }
-        setContentView(root)
-        @Suppress("DEPRECATION")
-        run {
-            window.statusBarColor = Color.TRANSPARENT
-            window.navigationBarColor = Color.TRANSPARENT
-            if (android.os.Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
-            else
-                window.decorView.systemUiVisibility =
-                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
-                        View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
-                        View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+        // The shape put up while home loaded stays until the window is drawn over it.
+        shell?.let {
+            (it.parent as ViewGroup).removeView(it)
+            root.addView(it)
+            shell = null
         }
-        root.setOnApplyWindowInsetsListener { _, ins ->
+        edgeToEdge()
+        setContentView(root)
+        followBars(root) { changed ->
+            if (changed || sheet == null)
+                root.post {
+                    // Other bars while the window is coming into place: it comes into place with them.
+                    if (inPlace && changed && rising?.isStarted == true) {
+                        rising?.cancel()
+                        rising = null
+                    }
+                    if (!inPlace || changed || sheet == null) draw()
+                }
+        }
+        // In place, drawn once: a second panel would show at once, over the one still coming in.
+        root.post { if (!inPlace || sheet == null) draw() }
+        return true
+    }
+
+    /** The window draws under both system bars, which stay clear. */
+    @Suppress("DEPRECATION")
+    private fun edgeToEdge() {
+        // The panel moves by itself (see draw); the window doesn't animate as well.
+        overridePendingTransition(0, 0)
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+        if (android.os.Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
+        else
+            window.decorView.systemUiVisibility =
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                    View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                    View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+    }
+
+    /** Keeps the bars' sizes as [view] is told them, then says whether they changed. */
+    private fun followBars(view: View, then: (Boolean) -> Unit) {
+        view.setOnApplyWindowInsetsListener { _, ins ->
             // As if the bars were there: hiding the status bar over the real screen must not move anything.
             val (top, bottom) =
                 if (android.os.Build.VERSION.SDK_INT >= 30)
@@ -364,15 +400,90 @@ class PanelActivity : SettingsActivity() {
                 else
                     @Suppress("DEPRECATION")
                     (ins.stableInsetTop to ins.stableInsetBottom)
-            if (top != insetTop || bottom != insetBottom) {
-                insetTop = top
-                insetBottom = bottom
-                root.post { draw() }
-            }
+            val changed = top != insetTop || bottom != insetBottom
+            insetTop = top
+            insetBottom = bottom
+            then(changed)
             ins
         }
-        root.post { draw() }
-        return true
+    }
+
+    /**
+     * The dimming and the window's empty shape, its handle and its title, where the window stands: home is loaded behind
+     * them for the new screen, and is never seen bare.
+     */
+    override fun cover(state: Bundle?) {
+        if (state == null || state.getBoolean("away") || shell != null) return
+        target = intent.getStringExtra("target") ?: PANEL_SEARCH
+        val share = state.getFloat("tall", 1f)
+        val empty =
+            sheetShape().apply {
+                addView(handle(), LinearLayout.LayoutParams(px(40), px(4)).apply { gravity = Gravity.CENTER_HORIZONTAL })
+                addView(heading())
+            }
+        val cover =
+            object : FrameLayout(this) {
+                override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+                    val across = minOf(MeasureSpec.getSize(widthSpec), px(520))
+                    val up = ((MeasureSpec.getSize(heightSpec) - insetTop) * share).roundToInt()
+                    empty.layoutParams.width = across
+                    empty.layoutParams.height = up
+                    super.onMeasure(widthSpec, heightSpec)
+                }
+            }
+        cover.addView(View(this).apply { setBackgroundColor(DIM) }, FrameLayout.LayoutParams(-1, -1))
+        cover.addView(empty, FrameLayout.LayoutParams(-1, -1, Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM))
+        followBars(cover) { changed -> if (changed) cover.requestLayout() }
+        edgeToEdge()
+        setContentView(cover)
+        shell = cover
+    }
+
+    /** The window's surface: rounded at the top, down to the screen's edge. */
+    private fun sheetShape() =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(14), px(8), px(14), 0)
+            background =
+                android.graphics.drawable.GradientDrawable().apply {
+                    setColor(m3.surfaceContainer)
+                    val r = 28 * dp
+                    cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
+                }
+        }
+
+    private fun handle() = View(this).apply { background = rounded(m3.outline, 2 * dp) }
+
+    /** The title, and room under it for the screen these settings are for. */
+    private fun heading() =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(4), px(6), 0, px(6))
+            addView(text(getString(TITLES.getValue(target)), 19f, m3.onSurface, medium = true))
+        }
+
+    /**
+     * Folded, unfolded or turned: handled here (see the manifest), so the window never leaves the screen. Made again by
+     * Android it would be taken away first, and home seen in between.
+     */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // Not built yet (what covers home fits the new screen by itself), or on its way out.
+        if (waiting || leaving || isFinishing) return
+        val state = Bundle().also(::onSaveInstanceState)
+        // What was put up for the screen it was on.
+        leaveReal()
+        for (a in listOf(rising, sizing, gliding)) a?.cancel()
+        rising = null
+        closeDialogs()
+        sheet = null
+        preview = null
+        controls = null
+        keep = 0
+        below = 1f
+        // Stepped aside for the real screen: nothing of it stays up, and it rises again once built.
+        if (state.getBoolean("away")) setContentView(View(this))
+        again(state)
     }
 
     override fun onSaveInstanceState(out: Bundle) {
@@ -387,12 +498,17 @@ class PanelActivity : SettingsActivity() {
         out.putInt("defaultPageBefore", pagesBefore.second)
         out.putInt("dockPageBefore", dockPageBefore)
         out.putString("nowTitleBefore", nowTitleBefore)
+        out.putString("placeBefore", placeBefore)
+        // How much of the screen the window took, and whether it had made way for the real one.
+        sheet?.takeIf { it.height > 0 }?.let { out.putFloat("tall", it.height.toFloat() / (root.height - insetTop)) }
+        out.putBoolean("away", shield != null)
     }
 
     private fun recall(state: Bundle) {
         val was = state.getBundle("before") ?: return
         for (c in LOOKS) was.getString(c.key)?.let { before[c] = it }
         packBefore = state.getString("packBefore") ?: packBefore
+        placeBefore = state.getString("placeBefore")
         pagesBefore = state.getInt("pagesBefore", pagesBefore.first) to state.getInt("defaultPageBefore", pagesBefore.second)
         dockPageBefore = state.getInt("dockPageBefore", dockPageBefore)
         nowTitleBefore = state.getString("nowTitleBefore")
@@ -468,6 +584,8 @@ class PanelActivity : SettingsActivity() {
     private fun cancel() {
         if (leaving) return
         for ((c, v) in before) if (looks[c] != v) looks[c] = v
+        // After the bar's own place, which going back to "off" notes again.
+        placeBefore?.let { if (looks.raw(BAR_WAS) != it) looks[BAR_WAS] = it }
         if (looks[PACK] != packBefore) looks[PACK] = packBefore
         if (home.pageLayout.pages to home.pageLayout.defaultPage != pagesBefore)
             home.editLayout(redraw = false) { it.withPages(pagesBefore.first).withDefault(pagesBefore.second) }
@@ -494,14 +612,15 @@ class PanelActivity : SettingsActivity() {
     private fun px(v: Int) = (v * dp).roundToInt()
 
     private fun draw() {
-        if (root.height == 0 || leaving) return
+        if (waiting || root.height == 0 || leaving) return
         val scrolled = maxOf(controls?.scrollY ?: 0, keep)
-        val old = controls?.getChildAt(0) as? ViewGroup
+        // Rows never laid out have no place to slide from, after a fold.
+        val old = (controls?.getChildAt(0) as? ViewGroup)?.takeIf { !inPlace || it.isLaidOut }
         val picture = preview
         root.removeAllViews()
         val dim =
             View(this).apply {
-                setBackgroundColor(0x66000000)
+                setBackgroundColor(DIM)
                 contentDescription = getString(R.string.cancel)
                 setOnClickListener { cancel() }
             }
@@ -531,18 +650,52 @@ class PanelActivity : SettingsActivity() {
             root.addView(it)
             panel.post { setReal(real) }
         }
-        if (rising == null)
-            rising =
-                ValueAnimator.ofFloat(1f, 0f).apply {
-                    duration = 450
-                    interpolator = OvershootInterpolator(1.1f)
-                    addUpdateListener {
-                        below = it.animatedValue as Float
-                        if (shield == null) scrim?.alpha = 1f - below.coerceIn(0f, 1f)
-                        sheet?.let { s -> s.translationY = below * (if (s.height > 0) s.height else root.height) }
-                    }
-                    start()
-                }
+        if (rising == null) rising = if (inPlace) arrive(panel) else rise()
+    }
+
+    /** The window comes up from the bottom edge, as it does when opened. */
+    private fun rise() =
+        ValueAnimator.ofFloat(1f, 0f).apply {
+            duration = 450
+            interpolator = OvershootInterpolator(1.1f)
+            addUpdateListener {
+                below = it.animatedValue as Float
+                if (shield == null) scrim?.alpha = 1f - below.coerceIn(0f, 1f)
+                sheet?.let { s -> s.translationY = below * (if (s.height > 0) s.height else root.height) }
+            }
+            start()
+        }
+
+    /**
+     * After a fold or a turn the window is already there: what is in it comes in under its title, and its top glides
+     * from where it stood to where the new screen puts it.
+     */
+    private fun arrive(panel: LinearLayout): ValueAnimator {
+        val header = panel.getChildAt(0) as ViewGroup
+        val row = header.getChildAt(1) as ViewGroup
+        val title = row.getChildAt(0) as ViewGroup
+        fun after(group: ViewGroup, first: Int) = (first until group.childCount).map(group::getChildAt)
+        // Everything but the handle and the title, which were there all along.
+        val fresh = after(panel, 1) + after(row, 1) + after(title, 1)
+        val room = root.height - insetTop
+        panel.measure(
+            View.MeasureSpec.makeMeasureSpec(minOf(root.width, px(520)), View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(room, View.MeasureSpec.AT_MOST),
+        )
+        val height = panel.measuredHeight
+        val extra = (room * tall).roundToInt() - height
+        fun at(t: Float) {
+            for (v in fresh) v.alpha = t
+            if (extra > 0) panel.minimumHeight = height + (extra * (1 - t)).roundToInt()
+            else panel.translationY = -extra * (1 - t)
+        }
+        at(0f)
+        return ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 260
+            interpolator = DecelerateInterpolator(1.6f)
+            addUpdateListener { at(it.animatedValue as Float) }
+            start()
+        }
     }
 
     /** The rows of [list] by what they are called; two of a name are told apart by their order. */
@@ -589,42 +742,34 @@ class PanelActivity : SettingsActivity() {
     private var sizing: ValueAnimator? = null
     private var below = 1f
 
+    /** Made again with the window up: it is shown in place, not brought up from the edge. */
+    private var inPlace = false
+    /** The share of the screen the window took before it was made again. */
+    private var tall = 1f
+    private var shell: View? = null
+
     private fun panel(): LinearLayout {
         val tabs = TABS.getValue(target)
         val shown = PanelPreview(this@PanelActivity, target) { tab }
         val reduceButton =
             if (shown.allRows <= 2) null
             else DropButton(this, m3.onSurface, shown.reduced) {}.apply { contentDescription = getString(R.string.preview_reduce) }
-        return LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+        return sheetShape().apply {
             // Under the buttons: down to the screen's edge.
             val edge = px(10) + insetBottom
-            setPadding(px(14), px(8), px(14), 0)
-            background =
-                android.graphics.drawable.GradientDrawable().apply {
-                    setColor(m3.surfaceContainer)
-                    val r = 28 * dp
-                    cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
-                }
             foreground = SearchBeam(this, 28 * dp, 2 * dp)
             isClickable = true
             val sheet = this
             addView(
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
-                    addView(
-                        View(context).apply { background = rounded(m3.outline, 2 * dp) },
-                        LinearLayout.LayoutParams(px(40), px(4)).apply { gravity = Gravity.CENTER_HORIZONTAL },
-                    )
+                    addView(handle(), LinearLayout.LayoutParams(px(40), px(4)).apply { gravity = Gravity.CENTER_HORIZONTAL })
                     addView(
                         LinearLayout(context).apply {
                             gravity = Gravity.CENTER_VERTICAL
                             // The title, and under it the screen these settings are for.
                             addView(
-                                LinearLayout(context).apply {
-                                    orientation = LinearLayout.VERTICAL
-                                    setPadding(px(4), px(6), 0, px(6))
-                                    addView(text(getString(TITLES.getValue(target)), 19f, m3.onSurface, medium = true))
+                                heading().apply {
                                     addView(
                                         screenBadge().also { badge ->
                                             // A window has no bar: after a fold its badge takes the drop's shake alone.
@@ -1311,17 +1456,13 @@ class PanelActivity : SettingsActivity() {
         slot(
             list,
             sheetToggle(getString(R.string.panel_show_bar), checked = value != "off") { on ->
-                    if (!on) lastBarPlace = looks[c].takeIf { it != "off" } ?: lastBarPlace
-                    applyChoice(c, if (on) lastBarPlace else "off")
+                    applyChoice(c, if (on) looks.raw(BAR_WAS) ?: "bottom" else "off")
                 }
                 .apply { wear(this, "searchBar") },
         )
         val places = c.values.filter { it != "off" }
         block(list) {
-            tiles(this, "searchBar", places, places.map { choiceName(c, c.values.indexOf(it)) }, value) {
-                lastBarPlace = it
-                applyChoice(c, it)
-            }
+            tiles(this, "searchBar", places, places.map { choiceName(c, c.values.indexOf(it)) }, value) { applyChoice(c, it) }
         }
     }
 

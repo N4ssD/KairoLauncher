@@ -642,7 +642,7 @@
     },
     "settings": {
       "additionalProperties": {
-        "description": "Other stored settings (icon pack, c_<role> custom colours).",
+        "description": "Other stored settings (icon pack, c_<role> custom colours, searchBarWas).",
         "type": "string"
       },
       "type": "object",
@@ -7441,7 +7441,7 @@
           }
         },
         "settings": {
-          "description": "The settings the inner screen has its own value of (cols, rows, subgrid, iconSize, pageMargin, labelSize, dockCols, dockPages, dockIconSize, dockPos, shape, iconShadow, labelShadow, folderBg, bubbleStyle, bubbleColors, iconAnim, iconAnimTarget, iconAnimPower, touchAnim, searchBar, searchStyle, searchIcons, searchBeam, searchColor, drawerSearch, drawerBarStyle).",
+          "description": "The settings the inner screen has its own value of (cols, rows, subgrid, iconSize, pageMargin, labelSize, dockCols, dockPages, dockIconSize, dockPos, shape, iconShadow, labelShadow, folderBg, bubbleStyle, bubbleColors, iconAnim, iconAnimTarget, iconAnimPower, touchAnim, searchBar, searchStyle, searchIcons, searchBeam, searchColor, drawerSearch, drawerBarStyle), and searchBarWas, where home's search bar last stood.",
           "type": "object",
           "additionalProperties": {
             "type": "string"

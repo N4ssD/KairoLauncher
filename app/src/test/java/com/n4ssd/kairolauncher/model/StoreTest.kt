@@ -404,6 +404,16 @@ class StoreTest {
     }
 
     @Test
+    fun eachScreensSearchBarPlaceIsRestored() {
+        val json =
+            """{"format":"kairo-backup-2","settings":{"searchBar":"off","searchBarWas":"top"},"home":{"items":[]},
+               "innerScreen":{"home":{"items":[]},"settings":{"searchBar":"off","searchBarWas":"dockBelow"}}}"""
+        val files = decodeBackup(json).value!!.first
+        assertEquals("top", files.getValue("looks")["searchBarWas"])
+        assertEquals("dockBelow", files.getValue(INNER_LOOKS)["searchBarWas"])
+    }
+
+    @Test
     fun aBackupFromBeforeTheTabBarStillRestores() {
         // Tab bar replaced the Work tab setting; an older file still loads, and the retired key does no harm.
         val json = """{"format":"kairo-backup-2","settings":{"tabBar":"scroll","workTab":"off"},"home":{"items":[]}}"""

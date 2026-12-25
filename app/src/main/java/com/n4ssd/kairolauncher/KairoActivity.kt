@@ -352,9 +352,13 @@ abstract class KairoActivity : Activity() {
     override fun onDestroy() {
         if (android.os.Build.VERSION.SDK_INT >= 27)
             WallpaperManager.getInstance(this).removeOnColorsChangedListener(wallpaperColors!!)
+        closeDialogs()
+        super.onDestroy()
+    }
+
+    protected fun closeDialogs() {
         sheets.clear()
         dialogs.toList().forEach { it.dismiss() }
-        super.onDestroy()
     }
 
     private var scrim: View? = null

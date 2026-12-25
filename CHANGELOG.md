@@ -5,6 +5,12 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.61.0
+
+- Plier ou déplier le téléphone avec une fenêtre de réglage ouverte ne laisse plus voir l'accueil : la fenêtre reste en place.
+- La barre de recherche réactivée revient à la place qu'elle avait, même après avoir fermé sa fenêtre.
+- Les deux écrans sont indépendants : changer un réglage de la grille, des icônes ou du dock sur l'un ne modifie plus l'autre.
+
 ## 1.60.0
 
 - **Les barres de recherche se règlent écran par écran** : celle de l'accueil (emplacement, forme, icônes, couleur, lumière autour) et celle du tiroir (emplacement, style). La désactiver ou la changer sur l'écran extérieur ne touche plus l'écran intérieur, et inversement. Après la mise à jour, les deux écrans gardent d'abord les réglages d'avant.
