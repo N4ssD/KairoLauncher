@@ -6,6 +6,7 @@ import android.content.Context
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -140,7 +141,8 @@ class SecretLayer(private val a: Activity) {
         val by: Float,
         /** Seconds before it lets go of its place. */
         var wait: Float,
-        val color: Int,
+        /** Its own colour, for the drop's tip and splash; none when it has none to speak of. */
+        val color: Int?,
     ) {
         val r = (w + h) / 4
         var x = bx
@@ -427,8 +429,7 @@ class SecretLayer(private val a: Activity) {
         v.getLocationInWindow(here)
         // From the top down, each just after what was around it has burst.
         val wait = DROPS + if (age() < FIRST_LOOK) (here[1] / d / sh).coerceIn(0f, 1f) * CASCADE else 0f
-        val color = (v as? IconImage)?.let { runCatching { it.iconColor() }.getOrNull() } ?: VIOLET.accent
-        val p = Piece(v, room, surfaceOf(room), v.width / d, v.height / d, x, y, wait, color or (0xFF shl 24))
+        val p = Piece(v, room, surfaceOf(room), v.width / d, v.height / d, x, y, wait, colourOf(v))
         remember(v, sw, sh)
         // Free to leave its cell and its page's bounds.
         var up = v.parent as? ViewGroup
@@ -449,6 +450,14 @@ class SecretLayer(private val a: Activity) {
         pieces += p
         taken[v] = p
     }
+
+    /** An app icon's main colour, the logo's violet, a sign's tile. */
+    private fun colourOf(v: View): Int? =
+        when (v) {
+            is IconImage -> runCatching { v.iconColor() or (0xFF shl 24) }.getOrNull()
+            is LogoView -> VIOLET.accent
+            else -> (v.background as? GradientDrawable)?.color?.defaultColor
+        }
 
     /** What [v] is opened by: itself, or the cell, row or list item around it. */
     private fun cellOf(v: View, sw: Float, sh: Float): View {
@@ -549,6 +558,8 @@ class SecretLayer(private val a: Activity) {
             p.wait -= dt
             // It draws itself out into a drop before it lets go.
             p.stretch = (1 - p.wait / ANTICIPATE).coerceIn(0f, 1f)
+            // Never quite straight down, or they would stack in a column.
+            if (p.wait <= 0) p.vx = (Math.random().toFloat() - 0.5f) * 50
         }
         val s = dt / SUB
         for (n in 0 until SUB) {
@@ -655,7 +666,7 @@ class SecretLayer(private val a: Activity) {
     private fun splash(p: Piece, v: Float) {
         p.qv += min(9f, v / 70)
         val wp = worlds[p.room] ?: return
-        sparks.splash(p.x + wp[4], p.y + wp[5] + p.r, p.color)
+        sparks.splash(p.x + wp[4], p.y + wp[5] + p.r, p.color ?: VIOLET.shine)
         if (v < JOLT) return
         for (q in pieces) {
             if (q === p || q.wait > 0 || q.held || q.surface !== p.surface || abs(q.vy) > AIRBORNE) continue
@@ -871,8 +882,8 @@ class SecretLayer(private val a: Activity) {
             v.scaleX = p.was[3] * sx
             v.scaleY = p.was[4] * sy
             val w = worlds[p.room] ?: continue
-            if (p.stretch > 0.06f && v.isShown)
-                sparks.tip(p.x + w[4], p.y + w[5] + sink, p.h / 2, sx, sy, p.stretch, p.color)
+            val color = p.color ?: continue
+            if (p.stretch > TIP && v.isShown) sparks.tip(p.x + w[4], p.y + w[5] + sink, p.h / 2, sx, sy, p.stretch, color)
         }
     }
 
@@ -970,5 +981,7 @@ class SecretLayer(private val a: Activity) {
         private const val GATHER = 0.4f
         private const val WAVE = 110f
         private const val DEGREES = 57.3f
+        /** A drop shows its pointed tip once it is drawn out this much. */
+        private const val TIP = 0.2f
     }
 }

@@ -55,6 +55,7 @@ class DropCheck : Instrumentation() {
         ParcelFileDescriptor.AutoCloseInputStream(uiAutomation.executeShellCommand(c)).use { String(it.readBytes()) }
 
     private fun <T> ui(f: () -> T): T? {
+        if (Looper.myLooper() == Looper.getMainLooper()) return f()
         var r: T? = null
         runOnMainSync {
             try {
@@ -232,6 +233,13 @@ class DropCheck : Instrumentation() {
 
     private fun settled(label: String, a: Activity?) {
         val l = layer(a)
+        // The virtual phone draws few frames: the fall runs in slow motion there.
+        val from = SystemClock.uptimeMillis()
+        repeat(60) {
+            val busy = ui { pieces(layer(a)).any { field(it, "wait") as Float > 0 || kotlin.math.abs(field(it, "vy") as Float) > 40 } } == true
+            if (busy) sleep(1500)
+        }
+        note("$label: at rest after ${(SystemClock.uptimeMillis() - from) / 1000}s more")
         ui {
             val list = pieces(l)
             val w = a!!.window.decorView.width
