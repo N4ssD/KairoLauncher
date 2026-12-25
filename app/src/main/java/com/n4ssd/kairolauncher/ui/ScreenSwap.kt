@@ -11,6 +11,7 @@ import android.graphics.Shader
 import android.view.View
 import android.view.animation.LinearInterpolator
 import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.sin
@@ -41,8 +42,9 @@ fun popBadge(badge: View, swap: () -> Unit) {
 /**
  * The screen's colour as a bar down the left edge of the settings, with its glow beside it. After a fold or an unfold
  * ([play]) a wave runs from its middle and leaves it in the other screen's colour; as the wave passes the badge's
- * height a drop leaves the bar for the badge, which takes its new name as the drop lands. Nothing runs at rest, and
- * touches go through it.
+ * height a drop leaves the bar for the badge, which takes its new name as the drop lands; a second drop then falls
+ * from the badge to the search button, which takes the colour as it is hit. Nothing runs at rest, and touches go through
+ * it.
  */
 class ScreenEdgeView(context: Context, private var color: Int) : View(context) {
     private val dp = resources.displayMetrics.density
@@ -55,6 +57,11 @@ class ScreenEdgeView(context: Context, private var color: Int) : View(context) {
     private var badge: () -> View? = { null }
     private var land: (() -> Unit)? = null
     private var landedAt = -1f
+    private var button: () -> View? = { null }
+    private var turn: ((Float) -> Unit)? = null
+    private var hitAt = -1f
+    /** Whether the drop found the button on screen: it only shakes if it did. */
+    private var struck = false
     private var glows = HashMap<Int, LinearGradient>()
     private val at = IntArray(2)
     private val mine = IntArray(2)
@@ -62,13 +69,25 @@ class ScreenEdgeView(context: Context, private var color: Int) : View(context) {
     /** Where the badge is, in this view's own pixels: left, top, right, bottom. */
     private val goal = RectF()
 
-    /** [before] is the colour the bar had; [badge] finds the page's badge, [landed] gives it its new name. */
-    fun play(before: Int, badge: () -> View?, landed: () -> Unit) {
+    /** Where the search button's visible drop is, the same way. */
+    private val foot = RectF()
+
+    /**
+     * [before] is the colour the bar had; [badge] finds the page's badge, [landed] gives it its new name. [button] finds
+     * the page's search button, [turned] gives it the new colour, from 0 to 1.
+     */
+    fun play(before: Int, badge: () -> View?, landed: () -> Unit, button: () -> View?, turned: (Float) -> Unit) {
         clock?.cancel()
         from = before
         this.badge = badge
         land = landed
+        this.button = button
+        turn = turned
         landedAt = -1f
+        hitAt = -1f
+        struck = false
+        goal.setEmpty()
+        foot.setEmpty()
         time = 0f
         clock =
             ValueAnimator.ofFloat(0f, END).apply {
@@ -91,21 +110,7 @@ class ScreenEdgeView(context: Context, private var color: Int) : View(context) {
     }
 
     private fun step() {
-        val tag = badge()
-        if (tag != null && tag.width > 0) {
-            // Its place, not its shake: a scaled view reports its drawn corner.
-            val sx = tag.scaleX
-            val sy = tag.scaleY
-            tag.scaleX = 1f
-            tag.scaleY = 1f
-            tag.getLocationInWindow(at)
-            getLocationInWindow(mine)
-            val x = (at[0] - mine[0]).toFloat()
-            val y = (at[1] - mine[1]).toFloat()
-            goal.set(x, y, x + tag.width, y + tag.height)
-            tag.scaleX = sx
-            tag.scaleY = sy
-        }
+        badge()?.takeIf { it.width > 0 }?.let { place(it, goal) }
         val since = time - landing()
         if (landedAt < 0 && since >= 0) {
             landedAt = time
@@ -113,8 +118,43 @@ class ScreenEdgeView(context: Context, private var color: Int) : View(context) {
             land = null
         }
         badge()?.let { wobble(it, if (landedAt < 0) -1f else time - landedAt) }
+        if (landedAt >= 0) fallOnButton()
         if (time >= END) rest()
         invalidate()
+    }
+
+    /** Puts [v]'s place into [into]: its place, not its shake, as a scaled view reports its drawn corner. */
+    private fun place(v: View, into: RectF) {
+        val sx = v.scaleX
+        val sy = v.scaleY
+        v.scaleX = 1f
+        v.scaleY = 1f
+        v.getLocationInWindow(at)
+        getLocationInWindow(mine)
+        val x = (at[0] - mine[0]).toFloat()
+        val y = (at[1] - mine[1]).toFloat()
+        into.set(x, y, x + v.width, y + v.height)
+        v.scaleX = sx
+        v.scaleY = sy
+    }
+
+    /** The second drop: from the badge down to the search button. */
+    private fun fallOnButton() {
+        val v = button()
+        if (hitAt < 0) {
+            val k = (time - landedAt - PAUSE) / FALL
+            val there = v != null && v.isShown && v.width > 0
+            if (there) {
+                place(v!!, foot)
+                foot.inset(6 * dp, 6 * dp)
+            }
+            if (k < 0 || (there && k < 1)) return
+            struck = there
+            // Nothing to fall on (the search is open): the colour is there at once.
+            hitAt = if (there) time else time - SPREAD
+        }
+        turn?.invoke(((time - hitAt) / SPREAD).coerceIn(0f, 1f))
+        if (struck) v?.let { wobble(it, time - hitAt) }
     }
 
     private fun rest() {
@@ -123,6 +163,9 @@ class ScreenEdgeView(context: Context, private var color: Int) : View(context) {
         land?.invoke()
         land = null
         badge()?.let { wobble(it, -1f) }
+        turn?.invoke(1f)
+        turn = null
+        button()?.let { wobble(it, -1f) }
         invalidate()
     }
 
@@ -161,6 +204,7 @@ class ScreenEdgeView(context: Context, private var color: Int) : View(context) {
             canvas.restore()
         }
         drop(canvas, t)
+        fall(canvas, t)
     }
 
     /** The bar and its glow, bulging by [swell] at [front] from the middle. */
@@ -212,41 +256,80 @@ class ScreenEdgeView(context: Context, private var color: Int) : View(context) {
         val k = (t - start) / FLIGHT
         if (k > 0f && k < 1f && landedAt < 0) {
             val x0 = 6 * dp
-            val x = x0 + (goal.left + 6 * dp - x0) * k * k
-            val r = 7 * dp
-            val tail = sin(k * Math.PI.toFloat()) * 34 * dp
-            path.rewind()
-            path.moveTo(x - tail, y)
-            path.quadTo(x, y - r * 1.3f, x, y - r)
-            oval.set(x - r, y - r, x + r, y + r)
-            path.arcTo(oval, -90f, 180f)
-            path.quadTo(x, y + r * 1.3f, x - tail, y)
-            path.close()
-            paint.color = color
-            canvas.drawPath(path, paint)
+            tear(canvas, x0 + (goal.left + 6 * dp - x0) * k * k, y, 0f, k)
         }
-        val a = if (landedAt < 0) -1f else t - landedAt
-        if (a >= 0f && a < 0.45f) {
-            paint.style = Paint.Style.STROKE
-            paint.strokeWidth = 2 * dp
-            paint.color = color and 0xFFFFFF or (((1 - a / 0.45f) * 180).toInt() shl 24)
-            val wide = goal.width() / 2 + a * 40 * dp
-            val tall = goal.height() / 2 + 1 * dp + a * 26 * dp
-            oval.set(goal.centerX() - wide, y - tall, goal.centerX() + wide, y + tall)
-            canvas.drawOval(oval, paint)
-            paint.style = Paint.Style.FILL
+        if (landedAt >= 0) ring(canvas, goal, t - landedAt)
+    }
+
+    /** The drop from the badge to the search button, on a curve that ends straight down, then its ring. */
+    private fun fall(canvas: Canvas, t: Float) {
+        if (landedAt < 0 || foot.isEmpty || button()?.isShown != true) return
+        if (hitAt >= 0) {
+            if (struck) ring(canvas, foot, t - hitAt)
+            return
         }
+        val k = (t - landedAt - PAUSE) / FALL
+        if (k <= 0f) return
+        val e = k * k
+        val u = 1 - e
+        val x0 = goal.centerX()
+        val y0 = goal.bottom
+        val x1 = foot.centerX()
+        val y1 = foot.top + 4 * dp
+        val cy = y0 + 30 * dp
+        val x = u * u * x0 + 2 * u * e * x1 + e * e * x1
+        val y = u * u * y0 + 2 * u * e * cy + e * e * y1
+        val angle = atan2(u * (cy - y0) + e * (y1 - cy), u * (x1 - x0))
+        tear(canvas, x, y, Math.toDegrees(angle.toDouble()).toFloat(), k)
+    }
+
+    /** A drop at ([x], [y]) heading [angle] degrees, its tail longest half-way ([k], 0 to 1). */
+    private fun tear(canvas: Canvas, x: Float, y: Float, angle: Float, k: Float) {
+        val r = 7 * dp
+        val tail = sin(k * Math.PI.toFloat()) * 34 * dp
+        path.rewind()
+        path.moveTo(-tail, 0f)
+        path.quadTo(0f, -r * 1.3f, 0f, -r)
+        oval.set(-r, -r, r, r)
+        path.arcTo(oval, -90f, 180f)
+        path.quadTo(0f, r * 1.3f, -tail, 0f)
+        path.close()
+        paint.color = color
+        canvas.save()
+        canvas.translate(x, y)
+        canvas.rotate(angle)
+        canvas.drawPath(path, paint)
+        canvas.restore()
+    }
+
+    /** The ring a drop makes round [box], [a] seconds after hitting it. */
+    private fun ring(canvas: Canvas, box: RectF, a: Float) {
+        if (a < 0f || a >= 0.45f) return
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 2 * dp
+        paint.color = color and 0xFFFFFF or (((1 - a / 0.45f) * 180).toInt() shl 24)
+        val wide = box.width() / 2 + a * 40 * dp
+        val tall = box.height() / 2 + 1 * dp + a * 26 * dp
+        oval.set(box.centerX() - wide, box.centerY() - tall, box.centerX() + wide, box.centerY() + tall)
+        canvas.drawOval(oval, paint)
+        paint.style = Paint.Style.FILL
     }
 
     private companion object {
         /** How wide the glow is, the bar included, in dp. */
         const val GLOW = 22f
 
-        /** Seconds: the wave's run to the ends, the swell's fade, the drop's flight, the whole show. */
+        /**
+         * Seconds: the wave's run to the ends, the swell's fade, the first drop's flight, the badge's pause before the
+         * second, its fall, the colour's spread over the button, the whole show.
+         */
         const val WAVE = 0.7f
         const val FADED = 1.1f
         const val FLIGHT = 0.3f
-        const val END = 1.8f
+        const val PAUSE = 0.35f
+        const val FALL = 0.42f
+        const val SPREAD = 0.22f
+        const val END = 2.6f
 
         val HALO = arrayOf(9 to 0x29, 4 to 0x40, 0 to 0xFF)
     }

@@ -321,10 +321,16 @@ open class SettingsActivity : KairoActivity() {
         val from = swapFrom ?: return
         val locked = getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked
         if (locked || isFinishing) return
-        bar.play(screenColor(from), { panel?.findViewWithTag(SCREEN_BADGE) }) {
-            swapFrom = null
-            panel?.findViewWithTag<LinearLayout>(SCREEN_BADGE)?.let { paintBadge(it, store.screen) }
-        }
+        bar.play(
+            screenColor(from),
+            badge = { panel?.findViewWithTag(SCREEN_BADGE) },
+            landed = {
+                swapFrom = null
+                panel?.findViewWithTag<LinearLayout>(SCREEN_BADGE)?.let { paintBadge(it, store.screen) }
+            },
+            button = { searchDrop?.button },
+            turned = { searchDrop?.recolor(screenColor(store.screen), it) },
+        )
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -392,6 +398,9 @@ open class SettingsActivity : KairoActivity() {
 
     /** The screen these were shown for before that, until the badge has taken the new one's name. */
     internal var swapFrom: Screen? = null
+
+    /** The search of the page showing; only settings home has one. */
+    internal var searchDrop: SearchDrop? = null
 
     /** The bar down the left edge of the pages; a window has none. */
     private var edge: ScreenEdgeView? = null
@@ -851,7 +860,8 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
     var openSearch: () -> Unit = {}
     var closeSearch: () -> Unit = {}
     var searching: () -> Boolean = { false }
-    val searchButton = field?.let { searchFab { openSearch() } }
+    val searchRest = searchGlass()
+    val searchButton = field?.let { searchFab(searchRest) { openSearch() } }
     // What the search bar holds: the field, and the cross that closes it.
     val bar =
         field?.let { f ->
@@ -1037,7 +1047,7 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
     var covered: View? = null
     if (searchButton != null && bar != null && field != null) {
         val motion =
-            SearchDrop(panel as android.widget.FrameLayout, searchButton, halo, bar, { searchGlass() }) { gone ->
+            SearchDrop(panel as android.widget.FrameLayout, searchButton, searchRest, halo, bar, { searchGlass() }) { gone ->
                 title.alpha = 1 - gone
                 title.translationX = -14 * dp * gone
                 screenTag.alpha = 1 - gone
@@ -1081,6 +1091,7 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
             }
         }
     }
+    searchDrop = drop
     // [bar] is the navigation bar alone: the button never rides the keyboard, or its drop would land short of it.
     fun place(top: Int, bottom: Int, bar: Int) {
         fabParams.bottomMargin = (23 * dp).toInt() - halo + if (fade) bar else 0
@@ -1420,8 +1431,8 @@ private fun SettingsActivity.pickLanguage() {
 private val SettingsActivity.versionName
     get() = packageManager.getPackageInfo(packageName, 0).versionName
 
-/** The settings search: a round button of the screen's blue (the theme's colour if one was picked), lit from below. */
-private fun SettingsActivity.searchFab(onClick: () -> Unit): View {
+/** The settings search: a round drop of glass in the screen's colour. */
+private fun SettingsActivity.searchFab(glass: GlassDrop, onClick: () -> Unit): View {
     val inset = (6 * dp).toInt()
     val oval = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(android.graphics.Color.WHITE) }
     return View(this).apply {
@@ -1429,7 +1440,7 @@ private fun SettingsActivity.searchFab(onClick: () -> Unit): View {
         background =
             RippleDrawable(
                 android.content.res.ColorStateList.valueOf(0x1FFFFFFF),
-                android.graphics.drawable.InsetDrawable(searchGlass() as Drawable, inset),
+                android.graphics.drawable.InsetDrawable(glass as Drawable, inset),
                 android.graphics.drawable.InsetDrawable(oval, inset),
             )
         // Its own motion is the drop's.
@@ -1438,8 +1449,8 @@ private fun SettingsActivity.searchFab(onClick: () -> Unit): View {
     }
 }
 
-/** The search button's and bar's glass, in the colour of the screen being set. */
-private fun SettingsActivity.searchGlass() = GlassDrop(screenColor(store.screen), m3.night, dp, symbol("search", android.graphics.Color.WHITE, 22f))
+/** The search button's and bar's glass, in the colour of the screen being set: after a fold, the old one until its drop. */
+private fun SettingsActivity.searchGlass() = GlassDrop(screenColor(badgeScreen()), m3.night, dp, symbol("search", android.graphics.Color.WHITE, 22f))
 
 /** Each row on its own card of frosted glass, under the section's tracked legend. */
 fun SettingsActivity.panel(list: LinearLayout, title: String?, rows: List<View>, ink: Int = legendInk()) {

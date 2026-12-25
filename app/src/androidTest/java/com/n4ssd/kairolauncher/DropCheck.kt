@@ -19,7 +19,7 @@ import com.n4ssd.kairolauncher.model.*
 import com.n4ssd.kairolauncher.settings.*
 import java.io.File
 
-/** The preview at the top of the settings: reduced by default. */
+/** The second drop, from the badge to the search button. */
 class DropCheck : Instrumentation() {
     private val log = ArrayList<String>()
     private var failed = 0
@@ -120,21 +120,23 @@ class DropCheck : Instrumentation() {
 
     private fun badge() = ui { all().filterIsInstance<ViewGroup>().lastOrNull { it.tag == "screenBadge" && it.isShown }?.let { (it.getChildAt(1) as TextView).text.toString() } }
 
-    private val arrowName get() = ui { settings()?.getString(R.string.preview_reduce) } ?: ""
+    private val fabName get() = ui { settings()?.getString(R.string.settings_search) } ?: ""
+    private val cancelName get() = ui { settings()?.getString(R.string.cancel) } ?: ""
 
-    private fun state(label: String, reduced: Boolean) {
+    private fun fab() = all().lastOrNull { it.contentDescription == settings()?.getString(R.string.settings_search) }
+
+    private fun glassOf(v: View?): Any? =
+        ((v?.background as? android.graphics.drawable.RippleDrawable)?.getDrawable(0) as? android.graphics.drawable.InsetDrawable)?.drawable
+
+    /** The button wears [screen]'s colour, nothing is left moving. */
+    private fun colours(label: String, screen: Screen) {
         ui {
-            val s = settings()
-            val p = all().lastOrNull { it.javaClass.simpleName == "HeroPreview" } as ViewGroup?
-            val open = p?.getChildAt(0)
-            val small = p?.getChildAt(1)
-            val glide = p?.getChildAt(2)
-            val desc = "kept=${s?.let { field(it, "heroReduced") }} height=${p?.height} open=${open?.visibility}/${open?.height} small=${small?.visibility}/${small?.height} glide=${glide?.visibility}"
-            val shown = if (reduced) small else open
-            val hidden = if (reduced) open else small
-            val ok = s != null && s.page == "" && field(s, "heroReduced") == reduced && shown?.visibility == View.VISIBLE &&
-                hidden?.visibility == View.INVISIBLE && glide?.visibility == View.INVISIBLE && p?.height == shown.height
-            note("$label: $desc", ok)
+            val f = fab()
+            val g = glassOf(f)
+            val colour = g?.let { field(it, "color") as Int }
+            val spread = g?.let { field(it, "spread") as Float }
+            val desc = "button=${colour?.let(Integer::toHexString)} wanted=${Integer.toHexString(screenColor(screen))} spread=$spread scale=${f?.scaleX}/${f?.scaleY} shown=${f?.isShown}"
+            note("$label: $desc", colour == screenColor(screen) && spread == 0f && f?.scaleX == 1f && f.scaleY == 1f)
         }
     }
 
@@ -182,44 +184,73 @@ class DropCheck : Instrumentation() {
         note("home shown: ${home()?.store?.screen}", home()?.store?.screen == Screen.COVER)
 
         openSettings()
-        shot("10-first-open")
-        state("first opening", true)
+        colours("cover at rest", Screen.COVER)
+        shot("10-cover")
+        inner(); sleep(9000)
+        colours("unfolded", Screen.INNER)
+        shot("11-inner")
+        cover(); sleep(7000)
+        colours("folded", Screen.COVER)
         slow(5)
-        burst("grow", 6000) { tap(described(arrowName)) }
-        sleep(1500)
+        burst("unfold", 18000) { inner() }
+        sleep(4000)
+        colours("unfolded, slowed", Screen.INNER)
+        burst("fold", 18000) { cover() }
+        sleep(4000)
+        colours("folded, slowed", Screen.COVER)
         slow(1)
-        state("after the arrow", false)
-        shot("11-grown")
-        inner(); sleep(8000)
-        state("unfolded, kept open", false)
-        shot("12-inner")
-        cover(); sleep(5000)
-        state("folded, kept open", false)
-        tap(described(arrowName)); sleep(1800)
-        state("arrow again", true)
+        for (gap in listOf(1200L, 700L, 300L, 100L)) {
+            repeat(3) { inner(); sleep(gap); cover(); sleep(gap) }
+            inner(); sleep(7000)
+            colours("quick folds ${gap}ms, inner", Screen.INNER)
+            cover(); sleep(7000)
+            colours("quick folds ${gap}ms, cover", Screen.COVER)
+        }
+        // The search opened while the drops are on their way.
+        slow(5)
         inner(); sleep(6000)
-        state("unfolded, kept reduced", true)
-        shot("13-inner-reduced")
-        tap(described(arrowName)); sleep(1800)
-        state("opened on the inner screen", false)
-        cover(); sleep(5000)
-        toHome()
-        openSettings()
-        state("opened again after leaving", true)
-        shot("14-again")
-        inner(); sleep(6000)
-        toHome()
-        openSettings()
-        state("first opening on the inner screen", true)
-        shot("15-inner-first")
-        tap(described(arrowName)); sleep(1800)
+        burst("search", 9000) { tap(described(fabName)) }
+        slow(1); sleep(4000)
+        shot("12-search-midway")
+        ui {
+            val bar = (all().filterIsInstance<EditText>().firstOrNull { it.tag == "settingsSearch" }?.parent as? View)?.background
+            note("bar opened mid-way: ${bar?.let { Integer.toHexString(field(it, "color") as Int) }}", bar != null && field(bar, "color") == screenColor(Screen.INNER))
+        }
+        tap(described(cancelName)); sleep(2500)
+        colours("after closing that search", Screen.INNER)
+        shot("13-after-search")
+        cover(); sleep(7000)
+        colours("folded after search", Screen.COVER)
+        // Locked while folding.
+        sh("input keyevent KEYCODE_SLEEP"); sleep(1500)
+        inner(); sleep(2500)
+        sh("input keyevent KEYCODE_WAKEUP"); sleep(800); sh("wm dismiss-keyguard"); sleep(7000)
+        colours("after lock", Screen.INNER)
+        cover(); sleep(7000)
+        // A sub-page has no search button.
         ui { settings()!!.showPage(HOME, 0) }
         sleep(2000)
-        sh("input keyevent KEYCODE_BACK"); sleep(2500)
-        state("back from a sub-page, same visit", false)
-        shot("16-back")
-        sh("input keyevent KEYCODE_HOME"); sleep(2500)
+        inner(); sleep(7000)
+        note("sub-page unfolded: searchDrop=${ui { field(settings()!!, "searchDrop") }}", settings() != null && ui { field(settings()!!, "searchDrop") } == null)
+        cover(); sleep(5000)
+        toHome()
+        // Switched off: the new colour at once, no drop.
+        ui { home()!!.looks["screenWave"] = "off" }
         openSettings()
-        state("left by the Home button, opened again", true)
+        inner(); sleep(3500)
+        colours("wave off, unfolded", Screen.INNER)
+        cover(); sleep(3500)
+        colours("wave off, folded", Screen.COVER)
+        toHome()
+        ui { home()!!.looks["screenWave"] = "on" }
+        openSettings()
+        ui { settings()!!.looks["nightMode"] = "night"; settings()!!.changed() }
+        sleep(2500)
+        slow(5)
+        burst("dark", 18000) { inner() }
+        sleep(4000)
+        slow(1)
+        colours("dark, unfolded", Screen.INNER)
+        shot("14-dark")
     }
 }

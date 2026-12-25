@@ -5,20 +5,6 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
-## 1.57.1
-
-- **L'aperçu de l'accueil, en haut des Paramètres, est réduit par défaut** (les applis sur 2 lignes). La flèche l'ouvre en entier ; en pliant ou dépliant, il reste comme vous l'avez mis ; à la prochaine ouverture des Paramètres, il est de nouveau réduit.
-
-## 1.57.0
-
-- **La barre de couleur des Paramètres s'anime au pliage** : une vague part de son milieu, elle change de couleur (bleu de l'écran extérieur, vert de l'intérieur), puis une goutte s'en détache et se pose sur la bulle « Écran intérieur / extérieur », qui s'écrase et change de nom. Dans les fenêtres (Dock, Tiroir…), la bulle s'écrase seule. Un interrupteur « Vague au pliage » (Paramètres › Barre des réglages) l'arrête.
-- **La recherche des Paramètres est refaite** : le bouton est une goutte de verre plus petite ; au toucher elle monte et s'étale en barre de recherche. La croix ou le bouton Retour la font redescendre à sa place.
-
-## 1.56.0
-
-- **Plier ou déplier pendant un réglage** : les Paramètres, leurs fenêtres (Dock, Tiroir…) et le mode édition de l'accueil passent sur l'autre écran sans se fermer, à la même page ou au même onglet. Ce qui était déjà choisi reste ; dans une fenêtre, ✕ n'annule que les changements faits sur l'écran affiché.
-- **Les fenêtres de réglage disent pour quel écran elles sont** (« Écran extérieur » ou « Écran intérieur »), comme les pages.
-
 ## 1.55.0
 
 - **Les boutons sont des gouttes** : sous le doigt, ils s'écrasent, puis tremblotent en reprenant leur forme, même sur un appui très court. Les longues lignes à choisir (Indicateur de page…) le font aussi, elles ne bougeaient pas du tout. L'ancien enfoncement de 3 à 10 %, qu'on ne voyait pas, est retiré. « Mouvement des boutons, interrupteurs et sélecteurs » sur Désactivé l'arrête, comme avant.
