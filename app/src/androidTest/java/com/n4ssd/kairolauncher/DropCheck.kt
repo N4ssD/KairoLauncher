@@ -334,7 +334,14 @@ class DropCheck : Instrumentation() {
         note("hold on the empty place at home: top=${top()} menu=${ui { h.overlays.menu != null }}", top() == was)
         shot("42-home-after-taps")
         // A fallen icon opens its app.
-        val icon = ui { pieces(layer(h)).map { centre(it) }.maxByOrNull { it.second } }
+        // An app's icon, not the search bar's round button.
+        val icon =
+            ui {
+                pieces(layer(h))
+                    .filter { val v = field(it, "view") as View; v.javaClass.simpleName == "IconImage" && (v.parent as View).contentDescription in setOf<CharSequence>("Chrome", "Gmail", "Maps", "Messages", "Phone", "Photos") }
+                    .map { centre(it) }.maxByOrNull { it.second }
+            }
+        note("fallen app icon: $icon", icon != null)
         tap(icon); sleep(5000)
         val opened = top()
         note("tap on a fallen icon at home: top=$opened", opened != was)
