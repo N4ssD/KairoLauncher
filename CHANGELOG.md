@@ -5,6 +5,11 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.57.1
+
+- **L'aperçu de l'accueil, en haut des Paramètres, est réduit par défaut** (les applis sur 2 lignes). La flèche l'ouvre en entier ; en pliant ou dépliant, il reste comme vous l'avez mis ; à la prochaine ouverture des Paramètres, il est de nouveau réduit.
+- **La loupe change de couleur avec la vague** : au pliage et au dépliage, une deuxième goutte descend de la bulle « Écran intérieur / extérieur » jusqu'à elle. Avant, elle changeait d'un coup.
+
 ## 1.57.0
 
 - **La barre de couleur des Paramètres s'anime au pliage** : une vague part de son milieu, elle change de couleur (bleu de l'écran extérieur, vert de l'intérieur), puis une goutte s'en détache et se pose sur la bulle « Écran intérieur / extérieur », qui s'écrase et change de nom. Dans les fenêtres (Dock, Tiroir…), la bulle s'écrase seule. Un interrupteur « Vague au pliage » (Paramètres › Barre des réglages) l'arrête.

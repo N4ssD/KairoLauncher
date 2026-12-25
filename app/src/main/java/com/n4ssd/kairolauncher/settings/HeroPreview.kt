@@ -70,15 +70,15 @@ private class Brush(val slot: Path, val ink: Int) {
 
 /**
  * The preview in the settings header: the home screen's real grid, each icon at its place and the dock under it, that
- * swipes with the page effect chosen. Reduced, it's every icon packed five by two; the icons glide between the two.
+ * swipes with the page effect chosen. Reduced, as it first shows, it's every icon packed five by two; the icons glide
+ * between the two.
  */
 internal class HeroPreview(private val a: SettingsActivity, private val cols: Int, private val rows: Int, pages: Int) :
     FrameLayout(a) {
     private val d = resources.displayMetrics.density
     private val home: MainActivity = a.home
-    private val prefs = a.getSharedPreferences("hero", Context.MODE_PRIVATE)
-    var reduced = prefs.getBoolean("reduced", false)
-        private set
+    val reduced
+        get() = a.heroReduced
 
     private val brush =
         Brush(shapePath(a.looks.str("shape"), Rect(0, 0, 100, 100)), a.m3.onSurface)
@@ -182,8 +182,7 @@ internal class HeroPreview(private val a: SettingsActivity, private val cols: In
     /** Reduces the preview, or opens it again. */
     fun toggle() {
         motion?.cancel()
-        reduced = !reduced
-        prefs.edit().putBoolean("reduced", reduced).apply()
+        a.heroReduced = !reduced
         val to = if (reduced) 1f else 0f
         if (!ValueAnimator.areAnimatorsEnabled() || width == 0) {
             t = to

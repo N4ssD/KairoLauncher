@@ -7,6 +7,8 @@ import android.graphics.ColorFilter
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.PixelFormat
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
@@ -22,7 +24,7 @@ import kotlin.math.sin
  * A drop of glass in the screen's colour, carrying the magnifier at its left end (its middle while it is round). [lit]
  * takes it from the button's look (0) to the search bar's (1), which is dark, or pale in the light theme.
  */
-class GlassDrop(private val color: Int, private val night: Boolean, private val dp: Float, private val icon: Drawable) : Drawable() {
+class GlassDrop(private var color: Int, private val night: Boolean, private val dp: Float, private val icon: Drawable) : Drawable() {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val box = RectF()
 
@@ -32,9 +34,44 @@ class GlassDrop(private val color: Int, private val night: Boolean, private val 
             invalidateSelf()
         }
 
+    private var next = 0
+    private var spread = 0f
+    private val mask = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val cut = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN) }
+
+    /** Takes [to] as its colour, which spreads from its top as [k] goes from 0 to 1. */
+    fun turn(to: Int, k: Float) {
+        if (to == color) return
+        if (k >= 1f) {
+            color = to
+            spread = 0f
+        } else {
+            next = to
+            spread = k
+        }
+        invalidateSelf()
+    }
+
     override fun draw(canvas: Canvas) {
+        if (bounds.isEmpty) return
+        glass(canvas, color)
+        if (spread <= 0f) return
+        // The new colour, kept to a circle that grows from the top; layers give the circle a smooth edge.
+        val edge = 8 * dp
+        val left = bounds.left - edge
+        val top = bounds.top - edge
+        val right = bounds.right + edge
+        val bottom = bounds.bottom + edge
+        canvas.saveLayer(left, top, right, bottom, null)
+        glass(canvas, next)
+        canvas.saveLayer(left, top, right, bottom, cut)
+        canvas.drawCircle(bounds.exactCenterX(), bounds.top.toFloat(), spread * 1.5f * bounds.height(), mask)
+        canvas.restore()
+        canvas.restore()
+    }
+
+    private fun glass(canvas: Canvas, color: Int) {
         box.set(bounds)
-        if (box.isEmpty) return
         val r = minOf(box.width(), box.height()) / 2
         val white = android.graphics.Color.WHITE
         val black = android.graphics.Color.BLACK
@@ -103,7 +140,9 @@ private class Flight(context: Context, private val drop: GlassDrop) : View(conte
  */
 class SearchDrop(
     private val host: android.widget.FrameLayout,
-    private val button: View,
+    val button: View,
+    /** The glass of the button at rest. */
+    private val rest: GlassDrop,
     private val inset: Int,
     private val bar: View,
     private val face: () -> GlassDrop,
@@ -130,6 +169,13 @@ class SearchDrop(
         val x = (a[0] - b[0] - host.paddingLeft).toFloat()
         val y = (a[1] - b[1] - host.paddingTop).toFloat()
         into.set(x + by, y + by, x + v.width - by, y + v.height - by)
+    }
+
+    /** The screen was folded or unfolded: the glass takes [color], from 0 to 1 ([GlassDrop.turn]). */
+    fun recolor(color: Int, k: Float) {
+        rest.turn(color, k)
+        drop.turn(color, k)
+        (bar.background as? GlassDrop)?.turn(color, k)
     }
 
     fun show() {
