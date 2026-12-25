@@ -217,7 +217,7 @@ object PressDrop {
     private fun body(v: View): View = (v.parent as? ViewGroup)?.takeIf { it.clipToOutline && it.childCount == 1 } ?: v
 
     private fun scrolls(v: View): Boolean =
-        generateSequence(v.parent as? ViewGroup) { it.parent as? ViewGroup }.any { it.shouldDelayChildPressed() }
+        generateSequence(v.parent as? ViewGroup) { it.parent as? ViewGroup }.any { it.shouldDelayChildPressedState() }
 
     /** The deepest clickable view under (x, y) that is a button, or null. */
     private fun find(v: View, x: Float, y: Float): View? {

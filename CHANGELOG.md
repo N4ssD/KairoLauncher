@@ -7,7 +7,7 @@ les mêmes correctifs.
 
 ## 1.55.0
 
-- **Les boutons sont des gouttes** : sous le doigt, ils s'écrasent, puis tremblotent en reprenant leur forme, même sur un appui très court. Les longues lignes à choisir (Indicateur de page…) le font aussi, elles ne bougeaient pas du tout. L'ancien enfoncement de 3 à 10 %, qu'on ne voyait pas, est retiré. « Mouvement des boutons, interrupteurs et sélecteurs » sur Aucun l'arrête, comme avant.
+- **Les boutons sont des gouttes** : sous le doigt, ils s'écrasent, puis tremblotent en reprenant leur forme, même sur un appui très court. Les longues lignes à choisir (Indicateur de page…) le font aussi, elles ne bougeaient pas du tout. L'ancien enfoncement de 3 à 10 %, qu'on ne voyait pas, est retiré. « Mouvement des boutons, interrupteurs et sélecteurs » sur Désactivé l'arrête, comme avant.
 
 ## 1.54.1
 
