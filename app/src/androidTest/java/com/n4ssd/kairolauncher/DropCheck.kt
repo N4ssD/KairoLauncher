@@ -115,13 +115,9 @@ class DropCheck : Instrumentation() {
     }
 
     private fun described(d: String): Pair<Int, Int>? = ui { at(all().lastOrNull { it.contentDescription == d && it.isShown }) }
-    private val fabName get() = ui { settings()?.getString(R.string.settings_search) } ?: ""
-    private val cancelName get() = ui { settings()?.getString(R.string.cancel) } ?: ""
 
     private fun badge() = ui { all().filterIsInstance<ViewGroup>().lastOrNull { it.tag == "screenBadge" && it.isShown }?.let { (it.getChildAt(1) as TextView).text.toString() } }
 
-    private val fabName get() = ui { settings()?.getString(R.string.settings_search) } ?: ""
-    private val cancelName get() = ui { settings()?.getString(R.string.cancel) } ?: ""
 
     private fun fab() = all().lastOrNull { it.contentDescription == settings()?.getString(R.string.settings_search) }
 
