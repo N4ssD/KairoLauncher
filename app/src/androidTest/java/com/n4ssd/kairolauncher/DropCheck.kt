@@ -120,7 +120,8 @@ class DropCheck : Instrumentation() {
         touch(p.first, p.second)
     }
 
-    private fun text(s: Int) = targetContext.getString(s)
+    // The app speaks its own language: its windows' words, not the test's.
+    private fun text(s: Int) = (panel() ?: home())!!.getString(s)
     private fun labelled(s: Int) = ui { at(all().lastOrNull { it is TextView && it.isShown && it.text.toString() == text(s) }) }
     private fun described(s: Int) = ui { at(all().lastOrNull { it.isShown && it.contentDescription == text(s) }) }
 
