@@ -1,4 +1,5 @@
 mkdir -p resultats
+adb root >/dev/null 2>&1; adb wait-for-device; sleep 5
 P=com.n4ssd.kairolauncher
 adb shell wm size 720x1560
 adb shell wm density 280
@@ -11,16 +12,12 @@ adb shell cmd locale set-app-locales $P --locales fr-FR
 adb shell cmd package set-home-activity $P/.MainActivity
 adb shell settings put secure show_ime_with_hard_keyboard 0
 adb logcat -c
-adb logcat -v time > resultats/logcat.txt &
+adb logcat -b main,system,crash -v time '*:V' | grep --line-buffered -aE "I/FOLD|AndroidRuntime|DEBUG|Start proc|Force stopping|ANR in|nstrumentation|Fatal|FATAL|ActivityTaskManager: START|Crash|crash" > resultats/essentiel.txt &
 ( for i in $(seq 1 200); do sleep 8; adb exec-out run-as $P tar c -C files shots > resultats/part.tar 2>/dev/null && [ -s resultats/part.tar ] && cp resultats/part.tar resultats/shots.tar; done ) &
 LOOP=$!
-# What the phone is doing, seen from outside: a picture and the app's threads each minute.
-adb root >/dev/null 2>&1; adb wait-for-device
-( for i in $(seq 1 16); do sleep 55; adb exec-out screencap -p > resultats/ecran-$i.png 2>/dev/null; p=$(adb shell pidof $P | tr -d '\r'); [ -n "$p" ] && adb shell debuggerd -j $p > resultats/fils-$i.txt 2>&1; done ) &
+# A minute and a half without a word from the test: say what the phone shows, and stop there.
+( sleep 100; grep -q "I/FOLD" resultats/essentiel.txt || { adb exec-out screencap -p > resultats/ecran.png; adb shell dumpsys activity processes | grep -a -B3 -A25 kairolauncher | head -150 > resultats/processus.txt; p=$(adb shell pidof $P | tr -d '\r'); [ -n "$p" ] && adb shell debuggerd -j $p > resultats/fils.txt 2>&1; adb shell ps -A | grep -aE "kairo|am|app_process" > resultats/ps.txt; pkill -f "am instrument"; } ) &
 timeout 900 adb shell am instrument -w $P.test/$P.DropCheck > resultats/instrument.txt 2>&1
 adb exec-out run-as $P tar c -C files shots > resultats/last.tar && [ -s resultats/last.tar ] && cp resultats/last.tar resultats/shots.tar || true
 kill $LOOP || true
-kill %1 || true
-rm -f resultats/part.tar resultats/last.tar; kill %2 %3 2>/dev/null || true
-grep -aE "I/FOLD|AndroidRuntime|ActivityTaskManager|Start proc|ANR in|Instrumentation" resultats/logcat.txt > resultats/essentiel.txt || true
-tail -c 3000000 resultats/logcat.txt > resultats/l && mv resultats/l resultats/logcat.txt
+pkill -f "adb logcat" || true
