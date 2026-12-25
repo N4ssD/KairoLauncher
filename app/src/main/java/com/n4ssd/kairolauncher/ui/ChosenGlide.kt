@@ -70,9 +70,10 @@ private fun glide(host: ViewGroup, from: Rect, to: Rect, face: GradientDrawable,
             val t = it.animatedValue as Float
             val (left, right) = ControlMotion.ends(mode, t, to.left > from.left)
             val (top, bottom) = ControlMotion.ends(mode, t, to.top > from.top)
+            // Going past its card at the page's edge, it is held there: the page would cut its rim.
             moving.setBounds(
-                side(from.left, to.left, left), side(from.top, to.top, top),
-                side(from.right, to.right, right), side(from.bottom, to.bottom, bottom),
+                side(from.left, to.left, left).coerceAtLeast(0), side(from.top, to.top, top),
+                side(from.right, to.right, right).coerceAtMost(host.width), side(from.bottom, to.bottom, bottom),
             )
             val handed = (((t - 0.7f) / 0.3f).coerceIn(0f, 1f) * 255).roundToInt()
             moving.alpha = 255 - handed
