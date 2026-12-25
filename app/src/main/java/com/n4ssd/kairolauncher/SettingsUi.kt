@@ -283,23 +283,41 @@ open class SettingsActivity : KairoActivity() {
         looks = h.looks
         recolor()
         if (!otherScreen(h)) return open(state, back)
-        // Folded or unfolded: home is still the other screen's. Android loads it again once it can be seen, so this
-        // lets it be seen (under our own colour) and builds only when it is ready.
+        // Folded or unfolded: home is still the other screen's. Android loads it again once it can be seen, so a page
+        // turns see-through under its own colour and builds only when home is ready.
         waiting = true
         held = state
-        if (this !is com.n4ssd.kairolauncher.settings.PanelActivity) {
+        val page = this !is com.n4ssd.kairolauncher.settings.PanelActivity
+        if (page) {
+            // Set now: changing either once the colour is up blanks the window for a moment.
+            window.setFormat(android.graphics.PixelFormat.TRANSLUCENT)
             bars()
-            seeThrough(true)
+            // Only once that colour is on screen, or home would show in front of it.
+            onFirstDraw { if (waiting) seeThrough(true) }
         }
         awaitHome(android.os.SystemClock.uptimeMillis() + HOME_WAIT) {
-            if (this !is com.n4ssd.kairolauncher.settings.PanelActivity) seeThrough(false)
             open(state, back)
-            // The page fades in rather than popping up; a window rises by itself.
-            if (this !is com.n4ssd.kairolauncher.settings.PanelActivity && hasRoot) {
+            // The page fades in rather than popping up, and home stays under it until it is there; a window rises by
+            // itself.
+            if (page && hasRoot) {
                 root.alpha = 0f
-                root.animate().alpha(1f).setDuration(220).start()
+                root.animate().alpha(1f).setDuration(220).withEndAction { seeThrough(false) }.start()
             }
         }
+    }
+
+    private fun onFirstDraw(then: () -> Unit) {
+        val decor = window.decorView
+        decor.viewTreeObserver.addOnPreDrawListener(
+            object : android.view.ViewTreeObserver.OnPreDrawListener {
+                override fun onPreDraw(): Boolean {
+                    decor.viewTreeObserver.removeOnPreDrawListener(this)
+                    // Two frames on: by then it has reached the screen.
+                    decor.postDelayed({ if (!isDestroyed) then() }, 50)
+                    return true
+                }
+            },
+        )
     }
 
     /** Waiting for home to be loaded for this screen ([onCreate]): nothing is built yet. */
