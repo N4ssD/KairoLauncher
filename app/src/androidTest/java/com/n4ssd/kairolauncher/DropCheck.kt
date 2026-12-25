@@ -297,7 +297,14 @@ class DropCheck : Instrumentation() {
         state("light look, open", true)
         tap(described(cancelName)); sleep(1800)
         ui { settings()!!.looks["nightMode"] = "night"; settings()!!.changed() }
-        sleep(2000)
+        sleep(2500)
+        shot("15-dark-rest")
+        tap(described(fabName)); sleep(2500)
+        shot("16-dark-open")
+        state("dark look, open", true)
+        tap(described(cancelName)); sleep(2500)
+        shot("17-dark-closed")
+        state("dark look, closed", false)
         toHome()
     }
 }

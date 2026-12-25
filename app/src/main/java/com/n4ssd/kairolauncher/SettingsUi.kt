@@ -1028,6 +1028,8 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
         list.setPadding(0, 0, 0, (80 * dp).toInt())
     }
     var drop: SearchDrop? = null
+    // The hero's mark, when it stands where the bar comes: it gives way with the heading.
+    var covered: View? = null
     if (searchButton != null && bar != null && field != null) {
         val motion =
             SearchDrop(panel as android.widget.FrameLayout, searchButton, halo, bar, { searchGlass() }) { gone ->
@@ -1036,11 +1038,20 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
                 screenTag.alpha = 1 - gone
                 screenTag.scaleX = 1 - 0.3f * gone
                 screenTag.scaleY = 1 - 0.3f * gone
+                covered?.alpha = 1 - gone
             }
         drop = motion
         searching = { motion.open }
         openSearch = {
             foldTitle()
+            if (!motion.open) {
+                val mark = panel.findViewWithTag<View>("heroMark")
+                val at = IntArray(2)
+                val under = IntArray(2)
+                mark?.getLocationInWindow(at)
+                bar.getLocationInWindow(under)
+                covered = mark?.takeIf { at[1] < under[1] + bar.height && at[1] + it.height > under[1] }
+            }
             field.visibility = View.VISIBLE
             bar.alpha = 0f
             motion.show()
@@ -1065,8 +1076,9 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
             }
         }
     }
-    fun place(top: Int, bottom: Int) {
-        fabParams.bottomMargin = (23 * dp).toInt() - halo + if (fade) bottom else 0
+    // [bar] is the navigation bar alone: the button never rides the keyboard, or its drop would land short of it.
+    fun place(top: Int, bottom: Int, bar: Int) {
+        fabParams.bottomMargin = (23 * dp).toInt() - halo + if (fade) bar else 0
         searchButton?.requestLayout()
         // Soft edges run the whole screen: the bar itself runs up under the status bar.
         panel.setPadding(0, if (fade) 0 else top, 0, if (fade) 0 else bottom)
@@ -1074,10 +1086,12 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
         header.minimumHeight = (64 * dp).toInt() + if (fade) top else 0
         if (fade) scrollView.setPadding(0, scrollView.paddingTop, 0, bottom)
     }
-    place(insetTop, insetBottom)
+    @Suppress("DEPRECATION")
+    place(insetTop, insetBottom, window.decorView.rootWindowInsets?.stableInsetBottom ?: insetBottom)
     var keyboard = false
     panel.setOnApplyWindowInsetsListener { _, ins ->
-        place(ins.systemWindowInsetTop, ins.systemWindowInsetBottom)
+        @Suppress("DEPRECATION")
+        place(ins.systemWindowInsetTop, ins.systemWindowInsetBottom, ins.stableInsetBottom)
         // The keyboard put away with nothing typed, by Back most often: the search goes with it.
         if (android.os.Build.VERSION.SDK_INT >= 30) {
             val up = ins.isVisible(android.view.WindowInsets.Type.ime())
@@ -1542,6 +1556,7 @@ private fun SettingsActivity.hero(): View {
                 addView(
                     LogoView(context, markEmblem(framed = true), { soundVolume("markSound") }) { SecretMode.start(this@hero) }
                         .apply {
+                            tag = "heroMark"
                             // Where and how big it was put, for this screen.
                             translationX = looks.int("markX") * dp
                             translationY = looks.int("markY") * dp
