@@ -28,6 +28,7 @@ import com.n4ssd.kairolauncher.importer.RESTORING_WIDGETS
 import com.n4ssd.kairolauncher.importer.isJsonText
 import com.n4ssd.kairolauncher.importer.readAtMost
 import com.n4ssd.kairolauncher.model.Screen
+import com.n4ssd.kairolauncher.model.homeScreen
 import com.n4ssd.kairolauncher.ui.onColor
 import com.n4ssd.kairolauncher.model.BADGES
 import com.n4ssd.kairolauncher.model.Choice
@@ -281,7 +282,88 @@ open class SettingsActivity : KairoActivity() {
         store = h.store
         looks = h.looks
         recolor()
+        if (!otherScreen(h)) return open(state, back)
+        // Folded or unfolded: home is still the other screen's. Android loads it again once it can be seen, so a page
+        // turns see-through under its own colour and builds only when home is ready.
+        waiting = true
+        held = state
+        val page = this !is com.n4ssd.kairolauncher.settings.PanelActivity
+        if (page) {
+            // Set now: changing either once the colour is up blanks the window for a moment.
+            window.setFormat(android.graphics.PixelFormat.TRANSLUCENT)
+            bars()
+            // Only once that colour is on screen, or home would show in front of it.
+            onFirstDraw { if (waiting) seeThrough(true) }
+        }
+        awaitHome(android.os.SystemClock.uptimeMillis() + HOME_WAIT) {
+            open(state, back)
+            // The page fades in rather than popping up, and home stays under it until it is there; a window rises by
+            // itself.
+            if (page && hasRoot) {
+                root.alpha = 0f
+                root.animate().alpha(1f).setDuration(220).withEndAction { seeThrough(false) }.start()
+            }
+        }
+    }
+
+    private fun onFirstDraw(then: () -> Unit) {
+        val decor = window.decorView
+        decor.viewTreeObserver.addOnPreDrawListener(
+            object : android.view.ViewTreeObserver.OnPreDrawListener {
+                override fun onPreDraw(): Boolean {
+                    decor.viewTreeObserver.removeOnPreDrawListener(this)
+                    // Two frames on: by then it has reached the screen.
+                    decor.postDelayed({ if (!isDestroyed) then() }, 50)
+                    return true
+                }
+            },
+        )
+    }
+
+    /** Waiting for home to be loaded for this screen ([onCreate]): nothing is built yet. */
+    internal var waiting = false
+        private set
+
+    /** What [onCreate] was given, kept in case the screen changes again while waiting. */
+    private var held: android.os.Bundle? = null
+
+    /** A result that came back while waiting. */
+    private var late: (() -> Unit)? = null
+
+    private fun screenOf(h: MainActivity) = runCatching { h.store.screen }.getOrNull()
+
+    /** Home was last built for the other screen of a foldable. Not in split screen, where the two never agree. */
+    private fun otherScreen(h: MainActivity) =
+        // Before Android 11 a page can't turn see-through to have home loaded; a window already is.
+        (android.os.Build.VERSION.SDK_INT >= 30 || this is com.n4ssd.kairolauncher.settings.PanelActivity) &&
+            !isInMultiWindowMode && screenOf(h) != homeScreen()
+
+    private fun awaitHome(until: Long, then: () -> Unit) {
+        android.os.Handler(mainLooper).postDelayed(
+            {
+                if (isDestroyed || isFinishing) return@postDelayed
+                val h = MainActivity.running?.get()?.takeUnless { it.isDestroyed }
+                val screen = h?.let(::screenOf)
+                val ready = screen == homeScreen() && h?.hasRoot == true && h.root.isLaidOut
+                if (!ready && android.os.SystemClock.uptimeMillis() < until) return@postDelayed awaitHome(until, then)
+                // Too long: what home has, as before; with no home at all there is nothing to show.
+                if (h == null || screen == null) return@postDelayed finish()
+                store = h.store
+                looks = h.looks
+                recolor()
+                waiting = false
+                then()
+                late?.invoke()
+                late = null
+            },
+            16,
+        )
+    }
+
+    private fun open(state: android.os.Bundle?, back: SettingsSpot?) {
         if (buildOwn(state)) return
+        // This page again, under a window that was over it: the window fades this one now.
+        com.n4ssd.kairolauncher.settings.PanelActivity.replaced(this)
         window.setFormat(android.graphics.PixelFormat.TRANSLUCENT)
         applyOrientation()
         // The system bars and the keyboard pad the pages; the window's surface colour runs on under them. Dialogs dim
@@ -370,6 +452,7 @@ open class SettingsActivity : KairoActivity() {
             finish()
             return
         }
+        if (waiting) return
         // Back from a panel, which may have changed the panels' own colours.
         if (reopened) {
             reopened = false
@@ -435,6 +518,10 @@ open class SettingsActivity : KairoActivity() {
 
     override fun onSaveInstanceState(out: android.os.Bundle) {
         super.onSaveInstanceState(out)
+        if (waiting) {
+            held?.let(out::putAll)
+            return
+        }
         page?.let {
             out.putString("page", it)
             out.putInt("scroll", scroll?.scrollY ?: 0)
@@ -446,6 +533,7 @@ open class SettingsActivity : KairoActivity() {
     }
 
     override fun handleBack() {
+        if (waiting) return finish()
         (panel?.tag as? Runnable)?.run() ?: finish()
     }
 
@@ -504,6 +592,10 @@ open class SettingsActivity : KairoActivity() {
 
     @Deprecated("Plain Activity result API is fine without androidx")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (waiting) {
+            late = { onActivityResult(requestCode, resultCode, data) }
+            return
+        }
         val h = MainActivity.running?.get()?.takeUnless { it.isDestroyed }
         if (h == null) {
             finish()
@@ -592,7 +684,7 @@ private class ScreenEdge(private val color: Int, private val dp: Float) : Drawab
 }
 
 /** The screen these settings are for ("Cover screen", "Inner screen"), in its colour, in the bar beside the title. */
-private fun SettingsActivity.screenBadge(): View {
+internal fun SettingsActivity.screenBadge(): View {
     val inner = store.screen == Screen.INNER
     val c = screenColor(store.screen)
     // On black, a deep face of the screen's colour and a pale ink.
@@ -625,6 +717,9 @@ private fun SettingsActivity.screenBadge(): View {
         )
     }
 }
+
+/** How long settings wait for home to be loaded for the other screen. */
+private const val HOME_WAIT = 3000L
 
 /** The row tag a page is being opened on, so a folded section holding it opens (see [foldablePanel]). */
 private var focusing: String? = null

@@ -25,6 +25,7 @@ import com.n4ssd.kairolauncher.MainActivity
 import com.n4ssd.kairolauncher.PARENT
 import com.n4ssd.kairolauncher.R
 import com.n4ssd.kairolauncher.SettingsActivity
+import com.n4ssd.kairolauncher.screenBadge
 import com.n4ssd.kairolauncher.applyChoice
 import com.n4ssd.kairolauncher.home.NOW_TITLE
 import com.n4ssd.kairolauncher.model.Choice
@@ -292,6 +293,12 @@ class PanelActivity : SettingsActivity() {
     companion object {
         /** The settings page the window was opened over, if any: it fades away for the real screen. */
         internal var behind: WeakReference<SettingsActivity>? = null
+
+        /** [page] was made again: if the one under the window is gone, it is this one now. */
+        internal fun replaced(page: SettingsActivity) {
+            val was = behind ?: return
+            if (page !is PanelActivity && was.get()?.isDestroyed != false) behind = WeakReference(page)
+        }
     }
 
     private var target = PANEL_SEARCH
@@ -315,18 +322,15 @@ class PanelActivity : SettingsActivity() {
     private var eye: WaveButton? = null
 
     override fun buildOwn(state: Bundle?): Boolean {
-        // Folded or turned: the other screen has its own settings, so the panel closes on what was chosen.
-        if (state != null) {
-            finish()
-            return true
-        }
         target = intent.getStringExtra("target") ?: PANEL_SEARCH
+        // Folded, unfolded or turned: the window comes back on the same tab, for the screen now in front.
+        tab = state?.getInt("tab") ?: 0
         // Everything as it was, for ✕: the settings, the pack and the pages.
         for (c in LOOKS) before[c] = looks[c]
         packBefore = looks[PACK]
         pagesBefore = home.pageLayout.pages to home.pageLayout.defaultPage
         // A setting found by the search opens on its tab.
-        intent.getStringExtra("focus")?.let { key ->
+        intent.getStringExtra("focus")?.takeIf { state == null }?.let { key ->
             tab = TABS.getValue(target).indexOfFirst { t -> t.keys.any { key in covers(it) } }.coerceAtLeast(0)
         }
         // The panel rises by itself (see draw); the window doesn't animate as well.
@@ -334,6 +338,8 @@ class PanelActivity : SettingsActivity() {
         overridePendingTransition(0, 0)
         dockPageBefore = store.data.getInt(DEFAULT_DOCK_PAGE, 0)
         nowTitleBefore = store.data.getString(NOW_TITLE, null)
+        // Still the same screen (turned, dark mode): ✕ goes back to what was there when the window opened.
+        if (state?.getString("screen") == store.screen.name) recall(state)
         looks.str("searchBar").takeIf { it != "off" }?.let { lastBarPlace = it }
         root = FrameLayout(this).apply { clipChildren = false }
         setContentView(root)
@@ -365,6 +371,29 @@ class PanelActivity : SettingsActivity() {
         }
         root.post { draw() }
         return true
+    }
+
+    override fun onSaveInstanceState(out: Bundle) {
+        super.onSaveInstanceState(out)
+        // Nothing built yet: what was given is passed on by the settings screen.
+        if (waiting) return
+        out.putInt("tab", tab)
+        out.putString("screen", store.screen.name)
+        out.putBundle("before", Bundle().apply { for ((c, v) in before) putString(c.key, v) })
+        out.putString("packBefore", packBefore)
+        out.putInt("pagesBefore", pagesBefore.first)
+        out.putInt("defaultPageBefore", pagesBefore.second)
+        out.putInt("dockPageBefore", dockPageBefore)
+        out.putString("nowTitleBefore", nowTitleBefore)
+    }
+
+    private fun recall(state: Bundle) {
+        val was = state.getBundle("before") ?: return
+        for (c in LOOKS) was.getString(c.key)?.let { before[c] = it }
+        packBefore = state.getString("packBefore") ?: packBefore
+        pagesBefore = state.getInt("pagesBefore", pagesBefore.first) to state.getInt("defaultPageBefore", pagesBefore.second)
+        dockPageBefore = state.getInt("dockPageBefore", dockPageBefore)
+        nowTitleBefore = state.getString("nowTitleBefore")
     }
 
     /** A setting was saved: the picture follows, and the controls that don't move by themselves are drawn again. */
@@ -449,7 +478,7 @@ class PanelActivity : SettingsActivity() {
     }
 
     /** Back from the real screen returns to the settings; from the settings it cancels. */
-    override fun handleBack() = if (shield != null) glide(0f) else cancel()
+    override fun handleBack() = if (waiting) finish() else if (shield != null) glide(0f) else cancel()
 
     override fun onStop() {
         super.onStop()
@@ -588,9 +617,13 @@ class PanelActivity : SettingsActivity() {
                     addView(
                         LinearLayout(context).apply {
                             gravity = Gravity.CENTER_VERTICAL
+                            // The title, and under it the screen these settings are for.
                             addView(
-                                text(getString(TITLES.getValue(target)), 19f, m3.onSurface, medium = true).apply {
-                                    setPadding(px(4), px(10), 0, px(10))
+                                LinearLayout(context).apply {
+                                    orientation = LinearLayout.VERTICAL
+                                    setPadding(px(4), px(6), 0, px(6))
+                                    addView(text(getString(TITLES.getValue(target)), 19f, m3.onSurface, medium = true))
+                                    addView(screenBadge(), LinearLayout.LayoutParams(-2, -2).apply { topMargin = px(3) })
                                 },
                                 LinearLayout.LayoutParams(0, -2, 1f),
                             )

@@ -518,8 +518,16 @@ class MainActivity : KairoActivity() {
             prefetchedApps,
             deferOffscreen = true,
         )
+        // Folding or unfolding in edit mode: the other screen opens in edit mode too.
+        val editing = state?.getBoolean("editing") == true && !welcoming
+        editComing = editing
+        if (editing)
+            afterLayout(root) {
+                editComing = false
+                homeMenus.homeOverview()
+            }
         // Folding or unfolding: the icons glide from where the other screen had them.
-        if (state != null && !sameScreen) runCatching { com.n4ssd.kairolauncher.home.FoldMotion.play(this) }
+        else if (state != null && !sameScreen) runCatching { com.n4ssd.kairolauncher.home.FoldMotion.play(this) }
         // A recreate (a rotation, a dark-mode switch) puts back the drawer that was open.
         state?.getBundle("drawer")?.let { if (!welcoming) drawer.restore(it) }
         // On the window, once: it outlives every root a rebuild puts in it, and coverDock reads the current views.
@@ -633,6 +641,9 @@ class MainActivity : KairoActivity() {
         build(page)
         if (dialogs.any { it.isShowing && it !is OwnDim }) dialogScrim(true)
     }
+
+    /** Edit mode is to open again once this home is laid out. */
+    private var editComing = false
 
     /** Home's lifetime: [rebuild] ends one. See [later] and [afterLayout]. */
     val lifetime = Lifetime()
@@ -1297,6 +1308,8 @@ class MainActivity : KairoActivity() {
         outState.putString("screen", store.screen.name)
         // Only for a recreate: after a process death, Home lands on home, as it does when the drawer was left open.
         if (isChangingConfigurations) drawerOrNull?.save(outState)
+        // Also when the screen changes again before edit mode had time to open.
+        outState.putBoolean("editing", isChangingConfigurations && (editComing || drag.homeState == HomeState.OVERVIEW))
         outState.putString("pickingDocument", pickingDocument)
         layoutLock.save(outState)
         homeMenus.save(outState)
