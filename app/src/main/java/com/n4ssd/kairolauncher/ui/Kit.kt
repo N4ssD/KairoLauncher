@@ -87,7 +87,7 @@ fun KairoActivity.wear(row: View, key: String) {
     val titles = row.findViewWithTag<View>(TITLE_TAG) ?: return
     val size = (24 * dp).toInt()
     val still = symbol(settingSign(key), m3.onSurface)
-    val sign = if (LiveArt.has(still.name)) LiveSign(still.name, still.color, size, dp, m3.primary, key = key) else still
+    val sign = if (LiveArt.has(still.name)) LiveSign(still.name, still.color, size, dp, themeSign(onPage = true), key = key) else still
     if (titles is TextView) {
         sign.setBounds(0, 0, size, size)
         titles.gravity = Gravity.CENTER_VERTICAL
@@ -200,16 +200,21 @@ fun KairoActivity.listItem(
         }
     }
 
-/** A bubble of the theme's colour takes [full] when lit: its section's, red to delete, else the theme's own. */
+/** The theme's colour for a sign alight; [onPage], without a bubble, night needs the lighter tone to show. */
+private fun KairoActivity.themeSign(onPage: Boolean) = m3.ov["accent"] ?: m3.ramps[0](if (onPage && m3.dark) 80 else 40)
+
+/** A sign alight takes [full]: its section's colour, red to delete, else the theme's own (never the legends' black). */
 private fun KairoActivity.liveSign(sign: Symbol, bubble: Boolean, tint: Int, tile: Int?, key: String): LiveSign {
+    val neutral = tint == m3.primary || tint == m3.onSurfaceVariant
     val full =
         when {
             sign.name == "delete" -> 0xFF962830.toInt()
-            tint == m3.primary || tint == m3.onSurfaceVariant -> m3.ov["accent"] ?: m3.ramps[0](40)
+            neutral -> themeSign(onPage = false)
             else -> tint
         }
     val look = if (bubble) LiveSign.Tile(tile ?: ((tint and 0xFFFFFF) or 0x40000000), full, sign.intrinsicWidth) else null
-    return LiveSign(sign.name, sign.color, ((if (bubble) 40 else 24) * dp).toInt(), dp, m3.primary, look, key)
+    val bare = if (neutral && sign.name != "delete") themeSign(onPage = true) else full
+    return LiveSign(sign.name, sign.color, ((if (bubble) 40 else 24) * dp).toInt(), dp, bare, look, key)
 }
 
 /** How long a row lets its sign be seen before it acts. */

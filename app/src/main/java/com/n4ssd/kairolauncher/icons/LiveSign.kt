@@ -168,7 +168,10 @@ class LiveSign(
         var color = mix(ink, accent, glow)
         if (tile != null) {
             drawn = tile.sign
-            color = mix(ink, -1, glow)
+            // The drawing turns white only once the bubble is deep enough to carry it, and quickly: fading both
+            // together would leave a grey drawing on a half-lit bubble.
+            val k = ((glow - 0.6f) / 0.2f).coerceIn(0f, 1f)
+            color = mix(ink, -1, k * k * (3 - 2 * k))
             box.set(b)
             val round = 12 * dp
             fill.color = faded(mix(tile.rest, tile.full, glow))

@@ -259,18 +259,25 @@ class DropCheck : Instrumentation() {
         ui { (field(page()!!, "scroll") as android.widget.ScrollView).scrollTo(0, 0) }; sleep(2500)
         val logo = ui { at(pageViews().firstOrNull { it.javaClass.simpleName == "LogoView" }) }
         note("mark found", logo != null)
+        // The emulator sometimes loses a touch of the three: touch until the glass gives, and say how many it took.
+        var touches = 0
         film("h-start", 10) {
-            repeat(3) { tap(logo, "mark"); sleep(250) }
+            while (touches < 7 && !com.n4ssd.kairolauncher.SecretMode.active) {
+                tap(logo, "mark"); touches++; sleep(300)
+            }
         }
         sleep(3000); shot("h-settings-secret")
+        note("secret started after $touches touches", com.n4ssd.kairolauncher.SecretMode.active)
         val n0 = alive()
+        val before = page()
         val row = ui { signs(pageViews()).map { it.parent as View }.firstOrNull { at(it)!!.second in 300..1500 } }
         press(row, "a row during the secret"); sleep(3000)
-        note("no window from the settings during the secret", panel() == null && alive() == n0)
+        note("no window from the settings during the secret", panel() == null && alive() == n0 && page() === before && field(page()!!, "page") == "")
         sh("input swipe 700 600 100 400 120"); sleep(2500); shot("h-thrown")
 
         film("i-home", 9) { sh("input keyevent KEYCODE_HOME") }
         sleep(2000); shot("i-home-arrived")
+        note("secret still on at home", com.n4ssd.kairolauncher.SecretMode.active)
         note("pin state on arrival: ${pinState()}")
         val accepted = clickNode(listOf("OK", "Got it", "J'ai compris", "Activer", "Épingler", "Pin"))
         note("pin question answered: $accepted")
@@ -287,6 +294,7 @@ class DropCheck : Instrumentation() {
             for (y in listOf(300, 800, 1300, 1600)) for (x in listOf(120, 400, 700)) { touch(x, y); sleep(120) }
         }
         sleep(2000); shot("j-taps-after")
+        note("secret still on after the touches", com.n4ssd.kairolauncher.SecretMode.active)
         note("nothing opened by taps: ${top()}", top() == t0 && alive() == c0)
         film("k-pages", 8) { sh("input swipe 700 900 80 900 250"); sleep(2500); sh("input swipe 80 900 700 900 250") }
         film("k-throw", 8) { for (n in 0..3) { sh("input swipe ${150 + 150 * n} 1600 ${700 - 150 * n} 300 90"); sleep(900) } }
@@ -301,6 +309,7 @@ class DropCheck : Instrumentation() {
         shot("l-back")
         film("m-volume", 10) { sh("input keyevent KEYCODE_VOLUME_DOWN") }
         sleep(4000); shot("m-after")
+        note("secret ended by volume", !com.n4ssd.kairolauncher.SecretMode.active)
         note("screen unpinned: ${pinState()}", pinState() == android.app.ActivityManager.LOCK_TASK_MODE_NONE)
         backHome(); shot("m-home")
         sh("input swipe 400 1100 400 250 200"); sleep(8000); shot("n-drawer-normal")
