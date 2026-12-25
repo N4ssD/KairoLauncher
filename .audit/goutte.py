@@ -21,8 +21,10 @@ try:
     load_state('base'); sh('cmd uimode night yes'); adb('logcat', '-b', 'all', '-c'); w, h = d().window_size(); SIZE = '%dx%d' % (w // 2 // 8 * 8, h // 2 // 8 * 8)
     setlook(markStyle='oled', markColor='rouge'); start(6); speed(5)
     settings = lambda: (sh("am start -n %s/.SettingsActivity" % P), time.sleep(4))
-    settings(); panel('theme', 'markStyle'); film('a1_mat', *pos('Mat', last=True)); film('a2_oled', *pos('OLED', last=True))
-    speed(1); film('a3_vitesse_reelle', *pos('Glass', last=True)); time.sleep(2); keep('a4_repos')
+    settings(); panel('theme', 'markStyle'); film('a1_mat', *pos('Mat', last=True)); film('a2_couleur', *pos('Taupe', last=True)); speed(1)
+    film('a3_reel', *pos('Glass', last=True)); keep('a4_repos')
+    kill(); start(5); settings(); speed(5); panel('homePages'); tap_text('Indicateur de page', 4); film('b1_ligne', *pos('Point signal')); film('b2_premiere', *pos('Points simples')); film('b3_defile_apres', w // 2, int(h * .6), 'input swipe %d %d %d %d 900' % (w // 2, int(h * .75), w // 2, int(h * .5))); keep('b4_repos')
+    film('b5_termine', *pos('Terminé'))
     result('plantages', 'FAIL' if crashes() else 'PASS', crashes()[:8])
 except Exception as ex:
     traceback.print_exc(); result('goutte', 'ERROR', ex); keep('z_erreur'); log(seen())
