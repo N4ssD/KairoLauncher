@@ -345,7 +345,8 @@
             "homeGroups",
             "titleExpand",
             "titleExpandSpeed",
-            "resumeSettings"
+            "resumeSettings",
+            "screenWave"
           ],
           "title": "Settings bar"
         },
@@ -6912,6 +6913,26 @@
           ],
           "description": "Look & feel. Values: on (On), off (Off).",
           "title": "Reopen settings where I left off"
+        },
+        "screenWave": {
+          "default": "on",
+          "x-names": {
+            "off": "Off",
+            "on": "On"
+          },
+          "anyOf": [
+            {
+              "enum": [
+                "on",
+                "off"
+              ]
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Look & feel. Values: on (On), off (Off).",
+          "title": "Fold wave"
         },
         "titleExpand": {
           "default": "on",

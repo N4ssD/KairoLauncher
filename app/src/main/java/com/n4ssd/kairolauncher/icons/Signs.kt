@@ -80,7 +80,7 @@ private val WORN =
         "pin" to
             "nowBriefEvents nowCalendar",
         "play" to
-            "controlMotion drawerAnim folderClose iconAnim menuReveal touchAnim wiggle",
+            "controlMotion drawerAnim folderClose iconAnim menuReveal screenWave touchAnim wiggle",
         "power" to
             "nowBriefBattery",
         "radar" to

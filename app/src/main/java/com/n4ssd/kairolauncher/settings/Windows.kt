@@ -133,6 +133,7 @@ internal val TABS =
                     "titleExpand",
                     "titleExpandSpeed",
                     "resumeSettings",
+                    "screenWave",
                 ),
             ),
         PANEL_DOCK to

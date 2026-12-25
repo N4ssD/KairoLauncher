@@ -1012,6 +1012,8 @@ val LOOKS =
             R.string.set_resumeSettings_info,
             reload = Reload.LIVE,
         ),
+        // After a fold or an unfold, the screen's bar and badge take the new colour with a wave and a drop.
+        onOff(LOOK, "screenWave", R.string.set_screenWave, true, R.string.set_screenWave_info, reload = Reload.LIVE),
         // A page title cut short unfolds when tapped, the badge beside it gliding out of the way.
         onOff(LOOK, "titleExpand", R.string.set_titleExpand, true, R.string.set_titleExpand_info),
         Choice(

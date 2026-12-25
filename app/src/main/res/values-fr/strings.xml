@@ -1321,6 +1321,8 @@
     <string name="speed_slow">Lente</string>
     <string name="set_resumeSettings">Rouvrir les réglages là où je me suis arrêté</string>
     <string name="set_resumeSettings_info">En quittant les réglages pour voir l’effet sur l’accueil, ils se rouvrent à la même page et au même endroit</string>
+    <string name="set_screenWave">Vague au pliage</string>
+    <string name="set_screenWave_info">Après un pliage, la barre et la bulle de l’écran changent de couleur avec une vague et une goutte</string>
     <string name="set_titleExpand">Titre dépliable</string>
     <string name="set_titleExpand_info">Un titre coupé se déplie d’un appui, le badge de l’écran se range à côté</string>
     <string name="set_titleExpandSpeed">Vitesse du dépliage</string>

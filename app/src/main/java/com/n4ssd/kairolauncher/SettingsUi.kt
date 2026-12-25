@@ -1,5 +1,10 @@
 package com.n4ssd.kairolauncher
 
+import android.graphics.drawable.RippleDrawable
+import com.n4ssd.kairolauncher.ui.SearchDrop
+import com.n4ssd.kairolauncher.ui.ScreenEdgeView
+import com.n4ssd.kairolauncher.ui.PressDrop
+import com.n4ssd.kairolauncher.ui.GlassDrop
 import android.widget.TextView
 import android.content.ComponentName
 import android.content.Intent
@@ -306,6 +311,24 @@ open class SettingsActivity : KairoActivity() {
         }
     }
 
+    /** The bar's wave and the badge's drop, once the page can be seen: never behind the lock screen. */
+    private fun playSwap() {
+        val bar = edge ?: return
+        val from = swapFrom ?: return
+        val locked = getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked
+        if (locked || isFinishing) return
+        bar.play(screenColor(from), { panel?.findViewWithTag(SCREEN_BADGE) }) {
+            swapFrom = null
+            panel?.findViewWithTag<LinearLayout>(SCREEN_BADGE)?.let { paintBadge(it, store.screen) }
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        // Folding may lock the phone: the swap then plays once it is unlocked.
+        if (hasFocus && swapFrom != null) playSwap()
+    }
+
     private fun onFirstDraw(then: () -> Unit) {
         val decor = window.decorView
         decor.viewTreeObserver.addOnPreDrawListener(
@@ -360,7 +383,24 @@ open class SettingsActivity : KairoActivity() {
         )
     }
 
+    /** The screen this was built for: saved, so the next build knows the phone was folded or unfolded meanwhile. */
+    private var shownScreen: Screen? = null
+
+    /** The screen these were shown for before that, until the badge has taken the new one's name. */
+    internal var swapFrom: Screen? = null
+
+    /** The bar down the left edge of the pages; a window has none. */
+    private var edge: ScreenEdgeView? = null
+
+    /** The badge's screen: the old one until the drop from the bar lands on it. */
+    internal fun badgeScreen() = swapFrom ?: store.screen
+
     private fun open(state: android.os.Bundle?, back: SettingsSpot?) {
+        shownScreen = store.screen
+        swapFrom =
+            state?.getString("screen")
+                ?.let { name -> Screen.entries.firstOrNull { it.name == name } }
+                ?.takeIf { it != store.screen && looks.on("screenWave") && android.animation.ValueAnimator.areAnimatorsEnabled() }
         if (buildOwn(state)) return
         // This page again, under a window that was over it: the window fades this one now.
         com.n4ssd.kairolauncher.settings.PanelActivity.replaced(this)
@@ -382,10 +422,10 @@ open class SettingsActivity : KairoActivity() {
             android.widget.FrameLayout(this).apply {
                 addView(pages)
                 // The screen's own colour runs down the edge of every page: which screen these settings are for.
-                addView(
-                    View(context).apply { background = ScreenEdge(screenColor(store.screen), dp) },
-                    android.widget.FrameLayout.LayoutParams((22 * dp).toInt(), -1, Gravity.START),
-                )
+                val bar = ScreenEdgeView(context, screenColor(store.screen))
+                swapFrom?.let { bar.hold(screenColor(it)) }
+                edge = bar
+                addView(bar, android.widget.FrameLayout.LayoutParams(-1, -1))
             }
         setContentView(root)
         bars()
@@ -404,6 +444,8 @@ open class SettingsActivity : KairoActivity() {
         val openedName = if (state == null) intent.getStringExtra("opened") else state.getString("openedName")
         val openedFile = if (state == null) intent.getStringExtra("openedFile") else state.getString("openedFile")
         if (openedName != null && openedFile != null) openBackup(openedName, openedFile)
+        // After the page's own fade, when it has one.
+        if (swapFrom != null) root.postDelayed({ if (!isDestroyed) playSwap() }, 260)
     }
 
     /** A panel was opened from this page ([panelRow]). */
@@ -522,6 +564,7 @@ open class SettingsActivity : KairoActivity() {
             held?.let(out::putAll)
             return
         }
+        shownScreen?.let { out.putString("screen", it.name) }
         page?.let {
             out.putString("page", it)
             out.putInt("scroll", scroll?.scrollY ?: 0)
@@ -540,6 +583,8 @@ open class SettingsActivity : KairoActivity() {
     /** The page slides a little towards the side it will leave by, as it does when it closes. */
     override fun backPreview(progress: Float) {
         val p = panel ?: return
+        // With the search open, Back only closes it: the page stays put.
+        if (p.findViewWithTag<View>("settingsSearch")?.visibility == View.VISIBLE) return
         p.animate().cancel()
         val dir = if (resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) -1 else 1
         p.translationX = 24 * dp * progress * dir
@@ -650,71 +695,43 @@ open class SettingsActivity : KairoActivity() {
 /** The colour that stands for a screen of a foldable: blue for the cover, green for the inner one. */
 fun screenColor(screen: Screen) = if (screen == Screen.INNER) 0xFF4FD1B5.toInt() else 0xFF7B8CFF.toInt()
 
-/** The screen's colour as a bar down the left edge, with its glow beside it. */
-private class ScreenEdge(private val color: Int, private val dp: Float) : Drawable() {
-    private val paint = android.graphics.Paint()
-
-    override fun draw(canvas: android.graphics.Canvas) {
-        val b = bounds
-        val bar = 6 * dp
-        paint.shader = null
-        paint.color = color
-        canvas.drawRect(b.left.toFloat(), b.top.toFloat(), b.left + bar, b.bottom.toFloat(), paint)
-        paint.color = android.graphics.Color.WHITE
-        paint.shader =
-            android.graphics.LinearGradient(
-                b.left + bar, 0f, b.right.toFloat(), 0f,
-                intArrayOf(color and 0xFFFFFF or (0x99 shl 24).toInt(), color and 0xFFFFFF or (0x2E shl 24), color and 0xFFFFFF),
-                floatArrayOf(0f, 0.35f, 1f),
-                android.graphics.Shader.TileMode.CLAMP,
-            )
-        canvas.drawRect(b.left + bar, b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat(), paint)
-    }
-
-    override fun setAlpha(alpha: Int) {
-        paint.alpha = alpha
-    }
-
-    override fun setColorFilter(filter: android.graphics.ColorFilter?) {
-        paint.colorFilter = filter
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
-}
-
 /** The screen these settings are for ("Cover screen", "Inner screen"), in its colour, in the bar beside the title. */
-internal fun SettingsActivity.screenBadge(): View {
-    val inner = store.screen == Screen.INNER
-    val c = screenColor(store.screen)
-    // On black, a deep face of the screen's colour and a pale ink.
-    val face = if (!m3.night) c and 0xFFFFFF or 0x22000000 else (if (inner) 0xFF06261F else 0xFF0F1644).toInt()
-    val ink = if (!m3.night) c else (if (inner) 0xFF9FEBDA else 0xFFAEB8FF).toInt()
-    return LinearLayout(this).apply {
+internal fun SettingsActivity.screenBadge(): View =
+    LinearLayout(this).apply {
+        tag = SCREEN_BADGE
         gravity = Gravity.CENTER_VERTICAL
         val h = (8 * dp).toInt()
         setPadding(h, (4 * dp).toInt(), h, (4 * dp).toInt())
-        background =
-            android.graphics.drawable.GradientDrawable().apply {
-                cornerRadius = 40 * dp
-                setColor(face)
-                setStroke((1.5f * dp).toInt(), c)
-            }
-        addView(
-            View(context).apply {
-                background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(c) }
-            },
-            LinearLayout.LayoutParams((8 * dp).toInt(), (8 * dp).toInt()).apply { marginEnd = (6 * dp).toInt() },
-        )
+        addView(View(context), LinearLayout.LayoutParams((8 * dp).toInt(), (8 * dp).toInt()).apply { marginEnd = (6 * dp).toInt() })
         addView(
             TextView(context).apply {
-                text = getString(if (inner) R.string.screen_inner else R.string.screen_cover).replaceFirstChar { it.uppercase() }
                 maxLines = 1
                 textSize = 11.5f
                 typeface = android.graphics.Typeface.DEFAULT_BOLD
-                setTextColor(ink)
             },
         )
+        paintBadge(this, badgeScreen())
+    }
+
+internal const val SCREEN_BADGE = "screenBadge"
+
+/** Gives a [screenBadge] the name and colour of [screen]. */
+internal fun SettingsActivity.paintBadge(badge: LinearLayout, screen: Screen) {
+    val inner = screen == Screen.INNER
+    val c = screenColor(screen)
+    // On black, a deep face of the screen's colour and a pale ink.
+    val face = if (!m3.night) c and 0xFFFFFF or 0x22000000 else (if (inner) 0xFF06261F else 0xFF0F1644).toInt()
+    val ink = if (!m3.night) c else (if (inner) 0xFF9FEBDA else 0xFFAEB8FF).toInt()
+    badge.background =
+        android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = 40 * dp
+            setColor(face)
+            setStroke((1.5f * dp).toInt(), c)
+        }
+    badge.getChildAt(0).background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(c) }
+    (badge.getChildAt(1) as TextView).apply {
+        text = getString(if (inner) R.string.screen_inner else R.string.screen_cover).replaceFirstChar { it.uppercase() }
+        setTextColor(ink)
     }
 }
 
@@ -826,27 +843,29 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
     val ime = getSystemService(android.view.inputmethod.InputMethodManager::class.java)
     // Set below when the title can unfold: opening the search folds it away at once.
     var foldTitle: () -> Unit = {}
-    val searchButton = field?.let { f ->
-        searchFab { v ->
-            foldTitle()
-            v.visibility = View.GONE
-            title.visibility = View.GONE
-            screenTag.visibility = View.GONE
-            f.visibility = View.VISIBLE
-            f.requestFocus()
-            ime.showSoftInput(f, 0)
+    var openSearch: () -> Unit = {}
+    var closeSearch: () -> Unit = {}
+    var searching: () -> Boolean = { false }
+    val searchButton = field?.let { searchFab { openSearch() } }
+    // What the search bar holds: the field, and the cross that closes it.
+    val bar =
+        field?.let { f ->
+            LinearLayout(this).apply {
+                visibility = View.INVISIBLE
+                gravity = Gravity.CENTER_VERTICAL
+                // The magnifier is the bar's own drawing, at its left end.
+                setPaddingRelative((36 * dp).toInt(), 0, (2 * dp).toInt(), 0)
+                addView(f, LinearLayout.LayoutParams(0, -1, 1f))
+                addView(
+                    iconButton("close", getString(R.string.cancel), m3.onSurface) { closeSearch() },
+                    LinearLayout.LayoutParams((40 * dp).toInt(), (40 * dp).toInt()),
+                )
+            }
         }
-    }
     // Back closes an open search before it leaves the page.
     val back = Runnable {
-        if (field?.visibility == View.VISIBLE) {
-            ime.hideSoftInputFromWindow(field.windowToken, 0)
-            field.setText("")
-            field.visibility = View.GONE
-            title.visibility = View.VISIBLE
-            screenTag.visibility = View.VISIBLE
-            searchButton?.visibility = View.VISIBLE
-        } else if (page == "" || page == intent.getStringExtra(ONE_PAGE)) finish() else PARENT[page].orEmpty().let { showPage(it, leftAt[it] ?: 0) }
+        if (searching()) closeSearch()
+        else if (page == "" || page == intent.getStringExtra(ONE_PAGE)) finish() else PARENT[page].orEmpty().let { showPage(it, leftAt[it] ?: 0) }
     }
     // How far the title is unfolded (0 folded, 1 fully shown): see below, "Unfoldable title".
     var expandF = 0f
@@ -861,13 +880,22 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
                     setPadding((4 * dp).toInt(), 0, 0, 0)
                     addView(iconButton("back", getString(R.string.back), m3.onSurface) { back.run() })
                     addView(title, LinearLayout.LayoutParams(-2, -2))
-                    field?.let { addView(it, LinearLayout.LayoutParams(0, -1, 1f)) }
                 }
             addView(left, android.widget.FrameLayout.LayoutParams(-1, -1, Gravity.START or Gravity.CENTER_VERTICAL))
             addView(
                 screenTag,
                 android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.CENTER),
             )
+            // The search bar takes the title's and the badge's place, beside Back.
+            bar?.let {
+                addView(
+                    it,
+                    android.widget.FrameLayout.LayoutParams(-1, (44 * dp).toInt(), Gravity.CENTER_VERTICAL).apply {
+                        marginStart = (54 * dp).toInt()
+                        marginEnd = (12 * dp).toInt()
+                    },
+                )
+            }
             // The title gives way (and shortens with an ellipsis) rather than run under the badge in the middle.
             addOnLayoutChangeListener { _, l, _, r, _, _, _, _, _ ->
                 if (field?.visibility == View.VISIBLE) return@addOnLayoutChangeListener
@@ -989,16 +1017,68 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
                 addView(edges, android.widget.FrameLayout.LayoutParams(-1, -1))
                 addView(header, android.widget.FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
             }
+    // The drop is 44 dp; its button is wider all round, for the finger and its glow.
+    val halo = (6 * dp).toInt()
     val fabParams =
-        android.widget.FrameLayout.LayoutParams((52 * dp).toInt(), (52 * dp).toInt(), Gravity.END or Gravity.BOTTOM)
-            .apply { marginEnd = (26 * dp).toInt() }
+        android.widget.FrameLayout.LayoutParams((44 * dp).toInt() + 2 * halo, (44 * dp).toInt() + 2 * halo, Gravity.END or Gravity.BOTTOM)
+            .apply { marginEnd = (24 * dp).toInt() - halo }
     searchButton?.let {
         panel.addView(it, fabParams)
         // The last row scrolls clear of the button.
-        list.setPadding(0, 0, 0, (88 * dp).toInt())
+        list.setPadding(0, 0, 0, (80 * dp).toInt())
     }
-    fun place(top: Int, bottom: Int) {
-        fabParams.bottomMargin = (23 * dp).toInt() + if (fade) bottom else 0
+    var drop: SearchDrop? = null
+    // The hero's mark, when it stands where the bar comes: it gives way with the heading.
+    var covered: View? = null
+    if (searchButton != null && bar != null && field != null) {
+        val motion =
+            SearchDrop(panel as android.widget.FrameLayout, searchButton, halo, bar, { searchGlass() }) { gone ->
+                title.alpha = 1 - gone
+                title.translationX = -14 * dp * gone
+                screenTag.alpha = 1 - gone
+                screenTag.scaleX = 1 - 0.3f * gone
+                screenTag.scaleY = 1 - 0.3f * gone
+                covered?.alpha = 1 - gone
+            }
+        drop = motion
+        searching = { motion.open }
+        openSearch = {
+            foldTitle()
+            if (!motion.open) {
+                val mark = panel.findViewWithTag<View>("heroMark")
+                val at = IntArray(2)
+                val under = IntArray(2)
+                mark?.getLocationInWindow(at)
+                bar.getLocationInWindow(under)
+                covered = mark?.takeIf { at[1] < under[1] + bar.height && at[1] + it.height > under[1] }
+            }
+            field.visibility = View.VISIBLE
+            bar.alpha = 0f
+            motion.show()
+            // What it holds comes once the drop has spread.
+            bar.animate().alpha(1f).setStartDelay(380).setDuration(160).start()
+            field.requestFocus()
+            ime.showSoftInput(field, 0)
+        }
+        closeSearch = {
+            ime.hideSoftInputFromWindow(field.windowToken, 0)
+            bar.animate().cancel()
+            bar.alpha = 0f
+            if (field.text.isNotEmpty()) {
+                field.setText("")
+                list.alpha = 0f
+                list.animate().alpha(1f).setDuration(260).start()
+            }
+            field.clearFocus()
+            motion.hide {
+                field.visibility = View.GONE
+                bar.visibility = View.INVISIBLE
+            }
+        }
+    }
+    // [bar] is the navigation bar alone: the button never rides the keyboard, or its drop would land short of it.
+    fun place(top: Int, bottom: Int, bar: Int) {
+        fabParams.bottomMargin = (23 * dp).toInt() - halo + if (fade) bar else 0
         searchButton?.requestLayout()
         // Soft edges run the whole screen: the bar itself runs up under the status bar.
         panel.setPadding(0, if (fade) 0 else top, 0, if (fade) 0 else bottom)
@@ -1006,9 +1086,18 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
         header.minimumHeight = (64 * dp).toInt() + if (fade) top else 0
         if (fade) scrollView.setPadding(0, scrollView.paddingTop, 0, bottom)
     }
-    place(insetTop, insetBottom)
+    @Suppress("DEPRECATION")
+    place(insetTop, insetBottom, window.decorView.rootWindowInsets?.stableInsetBottom ?: insetBottom)
+    var keyboard = false
     panel.setOnApplyWindowInsetsListener { _, ins ->
-        place(ins.systemWindowInsetTop, ins.systemWindowInsetBottom)
+        @Suppress("DEPRECATION")
+        place(ins.systemWindowInsetTop, ins.systemWindowInsetBottom, ins.stableInsetBottom)
+        // The keyboard put away with nothing typed, by Back most often: the search goes with it.
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            val up = ins.isVisible(android.view.WindowInsets.Type.ime())
+            if (keyboard && !up && drop?.open == true && field?.text?.isEmpty() == true) closeSearch()
+            keyboard = up
+        }
         ins
     }
     window.navigationBarColor = if (fade || m3.sunk) android.graphics.Color.TRANSPARENT else m3.surface
@@ -1327,30 +1416,25 @@ private val SettingsActivity.versionName
     get() = packageManager.getPackageInfo(packageName, 0).versionName
 
 /** The settings search: a round button of the screen's blue (the theme's colour if one was picked), lit from below. */
-private fun SettingsActivity.searchFab(onClick: (View) -> Unit): View {
-    val theme = runCatching { android.graphics.Color.parseColor(looks.str("accent")) }.getOrNull()
-    val picked = theme != null
-    // A picked theme's button takes it lit: the dark look's accent is too pale for that.
-    val light = theme?.let(::litAccent) ?: 0xFF7B8CFF.toInt()
-    val deep = theme?.let { blend(light, android.graphics.Color.BLACK, 0.5f) } ?: 0xFF3D489E.toInt()
-    val face =
-        GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(deep, light)).apply {
-            shape = GradientDrawable.OVAL
-            setStroke((1.5f * dp).toInt(), if (picked) blend(light, android.graphics.Color.WHITE, 0.45f) else 0xFFB9C2FF.toInt())
-        }
-    return ImageView(this).apply {
-        setImageDrawable(symbol("search", android.graphics.Color.WHITE, 24f))
+private fun SettingsActivity.searchFab(onClick: () -> Unit): View {
+    val inset = (6 * dp).toInt()
+    val oval = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(android.graphics.Color.WHITE) }
+    return View(this).apply {
         contentDescription = getString(R.string.settings_search)
-        scaleType = ImageView.ScaleType.CENTER
-        background = pressable(face, 26 * dp, android.graphics.Color.WHITE)
-        elevation = 10 * dp
-        if (android.os.Build.VERSION.SDK_INT >= 28) {
-            outlineSpotShadowColor = light
-            outlineAmbientShadowColor = light
-        }
-        setOnClickListener(onClick)
+        background =
+            RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x1FFFFFFF),
+                android.graphics.drawable.InsetDrawable(searchGlass() as Drawable, inset),
+                android.graphics.drawable.InsetDrawable(oval, inset),
+            )
+        // Its own motion is the drop's.
+        PressDrop.skip(this)
+        setOnClickListener { onClick() }
     }
 }
+
+/** The search button's and bar's glass, in the colour of the screen being set. */
+private fun SettingsActivity.searchGlass() = GlassDrop(screenColor(store.screen), m3.night, dp, symbol("search", android.graphics.Color.WHITE, 22f))
 
 /** Each row on its own card of frosted glass, under the section's tracked legend. */
 fun SettingsActivity.panel(list: LinearLayout, title: String?, rows: List<View>, ink: Int = legendInk()) {
@@ -1472,6 +1556,7 @@ private fun SettingsActivity.hero(): View {
                 addView(
                     LogoView(context, markEmblem(framed = true), { soundVolume("markSound") }) { SecretMode.start(this@hero) }
                         .apply {
+                            tag = "heroMark"
                             // Where and how big it was put, for this screen.
                             translationX = looks.int("markX") * dp
                             translationY = looks.int("markY") * dp

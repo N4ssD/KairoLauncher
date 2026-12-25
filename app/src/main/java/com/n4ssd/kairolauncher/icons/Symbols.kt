@@ -53,6 +53,7 @@ class Symbol(private val name: String, private val color: Int, private val size:
             strokeJoin = Paint.Join.ROUND
         }
     private var opacity = 255
+    private var ink = color
     private val tmpRect = RectF()
     private val tmpPath = Path()
     private lateinit var c: Canvas
@@ -153,8 +154,8 @@ class Symbol(private val name: String, private val color: Int, private val size:
         canvas.save()
         canvas.translate(bounds.left.toFloat(), bounds.top.toFloat())
         canvas.scale(bounds.width() / 24f, bounds.height() / 24f)
-        paint.color = color
-        paint.alpha = (color ushr 24) * opacity / 255
+        paint.color = ink
+        paint.alpha = (ink ushr 24) * opacity / 255
         // The back arrow points the way back: right in right-to-left languages.
         if (name == "back" && layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL) canvas.scale(-1f, 1f, 12f, 12f)
         val duo = duotone(name)
@@ -235,6 +236,12 @@ class Symbol(private val name: String, private val color: Int, private val size:
             else -> dot(12f, 12f, 4f)
         }
         canvas.restore()
+    }
+
+    /** A new ink for the same sign: the search's magnifier turns from white to the bar's colour. */
+    override fun setTint(tintColor: Int) {
+        ink = tintColor
+        invalidateSelf()
     }
 
     override fun setAlpha(alpha: Int) {

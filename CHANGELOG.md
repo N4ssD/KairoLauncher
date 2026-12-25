@@ -5,6 +5,11 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.57.0
+
+- **La barre de couleur des Paramètres s'anime au pliage** : une vague part de son milieu, elle change de couleur (bleu de l'écran extérieur, vert de l'intérieur), puis une goutte s'en détache et se pose sur la bulle « Écran intérieur / extérieur », qui s'écrase et change de nom. Dans les fenêtres (Dock, Tiroir…), la bulle s'écrase seule. Un interrupteur « Vague au pliage » (Paramètres › Barre des réglages) l'arrête.
+- **La recherche des Paramètres est refaite** : le bouton est une goutte de verre plus petite ; au toucher elle monte et s'étale en barre de recherche. La croix ou le bouton Retour la font redescendre à sa place.
+
 ## 1.56.0
 
 - **Plier ou déplier pendant un réglage** : les Paramètres, leurs fenêtres (Dock, Tiroir…) et le mode édition de l'accueil passent sur l'autre écran sans se fermer, à la même page ou au même onglet. Ce qui était déjà choisi reste ; dans une fenêtre, ✕ n'annule que les changements faits sur l'écran affiché.
