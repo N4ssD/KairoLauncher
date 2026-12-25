@@ -62,7 +62,7 @@ import java.lang.ref.WeakReference
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import com.n4ssd.kairolauncher.ui.chosenCard
+import com.n4ssd.kairolauncher.ui.glidingCard
 import com.n4ssd.kairolauncher.ui.frost
 import com.n4ssd.kairolauncher.ui.chosenFace
 import com.n4ssd.kairolauncher.ui.CHOSEN_INK
@@ -283,13 +283,11 @@ fun SettingsActivity.iconPackPage(list: LinearLayout) {
         highlightLastAsUncovered: Boolean,
         onTap: () -> Unit,
     ): View {
-        val bg =
-            if (active) chosenCard(18 * dp) else frost(18 * dp)
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             val pad = (12 * dp).roundToInt()
             setPadding(pad, pad, pad, pad)
-            background = pressable(bg, 18 * dp)
+            background = pressable(if (active) glidingCard(this, "iconPack", title, 18 * dp) else frost(18 * dp), 18 * dp)
             radioAccessibility(active)
             contentDescription = "$title, $subtitle"
             setOnClickListener {
@@ -817,8 +815,6 @@ internal fun SettingsActivity.iconShapeRows(list: LinearLayout, picture: () -> U
                             val selected = if (custom) customCorners(shape) != null else shapeKey == shape
                             val label = lookChoiceLabel(shapeChoice, shapeKey)
                             val drawn = if (custom && !selected) CUSTOM_TILE else if (custom) shape else shapeKey
-                            val bg =
-                                if (selected) chosenCard(12 * dp) else frost(12 * dp)
                             val card =
                                 LinearLayout(context).apply {
                                     orientation = LinearLayout.VERTICAL
@@ -830,7 +826,8 @@ internal fun SettingsActivity.iconShapeRows(list: LinearLayout, picture: () -> U
                                         (3 * dp).roundToInt(),
                                         (6 * dp).roundToInt(),
                                     )
-                                    background = pressable(bg, 12 * dp)
+                                    background =
+                                        pressable(if (selected) glidingCard(this, "shape", label, 12 * dp) else frost(12 * dp), 12 * dp)
                                     radioAccessibility(selected)
                                     contentDescription = label
                                     addView(

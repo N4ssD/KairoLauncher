@@ -8,6 +8,9 @@ les mêmes correctifs.
 ## 1.54.1
 
 - **Tiroir : plus de flou au défilement.** Les noms restent nets et s'effacent en fondu, juste au bord de la barre. Le flou en haut des paramètres ne change pas.
+- **Fenêtres de réglage : plus de clignotement** quand on choisit un logo, un style ou une couleur (la fenêtre se montrait tout en haut un instant avant de revenir à sa place).
+- **Le choix glisse** d'une carte à l'autre, comme la pastille des onglets et selon « Mouvement des contrôles » ; les lignes qui apparaissent ou disparaissent le font en douceur, et l'aperçu passe en fondu d'un logo à l'autre.
+- **Contour violet entier** autour de la ligne choisie dans les listes (Indicateur de page…) : ses coins étaient coupés.
 
 ## 1.54.0
 

@@ -39,7 +39,7 @@ import com.n4ssd.kairolauncher.ui.tonalButton
 import org.json.JSONObject
 import com.n4ssd.kairolauncher.ui.CHOSEN_INK
 import com.n4ssd.kairolauncher.ui.chosenFace
-import com.n4ssd.kairolauncher.ui.chosenCard
+import com.n4ssd.kairolauncher.ui.glidingCard
 import com.n4ssd.kairolauncher.ui.VIOLET
 import com.n4ssd.kairolauncher.ui.frost
 
@@ -486,7 +486,7 @@ fun MainActivity.pickIcon(
             gravity = Gravity.CENTER_HORIZONTAL
             val q = (8 * dp).toInt()
             setPadding(q, q, q, q)
-            background = pressable(if (selected) chosenCard(18 * dp) else frost(18 * dp), 18 * dp)
+            background = pressable(if (selected) glidingCard(this, "bubble", label, 18 * dp) else frost(18 * dp), 18 * dp)
             addView(ImageView(context).apply { setImageDrawable(drawable) }, LinearLayout.LayoutParams((56 * dp).toInt(), (56 * dp).toInt()))
             addView(text(label, 11f, m3.onSurface).apply { gravity = Gravity.CENTER; maxLines = 2 })
             setOnClickListener { click() }

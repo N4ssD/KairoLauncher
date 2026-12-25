@@ -65,7 +65,7 @@ import com.n4ssd.kairolauncher.ui.Breath
 import com.n4ssd.kairolauncher.ui.VIOLET
 import com.n4ssd.kairolauncher.ui.glassButton
 import com.n4ssd.kairolauncher.ui.frost
-import com.n4ssd.kairolauncher.ui.chosenCard
+import com.n4ssd.kairolauncher.ui.glidingCard
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.ColorDrawable
 import kotlin.math.exp
@@ -673,7 +673,7 @@ class WelcomeView(private val a: MainActivity, import: ImportedBackup? = null) :
             row.getChildAt(i).apply {
                 isEnabled = !rests
                 radioAccessibility(on)
-                background = if (on) a.chosenCard(14 * dp) else glass(14 * dp)
+                background = if (on) a.glidingCard(this, q.key, value, 14 * dp) else glass(14 * dp)
             }
         }
     }

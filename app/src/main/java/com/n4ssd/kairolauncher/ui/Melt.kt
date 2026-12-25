@@ -20,17 +20,14 @@ private val RADII = floatArrayOf(2f, 5.5f, 12f)
 
 /**
  * How one edge melts, in pixels down the view: between [fadeFrom] and [fadeTo] what's there goes from gone to whole
- * (at the top) or from whole to gone (at the bottom). Between [blurFrom] and [blurTo] a top edge also goes from most
- * blurred to sharp; one that only fades leaves these two out.
+ * (at the top) or from whole to gone (at the bottom), and between [blurFrom] and [blurTo] the blur goes from most to
+ * none, or from none to most. An edge that only fades leaves the blur's two out.
  */
-data class MeltEdge(val fadeFrom: Float, val fadeTo: Float, val blurFrom: Float = 0f, val blurTo: Float = 0f) {
-    val blurs
-        get() = blurTo > blurFrom
-}
+data class MeltEdge(val fadeFrom: Float, val fadeTo: Float, val blurFrom: Float? = null, val blurTo: Float? = null)
 
 /**
- * Draws a view's content with soft edges: toward an edge it fades into whatever is behind, with no veil and no line,
- * and the top may blur more and more as it goes. Android 12 and later blur; before, the edges only fade.
+ * Draws a view's content with soft edges: toward an edge it fades, and may blur more and more, into whatever is behind,
+ * with no veil and no line. Android 12 and later blur; before, the edges only fade.
  */
 class Melt(private val dp: Float) {
     var top: MeltEdge? = null
@@ -62,15 +59,19 @@ class Melt(private val dp: Float) {
         var blur = 0f
         top?.let {
             fade *= 1f - (1f - along(y, it.fadeFrom, it.fadeTo)) * above
-            if (it.blurs) blur = (1f - along(y, it.blurFrom, it.blurTo)) * above
+            if (it.blurFrom != null && it.blurTo != null) blur = (1f - along(y, it.blurFrom, it.blurTo)) * above
         }
-        bottom?.let { fade *= 1f - along(y, it.fadeFrom, it.fadeTo) * below }
+        bottom?.let {
+            fade *= 1f - along(y, it.fadeFrom, it.fadeTo) * below
+            if (it.blurFrom != null && it.blurTo != null) blur = maxOf(blur, along(y, it.blurFrom, it.blurTo) * below)
+        }
         return (1f - strength * (1f - fade)) to blur * strength * (LEVELS - 1)
     }
 
-    private fun topBand(h: Int) = top?.let { maxOf(it.fadeTo, it.blurTo).roundToInt().coerceIn(1, h) } ?: 1
+    private fun topBand(h: Int) = top?.let { maxOf(it.fadeTo, it.blurTo ?: it.fadeTo).roundToInt().coerceIn(1, h) } ?: 1
 
-    private fun bottomBand(h: Int) = bottom?.let { (h - it.fadeFrom).roundToInt().coerceIn(1, h) } ?: 1
+    private fun bottomBand(h: Int) =
+        bottom?.let { (h - minOf(it.fadeFrom, it.blurFrom ?: it.fadeFrom)).roundToInt().coerceIn(1, h) } ?: 1
 
     /** The page's share in each level of blur, down the view, as a mask of its own per level. */
     private fun shade(height: Int, levels: Int) {
@@ -104,26 +105,25 @@ class Melt(private val dp: Float) {
         val flat = strength == 0f || (above == 0f && below == 0f)
         if (Build.VERSION.SDK_INT >= 31 && canvas.isHardwareAccelerated) {
             val blur = blurs ?: Blurs().also { blurs = it }
-            val levels = if (!flat && above > 0f && top?.blurs == true) LEVELS else 1
-            blur.record(width, height, levels, content)
+            blur.record(width, height, content)
             if (flat) {
                 canvas.drawRenderNode(blur.sharp)
                 return
             }
-            shade(height, levels)
+            shade(height, LEVELS)
             // Only the edges are composed off screen; what's between them is drawn straight.
             val upper = if (top != null && above > 0f) topBand(height).toFloat() else 0f
             val lower = if (bottom != null && below > 0f) h - bottomBand(height) else h
             if (upper >= lower) {
-                edge(canvas, blur, levels, 0f, h, w)
+                edge(canvas, blur, 0f, h, w)
                 return
             }
             val middle = canvas.save()
             canvas.clipRect(0f, upper, w, lower)
             canvas.drawRenderNode(blur.sharp)
             canvas.restoreToCount(middle)
-            if (upper > 0f) edge(canvas, blur, levels, 0f, upper, w)
-            if (lower < h) edge(canvas, blur, 1, lower, h, w)
+            if (upper > 0f) edge(canvas, blur, 0f, upper, w)
+            if (lower < h) edge(canvas, blur, lower, h, w)
         } else if (flat) {
             content(canvas)
         } else {
@@ -135,32 +135,33 @@ class Melt(private val dp: Float) {
         }
     }
 
-    /** The content between [from] and [to], its [levels], sharp then blurred, each masked to its share and added up. */
+    /** The content between [from] and [to], its sharp and blurred levels each masked to its share and added up. */
     @android.annotation.TargetApi(31)
-    private fun edge(canvas: Canvas, blur: Blurs, levels: Int, from: Float, to: Float, w: Float) {
+    private fun edge(canvas: Canvas, blur: Blurs, from: Float, to: Float, w: Float) {
         val all = canvas.saveLayer(0f, from, w, to, null)
         canvas.clipRect(0f, from, w, to)
-        for (level in 0 until levels) {
+        for (level in 0 until LEVELS) {
             val own = canvas.saveLayer(0f, from, w, to, adds)
-            canvas.drawRenderNode(if (level == 0) blur.sharp else blur.tops[level - 1])
+            if (level == 0) canvas.drawRenderNode(blur.sharp) else blur.draw(canvas, level, from, to)
             canvas.drawRect(0f, from, w, to, masks[level])
             canvas.restoreToCount(own)
         }
         canvas.restoreToCount(all)
     }
 
-    /** The content recorded once, then drawn blurred, only along the top, at each strength. */
+    /** The content recorded once, then drawn blurred, only along the edges, at each strength. */
     @android.annotation.TargetApi(31)
     private inner class Blurs {
         val sharp = RenderNode("page")
-        val tops = Array(LEVELS - 1) { node(RADII[it]) }
+        private val tops = Array(LEVELS - 1) { node(RADII[it]) }
+        private val bottoms = Array(LEVELS - 1) { node(RADII[it]) }
 
         private fun node(radius: Float) =
             RenderNode("soft").apply {
                 setRenderEffect(RenderEffect.createBlurEffect(radius * dp, radius * dp, Shader.TileMode.CLAMP))
             }
 
-        fun record(width: Int, height: Int, levels: Int, content: (Canvas) -> Unit) {
+        fun record(width: Int, height: Int, content: (Canvas) -> Unit) {
             sharp.setPosition(0, 0, width, height)
             val c = sharp.beginRecording()
             try {
@@ -168,16 +169,26 @@ class Melt(private val dp: Float) {
             } finally {
                 sharp.endRecording()
             }
-            if (levels == 1) return
-            for (node in tops) {
-                node.setPosition(0, 0, width, topBand(height))
-                val own = node.beginRecording()
-                try {
-                    own.drawRenderNode(sharp)
-                } finally {
-                    node.endRecording()
-                }
+            for (node in tops) band(node, width, 0, topBand(height))
+            for (node in bottoms) band(node, width, height - bottomBand(height), height)
+        }
+
+        private fun band(node: RenderNode, width: Int, from: Int, to: Int) {
+            node.setPosition(0, from, width, to)
+            val c = node.beginRecording()
+            try {
+                c.translate(0f, -from.toFloat())
+                c.drawRenderNode(sharp)
+            } finally {
+                node.endRecording()
             }
+        }
+
+        /** The blurred bands that reach into [from]..[to]. */
+        fun draw(canvas: Canvas, level: Int, from: Float, to: Float) {
+            if (top != null && above > 0f && from < topBand(sharp.height)) canvas.drawRenderNode(tops[level - 1])
+            if (bottom != null && below > 0f && to > sharp.height - bottomBand(sharp.height))
+                canvas.drawRenderNode(bottoms[level - 1])
         }
     }
 }

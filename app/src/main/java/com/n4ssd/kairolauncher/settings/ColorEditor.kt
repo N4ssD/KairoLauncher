@@ -22,7 +22,7 @@ import com.n4ssd.kairolauncher.ui.pinnedStage
 import com.n4ssd.kairolauncher.ui.attachStickyStage
 import com.n4ssd.kairolauncher.ui.tick
 import com.n4ssd.kairolauncher.ui.frost
-import com.n4ssd.kairolauncher.ui.chosenCard
+import com.n4ssd.kairolauncher.ui.glidingCard
 import com.n4ssd.kairolauncher.ui.COLOR_ROLES
 import com.n4ssd.kairolauncher.ui.Palette
 import com.n4ssd.kairolauncher.ui.SURFACE_ROLES
@@ -1196,7 +1196,7 @@ internal fun SettingsActivity.themeCards(c: Choice, save: (String) -> Unit): Vie
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(pad / 2, pad / 2, pad / 2, pad / 2)
-            background = pressable(if (chosen) chosenCard(18 * dp) else frost(18 * dp), 18 * dp)
+            background = pressable(if (chosen) glidingCard(this, c.key, getString(title), 18 * dp) else frost(18 * dp), 18 * dp)
             addView(picture)
             addView(
                 text((if (chosen) "✓  " else "") + getString(title), 14f).apply {

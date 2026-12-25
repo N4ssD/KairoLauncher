@@ -44,7 +44,7 @@ import com.n4ssd.kairolauncher.ui.pageCard
 import com.n4ssd.kairolauncher.ui.CARD_RADIUS
 import com.n4ssd.kairolauncher.ui.CHOSEN_INK
 import com.n4ssd.kairolauncher.ui.chosenFace
-import com.n4ssd.kairolauncher.ui.chosenCard
+import com.n4ssd.kairolauncher.ui.glidingCard
 import com.n4ssd.kairolauncher.ui.VIOLET
 import com.n4ssd.kairolauncher.ui.TITLE_TAG
 
@@ -377,8 +377,6 @@ fun SettingsActivity.visualCardGrid(
                         }
                         val item = rowItems[c]
                         val selected = idx == chosen
-                        val cardBg =
-                            if (selected && enabled) chosenCard(14 * dp) else frost(14 * dp)
                         val card =
                             LinearLayout(context).apply {
                                 orientation = LinearLayout.VERTICAL
@@ -389,6 +387,9 @@ fun SettingsActivity.visualCardGrid(
                                     (8 * dp).roundToInt(),
                                     (8 * dp).roundToInt(),
                                 )
+                                val cardBg =
+                                    if (selected && enabled) glidingCard(this, items.joinToString("|") { it.label }, item.label, 14 * dp)
+                                    else frost(14 * dp)
                                 background = if (enabled) pressable(cardBg, 14 * dp) else cardBg
                                 isEnabled = enabled
                                 contentDescription = item.label
@@ -473,8 +474,10 @@ fun SettingsActivity.visualRadioList(
                 (14 * dp).roundToInt(),
                 (8 * dp).roundToInt(),
             )
-            val rowBg = if (selected) chosenCard(12 * dp) else null
-            background = pressable(rowBg, 12 * dp)
+            // As round as the card it fills, or its rim is cut at the corners.
+            val round = CARD_RADIUS * dp
+            val rowBg = if (selected) glidingCard(this, items.joinToString("|") { it.title }, item.title, round, dot) else null
+            background = pressable(rowBg, round)
             addView(
                 dot,
                 LinearLayout.LayoutParams((20 * dp).roundToInt(), (20 * dp).roundToInt()).apply {
