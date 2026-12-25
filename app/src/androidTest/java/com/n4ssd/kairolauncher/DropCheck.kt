@@ -86,8 +86,8 @@ class DropCheck : Instrumentation() {
         File(out, "$name.mp4").writeBytes(bytes("cat /sdcard/$name.mp4"))
     }
 
-    private fun cover() { sh("wm size 720x1560"); sh("wm density 280") }
-    private fun inner() { sh("wm size 1400x1560"); sh("wm density 320") }
+    private fun cover() { sh("wm density 320"); sh("wm size 824x1784") }
+    private fun inner() { sh("wm size 1400x1560") }
 
     private fun home() = MainActivity.running?.get()
     private fun views(v: View): List<View> =
@@ -252,6 +252,8 @@ class DropCheck : Instrumentation() {
         note("inner off: was=${was(Screen.INNER)} outer=${cv("searchBar")}", cv("searchBar") == "top" && was(Screen.INNER) != null)
         Looks(targetContext, Screen.INNER)["searchBar"] = was(Screen.INNER)!!
 
+        // The inner screen has its own home once it has been shown, as on the phone.
+        inner(); sleep(9000); backHome(); cover(); sleep(9000); backHome()
         // A backup holds both, with the places noted.
         val saved = ui { home()!!.store.export() }!!
         val json = org.json.JSONObject(saved)
