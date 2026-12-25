@@ -18,6 +18,7 @@ import android.view.animation.Interpolator
 import android.widget.EdgeEffect
 import com.n4ssd.kairolauncher.MainActivity
 import com.n4ssd.kairolauncher.R
+import com.n4ssd.kairolauncher.SecretMode
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -300,7 +301,8 @@ class Workspace(context: Context) : ViewGroup(context) {
         // Plain horizontal scrolling ("simple") and overview gaps are pure translations that need no offscreen GPU FBO
         // (each page hardware layer allocates a full-screen ~10 MB Scratch RenderTarget). Only use a hardware layer
         // when a non-trivial transition effect is actively moving pages.
-        val useLayer = moving && gap == 0f && effect != "simple"
+        // Nor during the secret: a layer is cut to its page, and the icons fallen below it would vanish.
+        val useLayer = moving && gap == 0f && effect != "simple" && !SecretMode.active
         for (i in 0 until childCount) getChildAt(i).apply {
             val shift = wrapShift(i, l, w)
             val o = (i * w + shift - l) / w.toFloat()
@@ -583,7 +585,8 @@ class Workspace(context: Context) : ViewGroup(context) {
                 when {
                     wraps -> scrollTo(x.coerceIn(-width, max + width), 0)
                     infinite -> scrollTo(inside, 0)
-                    stretch -> {
+                    // The stretch too is cut to this view: the secret takes the rubber band instead.
+                    stretch && !SecretMode.active -> {
                         scrollTo(inside, 0)
                         pull((x - inside).toFloat(), pointer.y)
                     }

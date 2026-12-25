@@ -205,7 +205,7 @@ class SecretLayer(private val a: Activity) {
     }
 
     /** How a container cut off its children before the secret freed them. */
-    private class Clip(val children: Boolean, val padding: Boolean, val outline: Boolean, val fadeV: Boolean, val fadeH: Boolean)
+    private class Clip(val children: Boolean, val padding: Boolean, val outline: Boolean, val fadeV: Boolean, val fadeH: Boolean, val over: Int)
 
     private val decor = a.window.decorView as ViewGroup
     private val d = a.resources.displayMetrics.density
@@ -486,13 +486,15 @@ class SecretLayer(private val a: Activity) {
         while (up != null) {
             if (!unclipped.containsKey(up)) {
                 unclipped[up] =
-                    Clip(up.clipChildren, up.clipToPadding, up.clipToOutline, up.isVerticalFadingEdgeEnabled, up.isHorizontalFadingEdgeEnabled)
+                    Clip(up.clipChildren, up.clipToPadding, up.clipToOutline, up.isVerticalFadingEdgeEnabled, up.isHorizontalFadingEdgeEnabled, up.overScrollMode)
                 up.clipChildren = false
                 up.clipToPadding = false
                 up.clipToOutline = false
                 // A list's faded edges would rub out what falls through them: an invisible bar near the bottom.
                 up.isVerticalFadingEdgeEnabled = false
                 up.isHorizontalFadingEdgeEnabled = false
+                // A list's stretch at its end is cut to the list, fallen icons and all.
+                up.overScrollMode = View.OVER_SCROLL_NEVER
                 up.invalidate()
             }
             up = up.parent as? ViewGroup
@@ -965,6 +967,7 @@ class SecretLayer(private val a: Activity) {
             g.clipToOutline = c.outline
             g.isVerticalFadingEdgeEnabled = c.fadeV
             g.isHorizontalFadingEdgeEnabled = c.fadeH
+            g.overScrollMode = c.over
             g.invalidate()
         }
         unclipped.clear()

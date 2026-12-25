@@ -1080,6 +1080,8 @@ class Drawer(private val a: MainActivity) {
             }
 
             override fun dispatchDraw(canvas: android.graphics.Canvas) {
+                // The soft edges are drawn through a layer cut to the list: icons fallen below it would vanish.
+                if (SecretMode.active) return super.dispatchDraw(canvas)
                 val h = height.toFloat()
                 melt.top = MeltEdge(0f, 30 * a.dp)
                 // No soft edge where the list runs to the foot of the screen: it stays sharp there.

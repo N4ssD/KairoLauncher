@@ -325,6 +325,7 @@ class DropCheck : Instrumentation() {
         dump("before-drawer")
         film("l-drawer", 10) { sh("input swipe 400 1100 400 250 180") }
         dump("in-drawer")
+        sleep(1500); shot("l-drawer-fallen")
         sleep(2000); shot("l-drawer")
         val c1 = alive()
         for (y in listOf(500, 900, 1300)) for (x in listOf(120, 400, 700)) { touch(x, y); sleep(150) }
