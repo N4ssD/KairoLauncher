@@ -19,7 +19,7 @@ import com.n4ssd.kairolauncher.model.*
 import com.n4ssd.kairolauncher.settings.*
 import java.io.File
 
-/** The fold wave, the badge's drop and the search drop, on a small simulated foldable. */
+/** The preview at the top of the settings: reduced by default. */
 class DropCheck : Instrumentation() {
     private val log = ArrayList<String>()
     private var failed = 0
@@ -118,22 +118,23 @@ class DropCheck : Instrumentation() {
     private val fabName get() = ui { settings()?.getString(R.string.settings_search) } ?: ""
     private val cancelName get() = ui { settings()?.getString(R.string.cancel) } ?: ""
 
-    private fun search() = ui { all().filterIsInstance<EditText>().firstOrNull { it.tag == "settingsSearch" } }
-    private fun badge2() = all().filterIsInstance<ViewGroup>().filter { it.tag == "screenBadge" }.map { (it.getChildAt(1) as TextView).text.toString() + if (it.isShown) "" else "(hidden)" }
     private fun badge() = ui { all().filterIsInstance<ViewGroup>().lastOrNull { it.tag == "screenBadge" && it.isShown }?.let { (it.getChildAt(1) as TextView).text.toString() } }
 
-    private fun state(label: String, open: Boolean) {
-        val loupe = fabName
+    private val arrowName get() = ui { settings()?.getString(R.string.preview_reduce) } ?: ""
+
+    private fun state(label: String, reduced: Boolean) {
         ui {
-            val f = all().filterIsInstance<EditText>().firstOrNull { it.tag == "settingsSearch" }
-            val fab = all().lastOrNull { it.contentDescription == loupe }
-            val bar = f?.parent as? View
-            val title = all().filterIsInstance<TextView>().firstOrNull { it.text.toString() == settings()?.getString(R.string.settings) && it.textSize > 30 }
-            val desc = "field=${f?.visibility} bar=${bar?.visibility} barAlpha=${bar?.alpha} barBg=${bar?.background?.javaClass?.simpleName} fab=${fab?.visibility} title=${title?.alpha} flights=${all().count { it.javaClass.simpleName == "Flight" }} focus=${f?.hasFocus()}"
-            val ok =
-                if (open) f?.visibility == View.VISIBLE && bar?.alpha == 1f && bar.background != null && fab?.visibility == View.INVISIBLE && title?.alpha == 0f && all().none { it.javaClass.simpleName == "Flight" }
-                else f?.visibility == View.GONE && bar?.visibility == View.INVISIBLE && fab?.visibility == View.VISIBLE && title?.alpha == 1f && all().none { it.javaClass.simpleName == "Flight" }
-            note("$label: $desc", ok && settings() != null && settings()?.page == "")
+            val s = settings()
+            val p = all().lastOrNull { it.javaClass.simpleName == "HeroPreview" } as ViewGroup?
+            val open = p?.getChildAt(0)
+            val small = p?.getChildAt(1)
+            val glide = p?.getChildAt(2)
+            val desc = "kept=${s?.let { field(it, "heroReduced") }} height=${p?.height} open=${open?.visibility}/${open?.height} small=${small?.visibility}/${small?.height} glide=${glide?.visibility}"
+            val shown = if (reduced) small else open
+            val hidden = if (reduced) open else small
+            val ok = s != null && s.page == "" && field(s, "heroReduced") == reduced && shown?.visibility == View.VISIBLE &&
+                hidden?.visibility == View.INVISIBLE && glide?.visibility == View.INVISIBLE && p?.height == shown.height
+            note("$label: $desc", ok)
         }
     }
 
@@ -181,29 +182,44 @@ class DropCheck : Instrumentation() {
         note("home shown: ${home()?.store?.screen}", home()?.store?.screen == Screen.COVER)
 
         openSettings()
-        ui { settings()!!.looks["nightMode"] = "on"; settings()!!.changed() }
-        sleep(3000)
-        shot("1-dark-rest")
-        tap(described(fabName)); sleep(2500)
-        shot("2-dark-open")
-        state("dark, open", true)
-        sh("input text dock"); sleep(2000)
-        shot("3-dark-typed")
-        tap(described(cancelName)); sleep(2500)
-        shot("4-dark-closed")
-        state("dark, closed with words typed", false)
+        shot("10-first-open")
+        state("first opening", true)
         slow(5)
-        burst("dopen", 4500) { tap(described(fabName)) }
+        burst("grow", 6000) { tap(described(arrowName)) }
         sleep(1500)
-        burst("dclose", 4500) { tap(described(cancelName)) }
-        sleep(2000)
         slow(1)
+        state("after the arrow", false)
+        shot("11-grown")
+        inner(); sleep(8000)
+        state("unfolded, kept open", false)
+        shot("12-inner")
+        cover(); sleep(5000)
+        state("folded, kept open", false)
+        tap(described(arrowName)); sleep(1800)
+        state("arrow again", true)
+        inner(); sleep(6000)
+        state("unfolded, kept reduced", true)
+        shot("13-inner-reduced")
+        tap(described(arrowName)); sleep(1800)
+        state("opened on the inner screen", false)
+        cover(); sleep(5000)
         toHome()
-        openSettings(HOME)
-        slow(5)
-        burst("dunfold", 11000) { inner() }
-        sleep(2500)
-        slow(1)
-        note("dark unfold badge = ${badge()}", badge() == "Écran intérieur")
+        openSettings()
+        state("opened again after leaving", true)
+        shot("14-again")
+        inner(); sleep(6000)
+        toHome()
+        openSettings()
+        state("first opening on the inner screen", true)
+        shot("15-inner-first")
+        tap(described(arrowName)); sleep(1800)
+        ui { settings()!!.showPage(HOME, 0) }
+        sleep(2000)
+        sh("input keyevent KEYCODE_BACK"); sleep(2500)
+        state("back from a sub-page, same visit", false)
+        shot("16-back")
+        sh("input keyevent KEYCODE_HOME"); sleep(2500)
+        openSettings()
+        state("left by the Home button, opened again", true)
     }
 }

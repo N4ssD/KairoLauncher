@@ -273,6 +273,9 @@ open class SettingsActivity : KairoActivity() {
     internal var insetTop = 0
     internal var insetBottom = 0
 
+    /** The header's preview, reduced each time settings are opened; a fold keeps what was chosen. */
+    internal var heroReduced = true
+
     override fun onCreate(state: android.os.Bundle?) {
         super.onCreate(state)
         val h = MainActivity.running?.get()
@@ -281,6 +284,7 @@ open class SettingsActivity : KairoActivity() {
             return
         }
         if (state == null) leftAt.clear()
+        heroReduced = state?.getBoolean("heroReduced", true) ?: true
         val back = if (state == null && intent.getBooleanExtra("resume", false)) spot else null
         spot = null
         back?.let { leftAt.putAll(it.leftAt) }
@@ -565,6 +569,7 @@ open class SettingsActivity : KairoActivity() {
             return
         }
         shownScreen?.let { out.putString("screen", it.name) }
+        out.putBoolean("heroReduced", heroReduced)
         page?.let {
             out.putString("page", it)
             out.putInt("scroll", scroll?.scrollY ?: 0)
