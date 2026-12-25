@@ -179,55 +179,6 @@ class DropCheck : Instrumentation() {
         sleep(8000)
         note("home shown: ${home()?.store?.screen}", home()?.store?.screen == Screen.COVER)
 
-        // 1. Search, at normal speed, filmed.
-        openSettings()
-        shot("10-settings-cover")
-        state("at rest", false)
-        tap(described(fabName)); sleep(1800)
-        state("opened by tap", true)
-        shot("11-search-open")
-        tap(described(cancelName)); sleep(1800)
-        state("closed by cross", false)
-        tap(described(fabName)); sleep(1800)
-        sh("input keyevent KEYCODE_BACK"); sleep(2000)
-        state("closed by one Back, nothing typed", false)
-        tap(described(fabName)); sleep(1800)
-        sh("input text dock"); sleep(900)
-        shot("12-search-typed")
-        sh("input keyevent KEYCODE_BACK"); sleep(1500)
-        state("first Back with words typed keeps them", true)
-        sh("input keyevent KEYCODE_BACK"); sleep(2000)
-        state("second Back closes", false)
-        tap(described(fabName)); sleep(120)
-        sh("input keyevent KEYCODE_BACK"); sleep(100); sh("input keyevent KEYCODE_BACK"); sleep(2500)
-        if (settings() == null) openSettings()
-        state("Back while opening", false)
-
-        // Slowed down, to see every step.
-        slow(6)
-        burst("open", 4200) { tap(described(fabName)) }
-        sleep(1500)
-        state("opened, slowed", true)
-        burst("close", 5200) { tap(described(cancelName)) }
-        sleep(1500)
-        state("closed, slowed", false)
-        tap(described(fabName)); sleep(900)
-        burst("midclose", 4000) { tap(described(cancelName)) }
-        sleep(2500)
-        state("cross while opening", false)
-        slow(1)
-        // Light look.
-        ui { settings()!!.looks["nightMode"] = "day"; settings()!!.changed() }
-        sleep(2000)
-        shot("13-light-rest")
-        tap(described(fabName)); sleep(1800)
-        shot("14-light-open")
-        state("light look, open", true)
-        tap(described(cancelName)); sleep(1800)
-        ui { settings()!!.looks["nightMode"] = "night"; settings()!!.changed() }
-        sleep(2000)
-        toHome()
-
         // 2. Folding with a settings page open.
         openSettings(HOME)
         inner(); sleep(4500)
@@ -299,5 +250,54 @@ class DropCheck : Instrumentation() {
         ui { home()!!.startActivity(Intent(home(), PanelActivity::class.java).putExtra("target", PANEL_BAR).putExtra("focus", "screenWave")) }
         sleep(3000)
         shot("40-bar-window")
+        toHome()
+        // 1. Search, at normal speed, filmed.
+        openSettings()
+        shot("10-settings-cover")
+        state("at rest", false)
+        tap(described(fabName)); sleep(1800)
+        state("opened by tap", true)
+        shot("11-search-open")
+        tap(described(cancelName)); sleep(1800)
+        state("closed by cross", false)
+        tap(described(fabName)); sleep(1800)
+        sh("input keyevent KEYCODE_BACK"); sleep(2000)
+        state("closed by one Back, nothing typed", false)
+        tap(described(fabName)); sleep(1800)
+        sh("input text dock"); sleep(900)
+        shot("12-search-typed")
+        sh("input keyevent KEYCODE_BACK"); sleep(1500)
+        state("first Back with words typed keeps them", true)
+        sh("input keyevent KEYCODE_BACK"); sleep(2000)
+        state("second Back closes", false)
+        tap(described(fabName)); sleep(120)
+        sh("input keyevent KEYCODE_BACK"); sleep(100); sh("input keyevent KEYCODE_BACK"); sleep(2500)
+        if (settings() == null) openSettings()
+        state("Back while opening", false)
+
+        // Slowed down, to see every step.
+        slow(6)
+        burst("open", 4200) { tap(described(fabName)) }
+        sleep(1500)
+        state("opened, slowed", true)
+        burst("close", 5200) { tap(described(cancelName)) }
+        sleep(1500)
+        state("closed, slowed", false)
+        tap(described(fabName)); sleep(900)
+        burst("midclose", 4000) { tap(described(cancelName)) }
+        sleep(2500)
+        state("cross while opening", false)
+        slow(1)
+        // Light look.
+        ui { settings()!!.looks["nightMode"] = "day"; settings()!!.changed() }
+        sleep(2000)
+        shot("13-light-rest")
+        tap(described(fabName)); sleep(1800)
+        shot("14-light-open")
+        state("light look, open", true)
+        tap(described(cancelName)); sleep(1800)
+        ui { settings()!!.looks["nightMode"] = "night"; settings()!!.changed() }
+        sleep(2000)
+        toHome()
     }
 }
