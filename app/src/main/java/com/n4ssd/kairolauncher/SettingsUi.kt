@@ -5,6 +5,7 @@ import com.n4ssd.kairolauncher.ui.SearchDrop
 import com.n4ssd.kairolauncher.ui.ScreenEdgeView
 import com.n4ssd.kairolauncher.ui.PressDrop
 import com.n4ssd.kairolauncher.ui.GlassDrop
+import com.n4ssd.kairolauncher.ui.KairoSound
 import android.widget.TextView
 import android.content.ComponentName
 import android.content.Intent
@@ -149,6 +150,7 @@ import com.n4ssd.kairolauncher.ui.LogoView
 import com.n4ssd.kairolauncher.ui.markEmblem
 import com.n4ssd.kairolauncher.ui.markGround
 import com.n4ssd.kairolauncher.ui.soundVolume
+import com.n4ssd.kairolauncher.ui.tick
 import com.n4ssd.kairolauncher.ui.litAccent
 import com.n4ssd.kairolauncher.ui.glassMark
 import com.n4ssd.kairolauncher.ui.DropButton
@@ -330,6 +332,10 @@ open class SettingsActivity : KairoActivity() {
             },
             button = { searchDrop?.button },
             turned = { searchDrop?.recolor(screenColor(store.screen), it) },
+            hit = {
+                plop().play(0, soundVolume("dropSound"))
+                if (looks.on("dropBuzz")) root.tick()
+            },
         )
     }
 
@@ -399,6 +405,17 @@ open class SettingsActivity : KairoActivity() {
     /** The screen these were shown for before that, until the badge has taken the new one's name. */
     internal var swapFrom: Screen? = null
 
+    /** The drop's sound, loaded as soon as it may be wanted. */
+    private var plopSound: KairoSound? = null
+
+    internal fun plop() = plopSound ?: KairoSound(this, R.raw.drop).also { plopSound = it }
+
+    override fun onDestroy() {
+        plopSound?.release()
+        plopSound = null
+        super.onDestroy()
+    }
+
     /** The search of the page showing; only settings home has one. */
     internal var searchDrop: SearchDrop? = null
 
@@ -414,6 +431,8 @@ open class SettingsActivity : KairoActivity() {
             state?.getString("screen")
                 ?.let { name -> Screen.entries.firstOrNull { it.name == name } }
                 ?.takeIf { it != store.screen && looks.on("screenWave") && android.animation.ValueAnimator.areAnimatorsEnabled() }
+        // Loaded now, to be there when the first drop lands.
+        if (swapFrom != null) plop()
         if (buildOwn(state)) return
         // This page again, under a window that was over it: the window fades this one now.
         com.n4ssd.kairolauncher.settings.PanelActivity.replaced(this)

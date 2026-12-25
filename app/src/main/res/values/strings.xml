@@ -1340,7 +1340,9 @@
     <string name="set_resumeSettings">Reopen settings where I left off</string>
     <string name="set_resumeSettings_info">Leaving settings to see an effect on home, they reopen on the same page and spot</string>
     <string name="set_screenWave">Fold wave</string>
-    <string name="set_screenWave_info">After a fold, the screen’s bar and badge change colour with a wave and a drop</string>
+    <string name="set_screenWave_info">After a fold, the screen’s bar, badge and search button change colour with a wave and drops</string>
+    <string name="set_dropBuzz">Drop vibration</string>
+    <string name="set_dropBuzz_info">A light tick as a drop lands on the screen badge, then on the search button</string>
     <string name="set_titleExpand">Unfoldable title</string>
     <string name="set_titleExpand_info">A cut-off title unfolds with a tap, the screen badge moves aside</string>
     <string name="set_titleExpandSpeed">Unfolding speed</string>
@@ -1513,9 +1515,11 @@
     <string name="set_markPulse_info">The mark’s light rises and falls softly. Paused while saving battery.</string>
     <string name="set_markSound">Breaking logo</string>
     <string name="set_markSound_info">Three taps on the logo at the top of the settings.</string>
+    <string name="set_dropSound">Fold drop</string>
+    <string name="set_dropSound_info">A “plop” as a drop lands on the screen badge, then on the search button.</string>
     <string name="set_soundVolume">Sound volume</string>
     <string name="panel_sounds">Sounds</string>
-    <string name="holds_sounds">Volume · Breaking logo</string>
+    <string name="holds_sounds">Volume · Breaking logo · Drop</string>
     <string name="sounds_volume">Volume</string>
     <string name="sounds_volume_info">At zero, Kairo makes no sound at all.</string>
     <string name="sounds_muted">Muted</string>

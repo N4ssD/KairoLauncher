@@ -19,6 +19,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.LinearInterpolator
+import com.n4ssd.kairolauncher.R
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -71,7 +72,7 @@ class LogoView(
     private var show = 0f
     private var broken = -1f
     private var motion: ValueAnimator? = null
-    private var sound: GlassSound? = null
+    private var sound: KairoSound? = null
 
     private val dark = Color.rgb(5, 3, 15)
     private val lit = emblem.color.light
@@ -99,7 +100,7 @@ class LogoView(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        sound = GlassSound(context)
+        sound = KairoSound(context, R.raw.glass_1, R.raw.glass_2, R.raw.glass_3)
     }
 
     override fun onDetachedFromWindow() {
@@ -153,7 +154,7 @@ class LogoView(
 
     /** Lets the volume [level] be heard, without a blow. */
     fun hear(level: Float) {
-        sound?.play(1, level)
+        sound?.play(0, level)
     }
 
     /** The three blows by themselves, to see the break and hear it at [level]. */
@@ -176,7 +177,7 @@ class LogoView(
         removeCallbacks(fade)
         if (blows == 0) crackAt(finger)
         blows++
-        sound?.play(blows, level)
+        sound?.play(blows - 1, level)
         performHapticFeedback(if (blows < 3) HapticFeedbackConstants.VIRTUAL_KEY else HapticFeedbackConstants.LONG_PRESS)
         if (blows >= 3) return shatter()
         show = 1f

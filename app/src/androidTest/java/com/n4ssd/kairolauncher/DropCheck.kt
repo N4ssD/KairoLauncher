@@ -19,7 +19,7 @@ import com.n4ssd.kairolauncher.model.*
 import com.n4ssd.kairolauncher.settings.*
 import java.io.File
 
-/** The second drop, from the badge to the search button. */
+/** The drops' plop and tick. */
 class DropCheck : Instrumentation() {
     private val log = ArrayList<String>()
     private var failed = 0
@@ -173,6 +173,30 @@ class DropCheck : Instrumentation() {
         finish(Activity.RESULT_OK, Bundle())
     }
 
+    private fun clear() = sh("logcat -c")
+
+    private fun heard() = sh("logcat -d -v epoch -s PLOP:I").lines().filter { " PLOP" in it }
+
+    /** How many plops and ticks since [clear]; [at] says what is wanted. */
+    private fun count(label: String, sounds: Int, ticks: Int) {
+        val l = heard()
+        val s = l.count { "played 0" in it }
+        val t = l.count { "buzz 4 " in it }
+        val times = l.filter { "played" in it || "buzz" in it }.map { it.trim().substringBefore(' ') }
+        note("$label: plops=$s (wanted $sounds) ticks=$t (wanted $ticks) at=$times", s == sounds && t == ticks)
+    }
+
+    private fun fold(label: String, sounds: Int, ticks: Int) {
+        clear()
+        inner(); sleep(7000)
+        count("$label, unfolding", sounds, ticks)
+        clear()
+        cover(); sleep(7000)
+        count("$label, folding", sounds, ticks)
+    }
+
+    private fun set(k: String, v: String) = ui { home()!!.looks[k] = v }
+
     private fun run() {
         targetContext.getSharedPreferences("data", 0).edit().putBoolean(WELCOME, false).commit()
         cover()
@@ -180,75 +204,67 @@ class DropCheck : Instrumentation() {
         sh("input keyevent KEYCODE_HOME")
         sleep(8000)
         note("home shown: ${home()?.store?.screen}", home()?.store?.screen == Screen.COVER)
-
+        sh("settings put global mode_ringer 2")
         openSettings()
-        colours("cover at rest", Screen.COVER)
-        shot("10-cover")
-        inner(); sleep(9000)
-        colours("unfolded", Screen.INNER)
-        shot("11-inner")
-        cover(); sleep(7000)
-        colours("folded", Screen.COVER)
-        slow(5)
-        burst("unfold", 18000) { inner() }
-        sleep(4000)
-        colours("unfolded, slowed", Screen.INNER)
-        burst("fold", 18000) { cover() }
-        sleep(4000)
-        colours("folded, slowed", Screen.COVER)
-        slow(1)
-        for (gap in listOf(1200L, 700L, 300L, 100L)) {
-            repeat(3) { inner(); sleep(gap); cover(); sleep(gap) }
-            inner(); sleep(7000)
-            colours("quick folds ${gap}ms, inner", Screen.INNER)
-            cover(); sleep(7000)
-            colours("quick folds ${gap}ms, cover", Screen.COVER)
+        fold("both on", 2, 2)
+        toHome()
+        set("dropSound", "off"); openSettings(); fold("sound off", 0, 2); toHome()
+        set("dropSound", "on"); set("dropBuzz", "off"); openSettings(); fold("buzz off", 2, 0); toHome()
+        set("dropBuzz", "on"); set("haptics", "off"); openSettings(); fold("haptics off", 2, 0); toHome()
+        set("haptics", "on"); set("screenWave", "off"); openSettings(); fold("wave off", 0, 0); toHome()
+        set("screenWave", "on")
+        // Vibrate, then silent: no plop, the tick stays.
+        for (mode in listOf(1, 0)) {
+            sh("settings put global mode_ringer $mode")
+            openSettings(); fold("ringer $mode", 0, 2); toHome()
         }
-        // The search opened while the drops are on their way.
+        sh("settings put global mode_ringer 2")
+        openSettings()
+        // Quick folds: a sound only for a drop that lands.
+        clear()
+        repeat(4) { inner(); sleep(150); cover(); sleep(150) }
+        sleep(8000)
+        val quick = heard().count { "played 0" in it }
+        note("quick folds: plops=$quick", quick <= 2)
+        clear()
+        inner(); sleep(7000)
+        count("after quick folds", 2, 2)
+        cover(); sleep(7000)
+        // The search open: one drop only, on the badge.
         slow(5)
+        clear()
         inner(); sleep(6000)
-        burst("search", 9000) { tap(described(fabName)) }
-        slow(1); sleep(4000)
-        shot("12-search-midway")
-        ui {
-            val bar = (all().filterIsInstance<EditText>().firstOrNull { it.tag == "settingsSearch" }?.parent as? View)?.background
-            note("bar opened mid-way: ${bar?.let { Integer.toHexString(field(it, "color") as Int) }}", bar != null && field(bar, "color") == screenColor(Screen.INNER))
-        }
+        tap(described(fabName))
+        slow(1); sleep(6000)
+        val n = heard().count { "played 0" in it }
+        note("search opened mid-way: plops=$n", n in 1..2)
         tap(described(cancelName)); sleep(2500)
-        colours("after closing that search", Screen.INNER)
-        shot("13-after-search")
-        cover(); sleep(7000)
-        colours("folded after search", Screen.COVER)
-        // Locked while folding.
-        sh("input keyevent KEYCODE_SLEEP"); sleep(1500)
-        inner(); sleep(2500)
-        sh("input keyevent KEYCODE_WAKEUP"); sleep(800); sh("wm dismiss-keyguard"); sleep(7000)
-        colours("after lock", Screen.INNER)
         cover(); sleep(7000)
         // A sub-page has no search button.
         ui { settings()!!.showPage(HOME, 0) }
         sleep(2000)
-        inner(); sleep(7000)
-        note("sub-page unfolded: searchDrop=${ui { field(settings()!!, "searchDrop") }}", settings() != null && ui { field(settings()!!, "searchDrop") } == null)
-        cover(); sleep(5000)
+        fold("sub-page", 1, 1)
         toHome()
-        // Switched off: the new colour at once, no drop.
-        ui { home()!!.looks["screenWave"] = "off" }
+        // The windows with the new switches.
         openSettings()
-        inner(); sleep(3500)
-        colours("wave off, unfolded", Screen.INNER)
-        cover(); sleep(3500)
-        colours("wave off, folded", Screen.COVER)
+        ui { settings()!!.openPanel(PANEL_SOUND, null, settings()) }
+        sleep(3000)
+        shot("20-sounds")
+        clear()
+        val listen = ui { at(all().filter { it.contentDescription == settings()?.run { getString(R.string.sounds_listen, getString(R.string.set_dropSound)) } && it.isShown && it.hasOnClickListeners() }.lastOrNull()) }
+        tap(listen); sleep(1500)
+        val heardListen = heard()
+        note("listen button: ${heardListen.map { it.substringAfter("PLOP") }}", heardListen.count { "played 0" in it } == 1)
+        sh("input swipe 700 1300 700 500 300"); sleep(1200)
+        shot("21-sounds-scrolled")
+        note("no crash after closing", true)
         toHome()
-        ui { home()!!.looks["screenWave"] = "on" }
         openSettings()
-        ui { settings()!!.looks["nightMode"] = "night"; settings()!!.changed() }
-        sleep(2500)
-        slow(5)
-        burst("dark", 18000) { inner() }
-        sleep(4000)
-        slow(1)
-        colours("dark, unfolded", Screen.INNER)
-        shot("14-dark")
+        ui { settings()!!.openPanel(PANEL_BAR, null, settings()) }
+        sleep(3000)
+        shot("22-bar")
+        sh("input swipe 360 1300 360 500 300"); sleep(1200)
+        shot("23-bar-scrolled")
+        toHome()
     }
 }

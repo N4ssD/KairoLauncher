@@ -6,13 +6,12 @@ import android.media.AudioManager
 import android.media.SoundPool
 import android.provider.Settings
 import com.n4ssd.kairolauncher.KairoActivity
-import com.n4ssd.kairolauncher.R
 
 /**
- * The glass's three sounds: a crack, a longer one, and the pane coming down. Silent when the phone is on silent or
- * vibrate. At the media volume, or the system's when media is all the way down.
+ * Some of Kairo's sounds, loaded to be played at once. Silent when the phone is on silent or vibrate. At the media
+ * volume, or the system's when media is all the way down.
  */
-class GlassSound(private val context: Context) {
+class KairoSound(private val context: Context, vararg sounds: Int) {
     private val media = context.getSystemService(AudioManager::class.java).getStreamVolume(AudioManager.STREAM_MUSIC) > 0
     private val pool =
         SoundPool.Builder()
@@ -24,15 +23,16 @@ class GlassSound(private val context: Context) {
                     .build(),
             )
             .build()
-    private val blows = intArrayOf(R.raw.glass_1, R.raw.glass_2, R.raw.glass_3).map { pool.load(context, it, 1) }
+    private val loaded = sounds.map { pool.load(context, it, 1) }
 
-    /** The sound of the [blow]th blow, 1 to 3, at [volume], never quite at the same pitch. */
-    fun play(blow: Int, volume: Float) {
+    /** Plays the sound [which], in the order given, at [volume], never quite at the same pitch. */
+    fun play(which: Int, volume: Float) {
         if (volume <= 0f) return
         // The phone's own switch: AudioManager says silent whenever Do not disturb is on, ringer or not.
         val ringer = Settings.Global.getInt(context.contentResolver, Settings.Global.MODE_RINGER, AudioManager.RINGER_MODE_NORMAL)
         if (ringer != AudioManager.RINGER_MODE_NORMAL) return
-        pool.play(blows[blow - 1], volume, volume, 1, 0, 0.96f + Math.random().toFloat() * 0.08f)
+        android.util.Log.i("PLOP", "played $which $volume")
+        pool.play(loaded[which], volume, volume, 1, 0, 0.96f + Math.random().toFloat() * 0.08f)
     }
 
     fun release() = pool.release()

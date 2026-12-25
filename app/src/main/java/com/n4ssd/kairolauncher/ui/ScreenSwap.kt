@@ -59,6 +59,7 @@ class ScreenEdgeView(context: Context, private var color: Int) : View(context) {
     private var landedAt = -1f
     private var button: () -> View? = { null }
     private var turn: ((Float) -> Unit)? = null
+    private var knock: () -> Unit = {}
     private var hitAt = -1f
     /** Whether the drop found the button on screen: it only shakes if it did. */
     private var struck = false
@@ -74,15 +75,23 @@ class ScreenEdgeView(context: Context, private var color: Int) : View(context) {
 
     /**
      * [before] is the colour the bar had; [badge] finds the page's badge, [landed] gives it its new name. [button] finds
-     * the page's search button, [turned] gives it the new colour, from 0 to 1.
+     * the page's search button, [turned] gives it the new colour, from 0 to 1. [hit] is called as each drop lands.
      */
-    fun play(before: Int, badge: () -> View?, landed: () -> Unit, button: () -> View?, turned: (Float) -> Unit) {
+    fun play(
+        before: Int,
+        badge: () -> View?,
+        landed: () -> Unit,
+        button: () -> View?,
+        turned: (Float) -> Unit,
+        hit: () -> Unit,
+    ) {
         clock?.cancel()
         from = before
         this.badge = badge
         land = landed
         this.button = button
         turn = turned
+        knock = hit
         landedAt = -1f
         hitAt = -1f
         struck = false
@@ -116,6 +125,8 @@ class ScreenEdgeView(context: Context, private var color: Int) : View(context) {
             landedAt = time
             land?.invoke()
             land = null
+            // Only for a drop that was seen.
+            if (!goal.isEmpty) knock()
         }
         badge()?.let { wobble(it, if (landedAt < 0) -1f else time - landedAt) }
         if (landedAt >= 0) fallOnButton()
@@ -152,6 +163,7 @@ class ScreenEdgeView(context: Context, private var color: Int) : View(context) {
             struck = there
             // Nothing to fall on (the search is open): the colour is there at once.
             hitAt = if (there) time else time - SPREAD
+            if (there) knock()
         }
         turn?.invoke(((time - hitAt) / SPREAD).coerceIn(0f, 1f))
         if (struck) v?.let { wobble(it, time - hitAt) }

@@ -1139,6 +1139,8 @@ class PanelActivity : SettingsActivity() {
             },
         )
         groupName(list, R.string.sounds_list)
+        // Loaded before the button that plays it is touched.
+        val drop = plop()
         for (key in SOUND_KEYS) {
             val c = choiceOf(key) ?: continue
             val row =
@@ -1146,7 +1148,10 @@ class PanelActivity : SettingsActivity() {
                     applyChoice(c, if (it) "on" else "off")
                 } as LinearLayout
             // Heard even while its switch is off: that is what one listens for before switching it on.
-            val listen = listenButton(getString(c.title)) { preview?.logo?.demo(level()) }
+            val listen =
+                listenButton(getString(c.title)) {
+                    if (key == "dropSound") drop.play(0, level()) else preview?.logo?.demo(level())
+                }
             row.addView(listen, row.childCount - 1, LinearLayout.LayoutParams(px(40), px(40)).apply { marginEnd = px(12) })
             if (level() == 0f) row.alpha = 0.5f
             cards += row
