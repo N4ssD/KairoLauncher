@@ -13,6 +13,8 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.View
@@ -24,6 +26,8 @@ import android.widget.TextView
 import com.n4ssd.kairolauncher.R
 import com.n4ssd.kairolauncher.KairoActivity
 import com.n4ssd.kairolauncher.icons.Symbol
+import com.n4ssd.kairolauncher.icons.LiveArt
+import com.n4ssd.kairolauncher.icons.LiveSign
 import kotlin.math.roundToInt
 import com.n4ssd.kairolauncher.icons.settingSign
 
@@ -82,7 +86,8 @@ const val TITLE_TAG = "titles"
 fun KairoActivity.wear(row: View, key: String) {
     val titles = row.findViewWithTag<View>(TITLE_TAG) ?: return
     val size = (24 * dp).toInt()
-    val sign = symbol(settingSign(key), m3.onSurface)
+    val still = symbol(settingSign(key), m3.onSurface)
+    val sign = if (LiveArt.has(still.name)) LiveSign(still.name, still.color, size, dp, m3.primary, key = key) else still
     if (titles is TextView) {
         sign.setBounds(0, 0, size, size)
         titles.gravity = Gravity.CENTER_VERTICAL
@@ -95,6 +100,7 @@ fun KairoActivity.wear(row: View, key: String) {
     line.addView(
         ImageView(this).apply {
             setImageDrawable(sign)
+            isDuplicateParentStateEnabled = line.isClickable
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         },
         0,
@@ -125,14 +131,28 @@ fun KairoActivity.listItem(
             // The touched row shows a bar of the accent colour at its left and lights up (MarkerDrawable).
             foreground = MarkerDrawable(m3.primary, dp)
             isClickable = true
-            setOnClickListener(onClick)
+            setOnClickListener { v ->
+                val sign = (getChildAt(0) as? ImageView)?.drawable as? LiveSign
+                if (sign == null) onClick(v) else afterSign(sign, v, atOnce = trailing is Toggle, onClick)
+            }
+        }
+        // A row's sign comes alive, but for menu items (their menu has its own movement) and app icons.
+        val alive = (icon as? Symbol)?.takeIf { !dense && !appIcon && LiveArt.has(it.name) }
+        // A lit bubble's glow spreads past it.
+        if (alive != null && tonalIcon) {
+            clipChildren = false
+            clipToPadding = false
         }
         if (icon != null)
             addView(
                 ImageView(context).apply {
                     setImageDrawable(icon)
                     scaleType = ImageView.ScaleType.FIT_CENTER
-                    if (tonalIcon) {
+                    if (alive != null) {
+                        setImageDrawable(liveSign(alive, tonalIcon, tint, tile, title.toString()))
+                        scaleType = ImageView.ScaleType.CENTER
+                        isDuplicateParentStateEnabled = onClick != null
+                    } else if (tonalIcon) {
                         scaleType = ImageView.ScaleType.CENTER
                         background =
                             GradientDrawable().apply {
@@ -179,6 +199,40 @@ fun KairoActivity.listItem(
             )
         }
     }
+
+/** A bubble of the theme's colour takes [full] when lit: its section's, red to delete, else the theme's own. */
+private fun KairoActivity.liveSign(sign: Symbol, bubble: Boolean, tint: Int, tile: Int?, key: String): LiveSign {
+    val full =
+        when {
+            sign.name == "delete" -> 0xFF962830.toInt()
+            tint == m3.primary || tint == m3.onSurfaceVariant -> m3.ov["accent"] ?: m3.ramps[0](40)
+            else -> tint
+        }
+    val look = if (bubble) LiveSign.Tile(tile ?: ((tint and 0xFFFFFF) or 0x40000000), full, sign.intrinsicWidth) else null
+    return LiveSign(sign.name, sign.color, ((if (bubble) 40 else 24) * dp).toInt(), dp, m3.primary, look, key)
+}
+
+/** How long a row lets its sign be seen before it acts. */
+private const val SIGN_SEEN = 300L
+
+private val main = Handler(Looper.getMainLooper())
+private var waiting: Runnable? = null
+
+/**
+ * Plays [sign] and then does what the row [v] does, one row at a time; [atOnce] when nothing will cover it. A row gone,
+ * hidden or covered meanwhile does nothing.
+ */
+private fun afterSign(sign: LiveSign, v: View, atOnce: Boolean, act: (View) -> Unit) {
+    sign.play()
+    if (atOnce || !ValueAnimator.areAnimatorsEnabled()) return act(v)
+    waiting?.let(main::removeCallbacks)
+    waiting =
+        Runnable {
+                waiting = null
+                if (v.isAttachedToWindow && v.isShown && v.hasWindowFocus()) act(v)
+            }
+            .also { main.postDelayed(it, SIGN_SEEN) }
+}
 
 /** A search field: a 56 dp pill of frosted glass with a leading search glyph. */
 fun KairoActivity.searchField(hintText: String) =

@@ -21,6 +21,7 @@ import android.widget.LinearLayout
 import com.n4ssd.kairolauncher.GroupChild
 import com.n4ssd.kairolauncher.MainActivity
 import com.n4ssd.kairolauncher.R
+import com.n4ssd.kairolauncher.SecretMode
 import com.n4ssd.kairolauncher.home.CellLayout
 import com.n4ssd.kairolauncher.home.GlyphIcon
 import com.n4ssd.kairolauncher.home.HomeRoot
@@ -795,6 +796,8 @@ class Drawer(private val a: MainActivity) {
 
     /** Focuses search with the keyboard up, showing the bar first when it's turned off. */
     internal fun focusSearch() {
+        // No keyboard for whoever the phone was handed to (see SecretMode).
+        if (SecretMode.active) return
         searchBar.visibility = View.VISIBLE
         search.requestFocus()
         a.getSystemService(InputMethodManager::class.java).showSoftInput(search, 0)

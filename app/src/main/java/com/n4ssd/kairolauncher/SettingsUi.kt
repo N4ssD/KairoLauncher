@@ -130,6 +130,7 @@ import com.n4ssd.kairolauncher.ui.iconButton
 import com.n4ssd.kairolauncher.ui.blend
 import com.n4ssd.kairolauncher.ui.legend
 import com.n4ssd.kairolauncher.ui.listItem
+import com.n4ssd.kairolauncher.icons.LiveSign
 import com.n4ssd.kairolauncher.ui.readAsSwitch
 import com.n4ssd.kairolauncher.ui.symbol
 import com.n4ssd.kairolauncher.ui.text
@@ -494,6 +495,9 @@ open class SettingsActivity : KairoActivity() {
         if (swapFrom != null) root.postDelayed({ if (!isDestroyed) playSwap() }, 260)
     }
 
+    /** The choices left open after a pick ([STAYS_OPEN]): the page is built again with them still open. */
+    internal val openChoices = HashSet<String>()
+
     /** A panel was opened from this page ([panelRow]). */
     var reopened = false
 
@@ -532,7 +536,10 @@ open class SettingsActivity : KairoActivity() {
         refresh()
     }
 
-    open fun refresh(): Unit? = page?.let { showPage(it, scroll?.scrollY ?: 0, restoring = true) }
+    open fun refresh(): Unit? = page?.let { showPage(it, restoringTo ?: scroll?.scrollY ?: 0, restoring = true) }
+
+    /** Where the page being built is about to be scrolled to: until it is drawn, it still reads as at the top. */
+    internal var restoringTo: Int? = null
 
     override fun onResume() {
         super.onResume()
@@ -545,6 +552,7 @@ open class SettingsActivity : KairoActivity() {
         }
         if (waiting) return
         // Back from a panel, which may have changed the panels' own colours.
+        val searching = panel?.findViewWithTag<EditText>("settingsSearch")?.visibility == View.VISIBLE
         if (reopened) {
             reopened = false
             recolor()
@@ -552,8 +560,7 @@ open class SettingsActivity : KairoActivity() {
             refresh()
         }
         // Back from the Android page that grants one: show its new state. (Not on the first resume: it was just built.)
-        val searching = panel?.findViewWithTag<EditText>("settingsSearch")?.visibility == View.VISIBLE
-        if ((page == PERMISSIONS || (page == "" && !searching)) && panel?.isAttachedToWindow == true)
+        else if ((page == PERMISSIONS || (page == "" && !searching)) && panel?.isAttachedToWindow == true)
             refresh()
     }
 
@@ -1184,12 +1191,14 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
     this.panel = panel
     this.page = page
     this.scroll = scrollView
+    restoringTo = scroll.takeIf { it > 0 && focus == null }
     // Before the first frame, not after it (post): drawn once at the top, a rebuilt page flashed other rows.
     if (scroll > 0 || focus != null)
         scrollView.viewTreeObserver.addOnPreDrawListener(
             object : android.view.ViewTreeObserver.OnPreDrawListener {
                 override fun onPreDraw(): Boolean {
                     scrollView.viewTreeObserver.removeOnPreDrawListener(this)
+                    restoringTo = null
                     val target = focus?.let { FOCUS_TARGET[it] ?: it }
                     val row = target?.let { list.findViewWithTag<View>(it) }
                     if (row == null) scrollView.scrollTo(0, scroll)
@@ -1823,10 +1832,13 @@ private fun inlineChoice(c: Choice) =
         c.values.none { it.startsWith("#") } &&
         c.key !in listOf("bubbleColor", "shape")
 
+/** Closing animations are picked one after the other and tried with the eye: their choices stay open. */
+private val STAYS_OPEN = setOf("folderClose", "folderCloseSpeed", "folderCloseEnd")
+
 /**
  * A choice that unfolds in place: the row, then its options sliding out under it (the rows below move down), the
- * chosen one marked. A pick closes it again and saves. Shown as cards (with live previews for the folder closing
- * animations), chips (a few short names) or a list.
+ * chosen one marked. A pick saves and closes it again, but for [STAYS_OPEN]. Shown as cards (with live previews for the
+ * folder closing animations), chips (a few short names) or a list.
  */
 private fun SettingsActivity.inlineMenuRow(c: Choice): View {
     val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -1851,7 +1863,7 @@ private fun SettingsActivity.inlineMenuRow(c: Choice): View {
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
         )
         val full = body.measuredHeight
-        val from = wrap.layoutParams.height.coerceAtLeast(0)
+        val from = wrap.layoutParams.height.let { if (it == -2) full else it.coerceAtLeast(0) }
         val target = if (to) full else 0
         if (to) wrap.visibility = View.VISIBLE
         fun set(h: Int) {
@@ -1890,11 +1902,15 @@ private fun SettingsActivity.inlineMenuRow(c: Choice): View {
         previews.clear()
     }
     fun pickValue(v: String) {
-        if (v == looks[c]) return run(false)
+        val stays = c.key in STAYS_OPEN
+        if (v == looks[c]) {
+            if (!stays) run(false)
+            return
+        }
         applyChoice(c, v)
         summary.text = valueName(c)
         fill()
-        run(false) { changed(c.reload) }
+        if (stays) changed(c.reload) else run(false) { changed(c.reload) }
     }
     fun check(tint: Int) = ImageView(this).apply { setImageDrawable(symbol("check", tint)) }
     fun fillList() {
@@ -1992,7 +2008,21 @@ private fun SettingsActivity.inlineMenuRow(c: Choice): View {
     }
     fill = ::fill2
     fill2()
-    head.setOnClickListener { run(!open) }
+    head.setOnClickListener {
+        (((head as LinearLayout).getChildAt(0) as? ImageView)?.drawable as? LiveSign)?.play()
+        run(!open)
+        if (c.key in STAYS_OPEN) {
+            if (open) openChoices += c.key else openChoices -= c.key
+        }
+    }
+    // Left open when the page was built again: open at once, as it was.
+    if (c.key in openChoices) {
+        open = true
+        wrap.layoutParams.height = -2
+        wrap.visibility = View.VISIBLE
+        chevron.rotation = 180f
+        previews.forEach { it.start() }
+    }
     head.contentDescription = getString(c.title) + ", " + valueName(c)
     box.addView(head)
     box.addView(wrap)
@@ -2089,6 +2119,7 @@ internal fun SettingsActivity.applyChoice(c: Choice, value: String) {
         return
     }
     if (value == valueOf(c)) return
+    LiveSign.play(c.key)
     // Pages and the default page are part of home's layout, stored with it; home is built again when it shows.
     when (c) {
         PAGES_CHOICE -> h.editLayout(redraw = false) { it.withPages(value.toInt()) }

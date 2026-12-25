@@ -73,7 +73,7 @@ abstract class KairoActivity : Activity() {
     /** A volume key ends the secret (see [SecretMode]) and does nothing else while it does. */
     override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent): Boolean {
         if (SecretMode.active && (keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP || keyCode == android.view.KeyEvent.KEYCODE_VOLUME_DOWN)) {
-            SecretMode.stop()
+            SecretMode.stop(this)
             return true
         }
         return super.onKeyDown(keyCode, event)
@@ -173,7 +173,9 @@ abstract class KairoActivity : Activity() {
         if (SecretMode.touch(this, ev)) return true
         if (::looks.isInitialized) com.n4ssd.kairolauncher.ui.PressDrop.touch(window.decorView, ev, looks)
         DialogMorph.touch(this, ev)
-        return super.dispatchTouchEvent(ev)
+        val handled = super.dispatchTouchEvent(ev)
+        SecretMode.after(this, ev)
+        return handled
     }
     lateinit var root: FrameLayout
     val hasRoot

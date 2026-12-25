@@ -2,11 +2,13 @@ package com.n4ssd.kairolauncher
 
 import android.app.Activity
 import android.appwidget.AppWidgetHostView
+import android.app.ActivityManager
 import android.content.Context
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -20,12 +22,11 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.widget.Adapter
-import android.widget.AdapterView
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
 import com.n4ssd.kairolauncher.icons.IconImage
-import com.n4ssd.kairolauncher.icons.IconView
+import com.n4ssd.kairolauncher.ui.EdgeSoft
 import com.n4ssd.kairolauncher.ui.LogoView
 import com.n4ssd.kairolauncher.ui.PressDrop
 import com.n4ssd.kairolauncher.ui.VIOLET
@@ -40,8 +41,11 @@ import kotlin.math.sin
 
 /**
  * The secret behind the logo in settings. Once it is on, it stays on everywhere in Kairo, screen after screen, until a
- * volume key ends it: whatever holds words bursts into confetti, and the icons come loose and fall like drops toward
+ * volume key ends it: whatever holds words dissolves into lights, and the icons come loose and fall like drops toward
  * the bottom of the phone (its accelerometer). See [SecretLayer] for how a screen falls.
+ *
+ * It is made to hand the phone to a child: screens can be swiped and icons thrown about, but no tap and no hold reaches
+ * anything, nothing is launched, and home asks Android to pin it, so that nothing else can be got to.
  */
 object SecretMode : SensorEventListener {
     var active = false
@@ -54,6 +58,8 @@ object SecretMode : SensorEventListener {
     /** Layers still gliding home after [stop]: a new start puts them back first. */
     private val leaving = ArrayList<SecretLayer>()
     private var shakenAt = 0L
+    /** Home asked to be pinned once in this run of the secret: a "no thanks" is not asked again. */
+    private var pinAsked = false
 
     /** Turns the secret on, and drops the screen of [a] at once. */
     fun start(a: Activity) {
@@ -61,6 +67,7 @@ object SecretMode : SensorEventListener {
         leaving.forEach { it.release() }
         leaving.clear()
         active = true
+        pinAsked = false
         sensors = a.applicationContext.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         sensors?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { sensors?.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
         attach(a)
@@ -77,10 +84,23 @@ object SecretMode : SensorEventListener {
         layers.remove(a)?.release()
     }
 
-    /** Ends the secret: every piece glides back to its place. */
-    fun stop() {
+    /**
+     * Home, in front with the secret on, asks Android to pin it (screen pinning). Only home: pinned settings could never
+     * be left, being a task of their own.
+     */
+    fun pin(home: Activity) {
+        if (!active || pinAsked || pinState(home) != ActivityManager.LOCK_TASK_MODE_NONE) return
+        // Refused when the window isn't the one in front yet: asked again at the next focus.
+        pinAsked = runCatching { home.startLockTask() }.isSuccess
+    }
+
+    private fun pinState(a: Activity) = (a.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).lockTaskModeState
+
+    /** Ends the secret: every piece glides back to its place, and the screen is unpinned from [a]. */
+    fun stop(a: Activity) {
         if (!active) return
         active = false
+        if (pinState(a) == ActivityManager.LOCK_TASK_MODE_PINNED) runCatching { a.stopLockTask() }
         sensors?.unregisterListener(this)
         val all = layers.values.toList()
         layers.clear()
@@ -91,6 +111,11 @@ object SecretMode : SensorEventListener {
 
     /** A finger on a fallen thing takes it; true when the secret keeps the touch for itself. */
     fun touch(a: Activity, ev: MotionEvent) = active && layers[a]?.touch(ev) == true
+
+    /** After the screen has had [ev]: whatever it was about to do on lifting the finger is called off. */
+    fun after(a: Activity, ev: MotionEvent) {
+        if (active && ev.actionMasked == MotionEvent.ACTION_UP) a.window.decorView.cancelPendingInputEvents()
+    }
 
     /** Gravity in screen axes (dp/s²) for a display turned by [rotation]; the accelerometer reads the opposite. */
     fun gravity(rotation: Int): Pair<Float, Float> {
@@ -122,13 +147,13 @@ object SecretMode : SensorEventListener {
 }
 
 /**
- * One screen's share of the secret. Everything that isn't an icon bursts, one after the other from the top: a card, a
- * pill or a widget scatters into confetti, a word goes with it. Only the icons are left, and they come loose as drops:
- * the real view itself is moved, so it keeps drawing exactly as it does, stretched as it falls, squashed as it lands.
- * A hard landing splashes and makes its neighbours jump; on a tilted phone they roll. A fallen icon can be caught and
- * thrown and a tap on it still opens it, while the empty place it left opens nothing: a tap there, as anywhere else,
- * sends a wave through the icons. A shake sends everything flying, and what appears later is picked up by the next
- * look. When the secret ends the icons hop back one after the other and the confetti flies back into what it was.
+ * One screen's share of the secret. Everything that isn't an icon dissolves, one after the other from the top: a card, a
+ * pill or a widget fades into lights that rise, a word goes with it. Only the icons are left, and they come loose as
+ * drops: the real view itself is moved, so it keeps drawing exactly as it does, stretched as it falls, squashed as it
+ * lands. A hard landing splashes and makes its neighbours jump; on a tilted phone they roll. A fallen icon can be caught
+ * and thrown, and a tap, there or anywhere else, only sends a wave through the icons: nothing opens. A swipe still turns
+ * pages and scrolls. A shake sends everything flying, and what appears later is picked up by the next look. When the
+ * secret ends the icons hop back one after the other and the lights come down to make again what had dissolved.
  */
 class SecretLayer(private val a: Activity) {
     private class Piece(
@@ -141,7 +166,7 @@ class SecretLayer(private val a: Activity) {
         val by: Float,
         /** Seconds before it lets go of its place. */
         var wait: Float,
-        /** Its own colour, for the drop's tip and splash; none when it has none to speak of. */
+        /** Its own colour, for the splash; none when it has none to speak of. */
         val color: Int?,
     ) {
         val r = (w + h) / 4
@@ -164,16 +189,18 @@ class SecretLayer(private val a: Activity) {
     }
 
     /**
-     * What isn't an icon and bursts at [at] seconds: all of it ([whole]), or only its background when icons sit on it.
+     * What isn't an icon and dissolves at [at] seconds: all of it ([whole]), or only its background when icons sit on it.
      * [rect] is where it was, in dp of the window.
      */
     private class Bubble(val view: View, val whole: Boolean, val rect: RectF, val at: Float, val sparks: Boolean) {
         var popped = false
         var restored = false
         var background: Drawable? = null
+        var backgroundAlpha = 255
         val padding = intArrayOf(view.paddingLeft, view.paddingTop, view.paddingRight, view.paddingBottom)
-        val confetti = ArrayList<Confetto>()
-        /** When its confetti is home, in seconds since the secret ended. */
+        /** How much of it still shows, from 1 to 0 while it dissolves and back up when it returns. */
+        var shows = 1f
+        /** When the lights have made it again, in seconds since the secret ended. */
         var backAt = 0f
     }
 
@@ -186,10 +213,6 @@ class SecretLayer(private val a: Activity) {
     private val pieces = ArrayList<Piece>()
     private val taken = IdentityHashMap<View, Piece>()
     private val bubbles = IdentityHashMap<View, Bubble>()
-    /** The cell each icon came from: a touch on its empty place must not open anything. */
-    private val cells = IdentityHashMap<View, Boolean>()
-    /** Icon swipes put aside for the same reason: up, then down. */
-    private val swipes = IdentityHashMap<IconView, Pair<(() -> Unit)?, (() -> Unit)?>>()
     private val unclipped = IdentityHashMap<ViewGroup, Clip>()
     private val worlds = IdentityHashMap<View, FloatArray>()
     private val here = IntArray(2)
@@ -208,9 +231,8 @@ class SecretLayer(private val a: Activity) {
     private var downY = 0f
     private var dragged = false
     private var speed: VelocityTracker? = null
-    /** A finger down that may still be a tap, and whether it is on an icon's empty place. */
+    /** A finger down that has not moved yet: a tap or a hold in the making. */
     private var tapping = false
-    private var onGhost = false
     /** The rest of this touch was called off. */
     private var swallow = false
     private var holdOff: Runnable? = null
@@ -223,16 +245,15 @@ class SecretLayer(private val a: Activity) {
                 val now = System.nanoTime()
                 val dt = if (last == 0L) 0.016f else min(0.033f, (now - last) / 1e9f)
                 last = now
-                sparks.clearTips()
                 if (homing < 0) {
                     step(dt)
                     apply()
-                    scraps(dt)
+                    sparks.step(dt, gravity().first)
                 } else {
                     val t = (now - homing) / 1e9f
                     if (t >= homeTime) return release()
                     glide(t)
-                    restore(t)
+                    restore(dt, t)
                     apply()
                     sparks.gather(dt, t)
                 }
@@ -341,12 +362,19 @@ class SecretLayer(private val a: Activity) {
                 !v.isAttachedToWindow || place(v, p.room).let { (x, y) -> abs(x - p.bx) > 6 || abs(y - p.by) > 6 }
             if (moved) drop(p)
         }
-        // Whatever is put on the window later stays under the confetti.
+        // Cards settling as a page scrolls would move the fallen icons with them, past the floor: they rest meanwhile.
+        settle(decor, true)
+        // Whatever is put on the window later stays under the lights.
         if (decor.indexOfChild(sparks) < decor.childCount - 1) sparks.bringToFront()
         for (i in 0 until decor.childCount) look(decor.getChildAt(i), sw, sh, null)
     }
 
-    /** Sorts [v] out: an icon falls, the rest bursts. [under] is the burst it is part of, if any. */
+    private fun settle(v: View, calm: Boolean) {
+        if (v is EdgeSoft) v.calm(calm)
+        else if (v is ViewGroup) for (i in 0 until v.childCount) settle(v.getChildAt(i), calm)
+    }
+
+    /** Sorts [v] out: an icon falls, the rest dissolves. [under] is what it is part of that dissolves, if any. */
     private fun look(v: View, sw: Float, sh: Float, under: Bubble?) {
         if (v === sparks || taken.containsKey(v) || v.width <= 0 || v.height <= 0) return
         if (v.id == android.R.id.statusBarBackground || v.id == android.R.id.navigationBarBackground) return
@@ -358,50 +386,70 @@ class SecretLayer(private val a: Activity) {
             return
         }
         if (isIcon(v)) return take(v, sw, sh)
-        // As big as the screen: a page or what is behind it, never a bubble.
+        // As big as the screen: a page or what is behind it, never one to dissolve.
         val page = v.width / d >= sw * 0.9f && v.height / d >= sh * 0.5f
         if (v !is ViewGroup) {
-            // A bare spacer draws nothing to burst.
-            if (!page && !(v.javaClass == View::class.java && v.background == null)) burst(v, true, sh, under)
+            // A bare spacer draws nothing to dissolve.
+            if (!page && !(v.javaClass == View::class.java && v.background == null)) dissolve(v, true, sh, under)
             return
         }
         val small = !page && v.height / d < sh * 0.4f
         if (v is AppWidgetHostView || small && !hasIcon(v) && (v.background != null || hasText(v))) {
-            burst(v, true, sh, under)
+            dissolve(v, true, sh, under)
             return
         }
-        val mine = if (!page && v.background != null) burst(v, false, sh, under) else under
+        val mine = if (!page && v.background != null) dissolve(v, false, sh, under) else under
         for (i in 0 until v.childCount) look(v.getChildAt(i), sw, sh, mine)
     }
 
-    private fun burst(v: View, whole: Boolean, sh: Float, under: Bubble?): Bubble {
+    private fun dissolve(v: View, whole: Boolean, sh: Float, under: Bubble?): Bubble {
         v.getLocationInWindow(here)
         val x = here[0] / d
         val y = here[1] / d
         val at = under?.at ?: if (age() < FIRST_LOOK) (y / sh).coerceIn(0f, 1f) * CASCADE else age()
         val onScreen = v.getGlobalVisibleRect(seen)
-        // What is inside a burst goes with it, without a second shower.
+        // What is inside a dissolving thing goes with it, without lights of its own.
         val b = Bubble(v, whole, RectF(x, y, x + v.width / d, y + v.height / d), at, under == null && onScreen)
         bubbles[v] = b
         // Off screen there is nothing to see go.
-        if (!onScreen) pop(b)
+        if (!onScreen) {
+            b.shows = 0f
+            pop(b)
+        }
         return b
     }
 
+    /** [b] starts to dissolve: its lights rise as it fades. */
     private fun pop(b: Bubble) {
         b.popped = true
+        if (!b.whole) {
+            b.background = b.view.background?.mutate()
+            b.backgroundAlpha = b.background?.alpha ?: 255
+        }
+        if (b.sparks) sparks.dissolve(b.rect)
+        if (b.shows <= 0f) gone(b) else shade(b)
+    }
+
+    /** Shows [b] as far faded as it is. */
+    private fun shade(b: Bubble) {
+        if (!b.whole) b.background?.alpha = (b.backgroundAlpha * b.shows).toInt()
+        else if (Build.VERSION.SDK_INT >= 29) b.view.transitionAlpha = b.shows
+    }
+
+    /** Faded right out: taken away, itself put back as it was for the day it returns. */
+    private fun gone(b: Bubble) {
         if (b.whole) {
             b.view.visibility = View.INVISIBLE
         } else {
-            b.background = b.view.background
             b.view.background = null
+            b.background?.alpha = b.backgroundAlpha
         }
-        if (b.sparks) sparks.burst(b.rect, b.confetti)
+        if (b.whole && Build.VERSION.SDK_INT >= 29) b.view.transitionAlpha = 1f
     }
 
-    /** The app brought back something already burst: it goes again, without a shower. */
+    /** The app brought back something already dissolved: it goes again, without lights. */
     private fun again(b: Bubble) {
-        if (!b.popped || b.restored) return
+        if (!b.popped || b.restored || b.shows > 0f) return
         if (b.whole) {
             if (b.view.visibility == View.VISIBLE) b.view.visibility = View.INVISIBLE
         } else if (b.view.background != null) {
@@ -410,6 +458,7 @@ class SecretLayer(private val a: Activity) {
         }
     }
 
+    /** [b] is on the screen again, faded as far as [Bubble.shows] says. */
     private fun putBack(b: Bubble) {
         if (b.restored) return
         b.restored = true
@@ -417,9 +466,11 @@ class SecretLayer(private val a: Activity) {
         if (b.whole) {
             if (b.view.visibility == View.INVISIBLE) b.view.visibility = View.VISIBLE
         } else {
-            b.view.background = b.background
+            // Always the case but for a background the app has put there since.
+            if (b.view.background == null) b.view.background = b.background
             b.view.setPadding(b.padding[0], b.padding[1], b.padding[2], b.padding[3])
         }
+        shade(b)
     }
 
     private fun take(v: View, sw: Float, sh: Float) {
@@ -427,10 +478,9 @@ class SecretLayer(private val a: Activity) {
         val room = roomOf(v, sw, sh)
         val (x, y) = place(v, room)
         v.getLocationInWindow(here)
-        // From the top down, each just after what was around it has burst.
+        // From the top down, each just after what was around it has dissolved.
         val wait = DROPS + if (age() < FIRST_LOOK) (here[1] / d / sh).coerceIn(0f, 1f) * CASCADE else 0f
         val p = Piece(v, room, surfaceOf(room), v.width / d, v.height / d, x, y, wait, colourOf(v))
-        remember(v, sw, sh)
         // Free to leave its cell and its page's bounds.
         var up = v.parent as? ViewGroup
         while (up != null) {
@@ -458,48 +508,6 @@ class SecretLayer(private val a: Activity) {
             is LogoView -> VIOLET.accent
             else -> (v.background as? GradientDrawable)?.color?.defaultColor
         }
-
-    /** What [v] is opened by: itself, or the cell, row or list item around it. */
-    private fun cellOf(v: View, sw: Float, sh: Float): View {
-        var cell = v
-        while (true) {
-            val up = cell.parent as? View ?: return cell
-            if (cell is IconView || cell.hasOnClickListeners() || up is AdapterView<*>) return cell
-            if (up.width / d >= sw * 0.9f && up.height / d >= sh * 0.4f) return cell
-            cell = up
-        }
-    }
-
-    private fun remember(v: View, sw: Float, sh: Float) {
-        val cell = cellOf(v, sw, sh)
-        if (cell === v) return
-        cells[cell] = true
-        if (cell is IconView && !swipes.containsKey(cell)) {
-            swipes[cell] = cell.onSwipe to cell.onSwipeDown
-            cell.onSwipe = null
-            cell.onSwipeDown = null
-        }
-    }
-
-    /** As a tap on [v] would have done. */
-    @Suppress("UNCHECKED_CAST")
-    private fun open(v: View) {
-        var at = v
-        while (true) {
-            if (at.hasOnClickListeners()) {
-                at.performClick()
-                return
-            }
-            val up = at.parent as? View ?: return
-            if (up is AdapterView<*>) {
-                val list = up as AdapterView<Adapter>
-                val n = list.getPositionForView(at)
-                if (n >= 0) list.performItemClick(at, n, list.getItemIdAtPosition(n))
-                return
-            }
-            at = up
-        }
-    }
 
     /** [p] goes back to its place at once and is no longer ours. */
     private fun drop(p: Piece) {
@@ -545,13 +553,19 @@ class SecretLayer(private val a: Activity) {
     }
 
     /**
-     * One frame: the bubbles due burst, the icons that have let go move under gravity, then whatever overlaps is pushed
+     * One frame: what is due dissolves, the icons that have let go move under gravity, then whatever overlaps is pushed
      * apart at once and only then bounces, so nothing passes through anything however high the pile or fast the fall.
      * The bigger of two moves the less.
      */
     private fun step(dt: Float) {
         val now = age()
-        for (b in bubbles.values) if (!b.popped && now >= b.at) pop(b)
+        for (b in bubbles.values) {
+            if (!b.popped && now >= b.at) pop(b)
+            if (b.popped && b.shows > 0f) {
+                b.shows = (b.shows - dt / DISSOLVE).coerceAtLeast(0f)
+                if (b.shows <= 0f) gone(b) else shade(b)
+            }
+        }
         worldsNow()
         val (gx, gy) = gravity()
         for (p in pieces) if (p.wait > 0) {
@@ -591,13 +605,6 @@ class SecretLayer(private val a: Activity) {
             if (falling) p.rot += (Math.round(p.rot / 360f) * 360f - p.rot) * 0.12f
             else p.rot += p.vx / p.r * dt * DEGREES
         }
-    }
-
-    /** The confetti's frame: down to the foot of the window, leaning as the phone does. */
-    @Suppress("DEPRECATION")
-    private fun scraps(dt: Float) {
-        val floor = decor.height - (decor.rootWindowInsets?.systemWindowInsetBottom ?: 0)
-        sparks.step(dt, gravity().first, floor / d, decor.width / d)
     }
 
     private fun collide(p: Piece, q: Piece) {
@@ -697,7 +704,6 @@ class SecretLayer(private val a: Activity) {
         val g = hypot(gx, gy)
         val ux = if (g > 1f) -gx / g else 0f
         val uy = if (g > 1f) -gy / g else -1f
-        sparks.toss()
         for (p in pieces) {
             if (p.held || p.wait > 0) continue
             p.qv += 4
@@ -711,8 +717,8 @@ class SecretLayer(private val a: Activity) {
 
     /**
      * Catches and throws fallen icons: a finger down on one takes it, moving carries it, lifting throws it at the
-     * finger's speed. A tap that never moved opens it, as it would have. Elsewhere the touch goes on to the screen,
-     * except a tap or a hold on the empty place an icon left, which is called off; any tap makes a wave.
+     * finger's speed. Elsewhere the touch goes on to the screen, but it never gets a tap or a hold: those are called
+     * off, so that nothing opens. A second finger calls everything off, and a text field gets nothing at all.
      */
     fun touch(ev: MotionEvent): Boolean {
         if (!running || homing >= 0) return false
@@ -731,9 +737,12 @@ class SecretLayer(private val a: Activity) {
             downX = ev.x
             downY = ev.y
             if (p == null) {
+                if (writes(decor, ev.x.toInt(), ev.y.toInt())) {
+                    swallow = true
+                    return true
+                }
                 tapping = true
-                onGhost = ghost(ev.x, ev.y)
-                if (onGhost) holdOff(ev)
+                holdOff(ev)
                 return false
             }
             val w = worlds[p.room] ?: return false
@@ -759,9 +768,12 @@ class SecretLayer(private val a: Activity) {
                 speed?.computeCurrentVelocity(1000)
                 p.vx = ((speed?.xVelocity ?: 0f) / d).coerceIn(-FLING, FLING)
                 p.vy = ((speed?.yVelocity ?: 0f) / d).coerceIn(-FLING, FLING)
-                val tapped = !dragged && ev.eventTime - ev.downTime < ViewConfiguration.getLongPressTimeout()
+                val tapped = !dragged
                 letGo()
-                if (tapped) open(p.view)
+                if (tapped) {
+                    wave(x, y)
+                    p.qv += 5
+                }
             }
             MotionEvent.ACTION_CANCEL -> letGo()
         }
@@ -773,30 +785,34 @@ class SecretLayer(private val a: Activity) {
         if (swallow) return true
         when (ev.actionMasked) {
             MotionEvent.ACTION_MOVE -> if (hypot(ev.x - downX, ev.y - downY) > slop) endTap()
-            MotionEvent.ACTION_POINTER_DOWN,
+            MotionEvent.ACTION_POINTER_DOWN -> {
+                endTap()
+                swallow = true
+                callOff(ev)
+                return true
+            }
             MotionEvent.ACTION_CANCEL -> endTap()
             MotionEvent.ACTION_UP -> {
-                val tap = tapping && ev.eventTime - ev.downTime < ViewConfiguration.getLongPressTimeout()
-                val off = tap && onGhost
+                val tap = tapping
                 endTap()
                 if (!tap) return false
                 wave(ev.x / d, ev.y / d)
-                if (off) callOff(ev)
-                return off
+                callOff(ev)
+                return true
             }
         }
         return false
     }
 
-    /** Whether ([x], [y]), in window pixels, is where an icon was before it left. */
-    private fun ghost(x: Float, y: Float) =
-        cells.keys.any {
-            if (!it.isShown) return@any false
-            it.getLocationInWindow(there)
-            x >= there[0] && x < there[0] + it.width && y >= there[1] && y < there[1] + it.height
-        }
+    /** Whether a text field is under ([x], [y]), in window pixels. */
+    private fun writes(v: View, x: Int, y: Int): Boolean {
+        if (!v.isShown) return false
+        if (v is EditText) return v.getGlobalVisibleRect(seen) && seen.contains(x, y)
+        if (v is ViewGroup) for (i in 0 until v.childCount) if (writes(v.getChildAt(i), x, y)) return true
+        return false
+    }
 
-    /** A finger left on an empty place is called off before the screen takes it for a long press. */
+    /** A finger that stays put is called off before the screen takes it for a long press. */
     private fun holdOff(down: MotionEvent) {
         val kept = MotionEvent.obtain(down)
         holdOff =
@@ -863,9 +879,16 @@ class SecretLayer(private val a: Activity) {
         }
     }
 
-    /** Each burst thing is back as its confetti gets there. */
-    private fun restore(t: Float) {
-        for (b in bubbles.values) if (!b.restored && t >= b.backAt) putBack(b)
+    /** Each dissolved thing fades back in as its lights get there. */
+    private fun restore(dt: Float, t: Float) {
+        for (b in bubbles.values) {
+            if (t < b.backAt) continue
+            putBack(b)
+            if (b.shows < 1f) {
+                b.shows = (b.shows + dt / DISSOLVE).coerceAtMost(1f)
+                shade(b)
+            }
+        }
     }
 
     private fun apply() {
@@ -881,9 +904,6 @@ class SecretLayer(private val a: Activity) {
             v.rotation = p.was[2] + p.rot
             v.scaleX = p.was[3] * sx
             v.scaleY = p.was[4] * sy
-            val w = worlds[p.room] ?: continue
-            val color = p.color ?: continue
-            if (p.stretch > TIP && v.isShown) sparks.tip(p.x + w[4], p.y + w[5] + sink, p.h / 2, sx, sy, p.stretch, color)
         }
     }
 
@@ -894,7 +914,7 @@ class SecretLayer(private val a: Activity) {
         letGo()
         endTap()
         worldsNow()
-        // What burst and is still where it was gets its confetti back; a bubble not burst yet just stays.
+        // What dissolved and is still where it was is made again by the lights; what had not yet just stays.
         var lastBack = 0f
         for (b in bubbles.values) {
             if (!b.popped) {
@@ -904,11 +924,10 @@ class SecretLayer(private val a: Activity) {
             b.view.getLocationInWindow(there)
             val still = abs(there[0] / d - b.rect.left) < 6 && abs(there[1] / d - b.rect.top) < 6
             val leave = GATHER + min(b.at, CASCADE) * 0.5f
-            b.backAt = leave
-            if (b.confetti.isEmpty() || !still) continue
-            for (c in b.confetti) sparks.send(c, leave + Math.random().toFloat() * 0.15f)
-            b.backAt = leave + 0.15f + SecretSparks.FLIGHT
-            lastBack = max(lastBack, b.backAt)
+            if (b.sparks && still) sparks.gatherTo(b.rect, leave)
+            // It fades in under the lights as they arrive, what is inside it together with it.
+            b.backAt = leave + SecretSparks.FLIGHT * 0.6f
+            lastBack = max(lastBack, b.backAt + DISSOLVE)
         }
         // Top to bottom, left to right, the whole cascade within a little over a second.
         val order = pieces.sortedWith(compareBy({ it.by }, { it.bx }))
@@ -933,14 +952,12 @@ class SecretLayer(private val a: Activity) {
         pieces.forEach { put(it) }
         pieces.clear()
         taken.clear()
-        bubbles.values.forEach { putBack(it) }
-        bubbles.clear()
-        swipes.forEach { (v, s) ->
-            v.onSwipe = s.first
-            v.onSwipeDown = s.second
+        bubbles.values.forEach {
+            it.shows = 1f
+            putBack(it)
+            if (it.popped) shade(it)
         }
-        swipes.clear()
-        cells.clear()
+        bubbles.clear()
         decor.removeView(sparks)
         unclipped.forEach { (g, c) ->
             g.clipChildren = c.children
@@ -951,6 +968,7 @@ class SecretLayer(private val a: Activity) {
             g.invalidate()
         }
         unclipped.clear()
+        settle(decor, false)
     }
 
     companion object {
@@ -972,16 +990,16 @@ class SecretLayer(private val a: Activity) {
         private const val FLING = 1800f
         private const val MAX = 120
         private const val SMALL = 96f
-        /** The bursts go down the screen in this many seconds, each icon letting go [DROPS] after its turn. */
+        /** How long a card takes to fade into its lights, and back. */
+        private const val DISSOLVE = 0.2f
+        /** What dissolves goes down the screen in this many seconds, each icon letting go [DROPS] after its turn. */
         private const val CASCADE = 0.7f
         private const val DROPS = 0.32f
         private const val ANTICIPATE = 0.28f
         private const val FIRST_LOOK = 0.2f
-        /** When the confetti leaves for home, once the secret has ended. */
+        /** When the lights set off back, once the secret has ended. */
         private const val GATHER = 0.4f
         private const val WAVE = 110f
         private const val DEGREES = 57.3f
-        /** A drop shows its pointed tip once it is drawn out this much. */
-        private const val TIP = 0.2f
     }
 }

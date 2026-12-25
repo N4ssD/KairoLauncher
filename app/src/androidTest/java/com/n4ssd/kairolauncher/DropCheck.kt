@@ -19,7 +19,7 @@ import com.n4ssd.kairolauncher.model.*
 import com.n4ssd.kairolauncher.settings.*
 import java.io.File
 
-/** The bar's place kept, the screens independent, and a window that stays in place across folds. */
+/** Live signs, the list kept open, the page kept where it was, and the child-proof secret. */
 class DropCheck : Instrumentation() {
     private val log = ArrayList<String>()
     private var failed = 0
@@ -125,87 +125,53 @@ class DropCheck : Instrumentation() {
     private fun labelled(s: Int) = ui { at(all().lastOrNull { it is TextView && it.isShown && it.text.toString() == text(s) }) }
     private fun described(s: Int) = ui { at(all().lastOrNull { it.isShown && it.contentDescription == text(s) }) }
 
-    private fun open(target: String) {
-        val h = home()!!
-        runOnMainSync { h.startActivity(Intent(h, PanelActivity::class.java).putExtra("target", target)) }
-        sleep(9000)
-        note("window $target open", panel() != null)
-    }
-
-    private fun close(how: Int) {
-        tap(described(how), "close")
-        sleep(7000)
-        note("window closed", panel() == null)
-    }
-
-    /** The home search bar's top on screen, or null when home shows none. */
-    private fun homeBar(): Int? = ui {
-        val h = home() ?: return@ui null
-        val word = views(h.window.decorView).firstOrNull { it is TextView && it.isShown && it.text.toString() == barWord }
-        word?.let { at(it)!!.second }
-    }
-
-    private val barWord by lazy { text(R.string.search) }
-
-    private fun value(screen: Screen, key: String) = Looks(targetContext, screen).str(key)
-
     private fun backHome() { sh("input keyevent KEYCODE_HOME"); sleep(6000) }
-
-    private fun drawerBarShown(): Boolean? = ui {
-        val d = home()?.drawerOrNull ?: return@ui null
-        val bar = field(d, "searchBar") as View
-        bar.isShown && bar.alpha > 0.5f
-    }
-
-    private fun openDrawer() {
-        val y = if (home()!!.store.screen == Screen.INNER) 900 else 900
-        sh("input swipe 360 $y 360 250 200"); sleep(9000)
-    }
-
-    override fun onStart() {
-        try { run() } catch (e: Throwable) { note("test stopped: $e\n${Log.getStackTraceString(e)}", false) }
-        cover(); sh("wm size reset"); sh("wm density reset")
-        note("END")
-        finish(Activity.RESULT_OK, Bundle())
-    }
-
-    private fun cv(k: String) = value(Screen.COVER, k)
-    private fun iv(k: String) = value(Screen.INNER, k)
-    private fun was(screen: Screen) = Looks(targetContext, screen).raw("searchBarWas")
-
     private fun page() = made.filterIsInstance<SettingsActivity>().lastOrNull { it !is PanelActivity && !it.isDestroyed && !it.isFinishing }
-
-    private fun folds(name: String) {
-        film("$name-unfold", 9) { inner() }
-        sleep(8000)
-        shot("$name-inner")
-        film("$name-fold", 9) { cover() }
-        sleep(8000)
-        shot("$name-outer")
-    }
-
-    private fun sizes(): String = ui {
-        val p = panel() ?: return@ui "no window"
-        val s = field(p, "sheet") as View
-        "height=${s.height} min=${s.minimumHeight} ty=${s.translationY} alpha=${(s as ViewGroup).getChildAt(1).alpha}"
-    } ?: "?"
-
-    private fun rowsNow(): String = ui {
-        val p = panel() ?: return@ui "no window"
-        val c = field(p, "controls") as? android.widget.ScrollView ?: return@ui "no controls"
-        val rows = c.getChildAt(0) as ViewGroup
-        val s = field(p, "sheet") as ViewGroup
-        fun d(v: View) = "[top=${v.top} h=${v.height} ty=${v.translationY} a=${v.alpha} ta=${if (android.os.Build.VERSION.SDK_INT >= 29) v.transitionAlpha else 1f} vis=${v.visibility} laid=${v.isLaidOut}]"
-        "sheet=${d(s)} footer=${d(s.getChildAt(1))} scroll=${d(c)} y=${c.scrollY} id=${System.identityHashCode(c)} rows=${d(rows)} pad=${rows.paddingTop} first=${(0 until minOf(3, rows.childCount)).joinToString { d(rows.getChildAt(it)) }}"
-    } ?: "?"
-
-    private fun watch(name: String, act: () -> Unit) {
-        film("$name", 14) {
-            act()
-            for (i in 1..10) { sleep(900); note("$name $i: ${rowsNow()}") }
+    private fun pageViews() = page()?.let { views(it.window.decorView) }.orEmpty()
+    private fun signs(vs: List<View>) = vs.filterIsInstance<android.widget.ImageView>().filter { it.drawable is com.n4ssd.kairolauncher.icons.LiveSign && it.isShown }
+    private fun rowTitled(vs: List<View>, title: String): View? =
+        vs.filterIsInstance<TextView>().firstOrNull { it.isShown && it.text.toString() == title }?.let { t ->
+            generateSequence(t as View) { it.parent as? View }.firstOrNull { it.hasOnClickListeners() }
         }
-        shot("$name-after")
+    private fun top() = sh("dumpsys activity activities").lineSequence().firstOrNull { "ResumedActivity" in it }?.trim().orEmpty()
+    private fun pinState() = (targetContext.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager).lockTaskModeState
+    private fun alive() = made.count { !it.isDestroyed }
+
+    private fun clickNode(words: List<String>): Boolean {
+        val roots = uiAutomation.windows.mapNotNull { it.root } + listOfNotNull(uiAutomation.rootInActiveWindow)
+        fun walk(n: android.view.accessibility.AccessibilityNodeInfo): Boolean {
+            val t = n.text?.toString().orEmpty()
+            if (n.isClickable && words.any { it.equals(t, true) }) return n.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)
+            return (0 until n.childCount).any { i -> n.getChild(i)?.let(::walk) == true }
+        }
+        return roots.any(::walk)
     }
+
+    private fun signSheet() {
+        val art = com.n4ssd.kairolauncher.icons.LiveArt
+        val names = "apps apps_fine badge bolt briefcase carousel clock columns delete dock dotcircle down download drag drop flashlight floppy folder folders frost full gesture globe grid2 half hand hide home homecheck image info layers letters lines link lock mic moon next notifications padding palette pause person pin play power radar recents refresh resize return right rows_list rows_stack search settings shape_card shape_disc shape_rounded shield show sort sparkle speaker star sun tabs theme unlock up vertical widgets window".split(" ")
+        val times = floatArrayOf(-1f, 0.12f, 0.3f, 0.5f, 0.8f)
+        val cell = 56
+        names.chunked(25).forEachIndexed { n, group ->
+            val b = Bitmap.createBitmap(cell * times.size * 1, cell * group.size, Bitmap.Config.ARGB_8888)
+            val c = android.graphics.Canvas(b)
+            c.drawColor(0xFF353060.toInt())
+            group.forEachIndexed { row, name ->
+                if (!art.has(name)) note("no drawing $name", false)
+                times.forEachIndexed { col, t ->
+                    c.save()
+                    c.translate(col * cell + 4f, row * cell + 4f)
+                    c.scale(2f, 2f)
+                    val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = -1 }
+                    art.draw(c, p, name, if (t < 0) 0f else (t / 0.3f).coerceAtMost(1f), t)
+                    c.restore()
+                }
+            }
+            File(out, "signs$n.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+    }
+
+    private fun press(v: View?, what: String) = tap(ui { at(v) }, what)
 
     private fun run() {
         targetContext.getSharedPreferences("data", 0).edit().putBoolean(WELCOME, false).commit()
@@ -215,19 +181,125 @@ class DropCheck : Instrumentation() {
         sleep(12000)
         note("home shown: ${home()?.store?.screen}", home() != null)
         inner(); sleep(9000); backHome(); cover(); sleep(9000); backHome()
-
-        open(PANEL_DOCK)
-        watch("dock-home-unfold") { inner() }
-        watch("dock-home-fold") { cover() }
-        close(R.string.cancel); backHome()
+        ui { signSheet() }
+        shot("a-home")
 
         val h = home()!!
         runOnMainSync { h.startActivity(Intent(h, SettingsActivity::class.java)) }
         sleep(10000)
-        ui { page()!!.openPanel(PANEL_DOCK, null, page()) }
+        shot("b-settings")
+        val found = ui { signs(pageViews()).size } ?: 0
+        note("live signs on the settings page: $found", found >= 8)
+
+        // A category, then a window: the bubble, then what opens.
+        val first = ui { signs(pageViews()).first().parent as View }
+        film("c-category", 6) { press(first, "first category") }
+        sleep(4000); shot("c-category-after")
+        sh("input keyevent KEYCODE_BACK"); sleep(6000)
+        shot("c-back")
+
+        val scroll = ui { field(page()!!, "scroll") as android.widget.ScrollView }!!
+        ui { scroll.scrollTo(0, 420) }; sleep(2500)
+        shot("d-scrolled")
+        val y0 = ui { scroll.scrollY }
+        val theme = ui { rowTitled(pageViews(), page()!!.getString(R.string.panel_theme)) }
+        film("d-window", 7) { press(theme, "theme row") }
+        sleep(5000); shot("d-window-open")
+        note("window open after sign", panel() != null)
+        sh("input keyevent KEYCODE_BACK"); sleep(8000)
+        shot("d-window-closed")
+        val y1 = ui { (field(page()!!, "scroll") as android.widget.ScrollView).scrollY }
+        note("page stays where it was: $y0 then $y1", y0 == y1)
+
+        // Two rows in a hurry: one window only.
+        val rows = ui { signs(pageViews()).map { it.parent as View }.filter { at(it)!!.second in 300..1500 }.take(2) }.orEmpty()
+        val before = alive()
+        if (rows.size == 2) { press(rows[0], "row a"); sleep(80); press(rows[1], "row b") }
+        sleep(9000); shot("e-double")
+        note("two quick rows open one thing: ${alive() - before}", alive() - before <= 1)
+        sh("input keyevent KEYCODE_BACK"); sleep(7000)
+        shot("e-double-back")
+
+        // The closing animation's choices stay open.
+        ui { page()!!.openPanel(PANEL_FOLDER, "folderClose", page()) }
         sleep(9000)
-        watch("dock-page-unfold") { inner() }
-        watch("dock-page-fold") { cover() }
-        close(R.string.cancel)
+        shot("f-folder")
+        val headTitle = ui { panel()!!.getString(choiceOf("folderClose")!!.title) }!!
+        val head = ui { rowTitled(all(), headTitle) }
+        note("closing animation row found", head != null)
+        film("f-open", 5) { press(head, "closing row") }
+        sleep(2500); shot("f-open-after")
+        val names = ui { val c = choiceOf("folderClose")!!; c.values.indices.map { panel()!!.choiceName(c, it) } }.orEmpty()
+        val card = ui { all().filterIsInstance<TextView>().firstOrNull { it.isShown && it.text.toString() == names.getOrNull(2) }?.parent as? View }
+        film("f-pick", 6) { press(card, "third closing card") }
+        sleep(3000); shot("f-pick-after")
+        val still = ui { all().filterIsInstance<TextView>().count { it.isShown && it.text.toString() in names } } ?: 0
+        note("choices still open after a pick: $still", still >= 3)
+
+        // A switch and a stepper: their signs play while they keep their own movement.
+        val sw = ui { signs(all()).map { it.parent as View }.firstOrNull { r -> views(r).any { it is com.n4ssd.kairolauncher.ui.Toggle } } }
+        if (sw != null) film("g-toggle", 4) { press(sw, "a switch row") } else note("no switch row here")
+        sleep(1500); shot("g-toggle-after")
+        sh("input keyevent KEYCODE_BACK"); sleep(8000)
+        shot("g-after-panel")
+
+        // The secret: three touches of the mark.
+        ui { (field(page()!!, "scroll") as android.widget.ScrollView).scrollTo(0, 0) }; sleep(2500)
+        val logo = ui { at(pageViews().firstOrNull { it.javaClass.simpleName == "LogoView" }) }
+        note("mark found", logo != null)
+        film("h-start", 10) {
+            repeat(3) { tap(logo, "mark"); sleep(250) }
+        }
+        sleep(3000); shot("h-settings-secret")
+        val n0 = alive()
+        val row = ui { signs(pageViews()).map { it.parent as View }.firstOrNull { at(it)!!.second in 300..1500 } }
+        press(row, "a row during the secret"); sleep(3000)
+        note("no window from the settings during the secret", panel() == null && alive() == n0)
+        sh("input swipe 700 600 100 400 120"); sleep(2500); shot("h-thrown")
+
+        film("i-home", 9) { sh("input keyevent KEYCODE_HOME") }
+        sleep(2000); shot("i-home-arrived")
+        note("pin state on arrival: ${pinState()}")
+        val accepted = clickNode(listOf("OK", "Got it", "J'ai compris", "Activer", "Épingler", "Pin"))
+        note("pin question answered: $accepted")
+        sleep(4000); shot("i-home-pinned")
+        note("screen pinned: ${pinState()}", pinState() == android.app.ActivityManager.LOCK_TASK_MODE_PINNED)
+
+        val icon = ui { at(views(home()!!.window.decorView).firstOrNull { it.javaClass.simpleName == "IconView" && it.isShown }) }
+        val t0 = top(); val c0 = alive()
+        film("j-taps", 12) {
+            tap(icon, "a fallen or standing icon")
+            sleep(900)
+            sh("input swipe 200 1500 201 1501 900")
+            sleep(900)
+            for (y in listOf(300, 800, 1300, 1600)) for (x in listOf(120, 400, 700)) { touch(x, y); sleep(120) }
+        }
+        sleep(2000); shot("j-taps-after")
+        note("nothing opened by taps: ${top()}", top() == t0 && alive() == c0)
+        film("k-pages", 8) { sh("input swipe 700 900 80 900 250"); sleep(2500); sh("input swipe 80 900 700 900 250") }
+        film("k-throw", 8) { for (n in 0..3) { sh("input swipe ${150 + 150 * n} 1600 ${700 - 150 * n} 300 90"); sleep(900) } }
+        shot("k-thrown")
+        film("l-drawer", 10) { sh("input swipe 400 1100 400 250 180") }
+        sleep(2000); shot("l-drawer")
+        val c1 = alive()
+        for (y in listOf(500, 900, 1300)) for (x in listOf(120, 400, 700)) { touch(x, y); sleep(150) }
+        sleep(2500); shot("l-drawer-taps")
+        note("nothing opened from the drawer: ${top()}", top() == t0 && alive() == c1)
+        sh("input keyevent KEYCODE_BACK"); sleep(5000)
+        shot("l-back")
+        film("m-volume", 10) { sh("input keyevent KEYCODE_VOLUME_DOWN") }
+        sleep(4000); shot("m-after")
+        note("screen unpinned: ${pinState()}", pinState() == android.app.ActivityManager.LOCK_TASK_MODE_NONE)
+        backHome(); shot("m-home")
+        sh("input swipe 400 1100 400 250 200"); sleep(8000); shot("n-drawer-normal")
+        backHome()
+
+        // Opened out: the same signs.
+        inner(); sleep(9000)
+        runOnMainSync { home()!!.startActivity(Intent(home()!!, SettingsActivity::class.java)) }
+        sleep(10000); shot("o-inner-settings")
+        val inr = ui { signs(pageViews()).map { it.parent as View }.getOrNull(2) }
+        film("o-inner-row", 6) { press(inr, "inner row") }
+        sleep(4000); shot("o-inner-after")
     }
 }

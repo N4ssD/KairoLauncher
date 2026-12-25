@@ -13,6 +13,7 @@ import android.os.UserHandle
 import android.view.View
 import com.n4ssd.kairolauncher.MainActivity
 import com.n4ssd.kairolauncher.R
+import com.n4ssd.kairolauncher.SecretMode
 import com.n4ssd.kairolauncher.model.App
 import com.n4ssd.kairolauncher.model.Item
 import com.n4ssd.kairolauncher.model.folderSwipeOpens
@@ -21,6 +22,7 @@ import com.n4ssd.kairolauncher.model.shortcutCode
 // Starting what a home or drawer icon stands for: an app, a shortcut, an activity, an action or a folder.
 
 fun MainActivity.open(item: Item, v: View?) {
+    if (SecretMode.active) return
     when {
         item.folder ->
             if (folderSwipeOpens(item.swipe, looks.on("folderSwipe"))) item.children.firstOrNull()?.let { open(it, v) }
@@ -45,6 +47,7 @@ private fun MainActivity.unavailableToast(item: Item) =
     repo.appInfo(item)?.let { toast(R.string.app_unavailable, it.loadLabel(packageManager)) }
 
 fun MainActivity.launch(a: App, v: View?) {
+    if (SecretMode.active) return
     var target = a
     val rect = bounds(v)
     var err: Throwable? = null
@@ -108,6 +111,7 @@ fun PendingIntent.sendAllowed() {
 }
 
 fun MainActivity.startShortcut(pkg: String, id: String, user: UserHandle, v: View?) {
+    if (SecretMode.active) return
     runCatching { launcherApps.startShortcut(pkg, id, bounds(v), null, user) }
         .onSuccess {
             // Counted as apps are, for the drawer's suggested shortcuts.

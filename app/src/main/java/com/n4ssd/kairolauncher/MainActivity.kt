@@ -1570,6 +1570,7 @@ class MainActivity : KairoActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (!viewsReady) return
+        if (hasFocus) SecretMode.pin(this)
         if (!hasFocus) cutTouch(cancelDrag = false)
         else {
             chrome.reconcile(snapAnimations = true)
