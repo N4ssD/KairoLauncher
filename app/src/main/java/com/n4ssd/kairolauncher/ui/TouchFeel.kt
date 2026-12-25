@@ -9,12 +9,15 @@ import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.graphics.drawable.RippleDrawable
 import android.view.animation.PathInterpolator
 import com.n4ssd.kairolauncher.KairoActivity
+import com.n4ssd.kairolauncher.MainActivity
 import com.n4ssd.kairolauncher.icons.IconView
 import com.n4ssd.kairolauncher.model.Looks
+import kotlin.math.abs
 
 /**
  * What a touched settings row shows (the "Marker"): a bar of the accent colour grows on its left edge and the row
@@ -70,79 +73,151 @@ class MarkerDrawable(private val accent: Int, private val dp: Float) : Drawable(
 }
 
 /**
- * Every button gives under the finger and springs back, with the press spring of the motion library the app borrows
- * from (SPRING_PRESS: stiffness 500, damping 30, mass 0.6). One hook for all of them: the activity (and each dialog)
- * hands its touches here, and the clickable view under the finger that wears a ripple (buttons, chips, tiles) is
- * scaled: small round buttons to 0.90, chips and pills to 0.95, bigger tiles to 0.97 (the library's whileTap values).
- * Rows (their own marker), home icons, sliders, fields and the segmented controls (their own squeeze) are left alone.
- * "Motion of switches and selectors" set to off turns it off with the rest.
+ * Every button is a drop: it flattens under the finger and wobbles back into shape once let go (the owner's "C",
+ * 2026-12-25). One hook for all of them: the activity (and each dialog) hands its touches here, and the clickable view
+ * under the finger that wears a ripple (buttons, chips, tiles, a list's choices) is squashed, with the card it fills.
+ * Settings rows (their own marker), home icons, sliders, fields and the segmented controls (their own squeeze) are left
+ * alone. "Motion of switches and selectors" set to off turns it off with the rest.
  */
-object PressSpring {
+object PressDrop {
     /** A view that has its own press motion carries this tag so the hook leaves it alone. */
     fun skip(v: View) = v.setTag(com.n4ssd.kairolauncher.R.id.no_press, true)
 
-    private const val STIFFNESS = 500.0
-    private const val DAMPING = 30.0
-    private const val MASS = 0.6
-    private const val SPAN = 0.45
+    private const val STIFFNESS = 430f
+    private const val DAMPING = 9.5f
 
-    /** Position of a spring released from 0 towards 1 at [t] seconds (underdamped, as SPRING_PRESS is). */
-    private fun step(t: Double): Double {
-        val wn = Math.sqrt(STIFFNESS / MASS)
-        val z = DAMPING / (2 * Math.sqrt(STIFFNESS * MASS))
-        val wd = wn * Math.sqrt(1 - z * z)
-        return 1 - Math.exp(-z * wn * t) * (Math.cos(wd * t) + z / Math.sqrt(1 - z * z) * Math.sin(wd * t))
+    /** How long a press flattens at the least, ms: a quick tap is seen too. */
+    private const val LEAST = 130f
+
+    /** One button's motion: [flat] is 1 squashed as it is under the finger, 0 at rest, and swings past both. */
+    private class Drop(var view: View) {
+        var held = false
+        private var flat = 0f
+        private var speed = 0f
+        private var age = 0f
+        private var clock: ValueAnimator? = null
+
+        fun press() {
+            held = true
+            age = 0f
+            run()
+        }
+
+        fun letGo() {
+            held = false
+            run()
+        }
+
+        val live
+            get() = clock != null
+
+        private fun run() {
+            if (clock != null) return
+            var last = 0L
+            clock =
+                ValueAnimator.ofFloat(0f, 1f).apply {
+                    repeatCount = ValueAnimator.INFINITE
+                    addUpdateListener {
+                        val now = it.currentPlayTime
+                        step((now - last).coerceIn(0, 64) / 1000f)
+                        last = now
+                    }
+                    start()
+                }
+        }
+
+        private fun step(seconds: Float) {
+            age += seconds * 1000
+            val to = if (held || age < LEAST) 1f else 0f
+            val steps = 8
+            repeat(steps) {
+                speed += ((to - flat) * STIFFNESS - speed * DAMPING) * seconds / steps
+                flat += speed * seconds / steps
+            }
+            if (abs(speed) < 0.02f && abs(to - flat) < 0.003f && (held || to == 0f)) {
+                flat = to
+                speed = 0f
+                clock?.cancel()
+                clock = null
+            }
+            show(flat)
+        }
+
+        private fun show(flat: Float) {
+            val dp = view.resources.displayMetrics.density
+            // A line as wide as its page has no room to spread, and what is tall gives no more than a tile does.
+            val spread = if (view.width > 4 * view.height) 0f else 0.035f
+            view.scaleX = 1 + spread * flat
+            view.scaleY = 1 - minOf(0.17f, 18 * dp / maxOf(1, view.height)) * flat
+        }
     }
 
-    private var held: View? = null
+    private var held: Drop? = null
+
+    /** The press that waits to know a tap from a scroll, and where it began. */
+    private var waiting: Runnable? = null
+    private var asked: View? = null
+    private var downX = 0f
+    private var downY = 0f
 
     fun touch(root: View, ev: MotionEvent, looks: Looks) {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                release()
+                release(false)
                 if (!ValueAnimator.areAnimatorsEnabled() || ControlMotion.mode(looks) == ControlMotion.OFF) return
                 val v = find(root, ev.rawX, ev.rawY) ?: return
-                held = v
-                glide(v, target(v))
+                downX = ev.rawX
+                downY = ev.rawY
+                asked = v
+                if (scrolls(v)) waiting = Runnable { press() }.also { v.postDelayed(it, ViewConfiguration.getTapTimeout().toLong()) }
+                else press()
             }
-            MotionEvent.ACTION_UP,
-            MotionEvent.ACTION_CANCEL -> release()
+            MotionEvent.ACTION_MOVE -> {
+                val v = asked ?: return
+                val slop = ViewConfiguration.get(v.context).scaledTouchSlop
+                if (abs(ev.rawX - downX) > slop || abs(ev.rawY - downY) > slop) release(false)
+            }
+            MotionEvent.ACTION_UP -> release(true)
+            MotionEvent.ACTION_CANCEL -> release(false)
         }
     }
 
-    private fun release() {
-        val v = held ?: return
+    /** [v] takes the place of the button just tapped, made again by its page: the drop goes on wobbling in it. */
+    fun carryOn(v: View) {
+        val drop = last?.takeIf { it.live && !it.view.isAttachedToWindow } ?: return
+        drop.view = body(v)
+        drop.view.setTag(com.n4ssd.kairolauncher.R.id.press_anim, drop)
+    }
+
+    private var last: Drop? = null
+
+    private fun press() {
+        waiting = null
+        val v = body(asked ?: return)
+        val drop = v.getTag(com.n4ssd.kairolauncher.R.id.press_anim) as? Drop ?: Drop(v)
+        v.setTag(com.n4ssd.kairolauncher.R.id.press_anim, drop)
+        held = drop
+        last = drop
+        drop.press()
+    }
+
+    /** The finger is gone, or off to scroll: a [tap] too quick to have flattened its button does now. */
+    private fun release(tap: Boolean) {
+        waiting?.let {
+            asked?.removeCallbacks(it)
+            if (tap) press()
+        }
+        waiting = null
+        asked = null
+        held?.letGo()
         held = null
-        glide(v, 1f)
     }
 
-    private fun glide(v: View, to: Float) {
-        (v.getTag(com.n4ssd.kairolauncher.R.id.press_anim) as? ValueAnimator)?.cancel()
-        val from = v.scaleX
-        v.setTag(
-            com.n4ssd.kairolauncher.R.id.press_anim,
-            ValueAnimator.ofFloat(0f, 1f).apply {
-                duration = (SPAN * 1000).toLong()
-                interpolator = android.view.animation.LinearInterpolator()
-                addUpdateListener {
-                    val k = from + (to - from) * step(it.animatedFraction * SPAN).toFloat()
-                    v.scaleX = k
-                    v.scaleY = k
-                }
-                start()
-            },
-        )
-    }
+    /** What gives with [v]: the card it fills, whose corners would cut it otherwise, or itself. */
+    private fun body(v: View): View = (v.parent as? ViewGroup)?.takeIf { it.clipToOutline && it.childCount == 1 } ?: v
 
-    /** The whileTap scale for a view of this size. */
-    private fun target(v: View): Float {
-        val dp = v.resources.displayMetrics.density
-        return when {
-            v.width <= 64 * dp && v.height <= 64 * dp -> 0.90f
-            v.height <= 64 * dp -> 0.95f
-            else -> 0.97f
-        }
-    }
+    private fun scrolls(v: View): Boolean =
+        generateSequence(v.parent as? ViewGroup) { it.parent as? ViewGroup }.any { it.shouldDelayChildPressed() }
 
     /** The deepest clickable view under (x, y) that is a button, or null. */
     private fun find(v: View, x: Float, y: Float): View? {
@@ -165,18 +240,20 @@ object PressSpring {
         if (v.foreground is MarkerDrawable) return false
         if (v.background !is RippleDrawable && v.foreground !is RippleDrawable) return false
         val screen = v.resources.displayMetrics
-        return v.width <= screen.widthPixels * 0.85f && v.height <= 200 * screen.density
+        // On home a bar as wide as the screen opens into something else, with a motion of its own.
+        if (v.context is MainActivity && v.width > screen.widthPixels * 0.85f) return false
+        return v.height <= 200 * screen.density
     }
 }
 
-/** Hands a dialog's touches to [PressSpring] too: a dialog is a window of its own, the activity never sees them. */
+/** Hands a dialog's touches to [PressDrop] too: a dialog is a window of its own, the activity never sees them. */
 fun KairoActivity.pressDialog(d: android.app.Dialog) {
     val w = d.window ?: return
     val base = w.callback
     w.callback =
         object : android.view.Window.Callback by base {
             override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-                PressSpring.touch(w.decorView, event, looks)
+                PressDrop.touch(w.decorView, event, looks)
                 return base.dispatchTouchEvent(event)
             }
         }

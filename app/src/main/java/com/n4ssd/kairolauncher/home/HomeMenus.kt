@@ -75,7 +75,7 @@ import com.n4ssd.kairolauncher.ui.CORAL
 import com.n4ssd.kairolauncher.ui.TITLE_TAG
 import com.n4ssd.kairolauncher.ui.windowFace
 import com.n4ssd.kairolauncher.ui.glassButton
-import com.n4ssd.kairolauncher.ui.PressSpring
+import com.n4ssd.kairolauncher.ui.PressDrop
 
 /** The long-press menu, the home overview and menu, and the actions a gesture or a menu row can run. */
 class HomeMenus(private val a: MainActivity) {
@@ -977,7 +977,7 @@ class HomeMenus(private val a: MainActivity) {
                 )
                 contentDescription = title
                 // It has its own press motion.
-                PressSpring.skip(this)
+                PressDrop.skip(this)
                 setOnClickListener {
                     if (click in stayOpen) return@setOnClickListener click()
                     if (going) return@setOnClickListener

@@ -44,6 +44,7 @@ fun KairoActivity.glidingCard(card: View, group: String, id: String, radius: Flo
                 }
             },
         )
+        PressDrop.carryOn(card)
         val mode = ControlMotion.mode(looks)
         val here = last != null && (last.left == 0L || SystemClock.uptimeMillis() - last.left < AT_ONCE)
         if (last == null || last.id == id || !here || mode == ControlMotion.OFF || !ValueAnimator.areAnimatorsEnabled()) return@whenDrawn

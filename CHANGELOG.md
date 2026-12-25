@@ -5,6 +5,10 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.55.0
+
+- **Les boutons sont des gouttes** : sous le doigt, ils s'écrasent, puis tremblotent en reprenant leur forme, même sur un appui très court. Les longues lignes à choisir (Indicateur de page…) le font aussi, elles ne bougeaient pas du tout. L'ancien enfoncement de 3 à 10 %, qu'on ne voyait pas, est retiré. « Mouvement des boutons, interrupteurs et sélecteurs » sur Aucun l'arrête, comme avant.
+
 ## 1.54.1
 
 - **Tiroir : plus de flou au défilement.** Les noms restent nets et s'effacent en fondu, juste au bord de la barre. Le flou en haut des paramètres ne change pas.
