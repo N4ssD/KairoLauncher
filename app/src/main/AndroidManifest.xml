@@ -133,6 +133,7 @@
             android:name=".settings.PanelActivity"
             android:excludeFromRecents="true"
             android:exported="false"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|density|colorMode|touchscreen|keyboard|keyboardHidden|navigation"
             android:theme="@style/KairoPanel" />
         <activity
             android:name=".SettingsActivity"

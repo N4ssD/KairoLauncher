@@ -1595,7 +1595,7 @@ fun readableBackupFiles(root: JSONObject, cls: (pkg: String, user: Long) -> Stri
             val own = HashMap<String, String>()
             s.optJSONObject("settings")?.let { o ->
                 for (k in o.keys()) {
-                    if (k !in SCREEN_KEYS || o.isNull(k)) continue
+                    if ((k !in SCREEN_KEYS && k != BAR_WAS) || o.isNull(k)) continue
                     val v = normalizeSettingValue(k, o.get(k).toString())
                     if (choiceOf(k)?.accepts(v) != false) own[k] = v else rejected += "$k=$v"
                 }

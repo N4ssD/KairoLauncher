@@ -359,7 +359,17 @@ class PanelActivity : SettingsActivity() {
         }
         edgeToEdge()
         setContentView(root)
-        followBars(root) { changed -> if (changed || sheet == null) root.post { draw() } }
+        followBars(root) { changed ->
+            if (changed || sheet == null)
+                root.post {
+                    // Other bars while the window is coming into place: it comes into place with them.
+                    if (inPlace && rising?.isStarted == true) {
+                        rising?.cancel()
+                        rising = null
+                    }
+                    draw()
+                }
+        }
         root.post { draw() }
         return true
     }
@@ -402,7 +412,7 @@ class PanelActivity : SettingsActivity() {
      * them for the new screen, and is never seen bare.
      */
     override fun cover(state: Bundle?) {
-        if (state == null || state.getBoolean("away")) return
+        if (state == null || state.getBoolean("away") || shell != null) return
         target = intent.getStringExtra("target") ?: PANEL_SEARCH
         val share = state.getFloat("tall", 1f)
         val empty =
@@ -450,6 +460,30 @@ class PanelActivity : SettingsActivity() {
             setPadding(px(4), px(6), 0, px(6))
             addView(text(getString(TITLES.getValue(target)), 19f, m3.onSurface, medium = true))
         }
+
+    /**
+     * Folded, unfolded or turned: handled here (see the manifest), so the window never leaves the screen. Made again by
+     * Android it would be taken away first, and home seen in between.
+     */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // Not built yet (what covers home fits the new screen by itself), or on its way out.
+        if (waiting || leaving || isFinishing) return
+        val state = Bundle().also(::onSaveInstanceState)
+        // What was put up for the screen it was on.
+        leaveReal()
+        for (a in listOf(rising, sizing, gliding)) a?.cancel()
+        rising = null
+        closeDialogs()
+        sheet = null
+        preview = null
+        controls = null
+        keep = 0
+        below = 1f
+        // Stepped aside for the real screen: nothing of it stays up, and it rises again once built.
+        if (state.getBoolean("away")) setContentView(View(this))
+        again(state)
+    }
 
     override fun onSaveInstanceState(out: Bundle) {
         super.onSaveInstanceState(out)
@@ -577,7 +611,7 @@ class PanelActivity : SettingsActivity() {
     private fun px(v: Int) = (v * dp).roundToInt()
 
     private fun draw() {
-        if (root.height == 0 || leaving) return
+        if (waiting || root.height == 0 || leaving) return
         val scrolled = maxOf(controls?.scrollY ?: 0, keep)
         val old = controls?.getChildAt(0) as? ViewGroup
         val picture = preview

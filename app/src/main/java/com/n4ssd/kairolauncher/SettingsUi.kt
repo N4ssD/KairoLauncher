@@ -293,6 +293,20 @@ open class SettingsActivity : KairoActivity() {
         store = h.store
         looks = h.looks
         recolor()
+        build(h, state, back)
+    }
+
+    /** Built again where it stands, from what [state] saved: a window that stays up across a fold ([PanelActivity]). */
+    protected fun again(state: android.os.Bundle) {
+        val h = MainActivity.running?.get()?.takeUnless { it.isDestroyed } ?: return finish()
+        store = h.store
+        looks = h.looks
+        recolor()
+        cover(state)
+        build(h, state, null)
+    }
+
+    private fun build(h: MainActivity, state: android.os.Bundle?, back: SettingsSpot?) {
         if (!otherScreen(h)) return open(state, back)
         // Folded or unfolded: home is still the other screen's. Android loads it again once it can be seen, so a page
         // turns see-through under its own colour, a window puts up its shape, and both build once home is ready.
