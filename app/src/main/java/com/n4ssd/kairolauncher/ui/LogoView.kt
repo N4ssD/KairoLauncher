@@ -71,6 +71,9 @@ class LogoView(
     private var since = 0f
     private var show = 0f
     private var broken = -1f
+
+    /** Puts back the clipping of the parents opened for the pieces to fly past. */
+    private var clips: List<() -> Unit> = emptyList()
     private var motion: ValueAnimator? = null
     private var sound: KairoSound? = null
 
@@ -225,10 +228,18 @@ class LogoView(
             return onBreak()
         }
         // The pieces fly past this view: its parents let them be seen, up to one that keeps to its own shape.
-        for (p in generateSequence(parent as? ViewGroup) { if (it.clipToOutline) null else it.parent as? ViewGroup }.take(3)) {
-            p.clipChildren = false
-            p.clipToPadding = false
-        }
+        clips =
+            generateSequence(parent as? ViewGroup) { if (it.clipToOutline) null else it.parent as? ViewGroup }.take(3).map { p ->
+                val children = p.clipChildren
+                val padding = p.clipToPadding
+                p.clipChildren = false
+                p.clipToPadding = false
+                val back = {
+                    p.clipChildren = children
+                    p.clipToPadding = padding
+                }
+                back
+            }.toList()
         rewinds = !rewinds
         specks = List(54) { speck(120f, 560f, 0.7f, 1.7f, 140f) }
         emblem.glass = 0f
@@ -245,6 +256,8 @@ class LogoView(
 
     /** The mark as it was, and nothing left of the break. */
     private fun whole() {
+        clips.forEach { it() }
+        clips = emptyList()
         broken = -1f
         blows = 0
         show = 0f
