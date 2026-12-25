@@ -19,7 +19,7 @@ import com.n4ssd.kairolauncher.model.*
 import com.n4ssd.kairolauncher.settings.*
 import java.io.File
 
-/** The search bars, screen by screen: changing one screen's leaves the other's alone. */
+/** The bar's place kept, the screens independent, and a window that stays in place across folds. */
 class DropCheck : Instrumentation() {
     private val log = ArrayList<String>()
     private var failed = 0
@@ -169,6 +169,27 @@ class DropCheck : Instrumentation() {
         finish(Activity.RESULT_OK, Bundle())
     }
 
+    private fun cv(k: String) = value(Screen.COVER, k)
+    private fun iv(k: String) = value(Screen.INNER, k)
+    private fun was(screen: Screen) = Looks(targetContext, screen).raw("searchBarWas")
+
+    private fun page() = made.filterIsInstance<SettingsActivity>().lastOrNull { it !is PanelActivity && !it.isDestroyed && !it.isFinishing }
+
+    private fun folds(name: String) {
+        film("$name-unfold", 9) { inner() }
+        sleep(8000)
+        shot("$name-inner")
+        film("$name-fold", 9) { cover() }
+        sleep(8000)
+        shot("$name-outer")
+    }
+
+    private fun sizes(): String = ui {
+        val p = panel() ?: return@ui "no window"
+        val s = field(p, "sheet") as View
+        "height=${s.height} min=${s.minimumHeight} ty=${s.translationY} alpha=${(s as ViewGroup).getChildAt(1).alpha}"
+    } ?: "?"
+
     private fun run() {
         targetContext.getSharedPreferences("data", 0).edit().putBoolean(WELCOME, false).commit()
         cover()
@@ -176,93 +197,119 @@ class DropCheck : Instrumentation() {
         sh("input keyevent KEYCODE_HOME")
         sleep(12000)
         note("home shown: ${home()?.store?.screen}", home() != null)
-        note("words of the bar: '$barWord'")
-        note("start, outer: bar at ${homeBar()}, inner holds nothing of its own: ${!targetContext.getSharedPreferences(INNER_LOOKS, 0).contains("searchBar")}", homeBar() != null)
-        shot("01-outer-start")
 
-        // Outer: the bar switched off in its window, and kept.
+        // 2. The bar comes back where it was, after the window was closed.
+        for (place in listOf("dockBelow", "top")) {
+            val name = if (place == "top") R.string.searchBar_top else R.string.searchBar_dockbelow
+            open(PANEL_SEARCH)
+            tap(labelled(name), place); sleep(3000)
+            tap(labelled(R.string.panel_show_bar), "off"); sleep(3000)
+            close(R.string.ok); backHome()
+            note("off from $place: bar=${cv("searchBar")} was=${was(Screen.COVER)}", cv("searchBar") == "off" && was(Screen.COVER) == place)
+            open(PANEL_SEARCH)
+            tap(labelled(R.string.panel_show_bar), "on"); sleep(3000)
+            close(R.string.ok); backHome()
+            note("on again: ${cv("searchBar")} (expected $place)", cv("searchBar") == place)
+        }
+        // ✕ puts back the place noted before the window too.
         open(PANEL_SEARCH)
-        shot("02-outer-window")
-        tap(labelled(R.string.panel_show_bar), "show bar"); sleep(3000)
-        film("outer-off-ok", 9) { tap(described(R.string.ok), "ok") }
-        sleep(5000); backHome()
-        note("outer switched off: outer=${value(Screen.COVER, "searchBar")} inner=${value(Screen.INNER, "searchBar")}", value(Screen.COVER, "searchBar") == "off" && value(Screen.INNER, "searchBar") == "dockBelow")
-        note("outer home has no bar: ${homeBar()}", homeBar() == null)
-        shot("03-outer-off")
-
-        // Unfolded: the inner screen still has its bar, and changes it alone.
-        film("unfold", 9) { inner() }
-        sleep(8000); backHome()
-        note("inner home: ${home()?.store?.screen}, bar at ${homeBar()}", home()?.store?.screen == Screen.INNER && homeBar() != null)
-        shot("04-inner-start")
-        val low = homeBar() ?: 0
-        open(PANEL_SEARCH)
-        tap(labelled(R.string.searchBar_top), "top"); sleep(3000)
-        shot("05-inner-window")
+        tap(labelled(R.string.panel_show_bar), "off"); sleep(3000)
         close(R.string.ok); backHome()
-        note("inner moved to top: inner=${value(Screen.INNER, "searchBar")} outer=${value(Screen.COVER, "searchBar")}", value(Screen.INNER, "searchBar") == "top" && value(Screen.COVER, "searchBar") == "off")
-        note("inner bar now higher: ${homeBar()} (was $low)", (homeBar() ?: 9999) < low)
-        shot("06-inner-top")
-
-        // Shape tried on the inner screen, then ✕: back on the inner one, the outer never touched.
         open(PANEL_SEARCH)
-        tap(described(R.string.panel_shape) ?: labelled(R.string.panel_shape), "shape tab"); sleep(3000)
-        tap(labelled(R.string.searchStyle_rect), "rect"); sleep(3000)
-        note("inner shape tried: inner=${value(Screen.INNER, "searchStyle")} outer=${value(Screen.COVER, "searchStyle")}", value(Screen.INNER, "searchStyle") == "rect" && value(Screen.COVER, "searchStyle") == "pill")
+        tap(labelled(R.string.panel_show_bar), "on"); sleep(3000)
+        tap(labelled(R.string.searchBar_bottom), "bottom"); sleep(3000)
+        tap(labelled(R.string.panel_show_bar), "off"); sleep(3000)
         close(R.string.cancel); backHome()
-        note("✕ on inner: inner=${value(Screen.INNER, "searchStyle")} outer=${value(Screen.COVER, "searchStyle")}", value(Screen.INNER, "searchStyle") == "pill" && value(Screen.COVER, "searchStyle") == "pill")
-
-        // Folded again: still no bar; put back on, the inner one stays at the top.
-        film("fold", 9) { cover() }
-        sleep(8000); backHome()
-        note("outer home still has no bar: ${homeBar()}", homeBar() == null)
+        note("✕: bar=${cv("searchBar")} was=${was(Screen.COVER)}", cv("searchBar") == "off" && was(Screen.COVER) == "top")
         open(PANEL_SEARCH)
-        tap(labelled(R.string.panel_show_bar), "show bar"); sleep(3000)
+        tap(labelled(R.string.panel_show_bar), "on"); sleep(3000)
         close(R.string.ok); backHome()
-        note("outer back on: outer=${value(Screen.COVER, "searchBar")} inner=${value(Screen.INNER, "searchBar")}", value(Screen.COVER, "searchBar") != "off" && value(Screen.INNER, "searchBar") == "top")
-        note("outer bar shown: ${homeBar()}", homeBar() != null)
+        note("after ✕, on again: ${cv("searchBar")}", cv("searchBar") == "top")
 
-        // The window left open while unfolding and folding: it shows each screen's own bar, changing nothing.
-        open(PANEL_SEARCH)
-        val before = listOf(value(Screen.COVER, "searchBar"), value(Screen.INNER, "searchBar"))
-        film("window-unfold", 9) { inner() }
-        sleep(8000)
-        shot("07-window-inner")
-        film("window-fold", 9) { cover() }
-        sleep(8000)
-        shot("08-window-outer")
-        note("window kept through both: ${panel() != null}", panel() != null)
-        close(R.string.cancel); backHome()
-        val after = listOf(value(Screen.COVER, "searchBar"), value(Screen.INNER, "searchBar"))
-        note("folding changed nothing: $before -> $after", before == after)
+        // 3. A change on one screen never moves the other's.
+        val keys = listOf("shape", "iconSize", "labelSize", "dockPos", "bubbleStyle", "iconAnim", "cols", "rows", "dockCols", "pageMargin")
+        val innerWas = keys.associateWith { iv(it) }
+        for (k in keys) {
+            val c = LOOKS_BY_KEY.getValue(k)
+            Looks(targetContext, Screen.COVER)[k] = c.values.first { it != cv(k) && it != innerWas[k] }
+        }
+        val moved = keys.filter { iv(it) != innerWas[it] }
+        note("outer changed ${keys.size} settings, inner moved: $moved", moved.isEmpty())
+        val outerWas = keys.associateWith { cv(it) }
+        for (k in keys) {
+            val c = LOOKS_BY_KEY.getValue(k)
+            Looks(targetContext, Screen.INNER)[k] = c.values.last { it != iv(k) && it != outerWas[k] }
+        }
+        val back = keys.filter { cv(it) != outerWas[it] }
+        note("inner changed them, outer moved: $back", back.isEmpty())
+        // Back to the defaults for the films.
+        for (k in keys) {
+            Looks(targetContext, Screen.COVER)[k] = LOOKS_BY_KEY.getValue(k).default
+            Looks(targetContext, Screen.INNER)[k] = INNER_DEFAULTS[k] ?: LOOKS_BY_KEY.getValue(k).default
+        }
+        // The inner bar's own memory.
+        Looks(targetContext, Screen.INNER)["searchBar"] = "off"
+        note("inner off: was=${was(Screen.INNER)} outer=${cv("searchBar")}", cv("searchBar") == "top" && was(Screen.INNER) != null)
+        Looks(targetContext, Screen.INNER)["searchBar"] = was(Screen.INNER)!!
 
-        // The drawer's bar: off on the outer screen only.
-        open(PANEL_DRAWER)
-        tap(described(R.string.panel_find) ?: labelled(R.string.panel_find), "search tab"); sleep(3000)
-        tap(labelled(R.string.searchBar_off), "drawer bar off"); sleep(3000)
-        shot("09-drawer-window")
-        close(R.string.ok); backHome()
-        note("drawer bar off outside: outer=${value(Screen.COVER, "drawerSearch")} inner=${value(Screen.INNER, "drawerSearch")}", value(Screen.COVER, "drawerSearch") == "off" && value(Screen.INNER, "drawerSearch") == "style")
-        film("outer-drawer", 9) { sh("input swipe 360 900 360 250 200") }
-        sleep(6000)
-        note("outer drawer bar shown: ${drawerBarShown()}", drawerBarShown() == false)
-        shot("10-outer-drawer")
-        backHome()
-        inner(); sleep(8000); backHome()
-        film("inner-drawer", 9) { sh("input swipe 700 1100 700 300 200") }
-        sleep(6000)
-        note("inner drawer bar shown: ${drawerBarShown()}", drawerBarShown() == true)
-        shot("11-inner-drawer")
-        backHome()
-
-        // A backup taken now holds both.
+        // A backup holds both, with the places noted.
         val saved = ui { home()!!.store.export() }!!
         val json = org.json.JSONObject(saved)
         val own = json.optJSONObject("innerScreen")?.optJSONObject("settings")
-        note("backup: outer=${json.getJSONObject("settings").optString("searchBar")} inner=${own?.optString("searchBar")}", own?.optString("searchBar") == "top")
+        note("backup: outer was=${json.getJSONObject("settings").optString("searchBarWas")} inner was=${own?.optString("searchBarWas")}",
+            json.getJSONObject("settings").optString("searchBarWas") == was(Screen.COVER) && (own == null || own.optString("searchBarWas") == was(Screen.INNER)))
+        val both = listOf(cv("searchBar"), was(Screen.COVER), iv("searchBar"), was(Screen.INNER), cv("shape"), iv("shape"))
         ui { home()!!.store.import(saved) }
         sleep(2000)
-        note("after restore: outer=${value(Screen.COVER, "searchBar")}/${value(Screen.COVER, "drawerSearch")} inner=${value(Screen.INNER, "searchBar")}/${value(Screen.INNER, "drawerSearch")}",
-            value(Screen.COVER, "searchBar") != "off" && value(Screen.COVER, "drawerSearch") == "off" && value(Screen.INNER, "searchBar") == "top" && value(Screen.INNER, "drawerSearch") == "style")
+        val again = listOf(cv("searchBar"), was(Screen.COVER), iv("searchBar"), was(Screen.INNER), cv("shape"), iv("shape"))
+        note("after restore: $again (was $both)", again == both)
+        ui { home()!!.recreate() }
+        sleep(8000); backHome()
+
+        // 1. A window over home across folds.
+        open(PANEL_SEARCH)
+        note("window: ${sizes()}")
+        folds("a-home")
+        note("after folds: ${sizes()}", panel() != null)
+        tap(described(R.string.ok), "ok"); sleep(7000)
+        note("✓ after folds closes it", panel() == null)
+        backHome()
+
+        // A short window.
+        open(PANEL_SOUND)
+        note("short window: ${sizes()}")
+        folds("b-short")
+        note("short after folds: ${sizes()}", panel() != null)
+        close(R.string.cancel); backHome()
+
+        // A window over a settings page.
+        val h = home()!!
+        runOnMainSync { h.startActivity(Intent(h, SettingsActivity::class.java)) }
+        sleep(10000)
+        note("settings open", page() != null)
+        folds("c-page")
+        ui { page()!!.openPanel(PANEL_DOCK, null, page()) }
+        sleep(9000)
+        note("window over settings", panel() != null)
+        folds("d-over")
+        note("over settings after folds: ${sizes()}", panel() != null)
+        close(R.string.cancel)
+        shot("d-closed")
+        note("settings page still there", page() != null)
+        backHome()
+
+        // Stepped aside for the real screen: it comes back rising.
+        open(PANEL_SEARCH)
+        ui { (field(panel()!!, "eye") as View).performClick() }
+        sleep(5000)
+        folds("e-eye")
+        note("after folds with the eye: ${sizes()}", panel() != null)
+        close(R.string.cancel); backHome()
+
+        // Edit mode across folds.
+        ui { home()!!.homeMenus.homeOverview() }
+        sleep(8000)
+        folds("f-edit")
+        note("still editing: ${ui { home()!!.drag.homeState }}", ui { home()!!.drag.homeState.name } == "OVERVIEW")
     }
 }

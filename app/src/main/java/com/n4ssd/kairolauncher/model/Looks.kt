@@ -1352,13 +1352,14 @@ class Looks(context: Context, screen: Screen = context.homeScreen()) {
     /** Where the page settings live since layout version 3 ([Store.adoptPages]). */
     private val layout = context.getSharedPreferences("layout", Context.MODE_PRIVATE)
 
-    // The grid, icons, dock and search bars ([SCREEN_KEYS]) are set for each screen of a foldable. The cover (or a phone) keeps them
+    // The grid, icons, dock and search bars ([SCREEN_KEYS]) are set for each screen of a foldable. The cover (or a phone)
+    // keeps them
     // in `looks`, with everything else; the inner screen keeps its own in `looks_inner`, and until it has set one,
     // starts from [INNER_DEFAULTS] (a bigger grid), then from the cover's value.
     private val onInner = screen == Screen.INNER
     private val innerPrefs = context.getSharedPreferences(INNER_LOOKS, Context.MODE_PRIVATE)
 
-    private fun ownKey(key: String) = onInner && key in SCREEN_KEYS
+    private fun ownKey(key: String) = onInner && (key in SCREEN_KEYS || key == BAR_WAS)
 
     /** The value of [key] as this screen sees it, or null when nothing was ever set for it. */
     private fun read(key: String): String? =
@@ -1367,15 +1368,29 @@ class Looks(context: Context, screen: Screen = context.homeScreen()) {
 
     private fun write(key: String, value: String) {
         keepInner(key)
+        noteBarPlace(key, value)
         (if (ownKey(key)) innerPrefs else prefs).edit().putString(key, value).apply()
     }
 
-    /** Before the cover changes its search bar, the inner screen keeps what both showed until now. */
+    /**
+     * Before the cover changes a setting each screen has its own value of, the inner screen keeps what both showed until
+     * now. Not for [INNER_DEFAULTS], which it never takes from the cover.
+     */
     private fun keepInner(key: String) {
-        if (onInner || key !in SEARCH_KEYS || innerPrefs.contains(key)) return
-        val shown = prefs.getString(key, null) ?: LOOKS_BY_KEY.getValue(key).default
-        innerPrefs.edit().putString(key, shown).apply()
+        if (onInner || key !in SCREEN_KEYS || key in INNER_DEFAULTS || innerPrefs.contains(key)) return
+        val own = innerPrefs.edit()
+        own.putString(key, prefs.getString(key, null) ?: LOOKS_BY_KEY.getValue(key).default)
+        if (key == "searchBar") prefs.getString(BAR_WAS, null)?.let { own.putString(BAR_WAS, it) }
+        own.apply()
     }
+
+    /** The place home's search bar is leaving, as it is switched off ([BAR_WAS]). */
+    private fun noteBarPlace(key: String, value: String) {
+        if (key != "searchBar" || value != "off") return
+        val place = read(key) ?: LOOKS_BY_KEY.getValue(key).default
+        if (place != "off") (if (onInner) innerPrefs else prefs).edit().putString(BAR_WAS, place).apply()
+    }
+
     private val prefs =
         context.getSharedPreferences("looks", Context.MODE_PRIVATE).apply {
             // 1.46 let the mark take the theme's colour or any other: it has its own six now.
@@ -1442,6 +1457,7 @@ class Looks(context: Context, screen: Screen = context.homeScreen()) {
         val own = innerPrefs.edit()
         settings.forEach { (k, v) ->
             keepInner(k)
+            noteBarPlace(k, v)
             (if (ownKey(k)) own else shared).putString(k, v)
         }
         shared.apply()

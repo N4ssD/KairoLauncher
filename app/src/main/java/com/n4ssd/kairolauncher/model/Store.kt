@@ -929,7 +929,7 @@ class Store(private val context: Context, val screen: Screen = context.homeScree
                         it.defaultPage,
                         (INNER_DEFAULTS + context.getSharedPreferences(INNER_LOOKS, Context.MODE_PRIVATE).all)
                             .mapValues { v -> v.value.toString() }
-                            .filterKeys { k -> k in SCREEN_KEYS }
+                            .filterKeys { k -> k in SCREEN_KEYS || k == BAR_WAS }
                             .toSortedMap(),
                     )
                 }
@@ -1386,7 +1386,10 @@ fun partsOf(files: Map<String, Map<String, String>>, parts: RestoreParts): Map<S
             INNER_LOOKS -> if (parts.inner) name to values else null
             "looks" ->
                 (name to
-                        values.filterKeys { (it in SCREEN_KEYS && parts.cover) || (it !in SCREEN_KEYS && parts.settings) })
+                        values.filterKeys {
+                            val own = it in SCREEN_KEYS || it == BAR_WAS
+                            own && parts.cover || !own && parts.settings
+                        })
                     .takeIf { it.second.isNotEmpty() || parts.settings }
             "data" -> if (parts.settings) name to values else null
             else -> name to values

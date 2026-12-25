@@ -295,7 +295,7 @@ open class SettingsActivity : KairoActivity() {
         recolor()
         if (!otherScreen(h)) return open(state, back)
         // Folded or unfolded: home is still the other screen's. Android loads it again once it can be seen, so a page
-        // turns see-through under its own colour and builds only when home is ready.
+        // turns see-through under its own colour, a window puts up its shape, and both build once home is ready.
         waiting = true
         held = state
         val page = this !is com.n4ssd.kairolauncher.settings.PanelActivity
@@ -305,7 +305,7 @@ open class SettingsActivity : KairoActivity() {
             bars()
             // Only once that colour is on screen, or home would show in front of it.
             onFirstDraw { if (waiting) seeThrough(true) }
-        }
+        } else cover(state)
         awaitHome(android.os.SystemClock.uptimeMillis() + HOME_WAIT) {
             open(state, back)
             // The page fades in rather than popping up, and home stays under it until it is there; a window rises by
@@ -495,6 +495,9 @@ open class SettingsActivity : KairoActivity() {
     internal fun fade(left: Float) {
         window.decorView.alpha = left
     }
+
+    /** What a window shows while home loads for the other screen, so that home is never what is seen. */
+    protected open fun cover(state: android.os.Bundle?) {}
 
     /** A window of its own instead of the settings pages ([PanelActivity]). */
     protected open fun buildOwn(state: android.os.Bundle?) = false
