@@ -1078,12 +1078,12 @@ class Drawer(private val a: MainActivity) {
 
             override fun dispatchDraw(canvas: android.graphics.Canvas) {
                 val h = height.toFloat()
-                melt.top = MeltEdge(0f, 30 * a.dp, 0f, 42 * a.dp)
+                melt.top = MeltEdge(0f, 30 * a.dp)
                 // No soft edge where the list runs to the foot of the screen: it stays sharp there.
                 melt.bottom =
                     when {
-                        under > 0 -> MeltEdge(h - 22 * a.dp, h, h - under - 12 * a.dp, h)
-                        bottomControls || bottomBar && !barOff -> MeltEdge(h - 34 * a.dp, h, h - 46 * a.dp, h)
+                        under > 0 -> MeltEdge(h - 22 * a.dp, h)
+                        bottomControls || bottomBar && !barOff -> MeltEdge(h - 34 * a.dp, h)
                         else -> null
                     }
                 melt.draw(canvas, width, height) { super.dispatchDraw(it) }
