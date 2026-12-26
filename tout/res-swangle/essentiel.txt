@@ -1,0 +1,247 @@
+12-26 11:01:36.224 D/AndroidRuntime( 2902): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-26 11:01:36.232 I/AndroidRuntime( 2902): Using default boot image
+12-26 11:01:36.233 I/AndroidRuntime( 2902): Leaving lock profiling enabled
+12-26 11:01:36.575 D/AndroidRuntime( 2902): Calling main entry com.android.commands.am.Am
+12-26 11:01:36.579 I/ActivityManager(  578): Force stopping com.n4ssd.kairolauncher appid=10209 user=0: start instr
+12-26 11:01:36.680 I/ActivityManager(  578): Start proc 2940:com.n4ssd.kairolauncher/u0a209 for added application com.n4ssd.kairolauncher
+12-26 11:01:36.805 I/ActivityManager(  578): Start proc 2945:com.google.android.packageinstaller/u0a100 for broadcast {com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver}
+12-26 11:01:37.076 I/ActivityManager(  578): Start proc 2988:com.android.carrierdefaultapp/u0a111 for broadcast {com.android.carrierdefaultapp/com.android.carrierdefaultapp.CarrierDefaultBroadcastReceiver}
+12-26 11:01:37.449 I/FOLD    ( 2940): ok   test created
+12-26 11:01:37.459 I/FOLD    ( 2940): ok   test thread started
+12-26 11:01:37.561 I/ActivityManager(  578): Start proc 3010:com.google.android.documentsui/u0a96 for broadcast {com.google.android.documentsui/com.android.documentsui.PreBootReceiver}
+12-26 11:01:39.470 I/ActivityManager(  578): Start proc 3076:com.android.traceur/u0a126 for broadcast {com.android.traceur/com.android.traceur.Receiver}
+12-26 11:01:39.626 I/UserRestrictionsPolicyHandler( 2067): Build type DEBUG = true
+12-26 11:01:39.890 I/ActivityManager(  578): Start proc 3104:com.google.android.onetimeinitializer/u0a128 for broadcast {com.google.android.onetimeinitializer/com.google.android.onetimeinitializer.OneTimeInitializerReceiver}
+12-26 11:01:40.229 I/AiAiEcho( 1573): Settings changed for uri: content://settings/secure/dropbox:data_app_crash
+12-26 11:01:40.874 I/ActivityManager(  578): Start proc 3198:com.android.camera2/u0a156 for broadcast {com.android.camera2/com.android.camera.SetActivitiesCameraReceiver}
+12-26 11:01:41.272 I/ActivityManager(  578): Start proc 3235:com.android.dynsystem/1000 for broadcast {com.android.dynsystem/com.android.dynsystem.BootCompletedReceiver}
+12-26 11:01:41.416 I/ActivityManager(  578): Start proc 3249:com.android.nfc/1027 for broadcast {com.android.nfc/com.android.nfc.NfcBootCompletedReceiver}
+12-26 11:01:41.423 I/ActivityManager(  578): Start proc 3251:com.android.dynsystem:dynsystem/1000 for service {com.android.dynsystem/com.android.dynsystem.DynamicSystemInstallationService}
+12-26 11:01:41.677 I/ActivityManager(  578): Start proc 3282:com.android.shell/2000 for broadcast {com.android.shell/com.android.shell.HeapDumpReceiver}
+12-26 11:01:41.928 I/ActivityManager(  578): Start proc 3317:com.google.android.configupdater/u0a135 for broadcast {com.google.android.configupdater/com.google.android.configupdater.MainReceiver}
+12-26 11:01:42.187 W/ActivityManager(  578): Scheduling restart of crashed service com.google.android.ext.services/android.ext.services.autofill.InlineSuggestionRenderServiceImpl in 1000ms for connection
+12-26 11:01:42.273 W/ActivityManager(  578): Scheduling restart of crashed service com.google.android.devicelockcontroller/com.android.devicelockcontroller.DeviceLockControllerService in 10914ms for connection
+12-26 11:01:42.277 I/ActivityManager(  578):   Force stopping service ServiceRecord{9d3e269 u0 com.google.android.devicelockcontroller/com.android.devicelockcontroller.DeviceLockControllerService c:android}
+12-26 11:01:42.347 I/ActivityManager(  578): Start proc 3342:com.google.android.federatedcompute/u0a188 for broadcast {com.google.android.federatedcompute/com.android.federatedcompute.services.FederatedComputeBroadcastReceiver}
+12-26 11:01:43.119 I/ActivityManager(  578): Start proc 3376:com.google.android.healthconnect.controller/u0a207 for broadcast {com.google.android.healthconnect.controller/com.android.healthconnect.controller.safetycenter.SafetySourceBroadcastReceiver}
+12-26 11:01:43.845 I/ActivityManager(  578): Start proc 3412:com.google.android.ondevicepersonalization.services/u0a187 for broadcast {com.google.android.ondevicepersonalization.services/com.android.ondevicepersonalization.services.OnDevicePersonalizationBroadcastReceiver}
+12-26 11:01:44.142 I/ActivityManager(  578): Start proc 3438:com.google.android.settings.intelligence/u0a140 for broadcast {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.batterywidget.impl.BatteryWidgetBootBroadcastReceiver}
+12-26 11:01:44.881 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:01:44.882 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:01:44.888 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:01:44.890 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:01:44.891 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:01:44.892 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:01:44.897 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:01:44.899 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:01:44.900 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:01:44.901 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:01:49.649 I/ActivityManager(  578): Start proc 3578:com.google.android.apps.messaging/u0a137 for content provider {com.google.android.apps.messaging/com.google.android.apps.messaging.settings.search.MessagesSearchIndexablesProvider}
+12-26 11:01:49.662 I/ActivityManager(  578): Start proc 3592:com.google.android.apps.safetyhub/u0a129 for content provider {com.google.android.apps.safetyhub/com.google.android.apps.safetyhub.platformsettings.search.EmergencySearchIndexablesProvider}
+12-26 11:01:49.678 I/ActivityManager(  578): Start proc 3593:com.google.android.gms.ui/u0a143 for content provider {com.google.android.gms/com.google.android.gms.accountsettings.content.SettingsSearchContentProvider}
+12-26 11:01:49.685 I/ActivityManager(  578): Start proc 3597:com.google.android.marvin.talkback/u0a166 for content provider {com.google.android.marvin.talkback/com.google.android.accessibility.talkback.preference.search.TalkBackSearchIndexablesProvider}
+12-26 11:01:49.743 I/ActivityManager(  578): Start proc 3606:com.google.android.healthconnect.controller/u0a207 for content provider {com.google.android.healthconnect.controller/com.android.healthconnect.controller.searchindexables.HealthConnectSearchIndexablesProvider}
+12-26 11:01:53.969 I/FOLD    ( 2940): ok   home shown: COVER
+12-26 11:01:55.820 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:01:55.821 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:01:55.821 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:01:55.823 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:01:55.824 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:01:55.826 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:01:55.827 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:01:55.827 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:01:55.828 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:01:55.828 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:02:03.050 I/ActivityManager(  578): Start proc 3870:com.google.android.apps.messaging:rcs/u0a137 for service {com.google.android.apps.messaging/com.google.android.ims.service.JibeService}
+12-26 11:02:03.775 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:40)
+12-26 11:02:03.775 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:02:03.787 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:41)
+12-26 11:02:03.787 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:02:04.736 I/AiAiEcho( 1573): Settings changed for uri: content://settings/secure/dropbox:data_app_crash
+12-26 11:02:07.435 V/DynamiteModule( 3578): Dynamite loader version >= 2, using loadModule2NoCrashUtils
+12-26 11:02:10.370 I/ActivityManager(  578): Start proc 4043:com.google.android.ext.services/u0a200 for service {com.google.android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}
+12-26 11:02:11.010 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:02:11.011 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:02:11.011 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:02:11.012 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:02:11.012 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:02:11.016 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:02:11.016 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:02:11.017 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:02:11.017 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:02:11.018 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:02:19.478 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:40)
+12-26 11:02:19.478 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:02:19.478 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:41)
+12-26 11:02:19.478 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:02:25.289 W/ActivityManager(  578): Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 1000ms for connection
+12-26 11:02:26.299 I/ActivityManager(  578): Start proc 4184:com.google.android.settings.intelligence/u0a140 for content provider {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.gmscoreproxy.impl.PhenotypeProxyContentProvider}
+12-26 11:02:29.245 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:02:29.245 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:02:29.246 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:02:29.246 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:40)
+12-26 11:02:29.246 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:02:29.247 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:41)
+12-26 11:02:29.247 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:02:49.766 I/FOLD    ( 2940): ok   cover 0: nothing cut: []
+12-26 11:02:50.487 I/FOLD    ( 2940): ok   cover 0: under the tick 12 px
+12-26 11:03:00.519 I/FOLD    ( 2940): ok   cover 0: tick closes: 0
+12-26 11:03:00.570 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:40)
+12-26 11:03:00.570 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:03:00.573 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:41)
+12-26 11:03:00.573 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:03:06.903 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:03:06.904 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:03:06.904 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:03:06.904 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:40)
+12-26 11:03:06.904 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:03:06.905 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:41)
+12-26 11:03:06.905 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:03:26.132 I/FOLD    ( 2940): ok   cover 1: nothing cut: []
+12-26 11:03:26.615 I/FOLD    ( 2940): ok   cover 1: under the tick 12 px
+12-26 11:03:29.794 I/FOLD    ( 2940): ok   cover 1: tick closes: 0
+12-26 11:03:29.822 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:40)
+12-26 11:03:29.822 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:03:29.822 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:41)
+12-26 11:03:29.822 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:03:36.150 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:03:36.151 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:03:36.151 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:03:36.151 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:40)
+12-26 11:03:36.151 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:03:36.152 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:41)
+12-26 11:03:36.152 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:03:53.654 I/FOLD    ( 2940): ok   cover 2: nothing cut: []
+12-26 11:03:54.389 I/FOLD    ( 2940): ok   cover 2: under the tick 12 px
+12-26 11:03:57.616 I/FOLD    ( 2940): ok   cover 2: tick closes: 0
+12-26 11:03:57.655 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:40)
+12-26 11:03:57.655 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:03:57.655 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:41)
+12-26 11:03:57.655 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:04:04.035 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:04:04.036 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:04:04.036 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:04:04.037 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:40)
+12-26 11:04:04.037 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:04:04.037 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:41)
+12-26 11:04:04.037 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:04:21.260 I/FOLD    ( 2940): ok   folder on: nothing cut: []
+12-26 11:04:21.815 I/FOLD    ( 2940): ok   folder on: under the tick 12 px
+12-26 11:04:25.521 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:40)
+12-26 11:04:25.521 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:04:25.521 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:41)
+12-26 11:04:25.521 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:04:32.821 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:04:32.821 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:04:32.821 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:04:32.822 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:04:32.822 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:04:32.823 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:04:32.823 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:04:32.825 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:04:32.826 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:04:32.826 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:04:41.035 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:40)
+12-26 11:04:41.035 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:04:41.035 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:41)
+12-26 11:04:41.035 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:04:47.187 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:04:47.188 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:04:47.189 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:04:47.189 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:40)
+12-26 11:04:47.189 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:04:47.189 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:41)
+12-26 11:04:47.189 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:05:07.283 I/FOLD    ( 2940): ok   inner 0: nothing cut: []
+12-26 11:05:07.796 I/FOLD    ( 2940): ok   inner 0: under the tick 12 px
+12-26 11:05:17.667 I/FOLD    ( 2940): ok   inner 0: tick closes: 0
+12-26 11:05:17.702 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:40)
+12-26 11:05:17.702 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:05:17.703 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:41)
+12-26 11:05:17.703 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:05:23.893 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:05:23.893 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:05:23.893 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:05:23.894 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:40)
+12-26 11:05:23.894 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:05:23.898 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:41)
+12-26 11:05:23.898 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:05:43.583 I/FOLD    ( 2940): ok   inner 1: nothing cut: []
+12-26 11:05:44.095 I/FOLD    ( 2940): ok   inner 1: under the tick 12 px
+12-26 11:05:47.434 I/FOLD    ( 2940): ok   inner 1: tick closes: 0
+12-26 11:05:47.549 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:40)
+12-26 11:05:47.549 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:05:47.551 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:41)
+12-26 11:05:47.551 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:05:53.874 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:05:53.880 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:05:53.881 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:05:53.881 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:40)
+12-26 11:05:53.881 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:05:53.881 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:41)
+12-26 11:05:53.881 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:06:11.447 I/FOLD    ( 2940): ok   inner 2: nothing cut: []
+12-26 11:06:11.493 I/FOLD    ( 2940): ok   inner 2: under the tick 12 px
+12-26 11:06:15.153 I/FOLD    ( 2940): ok   inner 2: tick closes: 0
+12-26 11:06:15.180 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:40)
+12-26 11:06:15.180 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:06:15.180 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:41)
+12-26 11:06:15.180 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:06:25.256 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:06:25.256 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:06:25.257 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:06:25.257 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:06:25.258 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:06:25.258 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:06:25.259 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:06:25.259 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:06:33.719 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:40)
+12-26 11:06:33.719 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:06:33.719 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:41)
+12-26 11:06:33.719 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:06:39.963 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:06:39.964 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:06:39.967 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:06:39.967 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:40)
+12-26 11:06:39.967 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:06:39.970 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:41)
+12-26 11:06:39.970 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:06:57.363 I/FOLD    ( 2940): ok   light 0: nothing cut: []
+12-26 11:06:57.876 I/FOLD    ( 2940): ok   light 0: under the tick 12 px
+12-26 11:07:01.054 I/FOLD    ( 2940): ok   light 0: tick closes: 0
+12-26 11:07:01.136 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:40)
+12-26 11:07:01.136 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:07:01.144 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:41)
+12-26 11:07:01.144 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:07:07.514 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:07:07.515 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:07:07.515 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:07:07.515 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:40)
+12-26 11:07:07.515 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:07:07.515 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:41)
+12-26 11:07:07.515 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:07:25.263 I/FOLD    ( 2940): ok   light 1: nothing cut: []
+12-26 11:07:25.709 I/FOLD    ( 2940): ok   light 1: under the tick 12 px
+12-26 11:07:28.916 I/FOLD    ( 2940): ok   light 1: tick closes: 0
+12-26 11:07:29.171 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:40)
+12-26 11:07:29.171 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:07:29.171 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:41)
+12-26 11:07:29.171 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:07:35.408 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:07:35.408 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:07:35.408 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+12-26 11:07:35.409 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:40)
+12-26 11:07:35.409 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:07:35.409 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:41)
+12-26 11:07:35.409 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:07:52.571 I/FOLD    ( 2940): ok   light 2: nothing cut: []
+12-26 11:07:52.672 I/FOLD    ( 2940): ok   light 2: under the tick 12 px
+12-26 11:07:55.975 I/FOLD    ( 2940): ok   light 2: tick closes: 0
+12-26 11:07:56.020 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:40)
+12-26 11:07:56.020 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:07:56.020 D/StrictMode( 2940): 	at com.n4ssd.kairolauncher.CrashReport.show(CrashReport.kt:41)
+12-26 11:07:56.020 D/StrictMode( 2940): 	at android.app.Instrumentation.callActivityOnResume(Instrumentation.java:1722)
+12-26 11:08:02.737 I/FOLD    ( 2940): ok   END
+12-26 11:08:02.817 I/ActivityManager(  578): Force stopping com.n4ssd.kairolauncher appid=10209 user=0: finished inst
+12-26 11:08:02.819 I/AndroidRuntime( 2902): VM exiting with result code 0.
+12-26 11:08:03.260 I/ActivityManager(  578): Start proc 5553:com.n4ssd.kairolauncher/u0a209 for top-activity {com.n4ssd.kairolauncher/com.n4ssd.kairolauncher.MainActivity}
