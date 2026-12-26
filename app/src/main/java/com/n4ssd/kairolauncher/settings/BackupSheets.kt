@@ -5,10 +5,7 @@ import android.content.ClipData
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Color
-import android.graphics.DashPathEffect
 import android.graphics.Paint
-import android.graphics.Path
-import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
@@ -48,21 +45,16 @@ import java.util.Locale
 import kotlin.math.roundToInt
 import com.n4ssd.kairolauncher.ui.chosenCard
 import com.n4ssd.kairolauncher.ui.frost
+import com.n4ssd.kairolauncher.ui.listItem
+import com.n4ssd.kairolauncher.ui.symbol
 import com.n4ssd.kairolauncher.ui.RED
 import com.n4ssd.kairolauncher.ui.TaskWords
 import com.n4ssd.kairolauncher.ui.taskWindow
 import com.n4ssd.kairolauncher.restoreWindow
 
 /**
- * Backup & restore page and its four zero-scroll visual bottom sheets (following docs/SETTINGS-PATTERNS.md and the Look
- * & feel visual language).
- *
- * - 4 sections · 8 scannable [thumbRow] entries with live [android.graphics.Canvas] thumbnails:
- *     1. Automatic backups: Daily backups (3-slot ring sheet) + Backup folder (Phone -> Folder status sheet)
- *     2. Manual backup: Save a backup (setup snapshot + 2-up File / Send cards) + Restore from a file (confirmed)
- *     3. Style & migration: Style links (2-tab fixed-height [sheetTabDeck] for Share / Import) + Import from another
- *        launcher (1-tap to picker -> existing Import review)
- *     4. Start over: Quick start + Reset to defaults (centered confirm dialog)
+ * The backup and restore page, and the bottom sheets its rows open: daily backups, the backup folder, saving a backup,
+ * restoring one, importing another launcher's, the quick start and the reset to defaults.
  */
 private enum class FolderState {
     OFF,
@@ -194,7 +186,7 @@ internal fun SettingsActivity.confirmRestoreFile(uri: Uri) {
         .show()
 }
 
-// ---- Parent page: 4 panels · 8 live-thumbnail rows ----
+// ---- Parent page: 4 panels · 7 rows ----
 
 internal fun SettingsActivity.backupPage(list: LinearLayout) {
     val autos = store.autoBackups.filter { it.exists() }
@@ -223,19 +215,19 @@ internal fun SettingsActivity.backupPage(list: LinearLayout) {
             FolderState.SYNCED -> getString(R.string.backup_folder_on_summary, fName, formatBackupDate(fSaved))
             FolderState.ERROR -> getString(R.string.backup_folder_err_summary, fName)
         }
+    /** A row of this page, with the same living bubble as every other settings row. */
+    fun row(sign: String, title: Int, summary: String, open: () -> Unit) =
+        listItem(symbol(sign, m3.onPrimaryContainer), getString(title), summary, tonalIcon = true) { open() }
+
     val folderRow =
-        thumbRow(getString(R.string.backup_folder_title), folderSummary, folderThumbDrawable(fState)) {
-                showBackupFolderSheet()
-            }
+        row("folder", R.string.backup_folder_title, folderSummary) { showBackupFolderSheet() }
             .apply { if (fState == FolderState.ERROR) tintRowSummary(m3.error) }
 
     panel(
         list,
         getString(R.string.backup_panel_auto),
         listOf(
-            thumbRow(getString(R.string.backup_daily_title), dailySummary, dailyThumbDrawable(autos.size)) {
-                showDailyBackupsSheet()
-            },
+            row("clock", R.string.backup_daily_title, dailySummary) { showDailyBackupsSheet() },
             folderRow,
         ),
     )
@@ -244,14 +236,8 @@ internal fun SettingsActivity.backupPage(list: LinearLayout) {
         list,
         getString(R.string.backup_panel_manual),
         listOf(
-            thumbRow(getString(R.string.backup_to_file), getString(R.string.backup_save_summary), saveThumbDrawable()) {
-                showSaveBackupSheet()
-            },
-            thumbRow(
-                getString(R.string.restore_from_file),
-                getString(R.string.backup_restore_file_summary),
-                restoreThumbDrawable(),
-            ) {
+            row("floppy", R.string.backup_to_file, getString(R.string.backup_save_summary)) { showSaveBackupSheet() },
+            row("refresh", R.string.restore_from_file, getString(R.string.backup_restore_file_summary)) {
                 pickFile(MainActivity.REQ_RESTORE)
             },
         ),
@@ -261,9 +247,7 @@ internal fun SettingsActivity.backupPage(list: LinearLayout) {
         list,
         getString(R.string.backup_panel_style_migration),
         listOf(
-            thumbRow(getString(R.string.import_launcher_backup), importLaunchers(), importLauncherThumbDrawable()) {
-                pickFile(MainActivity.REQ_DOC)
-            },
+            row("layers", R.string.import_launcher_backup, importLaunchers()) { pickFile(MainActivity.REQ_DOC) },
         ),
     )
 
@@ -271,28 +255,17 @@ internal fun SettingsActivity.backupPage(list: LinearLayout) {
         list,
         getString(R.string.backup_panel_reset),
         listOf(
-            thumbRow(
-                getString(R.string.quick_start),
-                getString(R.string.backup_quick_start_summary),
-                quickStartThumbDrawable(),
-            ) {
+            row("sparkle", R.string.quick_start, getString(R.string.backup_quick_start_summary)) {
                 home.showQuickStart()
                 finish()
             },
-            thumbRow(
-                getString(R.string.reset_defaults),
-                getString(R.string.backup_reset_summary),
-                resetThumbDrawable(),
-            ) {
-                confirmReset()
-            },
+            row("delete", R.string.reset_defaults, getString(R.string.backup_reset_summary)) { confirmReset() },
         ),
     )
 }
 
 private fun View.tintRowSummary(color: Int) {
-    val row = this as? ViewGroup ?: return
-    val textCol = row.getChildAt(0) as? ViewGroup ?: return
+    val textCol = (this as? ViewGroup)?.getChildAt(1) as? ViewGroup ?: return
     (textCol.getChildAt(1) as? TextView)?.setTextColor(color)
 }
 
@@ -846,291 +819,6 @@ private fun SettingsActivity.dashedCardDrawable(radiusPx: Float, strokeColor: In
         cornerRadius = radiusPx
         setColor(Color.TRANSPARENT)
         setStroke((1.3f * dp).roundToInt().coerceAtLeast(1), strokeColor, 4f * dp, 3f * dp)
-    }
-
-// ---- Live 44x32 dp Canvas thumbnails (Pattern #13) ----
-
-private fun SettingsActivity.dailyThumbDrawable(count: Int): Drawable =
-    canvasDrawable(40f, 28f) { c, w, h ->
-        val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        val gap = 2.5f * dp
-        val padX = 4f * dp
-        val slotW = (w - padX * 2 - gap * 2) / 3f
-        val dash = DashPathEffect(floatArrayOf(2.2f * dp, 1.8f * dp), 0f)
-        for (i in 0 until 3) {
-            // Rightmost slot represents newest (slot 0), matching the visual progression left -> right.
-            val filled = (2 - i) < count
-            val latest = i == 2 && count > 0
-            val left = padX + i * (slotW + gap)
-            val top = if (latest) 4.5f * dp else 6f * dp
-            val bottom = if (latest) h - 4.5f * dp else h - 6f * dp
-            val r = 2.6f * dp
-            if (filled) {
-                p.style = Paint.Style.FILL
-                p.pathEffect = null
-                p.color = m3.raised
-                c.drawRoundRect(left, top, left + slotW, bottom, r, r, p)
-            }
-            p.style = Paint.Style.STROKE
-            p.strokeWidth = (if (latest) 1.4f else 1.2f) * dp
-            p.pathEffect = if (filled) null else dash
-            p.color = if (latest) m3.on else m3.onSurfaceVariant
-            c.drawRoundRect(left, top, left + slotW, bottom, r, r, p)
-            if (latest) {
-                p.style = Paint.Style.FILL
-                p.pathEffect = null
-                p.color = m3.on
-                c.drawCircle(left + slotW / 2f, top + 5f * dp, 2f * dp, p)
-                p.color = withAlpha(m3.onSurfaceVariant, 0xB0)
-                c.drawRoundRect(
-                    left + 2.2f * dp,
-                    top + 9.5f * dp,
-                    left + slotW - 2.2f * dp,
-                    top + 11.1f * dp,
-                    dp,
-                    dp,
-                    p,
-                )
-                p.color = withAlpha(m3.onSurfaceVariant, 0x70)
-                c.drawRoundRect(
-                    left + 2.2f * dp,
-                    top + 12.8f * dp,
-                    left + slotW - 3.5f * dp,
-                    top + 14.4f * dp,
-                    dp,
-                    dp,
-                    p,
-                )
-            }
-        }
-    }
-
-private fun SettingsActivity.folderThumbDrawable(state: FolderState): Drawable =
-    canvasDrawable(40f, 28f) { c, w, h ->
-        val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        val path =
-            Path().apply {
-                val l = 6f * dp
-                val t = 7f * dp
-                val r = w - 8f * dp
-                val b = h - 6f * dp
-                moveTo(l, t + 2f * dp)
-                quadTo(l, t, l + 2f * dp, t)
-                lineTo(l + 8f * dp, t)
-                lineTo(l + 10.5f * dp, t + 2.5f * dp)
-                lineTo(r - 2f * dp, t + 2.5f * dp)
-                quadTo(r, t + 2.5f * dp, r, t + 4.5f * dp)
-                lineTo(r, b - 2f * dp)
-                quadTo(r, b, r - 2f * dp, b)
-                lineTo(l + 2f * dp, b)
-                quadTo(l, b, l, b - 2f * dp)
-                close()
-            }
-        if (state != FolderState.OFF) {
-            p.style = Paint.Style.FILL
-            p.color = m3.raised
-            c.drawPath(path, p)
-        }
-        p.style = Paint.Style.STROKE
-        p.strokeWidth = 1.35f * dp
-        p.strokeJoin = Paint.Join.ROUND
-        p.pathEffect = if (state == FolderState.OFF) DashPathEffect(floatArrayOf(2.4f * dp, 1.8f * dp), 0f) else null
-        p.color =
-            when (state) {
-                FolderState.SYNCED,
-                FolderState.PENDING -> m3.onSurface
-                FolderState.ERROR -> m3.error
-                FolderState.OFF -> m3.onSurfaceVariant
-            }
-        c.drawPath(path, p)
-        p.pathEffect = null
-
-        if (state == FolderState.SYNCED || state == FolderState.ERROR) {
-            val cx = w - 9.5f * dp
-            val cy = h - 8.5f * dp
-            val br = 4.8f * dp
-            p.style = Paint.Style.FILL
-            p.color = if (state == FolderState.SYNCED) m3.on else m3.error
-            c.drawCircle(cx, cy, br, p)
-            p.style = Paint.Style.STROKE
-            p.strokeWidth = 1.2f * dp
-            p.color = m3.well
-            c.drawCircle(cx, cy, br, p)
-            p.color = Color.WHITE
-            p.strokeWidth = 1.45f * dp
-            p.strokeCap = Paint.Cap.ROUND
-            p.strokeJoin = Paint.Join.ROUND
-            if (state == FolderState.SYNCED) {
-                val ck =
-                    Path().apply {
-                        moveTo(cx - 2.1f * dp, cy)
-                        lineTo(cx - 0.6f * dp, cy + 1.5f * dp)
-                        lineTo(cx + 2.2f * dp, cy - 1.5f * dp)
-                    }
-                c.drawPath(ck, p)
-            } else {
-                c.drawLine(cx, cy - 2.1f * dp, cx, cy + 0.5f * dp, p)
-                p.style = Paint.Style.FILL
-                c.drawCircle(cx, cy + 2.1f * dp, 0.85f * dp, p)
-            }
-        }
-    }
-
-private fun SettingsActivity.saveThumbDrawable(): Drawable =
-    canvasDrawable(40f, 28f) { c, w, h ->
-        val p =
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                strokeCap = Paint.Cap.ROUND
-                strokeJoin = Paint.Join.ROUND
-            }
-        drawDocWithBadge(c, p, w, h) { cx, cy ->
-            p.style = Paint.Style.STROKE
-            p.strokeWidth = 1.35f * dp
-            p.color = m3.onSurface
-            c.drawLine(cx, cy - 3.1f * dp, cx, cy + 2.9f * dp, p)
-            c.drawLine(cx - 2.4f * dp, cy + 0.6f * dp, cx, cy + 3f * dp, p)
-            c.drawLine(cx + 2.4f * dp, cy + 0.6f * dp, cx, cy + 3f * dp, p)
-        }
-    }
-
-private fun SettingsActivity.restoreThumbDrawable(): Drawable =
-    canvasDrawable(40f, 28f) { c, w, h ->
-        val p =
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                strokeCap = Paint.Cap.ROUND
-                strokeJoin = Paint.Join.ROUND
-            }
-        drawDocWithBadge(c, p, w, h) { cx, cy ->
-            p.style = Paint.Style.STROKE
-            p.strokeWidth = 1.3f * dp
-            p.color = m3.onSurface
-            val r = 2.8f * dp
-            c.drawArc(RectF(cx - r, cy - r, cx + r, cy + r), 35f, 290f, false, p)
-            c.drawLine(cx + r - 0.3f * dp, cy - 2.6f * dp, cx + r - 0.3f * dp, cy - 0.3f * dp, p)
-            c.drawLine(cx + r - 2.4f * dp, cy - 0.3f * dp, cx + r - 0.3f * dp, cy - 0.3f * dp, p)
-        }
-    }
-
-private fun SettingsActivity.drawDocWithBadge(
-    c: android.graphics.Canvas,
-    p: Paint,
-    w: Float,
-    h: Float,
-    drawSymbol: (Float, Float) -> Unit,
-) {
-    val l = 9f * dp
-    val t = 4.2f * dp
-    val r = 23f * dp
-    val b = h - 4.8f * dp
-    p.style = Paint.Style.FILL
-    p.color = m3.raised
-    c.drawRoundRect(l, t, r, b, 2.5f * dp, 2.5f * dp, p)
-    p.style = Paint.Style.STROKE
-    p.strokeWidth = 1.3f * dp
-    p.color = m3.onSurface
-    c.drawRoundRect(l, t, r, b, 2.5f * dp, 2.5f * dp, p)
-    p.color = m3.onSurfaceVariant
-    c.drawLine(l + 3.5f * dp, t + 4.8f * dp, r - 3.5f * dp, t + 4.8f * dp, p)
-    c.drawLine(l + 3.5f * dp, t + 8.3f * dp, r - 5.5f * dp, t + 8.3f * dp, p)
-
-    val cx = w - 12.5f * dp
-    val cy = h - 9.5f * dp
-    val br = 5.8f * dp
-    p.style = Paint.Style.FILL
-    p.color = m3.raised
-    c.drawCircle(cx, cy, br, p)
-    p.style = Paint.Style.STROKE
-    p.strokeWidth = 1.3f * dp
-    p.color = m3.onSurface
-    c.drawCircle(cx, cy, br, p)
-    drawSymbol(cx, cy)
-}
-
-private fun SettingsActivity.importLauncherThumbDrawable(): Drawable =
-    canvasDrawable(40f, 28f) { c, w, h ->
-        val p =
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                strokeCap = Paint.Cap.ROUND
-                strokeJoin = Paint.Join.ROUND
-            }
-        p.style = Paint.Style.FILL
-        p.color = m3.raised
-        c.drawRoundRect(5f * dp, 7f * dp, 14f * dp, h - 7f * dp, 2.2f * dp, 2.2f * dp, p)
-        p.style = Paint.Style.STROKE
-        p.strokeWidth = 1.2f * dp
-        p.color = m3.onSurfaceVariant
-        c.drawRoundRect(5f * dp, 7f * dp, 14f * dp, h - 7f * dp, 2.2f * dp, 2.2f * dp, p)
-
-        p.style = Paint.Style.FILL
-        p.color = m3.raised
-        c.drawRoundRect(11f * dp, 5.5f * dp, 21f * dp, h - 5.5f * dp, 2.4f * dp, 2.4f * dp, p)
-        p.style = Paint.Style.STROKE
-        p.strokeWidth = 1.3f * dp
-        p.color = m3.onSurface
-        c.drawRoundRect(11f * dp, 5.5f * dp, 21f * dp, h - 5.5f * dp, 2.4f * dp, 2.4f * dp, p)
-
-        p.style = Paint.Style.FILL
-        p.color = m3.signal
-        c.drawCircle(16f * dp, 11f * dp, 1.7f * dp, p)
-        p.color = m3.onSurfaceVariant
-        c.drawRoundRect(13.5f * dp, 15f * dp, 18.5f * dp, 16.8f * dp, dp, dp, p)
-
-        p.style = Paint.Style.STROKE
-        p.strokeWidth = 1.5f * dp
-        p.color = m3.onSurface
-        val cy = h / 2f
-        c.drawLine(25f * dp, cy, w - 5.5f * dp, cy, p)
-        c.drawLine(w - 9f * dp, cy - 3.3f * dp, w - 5.5f * dp, cy, p)
-        c.drawLine(w - 9f * dp, cy + 3.3f * dp, w - 5.5f * dp, cy, p)
-    }
-
-private fun SettingsActivity.quickStartThumbDrawable(): Drawable =
-    canvasDrawable(40f, 28f) { c, w, h ->
-        val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        p.style = Paint.Style.FILL
-        p.color = 0xFF14161D.toInt()
-        c.drawRoundRect(5f * dp, 5f * dp, 18f * dp, h - 5f * dp, 3f * dp, 3f * dp, p)
-        p.color = 0xFF7B8CFF.toInt()
-        c.drawArc(RectF(8.5f * dp, 11f * dp, 14.5f * dp, 17f * dp), 180f, 180f, true, p)
-        p.color = 0xFFF6F7FB.toInt()
-        c.drawRoundRect(8.5f * dp, 15.5f * dp, 14.5f * dp, 16.8f * dp, 0.6f * dp, 0.6f * dp, p)
-
-        p.color = m3.raised
-        c.drawRoundRect(21f * dp, 5f * dp, w - 5f * dp, 13f * dp, 2.5f * dp, 2.5f * dp, p)
-        c.drawRoundRect(21f * dp, 15f * dp, w - 5f * dp, h - 5f * dp, 2.5f * dp, 2.5f * dp, p)
-        p.style = Paint.Style.STROKE
-        p.strokeWidth = 1.1f * dp
-        p.color = m3.onSurfaceVariant
-        c.drawRoundRect(21f * dp, 5f * dp, w - 5f * dp, 13f * dp, 2.5f * dp, 2.5f * dp, p)
-        c.drawRoundRect(21f * dp, 15f * dp, w - 5f * dp, h - 5f * dp, 2.5f * dp, 2.5f * dp, p)
-    }
-
-private fun SettingsActivity.resetThumbDrawable(): Drawable =
-    canvasDrawable(40f, 28f) { c, w, h ->
-        val p =
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.STROKE
-                strokeWidth = 1.35f * dp
-                strokeCap = Paint.Cap.ROUND
-                strokeJoin = Paint.Join.ROUND
-                color = m3.onSurfaceVariant
-            }
-        val cx = w / 2f
-        c.drawLine(cx - 6f * dp, 9f * dp, cx + 6f * dp, 9f * dp, p)
-        c.drawRoundRect(cx - 3.5f * dp, 6.2f * dp, cx + 3.5f * dp, 9f * dp, 1.2f * dp, 1.2f * dp, p)
-        val body =
-            Path().apply {
-                moveTo(cx - 4.4f * dp, 9f * dp)
-                lineTo(cx - 3.6f * dp, h - 7f * dp)
-                quadTo(cx - 3.5f * dp, h - 5.6f * dp, cx - 2.1f * dp, h - 5.6f * dp)
-                lineTo(cx + 2.1f * dp, h - 5.6f * dp)
-                quadTo(cx + 3.5f * dp, h - 5.6f * dp, cx + 3.6f * dp, h - 7f * dp)
-                lineTo(cx + 4.4f * dp, 9f * dp)
-            }
-        c.drawPath(body, p)
-        p.strokeWidth = 1.15f * dp
-        c.drawLine(cx - 1.5f * dp, 12.5f * dp, cx - 1.2f * dp, h - 9.5f * dp, p)
-        c.drawLine(cx + 1.5f * dp, 12.5f * dp, cx + 1.2f * dp, h - 9.5f * dp, p)
     }
 
 private fun SettingsActivity.saveCardGraphic(send: Boolean): Drawable =

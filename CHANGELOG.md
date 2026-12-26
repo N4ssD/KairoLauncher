@@ -5,6 +5,11 @@ Le premier nombre change à chaque lot de nouveautés validé (1.2.0 → 1.3.0),
 (1.2.0 → 1.2.1). Le numéro de build monte tout seul à chaque compilation : deux builds de la même version n'ont pas
 les mêmes correctifs.
 
+## 1.62.1
+
+- **« Barre d’état » passe au nouveau style** : la même ligne que les autres réglages, avec sa bulle animée, et la même fenêtre, avec l’aperçu en haut et ✕ ✓. Tous les réglages sont gardés, chaque choix a une courte explication et l’aperçu passe d’un état à l’autre en douceur.
+- **Les lignes de la page « Sauvegarde » aussi**, avec une bulle animée à la place des petites vignettes.
+
 ## 1.62.0
 
 - **Les icônes des menus s'animent** : au toucher, la bulle se remplit de la couleur de sa rubrique, le dessin bouge, puis la fenêtre s'ouvre. Les boutons ✕ ✓ − + et ceux qui avaient déjà leur animation ne changent pas.

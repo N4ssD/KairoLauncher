@@ -126,6 +126,7 @@ private val TITLES =
         PANEL_BADGES to R.string.group_badges,
         PANEL_BAR to R.string.panel_settings_bar,
         PANEL_SOUND to R.string.panel_sounds,
+        PANEL_STATUS to R.string.sec_status,
     )
 
 /** Each panel's row on its settings page: its name and its sign. */
@@ -143,6 +144,7 @@ private val ENTRIES =
         PANEL_BADGES to (R.string.group_badges to "badge"),
         PANEL_BAR to (R.string.panel_settings_bar to "settings"),
         PANEL_SOUND to (R.string.panel_sounds to "speaker"),
+        PANEL_STATUS to (R.string.sec_status to "window"),
     )
 
 /** Windows of one tab say what they hold here. */
@@ -154,6 +156,9 @@ private val HOLDS =
         PANEL_BEHAVIOR to R.string.holds_behavior,
         PANEL_BAR to R.string.holds_settings_bar,
         PANEL_SOUND to R.string.holds_sounds,
+        // The clock can only be taken off before Android 17.
+        PANEL_STATUS to
+            if (android.os.Build.VERSION.SDK_INT < 37) R.string.holds_status_bar_clock else R.string.holds_status_bar,
     )
 
 /** The settings pages that are a panel instead. */
@@ -230,7 +235,7 @@ private val SELF_DRAWN =
 private val REDRAWING = setOf("searchBar", "webSearch")
 
 /** The windows with nothing on home to step aside for. */
-private val NO_EYE = setOf(PANEL_THEME, PANEL_ANIM, PANEL_MENU, PANEL_BEHAVIOR, PANEL_FIND, PANEL_BAR, PANEL_SOUND)
+private val NO_EYE = setOf(PANEL_THEME, PANEL_ANIM, PANEL_MENU, PANEL_BEHAVIOR, PANEL_FIND, PANEL_BAR, PANEL_SOUND, PANEL_STATUS)
 
 /** The choices drawn as tiles, and the sign each value wears. */
 private val SIGNS =
@@ -997,7 +1002,10 @@ class PanelActivity : SettingsActivity() {
                     sheet.translationY = if (moved > 0) moved else -px(24) * (1 - exp(moved / px(120)))
                 MotionEvent.ACTION_UP ->
                     if (moved > 90 * dp) leave()
-                    else sheet.animate().translationY(0f).setDuration(260).setInterpolator(OvershootInterpolator(2f))
+                    else {
+                        if (abs(moved) < ViewConfiguration.get(this).scaledTouchSlop) v.performClick()
+                        sheet.animate().translationY(0f).setDuration(260).setInterpolator(OvershootInterpolator(2f))
+                    }
                 MotionEvent.ACTION_CANCEL -> sheet.animate().translationY(0f).setDuration(180)
             }
             true
@@ -1198,6 +1206,7 @@ class PanelActivity : SettingsActivity() {
             "@shape" -> return iconShapeRows(list) { preview?.invalidate() }
             "@badges" -> return badgesPage(list)
             "@sounds" -> return sounds(list)
+            "@statusBar" -> return statusBarRows(list)
             "@pages", "@defaultPage" -> return each(list) { settingsCategory(HOME, it, keys = listOf(key)) }
             "@tabs", "@folders", "@hidden" -> return each(list) { settingsCategory(DRAWER, it, keys = listOf(key)) }
             "@colors" -> return each(list) { settingsCategory(NOW, it, keys = listOf(key)) }
@@ -1259,6 +1268,62 @@ class PanelActivity : SettingsActivity() {
             else -> each(list) { settingsCategory(c.group, it, keys = listOf(key)) }
         }
     }
+
+    /** What the status bar shows, how its icons are drawn and, before Android 17, whether it keeps its clock. */
+    private fun statusBarRows(list: LinearLayout) {
+        val bar = choiceOf("statusBar") ?: return
+        val icons = choiceOf("darkStatusIcons") ?: return
+        val shown = looks[bar] != "hide"
+        fun pick(c: Choice, word: Int, notes: List<Int>, note: Int, enabled: Boolean) =
+            block(list) {
+                addView(caption(getString(word), c.key))
+                addView(
+                    liquidSegments(c.values.indices.map { choiceName(c, it) }, c.values.indexOf(looks[c]), enabled) {
+                        applyChoice(c, c.values[it])
+                    },
+                )
+                addView(explained(c.key, notes, note))
+            }
+        val looked =
+            listOf(
+                R.string.status_bar_show_info, R.string.status_bar_shadow_info,
+                R.string.status_bar_solid_info, R.string.status_bar_hide_info,
+            )
+        pick(bar, R.string.status_bar_display, looked, looked[bar.values.indexOf(looks[bar]).coerceAtLeast(0)], true)
+        val inks =
+            listOf(
+                R.string.status_bar_icons_auto_info, R.string.status_bar_icons_light_info,
+                R.string.status_bar_icons_dark_info, R.string.status_bar_hidden_unused,
+            )
+        val ink =
+            if (!shown) R.string.status_bar_hidden_unused else inks[icons.values.indexOf(looks[icons]).coerceAtLeast(0)]
+        pick(icons, R.string.status_bar_icons, inks, ink, shown)
+        if (android.os.Build.VERSION.SDK_INT < 37) each(list) { settingsCategory(HOME, it, keys = listOf("hideClock")) }
+    }
+
+    /** The words last written under each choice. */
+    private val said = HashMap<String, Int>()
+
+    /**
+     * What the choice made means: as tall as the longest of [words], so picking another moves nothing, and the old words
+     * fade out before the new ones fade in.
+     */
+    private fun explained(key: String, words: List<Int>, now: Int) =
+        FrameLayout(this).apply {
+            fun line(word: Int) =
+                text(getString(word), 13f, m3.onSurfaceVariant).apply { setPadding(px(10), px(8), px(10), 0) }
+            for (word in words) addView(line(word).apply { visibility = View.INVISIBLE })
+            val new = line(now)
+            addView(new)
+            val was = said.put(key, now)
+            if (was != null && was != now && ValueAnimator.areAnimatorsEnabled()) {
+                val old = line(was)
+                addView(old)
+                old.animate().alpha(0f).setDuration(90).withEndAction { old.visibility = View.INVISIBLE }
+                new.alpha = 0f
+                new.animate().alpha(1f).setStartDelay(90).setDuration(200)
+            }
+        }
 
     /** How loud Kairo is, then each of its sounds, to listen to and to switch off. */
     private fun sounds(list: LinearLayout) {

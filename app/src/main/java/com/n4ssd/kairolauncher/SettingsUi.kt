@@ -36,7 +36,6 @@ import com.n4ssd.kairolauncher.importer.readAtMost
 import com.n4ssd.kairolauncher.model.Screen
 import com.n4ssd.kairolauncher.model.homeScreen
 import com.n4ssd.kairolauncher.ui.onColor
-import com.n4ssd.kairolauncher.model.BADGES
 import com.n4ssd.kairolauncher.model.Choice
 import com.n4ssd.kairolauncher.model.DEFAULT_PAGE_CHOICE
 import com.n4ssd.kairolauncher.model.DOCK_GROUP
@@ -98,7 +97,6 @@ import com.n4ssd.kairolauncher.settings.homeIndicatorRow
 import com.n4ssd.kairolauncher.settings.homeOrientationRow
 import com.n4ssd.kairolauncher.settings.homePagesRow
 import com.n4ssd.kairolauncher.settings.homeScreenRow
-import com.n4ssd.kairolauncher.settings.homeStatusBarRow
 import com.n4ssd.kairolauncher.settings.homeTransitionRow
 import com.n4ssd.kairolauncher.settings.homeWallpaperScrollRow
 import com.n4ssd.kairolauncher.settings.homeWidgetFrameRow
@@ -122,6 +120,7 @@ import com.n4ssd.kairolauncher.settings.PANEL_WIDGETS
 import com.n4ssd.kairolauncher.settings.PANEL_BEHAVIOR
 import com.n4ssd.kairolauncher.settings.windowTitle
 import com.n4ssd.kairolauncher.settings.PANEL_SEARCH
+import com.n4ssd.kairolauncher.settings.PANEL_STATUS
 import com.n4ssd.kairolauncher.settings.PANEL_ICONS
 import com.n4ssd.kairolauncher.settings.tabsLink
 import com.n4ssd.kairolauncher.settings.tabsPage
@@ -152,14 +151,12 @@ import com.n4ssd.kairolauncher.ui.markEmblem
 import com.n4ssd.kairolauncher.ui.markGround
 import com.n4ssd.kairolauncher.ui.soundVolume
 import com.n4ssd.kairolauncher.ui.tick
-import com.n4ssd.kairolauncher.ui.litAccent
 import com.n4ssd.kairolauncher.ui.glassMark
 import com.n4ssd.kairolauncher.ui.DropButton
 import com.n4ssd.kairolauncher.ui.EdgeSoft
 import com.n4ssd.kairolauncher.ui.TaskWords
 import com.n4ssd.kairolauncher.ui.taskWindow
 import com.n4ssd.kairolauncher.ui.nightSettings
-import com.n4ssd.kairolauncher.ui.pressable
 
 // Settings: a screen of its own (SettingsActivity), as Launcher3's: categories, then one page per category. Picking a
 // value opens a dialog; a change only marks home stale, and home is built again once, when it shows
@@ -1773,7 +1770,7 @@ internal fun SettingsActivity.settingsCategory(
             "scrollEffect" -> homeTransitionRow()
             "wallpaperScroll" -> homeWallpaperScrollRow()
             "widgetRadius+widgetPadding+widgetOverlap" -> homeWidgetFrameRow()
-            "statusBar+darkStatusIcons+hideClock" -> homeStatusBarRow()
+            "statusBar+darkStatusIcons+hideClock" -> panelRow(PANEL_STATUS)
             "orientation" -> homeOrientationRow()
             "@dock" ->
                 listItem(

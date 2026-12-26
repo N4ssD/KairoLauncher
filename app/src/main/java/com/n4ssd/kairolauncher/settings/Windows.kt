@@ -25,6 +25,7 @@ const val PANEL_FIND = "find"
 const val PANEL_BADGES = "badgeStyle"
 const val PANEL_BAR = "settingsBar"
 const val PANEL_SOUND = "sounds"
+const val PANEL_STATUS = "statusBar"
 
 /** Every sound Kairo makes, by its switch: a new one gets its row in the sounds window from here. */
 internal val SOUND_KEYS = listOf("markSound", "dropSound")
@@ -120,6 +121,7 @@ internal val TABS =
                 Tab(R.string.tab_results, "rows_list", "searchBest", "searchFilters", "searchRecents", "searchAnim"),
                 Tab(R.string.tab_web, "globe", "webSearch", "searchEngine"),
             ),
+        PANEL_STATUS to listOf(Tab(R.string.sec_status, "window", "@statusBar")),
         PANEL_BADGES to listOf(Tab(R.string.group_badges, "badge", "@badges")),
         PANEL_SOUND to listOf(Tab(R.string.panel_sounds, "speaker", "@sounds")),
         PANEL_BAR to
@@ -238,6 +240,7 @@ internal fun covers(key: String): List<String> =
         "@shape" -> listOf("shape", "reshape", "normalize", "iconShadow", "legacyIcons")
         "@badges" -> listOf("badges", "badgePos", "badgeShape", "badgeSize", "badgeColor", "glassBadge", "badgeRoll")
         "@nowCards" -> NOW_CARD_KEYS
+        "@statusBar" -> listOf("statusBar", "darkStatusIcons", "hideClock")
         "@sounds" -> listOf("soundVolume") + SOUND_KEYS
         "@tabs", "@folders", "@hidden", "@colors" -> emptyList()
         else -> key.removePrefix("@").split('+')
