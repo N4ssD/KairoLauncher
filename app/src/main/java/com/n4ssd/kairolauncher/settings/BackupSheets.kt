@@ -3,10 +3,9 @@ package com.n4ssd.kairolauncher.settings
 import android.app.AlertDialog
 import android.content.ClipData
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -14,9 +13,9 @@ import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.widget.HorizontalScrollView
-import android.widget.ImageView
+import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import com.n4ssd.kairolauncher.BackupProvider
 import com.n4ssd.kairolauncher.EntryActivity
@@ -25,32 +24,36 @@ import com.n4ssd.kairolauncher.R
 import com.n4ssd.kairolauncher.SettingsActivity
 import com.n4ssd.kairolauncher.home.nowCards
 import com.n4ssd.kairolauncher.home.showQuickStart
+import com.n4ssd.kairolauncher.importer.MAX_BACKUP_BYTES
 import com.n4ssd.kairolauncher.importer.importLaunchers
-import com.n4ssd.kairolauncher.panel
 import com.n4ssd.kairolauncher.importer.readAtMost
 import com.n4ssd.kairolauncher.model.INNER_LAYOUT
-import com.n4ssd.kairolauncher.importer.MAX_BACKUP_BYTES
+import com.n4ssd.kairolauncher.model.Looks
 import com.n4ssd.kairolauncher.model.RestoreParts
+import com.n4ssd.kairolauncher.model.Screen
+import com.n4ssd.kairolauncher.model.Store
 import com.n4ssd.kairolauncher.model.decodeBackup
+import com.n4ssd.kairolauncher.panel
 import com.n4ssd.kairolauncher.restoreBackup
-import com.n4ssd.kairolauncher.ui.pressable
+import com.n4ssd.kairolauncher.restoreWindow
+import com.n4ssd.kairolauncher.ui.GlassDock
+import com.n4ssd.kairolauncher.ui.RED
+import com.n4ssd.kairolauncher.ui.JADE
+import com.n4ssd.kairolauncher.ui.SearchBeam
+import com.n4ssd.kairolauncher.ui.TaskWords
+import com.n4ssd.kairolauncher.ui.frost
+import com.n4ssd.kairolauncher.ui.listItem
 import com.n4ssd.kairolauncher.ui.rounded
+import com.n4ssd.kairolauncher.ui.symbol
+import com.n4ssd.kairolauncher.ui.taskWindow
 import com.n4ssd.kairolauncher.ui.text
 import com.n4ssd.kairolauncher.ui.tick
-import com.n4ssd.kairolauncher.ui.well
+import com.n4ssd.kairolauncher.ui.withAlpha
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
-import com.n4ssd.kairolauncher.ui.chosenCard
-import com.n4ssd.kairolauncher.ui.frost
-import com.n4ssd.kairolauncher.ui.listItem
-import com.n4ssd.kairolauncher.ui.symbol
-import com.n4ssd.kairolauncher.ui.RED
-import com.n4ssd.kairolauncher.ui.TaskWords
-import com.n4ssd.kairolauncher.ui.taskWindow
-import com.n4ssd.kairolauncher.restoreWindow
 
 /**
  * The backup and restore page, and the bottom sheets its rows open: daily backups, the backup folder, saving a backup,
@@ -293,7 +296,7 @@ private fun SettingsActivity.confirmReset() {
 private fun SettingsActivity.showDailyBackupsSheet() {
     val autos = store.autoBackups.filter { it.exists() }
     val (fState, fName, _) = folderState()
-    var sheetDlg: AlertDialog? = null
+    var window: AlertDialog? = null
 
     val slotsRow =
         LinearLayout(this).apply {
@@ -304,9 +307,9 @@ private fun SettingsActivity.showDailyBackupsSheet() {
                 val latest = i == 0 && file != null
                 val cardBg =
                     when {
-                        latest -> chosenCard(11 * dp)
-                        file != null -> frost(11 * dp)
-                        else -> dashedCardDrawable(11 * dp, m3.outline)
+                        latest -> litNode(11 * dp)
+                        file != null -> darkNode(11 * dp)
+                        else -> dashedCardDrawable(11 * dp, STAGE_SOFT)
                     }
                 val slotLabel =
                     when {
@@ -323,7 +326,7 @@ private fun SettingsActivity.showDailyBackupsSheet() {
                             LinearLayout(context).apply {
                                 gravity = Gravity.CENTER_VERTICAL
                                 addView(
-                                    text(slotLabel.uppercase(Locale.getDefault()), 9.5f, m3.onSurfaceVariant, true),
+                                    text(slotLabel.uppercase(Locale.getDefault()), 9.5f, STAGE_SOFT, true),
                                     LinearLayout.LayoutParams(0, -2, 1f),
                                 )
                                 if (latest) {
@@ -345,7 +348,7 @@ private fun SettingsActivity.showDailyBackupsSheet() {
                                     if (file != null) formatShortDay(file.lastModified())
                                     else if (i == 0) getString(R.string.backup_slot_waiting) else "—",
                                     12f,
-                                    if (file != null) m3.onSurface else m3.onSurfaceVariant,
+                                    if (file != null) STAGE_INK else STAGE_SOFT,
                                     medium = file != null,
                                 )
                                 .apply { setPadding(0, (3 * dp).roundToInt(), 0, 0) },
@@ -355,7 +358,7 @@ private fun SettingsActivity.showDailyBackupsSheet() {
                                 if (file != null) formatShortTime(file.lastModified())
                                 else getString(R.string.backup_slot_empty),
                                 10.5f,
-                                m3.onSurfaceVariant,
+                                STAGE_SOFT,
                             ),
                         )
                     }
@@ -383,11 +386,11 @@ private fun SettingsActivity.showDailyBackupsSheet() {
                 LinearLayout(context).apply {
                     setPadding(0, (8 * dp).roundToInt(), 0, 0)
                     addView(
-                        text(getString(R.string.backup_daily_stage_policy), 11f, m3.onSurfaceVariant),
+                        text(getString(R.string.backup_daily_stage_policy), 11f, STAGE_SOFT),
                         LinearLayout.LayoutParams(0, -2, 1f),
                     )
                     addView(
-                        text(folderNote, 11f, if (fState == FolderState.ERROR) m3.error else m3.onSurfaceVariant)
+                        text(folderNote, 11f, if (fState == FolderState.ERROR) STAGE_ERROR else STAGE_SOFT)
                             .apply {
                                 maxLines = 1
                                 ellipsize = TextUtils.TruncateAt.END
@@ -401,12 +404,7 @@ private fun SettingsActivity.showDailyBackupsSheet() {
     val listRows: List<View> =
         if (autos.isEmpty()) {
             listOf(
-                actionPillRow(
-                    title = getString(R.string.restore_auto_none),
-                    summary = getString(R.string.restore_auto_none_info),
-                    pill = null,
-                    onClick = null,
-                ),
+                windowRow("clock", getString(R.string.restore_auto_none), getString(R.string.restore_auto_none_info), open = null),
             )
         } else {
             autos.mapIndexed { idx, file ->
@@ -417,27 +415,13 @@ private fun SettingsActivity.showDailyBackupsSheet() {
                         1 -> getString(R.string.backup_copy_previous)
                         else -> getString(R.string.backup_copy_oldest)
                     }
-                actionPillRow(
-                    title = saved,
-                    summary = sub,
-                    pill = getString(R.string.restore),
-                    accentPill = idx == 0,
-                ) {
-                    confirmRestoreAuto(file, saved) { sheetDlg?.dismiss() }
+                windowRow("clock", saved, sub, pill = getString(R.string.restore), accent = idx == 0) {
+                    confirmRestoreAuto(file, saved) { window?.dismiss() }
                 }
             }
         }
 
-    val root =
-        LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(sheetPreviewStage(stageContent, wallpaper = false))
-            addView(
-                sheetPanel(listRows),
-                LinearLayout.LayoutParams(-1, -2).apply { topMargin = (10 * dp).roundToInt() },
-            )
-        }
-    sheetDlg = compositeSheet(R.string.backup_daily_title, root, staged = false)
+    window = backupWindow(R.string.backup_daily_title, stageContent, listRows)
 }
 
 private fun SettingsActivity.confirmRestoreAuto(file: File, saved: String, onRestored: () -> Unit) {
@@ -461,20 +445,20 @@ private fun SettingsActivity.confirmRestoreAuto(file: File, saved: String, onRes
 private fun SettingsActivity.showBackupFolderSheet() {
     val autos = store.autoBackups.filter { it.exists() }
     val (fState, fName, fSaved) = folderState()
-    var sheetDlg: AlertDialog? = null
+    var window: AlertDialog? = null
 
     val phoneNode =
         LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = frost(12 * dp)
+            background = darkNode(12 * dp)
             val p = (10 * dp).roundToInt()
             setPadding(p, (8 * dp).roundToInt(), p, (8 * dp).roundToInt())
-            addView(text(getString(R.string.backup_folder_node_phone), 12.5f, m3.onSurface, medium = true))
+            addView(text(getString(R.string.backup_folder_node_phone), 12.5f, STAGE_INK, medium = true))
             addView(
                 text(
                     resources.getQuantityString(R.plurals.backup_folder_node_copies, autos.size, autos.size),
                     11f,
-                    m3.onSurfaceVariant,
+                    STAGE_SOFT,
                 ),
             )
         }
@@ -482,8 +466,8 @@ private fun SettingsActivity.showBackupFolderSheet() {
     val arrowColor =
         when (fState) {
             FolderState.SYNCED -> m3.on
-            FolderState.ERROR -> m3.error
-            else -> m3.onSurfaceVariant
+            FolderState.ERROR -> STAGE_ERROR
+            else -> STAGE_SOFT
         }
     val arrow =
         text(if (fState == FolderState.ERROR) "✕" else "→", 16f, arrowColor, medium = true).apply {
@@ -493,17 +477,17 @@ private fun SettingsActivity.showBackupFolderSheet() {
 
     val folderNodeBg =
         when (fState) {
-            FolderState.SYNCED -> chosenCard(12 * dp)
-            FolderState.ERROR -> frost(12 * dp).apply { setStroke((1.5f * dp).roundToInt(), RED.accent) }
-            FolderState.PENDING -> frost(12 * dp)
-            FolderState.OFF -> dashedCardDrawable(12 * dp, m3.outline)
+            FolderState.SYNCED -> litNode(12 * dp)
+            FolderState.ERROR -> darkNode(12 * dp).apply { setStroke((1.5f * dp).roundToInt(), RED.accent) }
+            FolderState.PENDING -> darkNode(12 * dp)
+            FolderState.OFF -> dashedCardDrawable(12 * dp, STAGE_SOFT)
         }
     val folderMeta =
         when (fState) {
             FolderState.SYNCED -> getString(R.string.restore_auto_info, formatBackupDate(fSaved))
             FolderState.ERROR -> getString(R.string.backup_folder_stage_err)
             FolderState.PENDING -> getString(R.string.backup_folder_stage_pending)
-            FolderState.OFF -> getString(R.string.backup_folder_stage_tap)
+            FolderState.OFF -> getString(R.string.backup_status_off)
         }
     val folderNode =
         LinearLayout(this).apply {
@@ -515,7 +499,7 @@ private fun SettingsActivity.showBackupFolderSheet() {
                 text(
                         if (fState == FolderState.OFF) getString(R.string.backup_folder_none) else fName.orEmpty(),
                         12.5f,
-                        if (fState == FolderState.OFF) m3.onSurfaceVariant else m3.onSurface,
+                        if (fState == FolderState.OFF) STAGE_SOFT else STAGE_INK,
                         medium = true,
                     )
                     .apply {
@@ -524,19 +508,11 @@ private fun SettingsActivity.showBackupFolderSheet() {
                     },
             )
             addView(
-                text(folderMeta, 11f, if (fState == FolderState.ERROR) m3.error else m3.onSurfaceVariant).apply {
+                text(folderMeta, 11f, if (fState == FolderState.ERROR) STAGE_ERROR else STAGE_SOFT).apply {
                     maxLines = 1
                     ellipsize = TextUtils.TruncateAt.END
                 },
             )
-        }
-
-    val statusBadge =
-        when (fState) {
-            FolderState.SYNCED -> statusPill(getString(R.string.backup_status_synced), m3.on)
-            FolderState.ERROR -> statusPill(getString(R.string.backup_status_reconnect), m3.error)
-            FolderState.PENDING -> statusPill(getString(R.string.backup_status_ready), null)
-            FolderState.OFF -> statusPill(getString(R.string.backup_status_off), null)
         }
 
     val stageContent =
@@ -547,22 +523,13 @@ private fun SettingsActivity.showBackupFolderSheet() {
                     gravity = Gravity.CENTER_VERTICAL
                     isBaselineAligned = false
                     addView(phoneNode, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
-                    addView(arrow)
+                    addView(arrow, LinearLayout.LayoutParams(-2, LinearLayout.LayoutParams.MATCH_PARENT))
                     addView(folderNode, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
                 },
             )
             addView(
-                LinearLayout(context).apply {
-                    gravity = Gravity.CENTER_VERTICAL
+                text(getString(R.string.backup_folder_stage_note), 11f, STAGE_SOFT).apply {
                     setPadding(0, (8 * dp).roundToInt(), 0, 0)
-                    addView(
-                        text(getString(R.string.backup_folder_stage_note), 11f, m3.onSurfaceVariant),
-                        LinearLayout.LayoutParams(0, -2, 1f),
-                    )
-                    addView(
-                        statusBadge,
-                        LinearLayout.LayoutParams(-2, -2).apply { marginStart = (8 * dp).roundToInt() },
-                    )
                 },
             )
         }
@@ -570,243 +537,167 @@ private fun SettingsActivity.showBackupFolderSheet() {
     val rows =
         if (fState == FolderState.OFF) {
             listOf(
-                actionPillRow(
-                    title = getString(R.string.backup_folder_choose),
-                    summary = getString(R.string.backup_folder_choose_info),
-                    pill = getString(R.string.backup_action_choose),
+                windowRow(
+                    "folder",
+                    getString(R.string.backup_folder_choose),
+                    getString(R.string.backup_folder_choose_info),
                 ) {
-                    sheetDlg?.dismiss()
+                    window?.dismiss()
                     pickFolder()
                 },
             )
         } else {
             listOf(
-                actionPillRow(
-                    title =
-                        getString(
-                            if (fState == FolderState.ERROR) R.string.backup_folder_reconnect
-                            else R.string.backup_folder_change_title,
-                        ),
-                    summary = getString(R.string.backup_folder_change_info),
-                    pill = getString(R.string.backup_action_change),
+                windowRow(
+                    "folder",
+                    getString(
+                        if (fState == FolderState.ERROR) R.string.backup_folder_reconnect
+                        else R.string.backup_folder_change_title,
+                    ),
+                    getString(R.string.backup_folder_change_info),
                 ) {
-                    sheetDlg?.dismiss()
+                    window?.dismiss()
                     pickFolder()
                 },
-                actionPillRow(
-                    title = getString(R.string.backup_folder_stop_title),
-                    summary = getString(R.string.backup_folder_stop_info, fName),
-                    pill = getString(R.string.backup_folder_stop),
+                windowRow(
+                    "pause",
+                    getString(R.string.backup_folder_stop_title),
+                    getString(R.string.backup_folder_stop_info, fName),
                 ) {
                     store.setBackupFolder(null)
-                    sheetDlg?.dismiss()
+                    window?.dismiss()
                     refresh()
                 },
             )
         }
 
-    val root =
-        LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(sheetPreviewStage(stageContent, wallpaper = false))
-            addView(
-                sheetPanel(rows),
-                LinearLayout.LayoutParams(-1, -2).apply { topMargin = (10 * dp).roundToInt() },
-            )
-        }
-    sheetDlg = compositeSheet(R.string.backup_folder_title, root, staged = false)
+    window = backupWindow(R.string.backup_folder_title, stageContent, rows)
 }
 
 // ---- Sheet 3: Save a backup ----
 
 private fun SettingsActivity.showSaveBackupSheet() {
-    val layout = store.load(looks.sub)
-    val changedCount = shareableStyleCount { looks[it] }
-    var sheetDlg: AlertDialog? = null
+    var window: AlertDialog? = null
 
+    // What goes in the file: the home screens of each screen the phone has been on.
+    val screens =
+        if (store.screen == Screen.INNER || getSharedPreferences(INNER_LAYOUT, Context.MODE_PRIVATE).all.isNotEmpty())
+            listOf(Screen.COVER, Screen.INNER)
+        else listOf(Screen.COVER)
     val stageContent =
         LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            addView(text(getString(R.string.backup_save_stage_title), 14f, 0xFFFAF9F5.toInt(), medium = true))
-            addView(
-                text(getString(R.string.backup_save_stage_sub), 12f, withAlpha(0xFFF6F7FB.toInt(), 0xBF)).apply {
-                    setPadding(0, (2 * dp).roundToInt(), 0, 0)
-                },
-            )
-            addView(
-                HorizontalScrollView(context).apply {
-                    isHorizontalScrollBarEnabled = false
-                    addView(
-                        LinearLayout(context).apply {
-                            setPadding(0, (8 * dp).roundToInt(), 0, 0)
-                            val chips =
-                                listOf(
-                                    resources.getQuantityString(
-                                        R.plurals.backup_chip_pages,
-                                        layout.pages,
-                                        layout.pages,
-                                    ),
-                                    resources.getQuantityString(
-                                        R.plurals.backup_chip_items,
-                                        layout.items.size,
-                                        layout.items.size,
-                                    ),
-                                    resources.getQuantityString(
-                                        R.plurals.backup_chip_settings,
-                                        changedCount,
-                                        changedCount,
-                                    ),
-                                )
-                            chips.forEachIndexed { idx, label ->
-                                addView(
-                                    text(label, 11f, 0xFFF6F7FB.toInt(), medium = true).apply {
-                                        background = rounded(withAlpha(Color.WHITE, 0x24), 99 * dp)
-                                        setPaddingRelative(
-                                            (8 * dp).roundToInt(),
-                                            (3 * dp).roundToInt(),
-                                            (8 * dp).roundToInt(),
-                                            (3 * dp).roundToInt(),
-                                        )
-                                    },
-                                    LinearLayout.LayoutParams(-2, -2).apply {
-                                        if (idx > 0) marginStart = (6 * dp).roundToInt()
-                                    },
-                                )
-                            }
-                        },
+            addView(text(getString(R.string.backup_save_stage_title), 14f, STAGE_INK, medium = true))
+            for (screen in screens) {
+                val layout = (if (screen == store.screen) store else Store(context, screen)).load(Looks(context, screen).sub)
+                val line =
+                    getString(
+                        R.string.backup_save_screen,
+                        getString(if (screen == Screen.INNER) R.string.screen_inner else R.string.screen_cover)
+                            .replaceFirstChar { it.uppercase() },
+                        resources.getQuantityString(R.plurals.backup_chip_pages, layout.pages, layout.pages),
+                        resources.getQuantityString(R.plurals.backup_chip_items, layout.items.size, layout.items.size),
                     )
-                },
-            )
-        }
-
-    val cards =
-        twoUpActionCards(
-            left =
-                ActionCardSpec(
-                    title = getString(R.string.backup_save_file_card),
-                    summary = getString(R.string.backup_save_file_card_info),
-                    graphic = saveCardGraphic(send = false),
-                ) {
-                    sheetDlg?.dismiss()
-                    createBackupFile()
-                },
-            right =
-                ActionCardSpec(
-                    title = getString(R.string.backup_send_card),
-                    summary = getString(R.string.backup_send_card_info),
-                    graphic = saveCardGraphic(send = true),
-                ) {
-                    sheetDlg?.dismiss()
-                    sendBackup()
-                },
-        )
-
-    val root =
-        LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(sheetPreviewStage(stageContent, wallpaper = true))
-            addView(cards, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (10 * dp).roundToInt() })
-        }
-    sheetDlg = compositeSheet(R.string.backup_to_file, root, staged = false)
-}
-
-// ---- Reusable sheet row & card builders ----
-
-private data class ActionCardSpec(
-    val title: String,
-    val summary: String,
-    val graphic: Drawable? = null,
-    val accentBorder: Boolean = false,
-    val onClick: () -> Unit,
-)
-
-private fun SettingsActivity.twoUpActionCards(left: ActionCardSpec, right: ActionCardSpec): View {
-    val gap = (8 * dp).roundToInt()
-    return LinearLayout(this).apply {
-        isBaselineAligned = false
-        listOf(left, right).forEachIndexed { idx, spec ->
-            val bg =
-                if (spec.accentBorder) chosenCard(14 * dp)
-                else frost(14 * dp)
-            val card =
-                LinearLayout(context).apply {
-                    orientation = LinearLayout.VERTICAL
-                    gravity = Gravity.CENTER_HORIZONTAL
-                    minimumHeight = (56 * dp).roundToInt()
-                    val h = (10 * dp).roundToInt()
-                    val v = (11 * dp).roundToInt()
-                    setPadding(h, v, h, v)
-                    background = pressable(bg, 14 * dp)
-                    spec.graphic?.let { g ->
-                        addView(
-                            ImageView(context).apply {
-                                setImageDrawable(g)
-                                scaleType = ImageView.ScaleType.FIT_CENTER
-                            },
-                            LinearLayout.LayoutParams(g.intrinsicWidth, g.intrinsicHeight).apply {
-                                bottomMargin = (6 * dp).roundToInt()
-                            },
-                        )
-                    }
-                    addView(
-                        text(spec.title, 13.5f, m3.onSurface, medium = true).apply {
-                            gravity = Gravity.CENTER
-                        },
-                    )
-                    addView(
-                        text(spec.summary, 11.5f, m3.onSurfaceVariant).apply {
-                            gravity = Gravity.CENTER
-                            setPadding(0, (2 * dp).roundToInt(), 0, 0)
-                        },
-                    )
-                    setOnClickListener {
-                        tick()
-                        spec.onClick()
-                    }
-                }
-            addView(
-                card,
-                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
-                    if (idx > 0) marginStart = gap
-                },
-            )
-        }
-    }
-}
-
-private fun SettingsActivity.actionPillRow(
-    title: CharSequence,
-    summary: CharSequence?,
-    pill: CharSequence?,
-    accentPill: Boolean = false,
-    onClick: (() -> Unit)?,
-): View =
-    LinearLayout(this).apply {
-        gravity = Gravity.CENTER_VERTICAL
-        minimumHeight = (54 * dp).roundToInt()
-        setPaddingRelative((14 * dp).roundToInt(), (9 * dp).roundToInt(), (14 * dp).roundToInt(), (9 * dp).roundToInt())
-        if (onClick != null) {
-            background = pressable(null, 12 * dp)
-            setOnClickListener {
-                tick()
-                onClick()
+                addView(text(line, 12f, STAGE_SOFT).apply { setPadding(0, (5 * dp).roundToInt(), 0, 0) })
             }
         }
-        addView(
-            LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-                addView(text(title, 14.5f, m3.onSurface, medium = true))
-                if (!summary.isNullOrEmpty()) addView(text(summary, 12.5f, m3.onSurfaceVariant))
+
+    val rows =
+        listOf(
+            windowRow("floppy", getString(R.string.backup_save_file_card), getString(R.string.backup_save_file_card_info)) {
+                window?.dismiss()
+                createBackupFile()
             },
-            LinearLayout.LayoutParams(0, -2, 1f),
+            windowRow("up", getString(R.string.backup_send_card), getString(R.string.backup_send_card_info)) {
+                window?.dismiss()
+                sendBackup()
+            },
         )
-        if (!pill.isNullOrEmpty()) {
-            addView(
-                statusPill(pill, if (accentPill) m3.on else null),
-                LinearLayout.LayoutParams(-2, -2).apply { marginStart = (10 * dp).roundToInt() },
-            )
+    window = backupWindow(R.string.backup_to_file, stageContent, rows)
+}
+
+// ---- What the windows of this page share ----
+
+private const val STAGE_INK = 0xFFF4F6F9.toInt()
+private const val STAGE_SOFT = 0xFFB9C0CC.toInt()
+private const val STAGE_ERROR = 0xFFFF8A80.toInt()
+
+/** A place in the dark picture: one in use, and the one that matters. */
+private fun SettingsActivity.darkNode(radius: Float) = rounded(withAlpha(Color.WHITE, 0x1C), radius)
+
+private fun SettingsActivity.litNode(radius: Float) =
+    rounded(withAlpha(0xFF8F7BFF.toInt(), 0x55), radius).apply { setStroke(dp.roundToInt(), 0xFF9D8CFF.toInt()) }
+
+/**
+ * A window of this page, made as the other settings windows are: the light going round its edge, a dark picture, rows
+ * with their living bubbles, and the glass tick that closes it.
+ */
+private fun SettingsActivity.backupWindow(title: Int, picture: View, rows: List<View>): AlertDialog {
+    fun px(v: Int) = (v * dp).roundToInt()
+    val stage =
+        FrameLayout(this).apply {
+            background =
+                GradientDrawable(
+                        GradientDrawable.Orientation.TL_BR,
+                        intArrayOf(0xFF33404E.toInt(), 0xFF242E38.toInt(), 0xFF1E232B.toInt()),
+                    )
+                    .apply { cornerRadius = 18 * dp }
+            setPadding(px(12), px(12), px(12), px(12))
+            addView(picture, FrameLayout.LayoutParams(-1, -2))
         }
+    val content =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(stage)
+            addView(sheetPanel(rows), LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(10) })
+        }
+    val scroller =
+        ScrollView(this).apply {
+            isVerticalScrollBarEnabled = false
+            clipToPadding = false
+            // The last row scrolls up above the tick.
+            setPadding(0, px(4), 0, px(54))
+            addView(content, FrameLayout.LayoutParams(-1, -2))
+        }
+    var window: AlertDialog? = null
+    val dock = GlassDock(this, m3.surfaceContainer, m3.surfaceHighest, m3.onSurface)
+    dock.under(scroller)
+    scroller.setOnScrollChangeListener { _, _, _, _, _ -> dock.invalidate() }
+    dock.key(symbol("check", m3.onSurface), JADE.accent, getString(R.string.ok), true) {
+        dock.tick()
+        window?.dismiss()
     }
+    val framed =
+        FrameLayout(this).apply {
+            setPadding(px(14), 0, px(14), 0)
+            clipChildren = false
+            clipToPadding = false
+            addView(dock, FrameLayout.LayoutParams(-1, -2))
+        }
+    val head = text(getString(title), 19f, m3.onSurface, medium = true).apply { setPadding(px(18), px(12), px(18), px(6)) }
+    return sheet().setCustomTitle(head).setView(framed).show().also { d ->
+        window = d
+        d.window?.decorView?.let { it.foreground = SearchBeam(it, 28 * dp, 2 * dp) }
+    }
+}
+
+/** A row of one of these windows: the living bubble of its [sign], and what it can do said in a [pill]. */
+private fun SettingsActivity.windowRow(
+    sign: String,
+    title: CharSequence,
+    summary: CharSequence,
+    pill: CharSequence? = null,
+    accent: Boolean = false,
+    open: (() -> Unit)?,
+): View =
+    listItem(
+        symbol(sign, m3.onPrimaryContainer),
+        title,
+        summary,
+        trailing = pill?.let { statusPill(it, if (accent) m3.on else null) },
+        tonalIcon = true,
+        onClick = open?.let { act -> { _: View -> act() } },
+    )
 
 private fun SettingsActivity.statusPill(label: CharSequence, accent: Int?): TextView =
     text(label, 11f, accent ?: m3.onSurface, medium = true).apply {
@@ -819,43 +710,4 @@ private fun SettingsActivity.dashedCardDrawable(radiusPx: Float, strokeColor: In
         cornerRadius = radiusPx
         setColor(Color.TRANSPARENT)
         setStroke((1.3f * dp).roundToInt().coerceAtLeast(1), strokeColor, 4f * dp, 3f * dp)
-    }
-
-private fun SettingsActivity.saveCardGraphic(send: Boolean): Drawable =
-    canvasDrawable(36f, 28f) { c, w, h ->
-        val p =
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                strokeCap = Paint.Cap.ROUND
-                strokeJoin = Paint.Join.ROUND
-            }
-        val l = 6f * dp
-        val t = 3f * dp
-        val r = w - 6f * dp
-        val b = h - 3f * dp
-        p.style = Paint.Style.FILL
-        p.color = m3.well
-        c.drawRoundRect(l, t, r, b, 3.2f * dp, 3.2f * dp, p)
-        p.style = Paint.Style.STROKE
-        p.strokeWidth = 1.35f * dp
-        p.color = m3.onSurface
-        c.drawRoundRect(l, t, r, b, 3.2f * dp, 3.2f * dp, p)
-
-        val cx = w / 2f
-        p.strokeWidth = 1.5f * dp
-        if (!send) {
-            p.color = m3.signalInk
-            c.drawLine(cx, 8.5f * dp, cx, 16.5f * dp, p)
-            c.drawLine(cx - 3.4f * dp, 13.5f * dp, cx, 16.8f * dp, p)
-            c.drawLine(cx + 3.4f * dp, 13.5f * dp, cx, 16.8f * dp, p)
-            p.color = m3.onSurfaceVariant
-            c.drawLine(cx - 5f * dp, 20f * dp, cx + 5f * dp, 20f * dp, p)
-        } else {
-            p.color = m3.onSurface
-            c.drawLine(cx, 17.5f * dp, cx, 9.2f * dp, p)
-            c.drawLine(cx - 3.4f * dp, 12.4f * dp, cx, 9f * dp, p)
-            c.drawLine(cx + 3.4f * dp, 12.4f * dp, cx, 9f * dp, p)
-            p.style = Paint.Style.FILL
-            p.color = m3.on
-            c.drawCircle(r - 4.5f * dp, b - 5f * dp, 2.3f * dp, p)
-        }
     }

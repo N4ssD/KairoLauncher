@@ -168,82 +168,135 @@ class DropCheck : Instrumentation() {
     private fun eyes() = ui { all().count { it.isShown && it.contentDescription == panel()!!.getString(R.string.panel_see) } } ?: -1
     private fun picture() = ui { all().firstOrNull { it.javaClass.simpleName == "PanelPreview" && it.isShown } }
 
-    private fun statusWindow(tag: String, filmed: Boolean) {
-        openPage(HOME)
-        shot("$tag-a-home-page")
-        val title = ui { page()!!.getString(R.string.sec_status) }!!
-        val row = ui { rowTitled(pageViews(), title) }
-        note("$tag: status row found", row != null)
-        note("$tag: status row wears a living bubble", ui { row != null && signs(views(row)).isNotEmpty() } == true)
-        if (filmed) film("$tag-b-open", 7) { press(row, "status row") } else press(row, "status row")
-        sleep(5000); shot("$tag-b-window")
-        note("$tag: window open", panel() != null)
-        if (panel() == null) return
-        note("$tag: no eye on this window: ${eyes()}", eyes() == 0)
-        val before = listOf(set("statusBar"), set("darkStatusIcons"))
-        val bar = ui { panel()!!.getString(R.string.status_bar_wall_dark); choiceOf("statusBar")!! }!!
-        val icons = ui { choiceOf("darkStatusIcons")!! }!!
-        val barNames = ui { bar.values.indices.map { panel()!!.choiceName(bar, it) } }!!
-        val inkNames = ui { icons.values.indices.map { panel()!!.choiceName(icons, it) } }!!
-        note("$tag: choices $barNames $inkNames")
-        fun choose(word: String, what: String) { tap(labelled2(word), what); sleep(2200) }
-        val places = java.util.TreeSet<Int>()
-        fun place() { labelled2(inkNames[0])?.let { places += it.second } }
-        place()
-        val picks = {
-            for (i in listOf(1, 2, 0)) { choose(barNames[i], "bar ${barNames[i]}"); place(); shot("$tag-c-bar-${bar.values[i]}"); note("$tag: bar is ${set("statusBar")}", set("statusBar") == bar.values[i]) }
-            for (i in listOf(2, 1, 0)) { choose(inkNames[i], "ink ${inkNames[i]}"); place(); shot("$tag-d-ink-${icons.values[i]}"); note("$tag: ink is ${set("darkStatusIcons")}", set("darkStatusIcons") == icons.values[i]) }
-        }
-        if (filmed) film("$tag-c-choices", 24) { picks() } else picks()
-        // Soon after leaving "solid", no trace of the painted bar is left.
-        choose(barNames[2], "solid"); choose(barNames[0], "show"); sleep(1500); shot("$tag-d-clean")
-        // A tap on the picture tries the other wallpaper, and must not drag the window.
-        val pic = ui { picture() }
-        note("$tag: picture found", pic != null)
-        if (filmed) film("$tag-e-tap", 7) { press(pic, "picture"); sleep(1800); press(pic, "picture again") } else press(pic, "picture")
-        sleep(1500); shot("$tag-e-tapped")
-        note("$tag: still open after taps on the picture", panel() != null)
-        choose(barNames[3], "hide"); place(); shot("$tag-f-hidden")
-        note("$tag: nothing moves in the window from one choice to another: $places", places.size == 1)
-        note("$tag: bar hidden", set("statusBar") == "hide")
-        choose(inkNames[1], "ink while hidden")
-        note("$tag: icons choice is off while hidden", set("darkStatusIcons") == before[1])
-        // Back undoes, as everywhere.
-        sh("input keyevent KEYCODE_BACK"); sleep(8000); shot("$tag-g-back")
-        note("$tag: back restores $before", listOf(set("statusBar"), set("darkStatusIcons")) == before)
-        // And the tick keeps.
-        press(ui { rowTitled(pageViews(), title) }, "status row again"); sleep(6000)
-        choose(barNames[1], "shadow")
-        press(ui { all().lastOrNull { it.isShown && it.contentDescription == panel()!!.getString(R.string.ok) } }, "tick")
-        sleep(8000); shot("$tag-h-kept")
-        note("$tag: tick keeps shadow: ${set("statusBar")}", set("statusBar") == "shadow")
-        note("$tag: row sums up the window", ui { rowTitled(pageViews(), title) != null } == true)
-        sh("input keyevent KEYCODE_BACK"); sleep(6000)
+    private fun window() = ui { page()?.dialogs?.lastOrNull { it.isShowing } }
+    private fun inWindow() = window()?.let { d -> ui { views(d.window!!.decorView) } }.orEmpty()
+    private fun word(s: Int) = ui { page()!!.getString(s) }!!
+    private fun inWin(f: (View) -> Boolean) = ui { at(inWindow().lastOrNull { it.isShown && f(it) }) }
+    private fun tick() = inWin { it.contentDescription == word(R.string.ok) }
+    private fun sheetsUp() = ui { page()!!.dialogs.count { it.isShowing } } ?: -1
+
+    /** Nothing written in the window is cut: every word has its full height inside each box that holds it. */
+    private fun uncut(tag: String) {
+        val bad = ui {
+            val root = window()?.window?.decorView ?: return@ui listOf("no window")
+            views(root).filterIsInstance<TextView>().filter { it.isShown && it.text.isNotEmpty() }.mapNotNull { t ->
+                val need = (t.layout?.height ?: 0) + t.paddingTop + t.paddingBottom
+                var short = t.height < need
+                var v: View = t
+                var y = 0
+                while (v !== root) {
+                    val p = v.parent as? View ?: break
+                    y += v.top
+                    if (p is android.widget.ScrollView) break
+                    if (y + t.height > p.height) short = true
+                    v = p
+                }
+                if (short) "${t.text}" else null
+            }
+        }.orEmpty()
+        note("$tag: nothing cut: $bad", bad.isEmpty())
+    }
+
+    private fun words() = ui { inWindow().filterIsInstance<TextView>().filter { it.isShown }.map { it.text.toString() }.filter { it.isNotEmpty() } }.orEmpty()
+
+    private fun openWindow(title: Int, tag: String) {
+        val name = word(title)
+        ui { rowTitled(pageViews(), name)?.let { it.requestRectangleOnScreen(android.graphics.Rect(0, 0, it.width, it.height), true) } }
+        sleep(1500)
+        press(ui { rowTitled(pageViews(), name) }, "$tag row $name")
+        sleep(3500)
+    }
+
+    private fun look(tag: String, title: Int, filmed: Boolean) {
+        openPage(BACKUP)
+        val name = word(title)
+        ui { rowTitled(pageViews(), name)?.let { it.requestRectangleOnScreen(android.graphics.Rect(0, 0, it.width, it.height), true) } }
+        sleep(1500)
+        val open = { press(ui { rowTitled(pageViews(), name) }, "$tag row") }
+        if (filmed) film("$tag-open", 6) { open() } else open()
+        sleep(3500); shot("$tag")
+        note("$tag: window open", window() != null)
+        if (window() == null) return backHome()
+        note("$tag: words ${words()}")
+        uncut(tag)
+        val v = inWindow()
+        note("$tag: no pin, no Done button", ui { v.none { it is android.widget.Button && it.isShown && it.text.isNotEmpty() } } == true)
+        val bubbles = ui { signs(v).size } ?: 0
+        note("$tag: living bubbles: $bubbles", bubbles >= 1)
+        note("$tag: one tick", tick() != null)
+        if (filmed) film("$tag-tick", 6) { tap(tick(), "tick") } else tap(tick(), "tick")
+        sleep(2500)
+        note("$tag: tick closes: ${sheetsUp()}", sheetsUp() == 0)
+        shot("$tag-closed")
+        openWindow(title, tag)
+        sh("input keyevent KEYCODE_BACK"); sleep(3000)
+        note("$tag: back closes: ${sheetsUp()}", sheetsUp() == 0)
+        // Pulled down by its title, as the other sheets.
+        openWindow(title, tag)
+        val head = inWin { it is TextView && it.text.toString() == name }
+        if (head != null) sh("input swipe ${head.first} ${head.second} ${head.first} ${head.second + 900} 250")
+        sleep(3000)
+        note("$tag: a pull down closes: ${sheetsUp()}", sheetsUp() == 0)
         backHome()
     }
 
-    private fun labelled2(word: String) = ui { at(all().lastOrNull { it is TextView && it.isShown && it.text.toString() == word }) }
-
-    private fun backupScreen(tag: String, filmed: Boolean) {
-        openPage(BACKUP)
-        shot("$tag-i-backup")
-        val rows = ui { signs(pageViews()).size } ?: 0
-        note("$tag: living bubbles on the backup page: $rows", rows >= 5)
-        val scroll = ui { field(page()!!, "scroll") as android.widget.ScrollView }!!
-        ui { scroll.scrollTo(0, 5000) }; sleep(2500); shot("$tag-i-backup-bottom")
-        ui { scroll.scrollTo(0, 0) }; sleep(2000)
-        for ((n, title) in listOf(R.string.backup_daily_title, R.string.backup_folder_title, R.string.backup_to_file, R.string.reset_defaults).withIndex()) {
-            val name = ui { page()!!.getString(title) }!!
-            ui { rowTitled(pageViews(), name)?.let { it.requestRectangleOnScreen(android.graphics.Rect(0, 0, it.width, it.height), true) } }
-            sleep(1500)
-            val row = ui { rowTitled(pageViews(), name) }
-            if (filmed && n == 2) film("$tag-j-save", 7) { press(row, name) } else press(row, name)
-            sleep(3500); shot("$tag-j-$n")
-            sh("input keyevent KEYCODE_BACK"); sleep(4000)
-        }
-        shot("$tag-k-after")
-        note("$tag: still on the backup page", ui { field(page()!!, "page") } == BACKUP)
+    /** What each row of a window leads to. */
+    private fun rowsLead(tag: String, title: Int, row: Int, what: String) {
+        openPage(BACKUP); openWindow(title, tag)
+        val label = word(row)
+        tap(inWin { it is TextView && it.text.toString() == label }, label)
+        sleep(6000); shot("$tag-$what")
+        note("$tag: $label leads on: ${top().substringAfterLast(' ').take(90)} windows ${sheetsUp()}", "SettingsActivity" !in top())
+        sh("input keyevent KEYCODE_BACK"); sleep(5000)
+        if ("SettingsActivity" !in top()) { sh("input keyevent KEYCODE_BACK"); sleep(5000) }
+        note("$tag: comes back to the page with no window left: ${sheetsUp()}", sheetsUp() == 0)
         backHome()
+    }
+
+    private fun copies() {
+        val layout = File(targetContext.filesDir, "seed.json")
+        for ((i, n) in listOf("auto-backup.json", "auto-backup-2.json", "auto-backup-3.json").withIndex()) {
+            val f = File(targetContext.filesDir, n)
+            if (!f.exists()) f.writeText("{}")
+            f.setLastModified(System.currentTimeMillis() - i * 86_400_000L)
+        }
+        layout.delete()
+    }
+
+    private fun folder(name: String?, saved: Long) {
+        val e = targetContext.getSharedPreferences("data", 0).edit()
+        if (name == null) e.remove(BACKUP_FOLDER).remove(BACKUP_FOLDER_NAME).remove(BACKUP_FOLDER_SAVED)
+        else e.putString(BACKUP_FOLDER, "content://com.example/tree/x").putString(BACKUP_FOLDER_NAME, name).putString(BACKUP_FOLDER_SAVED, saved.toString())
+        e.commit()
+    }
+
+    private fun states(tag: String) {
+        copies()
+        look("$tag-daily-full", R.string.backup_daily_title, false)
+        // The green pill of a copy asks before anything.
+        openPage(BACKUP); openWindow(R.string.backup_daily_title, tag)
+        val restore = word(R.string.restore)
+        tap(ui { at(inWindow().firstOrNull { it is TextView && it.isShown && it.text.toString() == restore }) }, restore)
+        sleep(3000); shot("$tag-daily-confirm")
+        note("$tag: restoring asks first: ${sheetsUp()}", sheetsUp() == 2)
+        sh("input keyevent KEYCODE_BACK"); sleep(3000)
+        note("$tag: refused, the window stays: ${sheetsUp()}", sheetsUp() == 1)
+        backHome()
+        for ((n, pair) in listOf("Sauvegardes Kairo du telephone" to System.currentTimeMillis(), "Sauvegardes" to -1L, "Sauvegardes" to 0L).withIndex()) {
+            folder(pair.first, pair.second)
+            openPage(BACKUP); openWindow(R.string.backup_folder_title, tag); shot("$tag-folder-state$n")
+            note("$tag: folder state $n words ${words()}")
+            uncut("$tag folder state $n")
+            sh("input keyevent KEYCODE_BACK"); sleep(3000); backHome()
+        }
+        // Stopping the copy, then the window starts again from "none".
+        openPage(BACKUP); openWindow(R.string.backup_folder_title, tag)
+        val stop = word(R.string.backup_folder_stop_title)
+        tap(inWin { it is TextView && it.text.toString() == stop }, stop)
+        sleep(4000); shot("$tag-folder-stopped")
+        note("$tag: stop closes and forgets the folder: ${sheetsUp()}", sheetsUp() == 0 && targetContext.getSharedPreferences("data", 0).getString(BACKUP_FOLDER, null) == null)
+        backHome()
+        folder(null, 0)
     }
 
     private fun run() {
@@ -254,10 +307,23 @@ class DropCheck : Instrumentation() {
         sleep(12000)
         note("home shown: ${home()?.store?.screen}", home() != null)
         inner(); sleep(9000); backHome(); cover(); sleep(9000); backHome()
-        statusWindow("cover", true)
-        backupScreen("cover", true)
-        inner(); sleep(9000)
-        statusWindow("inner", false)
-        backupScreen("inner", false)
+        look("cover-daily", R.string.backup_daily_title, true)
+        look("cover-folder", R.string.backup_folder_title, true)
+        look("cover-save", R.string.backup_to_file, true)
+        rowsLead("cover", R.string.backup_to_file, R.string.backup_save_file_card, "file")
+        rowsLead("cover", R.string.backup_to_file, R.string.backup_send_card, "send")
+        rowsLead("cover", R.string.backup_folder_title, R.string.backup_folder_choose, "pick")
+        states("cover")
+        ui { home()!!.looks["drawerTheme"] = "light" }
+        sleep(3000)
+        for ((n, t) in listOf(R.string.backup_daily_title, R.string.backup_folder_title, R.string.backup_to_file).withIndex()) {
+            openPage(BACKUP); openWindow(t, "light"); shot("light-$n"); sh("input keyevent KEYCODE_BACK"); sleep(3000); backHome()
+        }
+        ui { home()!!.looks["drawerTheme"] = "auto" }
+        sleep(3000)
+        inner(); sleep(9000); backHome()
+        look("inner-daily", R.string.backup_daily_title, false)
+        look("inner-folder", R.string.backup_folder_title, false)
+        look("inner-save", R.string.backup_to_file, true)
     }
 }

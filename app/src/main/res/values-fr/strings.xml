@@ -790,29 +790,21 @@
     <string name="backup_folder_err_summary">%1$s · Échec de l’enregistrement</string>
     <string name="backup_folder_node_phone">Ce téléphone</string>
     <string name="backup_folder_none">Aucun dossier</string>
-    <string name="backup_folder_stage_tap">Appuyer pour choisir</string>
     <string name="backup_folder_stage_pending">Prêt</string>
     <string name="backup_folder_stage_err">Écriture impossible</string>
     <string name="backup_folder_stage_note">JSON non chiffré · Pour applis de synchro</string>
-    <string name="backup_status_synced">Synchronisé</string>
-    <string name="backup_status_reconnect">Reconnecter</string>
-    <string name="backup_status_ready">Prêt</string>
     <string name="backup_status_off">Désactivé</string>
     <string name="backup_folder_choose">Choisir un dossier</string>
     <string name="backup_folder_choose_info">Android conserve l’accès après redémarrage</string>
-    <string name="backup_action_choose">Choisir</string>
     <string name="backup_folder_change_title">Choisir un autre dossier</string>
     <string name="backup_folder_reconnect">Reconnecter le dossier</string>
     <string name="backup_folder_change_info">Choisir un nouvel emplacement pour les copies quotidiennes</string>
-    <string name="backup_action_change">Changer</string>
     <string name="backup_folder_stop_title">Arrêter la copie dans le dossier</string>
     <string name="backup_folder_stop_info">Les fichiers existants dans %1$s restent en place</string>
-    <string name="backup_folder_stop">Arrêter</string>
     <string name="backup_folder_saved">Sauvegardes automatiques enregistrées dans le dossier</string>
     <string name="backup_folder_failed">Impossible d’enregistrer dans ce dossier</string>
     <string name="backup_save_summary">Enregistrer dans un fichier ou envoyer à une appli</string>
     <string name="backup_save_stage_title">Configuration Kairo actuelle</string>
-    <string name="backup_save_stage_sub">Sauvegarde hors ligne complète (.json) · Disposition, dossiers, widgets &amp; paramètres</string>
     <string name="backup_save_file_card">Enregistrer dans un fichier</string>
     <string name="backup_save_file_card_info">Choisir un dossier sur ce téléphone</string>
     <string name="backup_send_card">Envoyer à une appli</string>
@@ -837,10 +829,6 @@
     <plurals name="backup_chip_items">
         <item quantity="one">%1$d élément</item>
         <item quantity="other">%1$d éléments</item>
-    </plurals>
-    <plurals name="backup_chip_settings">
-        <item quantity="one">%1$d paramètre</item>
-        <item quantity="other">%1$d paramètres</item>
     </plurals>
     <string name="corner_rounded">Coin arrondi</string>
     <string name="set_folderIconSize">Taille des icônes de dossier</string>
@@ -1533,4 +1521,5 @@
     <string name="status_bar_hide_info">La barre d’état est masquée sur l’accueil</string>
     <string name="status_bar_icons_light_info">Icônes blanches, pour un fond d’écran sombre</string>
     <string name="status_bar_icons_dark_info">Icônes sombres, pour un fond d’écran clair</string>
+    <string name="backup_save_screen">%1$s : %2$s · %3$s</string>
 </resources>

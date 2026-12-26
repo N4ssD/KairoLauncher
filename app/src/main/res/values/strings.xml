@@ -795,30 +795,22 @@
         <item quantity="other">%1$d daily copies</item>
     </plurals>
     <string name="backup_folder_none">No folder</string>
-    <string name="backup_folder_stage_tap">Tap to choose</string>
     <string name="backup_folder_stage_pending">Ready</string>
     <string name="backup_folder_stage_err">Couldn\'t write</string>
     <string name="backup_folder_stage_note">Unencrypted JSON · For sync apps</string>
-    <string name="backup_status_synced">Synced</string>
-    <string name="backup_status_reconnect">Reconnect</string>
-    <string name="backup_status_ready">Ready</string>
     <string name="backup_status_off">Off</string>
     <string name="backup_folder_choose">Choose a folder</string>
     <string name="backup_folder_choose_info">Android keeps access across restarts</string>
-    <string name="backup_action_choose">Choose</string>
     <string name="backup_folder_change_title">Choose another folder</string>
     <string name="backup_folder_reconnect">Reconnect folder</string>
     <string name="backup_folder_change_info">Pick a new location for daily copies</string>
-    <string name="backup_action_change">Change</string>
     <string name="backup_folder_stop_title">Stop saving to folder</string>
     <string name="backup_folder_stop_info">Existing files in %1$s stay in place</string>
-    <string name="backup_folder_stop">Stop</string>
     <string name="backup_folder_saved">Automatic backups saved to the folder</string>
     <string name="backup_folder_failed">Couldn\'t save to that folder</string>
     <string name="backup_to_file">Save a backup</string>
     <string name="backup_save_summary">Save to file or send to an app</string>
     <string name="backup_save_stage_title">Current Kairo setup</string>
-    <string name="backup_save_stage_sub">Full offline backup (.json) · Layout, folders, widgets &amp; settings</string>
     <plurals name="backup_chip_pages">
         <item quantity="one">%1$d page</item>
         <item quantity="other">%1$d pages</item>
@@ -826,10 +818,6 @@
     <plurals name="backup_chip_items">
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d items</item>
-    </plurals>
-    <plurals name="backup_chip_settings">
-        <item quantity="one">%1$d setting</item>
-        <item quantity="other">%1$d settings</item>
     </plurals>
     <string name="backup_save_file_card">Save to file</string>
     <string name="backup_save_file_card_info">Pick a folder on this phone</string>
@@ -1551,4 +1539,5 @@
     <string name="status_bar_hide_info">The status bar is hidden on the home screen</string>
     <string name="status_bar_icons_light_info">White icons, for a dark wallpaper</string>
     <string name="status_bar_icons_dark_info">Dark icons, for a light wallpaper</string>
+    <string name="backup_save_screen">%1$s: %2$s · %3$s</string>
 </resources>
