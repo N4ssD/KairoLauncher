@@ -324,22 +324,22 @@ class DropCheck : Instrumentation() {
         val screenH = ui { page()!!.window.decorView.height }!!
         for (t in listOf(R.string.backup_daily_title, R.string.backup_folder_title, R.string.backup_to_file)) {
             val name = word(t)
-            for (how in listOf("short", "long", "handle")) {
+            for (before in listOf("tick", "back")) for (how in listOf("slow", "swipe", "slow again")) {
+                openWindow(t, tag)
+                if (before == "tick") tap(tick(), "tick") else sh("input keyevent KEYCODE_BACK")
+                sleep(3000)
                 openWindow(t, tag)
                 val d = ui { window()!!.window!!.decorView }!!
-                val where = ui { val a = IntArray(2); d.getLocationOnScreen(a); "top ${a[1]} height ${d.height} of $screenH" }
+                val info = ui { val a = IntArray(2); d.getLocationOnScreen(a); "top ${a[1]} height ${d.height} touch ${!d.isInTouchMode} focus ${d.findFocus()?.javaClass?.simpleName} windows ${sheetsUp()} shift ${d.translationY}" }
                 val head = inWin { it is TextView && it.text.toString() == name }!!
-                val top = ui { val a = IntArray(2); d.getLocationOnScreen(a); a[1] }!!
-                note("$tag $name ($how): $where, title at ${head.second}")
-                when (how) {
-                    "short" -> drag(head.first, head.second, minOf(screenH - 60, head.second + 500), "$tag $name short")
-                    "long" -> sh("input swipe ${head.first} ${head.second} ${head.first} ${head.second + 900} 250")
-                    else -> drag(head.first, top + 30, minOf(screenH - 60, top + 530), "$tag $name handle")
-                }
+                note("$tag $name after $before, $how: $info, title at ${head.second}")
+                if (how == "swipe") sh("input swipe ${head.first} ${head.second} ${head.first} ${head.second + 900} 250")
+                else drag(head.first, head.second, minOf(screenH - 60, head.second + 500), "$tag $name after $before $how")
                 sleep(2500)
                 val left = sheetsUp()
-                note("$tag $name ($how) closes: $left left, moved ${ui { window()?.window?.decorView?.translationY }}", left == 0)
-                if (left > 0) { shot("$tag-stuck-$how-$t"); sh("input keyevent KEYCODE_BACK"); sleep(3000) }
+                note("$tag $name after $before, $how closes: $left left, shift ${ui { window()?.window?.decorView?.translationY }}", left == 0)
+                if (left > 0) { shot("$tag-stuck-$before-$t"); sh("input keyevent KEYCODE_BACK"); sleep(3000) }
+                backHome(); openPage(BACKUP)
             }
         }
         backHome()
