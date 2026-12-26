@@ -656,12 +656,14 @@ private fun SettingsActivity.backupWindow(title: Int, picture: View, rows: List<
             isVerticalScrollBarEnabled = false
             clipToPadding = false
             // The last row scrolls up above the tick.
-            setPadding(0, px(4), 0, px(54))
+            setPadding(0, px(4), 0, px(60))
             addView(content, FrameLayout.LayoutParams(-1, -2))
         }
     var window: AlertDialog? = null
     val dock = GlassDock(this, m3.surfaceContainer, m3.surfaceHighest, m3.onSurface)
     dock.under(scroller)
+    // Room under the tick for its shade: flush with the bottom, it was cut in a straight line.
+    dock.lift = px(6)
     scroller.setOnScrollChangeListener { _, _, _, _, _ -> dock.invalidate() }
     dock.key(symbol("check", m3.onSurface), JADE.accent, getString(R.string.ok), true) {
         dock.tick()

@@ -319,30 +319,23 @@ class DropCheck : Instrumentation() {
         note("$what: from $y0 to $y1, window followed $seen")
     }
 
-    private fun pulls(tag: String) {
-        openPage(BACKUP)
-        val screenH = ui { page()!!.window.decorView.height }!!
-        for (t in listOf(R.string.backup_daily_title, R.string.backup_folder_title, R.string.backup_to_file)) {
+    private fun tour(tag: String, filmed: Boolean) {
+        for ((n, t) in listOf(R.string.backup_daily_title, R.string.backup_folder_title, R.string.backup_to_file).withIndex()) {
+            openPage(BACKUP)
+            if (filmed && n == 0) film("$tag-open", 6) { openWindow(t, tag) } else openWindow(t, tag)
+            shot("$tag-$n"); uncut("$tag $n")
             val name = word(t)
-            for (before in listOf("tick", "back")) for (how in listOf("slow", "swipe", "slow again")) {
-                openWindow(t, tag)
-                if (before == "tick") tap(tick(), "tick") else sh("input keyevent KEYCODE_BACK")
-                sleep(3000)
-                openWindow(t, tag)
-                val d = ui { window()!!.window!!.decorView }!!
-                val info = ui { val a = IntArray(2); d.getLocationOnScreen(a); "top ${a[1]} height ${d.height} touch ${!d.isInTouchMode} focus ${d.findFocus()?.javaClass?.simpleName} windows ${sheetsUp()} shift ${d.translationY}" }
-                val head = inWin { it is TextView && it.text.toString() == name }!!
-                note("$tag $name after $before, $how: $info, title at ${head.second}")
-                if (how == "swipe") sh("input swipe ${head.first} ${head.second} ${head.first} ${head.second + 900} 250")
-                else drag(head.first, head.second, minOf(screenH - 60, head.second + 500), "$tag $name after $before $how")
-                sleep(2500)
-                val left = sheetsUp()
-                note("$tag $name after $before, $how closes: $left left, shift ${ui { window()?.window?.decorView?.translationY }}", left == 0)
-                if (left > 0) { shot("$tag-stuck-$before-$t"); sh("input keyevent KEYCODE_BACK"); sleep(3000) }
-                backHome(); openPage(BACKUP)
-            }
+            val head = inWin { it is TextView && it.text.toString() == name }!!
+            val screenH = ui { page()!!.window.decorView.height }!!
+            drag(head.first, head.second, minOf(screenH - 60, head.second + 500), "$tag $name pulled")
+            sleep(2500)
+            note("$tag $name: a pull down closes: ${sheetsUp()}", sheetsUp() == 0)
+            openWindow(t, tag)
+            if (filmed && n == 0) film("$tag-tick", 6) { tap(tick(), "tick") } else tap(tick(), "tick")
+            sleep(2500)
+            note("$tag $name: tick closes: ${sheetsUp()}", sheetsUp() == 0)
+            backHome()
         }
-        backHome()
     }
 
     private fun run() {
@@ -353,6 +346,20 @@ class DropCheck : Instrumentation() {
         sleep(12000)
         note("home shown: ${home()?.store?.screen}", home() != null)
         inner(); sleep(9000); backHome(); cover(); sleep(9000); backHome()
-        pulls("cover")
+        copies()
+        ui { home()!!.looks["drawerTheme"] = "light" }; sleep(3000)
+        openPage(BACKUP); openWindow(R.string.backup_daily_title, "light"); shot("light-full"); sh("input keyevent KEYCODE_BACK"); sleep(3000); backHome()
+        ui { home()!!.looks["drawerTheme"] = "dark" }; sleep(3000)
+        tour("dark-cover", true)
+        folder("Sauvegardes", System.currentTimeMillis())
+        openPage(BACKUP); openWindow(R.string.backup_folder_title, "dark"); shot("dark-cover-folder-on"); uncut("dark folder on"); sh("input keyevent KEYCODE_BACK"); sleep(3000); backHome()
+        openPage(BACKUP); openWindow(R.string.backup_daily_title, "dark")
+        val restore = word(R.string.restore)
+        tap(ui { at(inWindow().firstOrNull { it is TextView && it.isShown && it.text.toString() == restore }) }, restore)
+        sleep(3000); shot("dark-cover-confirm")
+        sh("input keyevent KEYCODE_BACK"); sleep(3000); sh("input keyevent KEYCODE_BACK"); sleep(3000); backHome()
+        folder(null, 0)
+        inner(); sleep(9000); backHome()
+        tour("dark-inner", false)
     }
 }
