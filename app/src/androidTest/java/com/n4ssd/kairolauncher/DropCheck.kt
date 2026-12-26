@@ -299,6 +299,52 @@ class DropCheck : Instrumentation() {
         folder(null, 0)
     }
 
+    private fun drag(x: Int, y0: Int, y1: Int, what: String) {
+        val down = SystemClock.uptimeMillis()
+        fun send(action: Int, y: Int) {
+            val e = android.view.MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x.toFloat(), y.toFloat(), 0)
+            e.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+            val ok = uiAutomation.injectInputEvent(e, true)
+            if (!ok) note("$what: event $action at $y refused")
+            e.recycle()
+        }
+        send(android.view.MotionEvent.ACTION_DOWN, y0)
+        val seen = ArrayList<Int>()
+        for (i in 1..12) {
+            sleep(16)
+            send(android.view.MotionEvent.ACTION_MOVE, y0 + (y1 - y0) * i / 12)
+            seen += ui { window()?.window?.decorView?.translationY?.toInt() ?: -1 } ?: -2
+        }
+        send(android.view.MotionEvent.ACTION_UP, y1)
+        note("$what: from $y0 to $y1, window followed $seen")
+    }
+
+    private fun pulls(tag: String) {
+        openPage(BACKUP)
+        val screenH = ui { page()!!.window.decorView.height }!!
+        for (t in listOf(R.string.backup_daily_title, R.string.backup_folder_title, R.string.backup_to_file)) {
+            val name = word(t)
+            for (how in listOf("short", "long", "handle")) {
+                openWindow(t, tag)
+                val d = ui { window()!!.window!!.decorView }!!
+                val where = ui { val a = IntArray(2); d.getLocationOnScreen(a); "top ${a[1]} height ${d.height} of $screenH" }
+                val head = inWin { it is TextView && it.text.toString() == name }!!
+                val top = ui { val a = IntArray(2); d.getLocationOnScreen(a); a[1] }!!
+                note("$tag $name ($how): $where, title at ${head.second}")
+                when (how) {
+                    "short" -> drag(head.first, head.second, minOf(screenH - 60, head.second + 500), "$tag $name short")
+                    "long" -> sh("input swipe ${head.first} ${head.second} ${head.first} ${head.second + 900} 250")
+                    else -> drag(head.first, top + 30, minOf(screenH - 60, top + 530), "$tag $name handle")
+                }
+                sleep(2500)
+                val left = sheetsUp()
+                note("$tag $name ($how) closes: $left left, moved ${ui { window()?.window?.decorView?.translationY }}", left == 0)
+                if (left > 0) { shot("$tag-stuck-$how-$t"); sh("input keyevent KEYCODE_BACK"); sleep(3000) }
+            }
+        }
+        backHome()
+    }
+
     private fun run() {
         targetContext.getSharedPreferences("data", 0).edit().putBoolean(WELCOME, false).commit()
         cover()
@@ -307,23 +353,6 @@ class DropCheck : Instrumentation() {
         sleep(12000)
         note("home shown: ${home()?.store?.screen}", home() != null)
         inner(); sleep(9000); backHome(); cover(); sleep(9000); backHome()
-        look("cover-daily", R.string.backup_daily_title, true)
-        look("cover-folder", R.string.backup_folder_title, true)
-        look("cover-save", R.string.backup_to_file, true)
-        rowsLead("cover", R.string.backup_to_file, R.string.backup_save_file_card, "file")
-        rowsLead("cover", R.string.backup_to_file, R.string.backup_send_card, "send")
-        rowsLead("cover", R.string.backup_folder_title, R.string.backup_folder_choose, "pick")
-        states("cover")
-        ui { home()!!.looks["drawerTheme"] = "light" }
-        sleep(3000)
-        for ((n, t) in listOf(R.string.backup_daily_title, R.string.backup_folder_title, R.string.backup_to_file).withIndex()) {
-            openPage(BACKUP); openWindow(t, "light"); shot("light-$n"); sh("input keyevent KEYCODE_BACK"); sleep(3000); backHome()
-        }
-        ui { home()!!.looks["drawerTheme"] = "auto" }
-        sleep(3000)
-        inner(); sleep(9000); backHome()
-        look("inner-daily", R.string.backup_daily_title, false)
-        look("inner-folder", R.string.backup_folder_title, false)
-        look("inner-save", R.string.backup_to_file, true)
+        pulls("cover")
     }
 }
