@@ -44,7 +44,6 @@ import com.n4ssd.kairolauncher.ui.soundVolume
 import com.n4ssd.kairolauncher.ui.tick
 import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.exp
 import kotlin.math.sin
 
 /** A row's height in a picture that shows them all, in dp of the picture. */
@@ -250,7 +249,9 @@ internal class PanelPreview(
         since = old.since
         lightWall = old.lightWall
         old.bar.copyInto(bar)
-        stepped = old.stepped
+        old.from.copyInto(from)
+        aim = old.aim
+        changed = old.changed
     }
 
     /** The status bar's picture is tried on a light or a dark wallpaper, by a tap. */
@@ -258,7 +259,9 @@ internal class PanelPreview(
 
     /** How far the picture has gone towards: shown, shaded, painted, dark icons, clock, light wallpaper. */
     private val bar = FloatArray(6)
-    private var stepped = 0L
+    private val from = FloatArray(6)
+    private var aim: List<Boolean>? = null
+    private var changed = 0L
 
     /** The top of a phone, its status bar as set: each change eases in. */
     private fun status(canvas: Canvas, w: Float, h: Float) {
@@ -273,17 +276,24 @@ internal class PanelPreview(
                 else -> if (set == "solid") onColor(barColor) == Color.BLACK else set != "shadow" && lightWall
             }
         val clock = android.os.Build.VERSION.SDK_INT >= 37 || looks.str("hideClock") == "off"
-        val goal = booleanArrayOf(set != "hide", set == "shadow", set == "solid", dark, clock, lightWall)
+        val goal = listOf(set != "hide", set == "shadow", set == "solid", dark, clock, lightWall)
+        // From where it is to where it goes, in the same short time however fast the phone draws.
         val now = SystemClock.uptimeMillis()
-        val first = stepped == 0L || !ValueAnimator.areAnimatorsEnabled()
-        val k = 1f - exp(-(now - stepped).coerceIn(0L, 32L) / 70f)
-        stepped = now
-        var moving = false
-        for (i in bar.indices) {
-            val to = if (goal[i]) 1f else 0f
-            bar[i] = if (first || abs(to - bar[i]) < 0.01f) to else bar[i] + (to - bar[i]) * k
-            if (bar[i] != to) moving = true
+        if (goal != aim) {
+            if (aim == null || !ValueAnimator.areAnimatorsEnabled()) {
+                for (i in bar.indices) bar[i] = if (goal[i]) 1f else 0f
+                changed = 0L
+            } else {
+                bar.copyInto(from)
+                changed = now
+            }
+            aim = goal
         }
+        val part = if (changed == 0L) 1f else ((now - changed) / 260f).coerceIn(0f, 1f)
+        if (part < 1f) {
+            val eased = part * part * (3 - 2 * part)
+            for (i in bar.indices) bar[i] = from[i] + ((if (goal[i]) 1f else 0f) - from[i]) * eased
+        } else for (i in bar.indices) bar[i] = if (goal[i]) 1f else 0f
         val (shown, shade, paintedBar, darkInk, clockIn) = bar
         val wall = bar[5]
         fun blend(from: Long, to: Long) = ArgbEvaluator().evaluate(wall, from.toInt(), to.toInt()) as Int
@@ -345,7 +355,7 @@ internal class PanelPreview(
         canvas.drawText(settings.getString(R.string.status_bar_try, wallName), w / 2f, b - 10 * dp, paint)
         paint.textAlign = Paint.Align.LEFT
         paint.typeface = null
-        if (moving) postInvalidateOnAnimation()
+        if (part < 1f) postInvalidateOnAnimation()
     }
 
     private fun fill(canvas: Canvas, l: Float, t: Float, r: Float, b: Float, radius: Float, color: Int) {

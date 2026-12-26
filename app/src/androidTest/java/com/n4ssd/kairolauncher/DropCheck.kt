@@ -195,6 +195,8 @@ class DropCheck : Instrumentation() {
             for (i in listOf(2, 1, 0)) { choose(inkNames[i], "ink ${inkNames[i]}"); place(); shot("$tag-d-ink-${icons.values[i]}"); note("$tag: ink is ${set("darkStatusIcons")}", set("darkStatusIcons") == icons.values[i]) }
         }
         if (filmed) film("$tag-c-choices", 24) { picks() } else picks()
+        // Soon after leaving "solid", no trace of the painted bar is left.
+        choose(barNames[2], "solid"); choose(barNames[0], "show"); sleep(1500); shot("$tag-d-clean")
         // A tap on the picture tries the other wallpaper, and must not drag the window.
         val pic = ui { picture() }
         note("$tag: picture found", pic != null)
