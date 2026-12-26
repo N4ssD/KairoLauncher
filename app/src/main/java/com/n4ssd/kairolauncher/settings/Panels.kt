@@ -1274,7 +1274,7 @@ class PanelActivity : SettingsActivity() {
         val bar = choiceOf("statusBar") ?: return
         val icons = choiceOf("darkStatusIcons") ?: return
         val shown = looks[bar] != "hide"
-        fun pick(c: Choice, word: Int, note: Int, enabled: Boolean) =
+        fun pick(c: Choice, word: Int, notes: List<Int>, note: Int, enabled: Boolean) =
             block(list) {
                 addView(caption(getString(word), c.key))
                 addView(
@@ -1282,25 +1282,48 @@ class PanelActivity : SettingsActivity() {
                         applyChoice(c, c.values[it])
                     },
                 )
-                if (note != 0)
-                    addView(text(getString(note), 13f, m3.onSurfaceVariant).apply { setPadding(px(10), px(8), px(10), 0) })
+                addView(explained(c.key, notes, note))
             }
-        val look =
-            when (looks[bar]) {
-                "shadow" -> R.string.status_bar_shadow_info
-                "solid" -> R.string.status_bar_solid_info
-                else -> 0
-            }
-        pick(bar, R.string.status_bar_display, look, true)
+        val looked =
+            listOf(
+                R.string.status_bar_show_info, R.string.status_bar_shadow_info,
+                R.string.status_bar_solid_info, R.string.status_bar_hide_info,
+            )
+        pick(bar, R.string.status_bar_display, looked, looked[bar.values.indexOf(looks[bar]).coerceAtLeast(0)], true)
+        val inks =
+            listOf(
+                R.string.status_bar_icons_auto_info, R.string.status_bar_icons_light_info,
+                R.string.status_bar_icons_dark_info, R.string.status_bar_hidden_unused,
+            )
         val ink =
-            when {
-                !shown -> R.string.status_bar_hidden_unused
-                looks[icons] == "auto" -> R.string.status_bar_icons_auto_info
-                else -> 0
-            }
-        pick(icons, R.string.status_bar_icons, ink, shown)
+            if (!shown) R.string.status_bar_hidden_unused else inks[icons.values.indexOf(looks[icons]).coerceAtLeast(0)]
+        pick(icons, R.string.status_bar_icons, inks, ink, shown)
         if (android.os.Build.VERSION.SDK_INT < 37) each(list) { settingsCategory(HOME, it, keys = listOf("hideClock")) }
     }
+
+    /** The words last written under each choice. */
+    private val said = HashMap<String, Int>()
+
+    /**
+     * What the choice made means: as tall as the longest of [words], so picking another moves nothing, and the old words
+     * fade out before the new ones fade in.
+     */
+    private fun explained(key: String, words: List<Int>, now: Int) =
+        FrameLayout(this).apply {
+            fun line(word: Int) =
+                text(getString(word), 13f, m3.onSurfaceVariant).apply { setPadding(px(10), px(8), px(10), 0) }
+            for (word in words) addView(line(word).apply { visibility = View.INVISIBLE })
+            val new = line(now)
+            addView(new)
+            val was = said.put(key, now)
+            if (was != null && was != now && ValueAnimator.areAnimatorsEnabled()) {
+                val old = line(was)
+                addView(old)
+                old.animate().alpha(0f).setDuration(90).withEndAction { old.visibility = View.INVISIBLE }
+                new.alpha = 0f
+                new.animate().alpha(1f).setStartDelay(90).setDuration(200)
+            }
+        }
 
     /** How loud Kairo is, then each of its sounds, to listen to and to switch off. */
     private fun sounds(list: LinearLayout) {

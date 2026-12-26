@@ -187,9 +187,12 @@ class DropCheck : Instrumentation() {
         val inkNames = ui { icons.values.indices.map { panel()!!.choiceName(icons, it) } }!!
         note("$tag: choices $barNames $inkNames")
         fun choose(word: String, what: String) { tap(labelled2(word), what); sleep(2200) }
+        val places = java.util.TreeSet<Int>()
+        fun place() { labelled2(inkNames[0])?.let { places += it.second } }
+        place()
         val picks = {
-            for (i in listOf(1, 2, 0)) { choose(barNames[i], "bar ${barNames[i]}"); shot("$tag-c-bar-${bar.values[i]}"); note("$tag: bar is ${set("statusBar")}", set("statusBar") == bar.values[i]) }
-            for (i in listOf(2, 1, 0)) { choose(inkNames[i], "ink ${inkNames[i]}"); shot("$tag-d-ink-${icons.values[i]}"); note("$tag: ink is ${set("darkStatusIcons")}", set("darkStatusIcons") == icons.values[i]) }
+            for (i in listOf(1, 2, 0)) { choose(barNames[i], "bar ${barNames[i]}"); place(); shot("$tag-c-bar-${bar.values[i]}"); note("$tag: bar is ${set("statusBar")}", set("statusBar") == bar.values[i]) }
+            for (i in listOf(2, 1, 0)) { choose(inkNames[i], "ink ${inkNames[i]}"); place(); shot("$tag-d-ink-${icons.values[i]}"); note("$tag: ink is ${set("darkStatusIcons")}", set("darkStatusIcons") == icons.values[i]) }
         }
         if (filmed) film("$tag-c-choices", 24) { picks() } else picks()
         // A tap on the picture tries the other wallpaper, and must not drag the window.
@@ -198,7 +201,8 @@ class DropCheck : Instrumentation() {
         if (filmed) film("$tag-e-tap", 7) { press(pic, "picture"); sleep(1800); press(pic, "picture again") } else press(pic, "picture")
         sleep(1500); shot("$tag-e-tapped")
         note("$tag: still open after taps on the picture", panel() != null)
-        choose(barNames[3], "hide"); shot("$tag-f-hidden")
+        choose(barNames[3], "hide"); place(); shot("$tag-f-hidden")
+        note("$tag: nothing moves in the window from one choice to another: $places", places.size == 1)
         note("$tag: bar hidden", set("statusBar") == "hide")
         choose(inkNames[1], "ink while hidden")
         note("$tag: icons choice is off while hidden", set("darkStatusIcons") == before[1])

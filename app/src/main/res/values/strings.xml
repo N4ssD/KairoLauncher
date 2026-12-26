@@ -1547,4 +1547,8 @@
     <string name="status_bar_try">%1$s · tap to change</string>
     <string name="holds_status_bar">Display · Icons</string>
     <string name="holds_status_bar_clock">Display · Icons · Clock</string>
+    <string name="status_bar_show_info">The status bar shows over your wallpaper</string>
+    <string name="status_bar_hide_info">The status bar is hidden on the home screen</string>
+    <string name="status_bar_icons_light_info">White icons, for a dark wallpaper</string>
+    <string name="status_bar_icons_dark_info">Dark icons, for a light wallpaper</string>
 </resources>

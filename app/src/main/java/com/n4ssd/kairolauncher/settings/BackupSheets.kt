@@ -247,7 +247,7 @@ internal fun SettingsActivity.backupPage(list: LinearLayout) {
         list,
         getString(R.string.backup_panel_style_migration),
         listOf(
-            row("download", R.string.import_launcher_backup, importLaunchers()) { pickFile(MainActivity.REQ_DOC) },
+            row("layers", R.string.import_launcher_backup, importLaunchers()) { pickFile(MainActivity.REQ_DOC) },
         ),
     )
 

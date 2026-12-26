@@ -1529,4 +1529,8 @@
     <string name="status_bar_try">%1$s · touchez pour changer</string>
     <string name="holds_status_bar">Affichage · Icônes</string>
     <string name="holds_status_bar_clock">Affichage · Icônes · Heure</string>
+    <string name="status_bar_show_info">La barre d’état s’affiche par-dessus le fond d’écran</string>
+    <string name="status_bar_hide_info">La barre d’état est masquée sur l’accueil</string>
+    <string name="status_bar_icons_light_info">Icônes blanches, pour un fond d’écran sombre</string>
+    <string name="status_bar_icons_dark_info">Icônes sombres, pour un fond d’écran clair</string>
 </resources>

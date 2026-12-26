@@ -126,6 +126,8 @@ internal class PanelPreview(
         val w = width / scale
         val h = height / scale
         box.set(0f, 0f, w, h)
+        // A shader is as clear as the paint's colour: the last thing drawn mustn't leave the ground see-through.
+        paint.color = Color.BLACK
         paint.shader = LinearGradient(0f, 0f, w, h, 0xFF33404E.toInt(), 0xFF1E232B.toInt(), Shader.TileMode.CLAMP)
         canvas.drawRect(box, paint)
         paint.shader = null
