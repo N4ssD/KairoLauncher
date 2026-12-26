@@ -338,6 +338,30 @@ class DropCheck : Instrumentation() {
         }
     }
 
+    /** Nothing but the usual margin under the tick: no empty strip at the foot of the window. */
+    private fun foot(tag: String) {
+        val gap = ui {
+            val d = window()!!.window!!.decorView
+            val t = views(d).last { it.isShown && it.contentDescription == word(R.string.ok) }
+            val a = IntArray(2); t.getLocationOnScreen(a)
+            val b = IntArray(2); d.getLocationOnScreen(b)
+            (b[1] + d.height - d.paddingBottom) - (a[1] + t.height)
+        }!!
+        note("$tag: under the tick $gap px", gap in 0..40)
+    }
+
+    private fun each(tag: String, filmed: Boolean) {
+        for ((n, t) in listOf(R.string.backup_daily_title, R.string.backup_folder_title, R.string.backup_to_file).withIndex()) {
+            openPage(BACKUP)
+            if (filmed && n != 2) film("$tag-open-$n", 6) { openWindow(t, tag) } else openWindow(t, tag)
+            sleep(1500); shot("$tag-$n"); uncut("$tag $n"); foot("$tag $n")
+            if (filmed && n == 0) film("$tag-tick", 6) { tap(tick(), "tick") } else tap(tick(), "tick")
+            sleep(2500)
+            note("$tag $n: tick closes: ${sheetsUp()}", sheetsUp() == 0)
+            backHome()
+        }
+    }
+
     private fun run() {
         targetContext.getSharedPreferences("data", 0).edit().putBoolean(WELCOME, false).commit()
         cover()
@@ -347,19 +371,15 @@ class DropCheck : Instrumentation() {
         note("home shown: ${home()?.store?.screen}", home() != null)
         inner(); sleep(9000); backHome(); cover(); sleep(9000); backHome()
         copies()
-        ui { home()!!.looks["drawerTheme"] = "light" }; sleep(3000)
-        openPage(BACKUP); openWindow(R.string.backup_daily_title, "light"); shot("light-full"); sh("input keyevent KEYCODE_BACK"); sleep(3000); backHome()
         ui { home()!!.looks["drawerTheme"] = "dark" }; sleep(3000)
-        tour("dark-cover", true)
+        each("cover", true)
         folder("Sauvegardes", System.currentTimeMillis())
-        openPage(BACKUP); openWindow(R.string.backup_folder_title, "dark"); shot("dark-cover-folder-on"); uncut("dark folder on"); sh("input keyevent KEYCODE_BACK"); sleep(3000); backHome()
-        openPage(BACKUP); openWindow(R.string.backup_daily_title, "dark")
-        val restore = word(R.string.restore)
-        tap(ui { at(inWindow().firstOrNull { it is TextView && it.isShown && it.text.toString() == restore }) }, restore)
-        sleep(3000); shot("dark-cover-confirm")
-        sh("input keyevent KEYCODE_BACK"); sleep(3000); sh("input keyevent KEYCODE_BACK"); sleep(3000); backHome()
+        openPage(BACKUP); openWindow(R.string.backup_folder_title, "on"); sleep(1500); shot("cover-folder-on"); uncut("folder on"); foot("folder on"); sh("input keyevent KEYCODE_BACK"); sleep(3000); backHome()
         folder(null, 0)
         inner(); sleep(9000); backHome()
-        tour("dark-inner", false)
+        each("inner", true)
+        ui { home()!!.looks["drawerTheme"] = "light" }; sleep(3000)
+        cover(); sleep(9000); backHome()
+        each("light", false)
     }
 }

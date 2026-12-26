@@ -21,6 +21,9 @@ import com.n4ssd.kairolauncher.KairoActivity
  * KairoActivity.dialog). A [sheet] (pickers, forms) slides up from the bottom edge, in thumb reach; confirmations and
  * warnings stay centred (#46).
  */
+/** The tag of a sheet's list that keeps the sheet only as high as it needs: see [growIntoBand]. */
+const val HUGS_CONTENT = "hugsContent"
+
 fun KairoActivity.styleDialog(d: AlertDialog, sheet: Boolean = false) {
     pressDialog(d)
     d.window?.apply {
@@ -270,6 +273,8 @@ private fun KairoActivity.growIntoBand(window: android.view.Window, decor: View,
     val band = at[1] - statusTop - (8 * dp).toInt()
     if (band < 24 * dp) return
     if (need < (decor.height + band / 2) * 0.7f) return
+    // A sheet that stands as high as its content has no use for more room: grown, it kept an empty strip at its foot.
+    if (scroll.tag == HUGS_CONTENT && need <= decor.height) return
     window.addFlags(
         WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
     )

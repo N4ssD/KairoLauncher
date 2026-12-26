@@ -37,6 +37,7 @@ import com.n4ssd.kairolauncher.panel
 import com.n4ssd.kairolauncher.restoreBackup
 import com.n4ssd.kairolauncher.restoreWindow
 import com.n4ssd.kairolauncher.ui.GlassDock
+import com.n4ssd.kairolauncher.ui.HUGS_CONTENT
 import com.n4ssd.kairolauncher.ui.RED
 import com.n4ssd.kairolauncher.ui.JADE
 import com.n4ssd.kairolauncher.ui.SearchBeam
@@ -655,6 +656,7 @@ private fun SettingsActivity.backupWindow(title: Int, picture: View, rows: List<
         ScrollView(this).apply {
             isVerticalScrollBarEnabled = false
             clipToPadding = false
+            tag = HUGS_CONTENT
             // The last row scrolls up above the tick.
             setPadding(0, px(4), 0, px(60))
             addView(content, FrameLayout.LayoutParams(-1, -2))
