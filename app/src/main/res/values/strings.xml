@@ -1028,26 +1028,12 @@
     <string name="indicator_liquid_info">A drop stretches to the next dot, merges with it, then lets go of the old one</string>
     <string name="indicator_none_info">Hide the page indicator row</string>
     <string name="sheet_widget_frame">Widget frame</string>
-    <string name="status_bar_tap_preview">%1$s · Tap preview to test wallpaper</string>
     <string name="status_bar_wall_dark">Dark wallpaper</string>
     <string name="status_bar_wall_light">Light wallpaper</string>
     <string name="status_bar_hidden_unused">Not used while status bar is hidden</string>
-    <string name="status_bar_shown_light">Shown · Light icons</string>
-    <string name="status_bar_shown_dark">Shown · Dark icons</string>
-    <string name="status_bar_no_clock">No clock</string>
-    <string name="status_bar_no_clock_page">No clock on the default page</string>
-    <string name="status_bar_shown_auto">Shown · Auto icons</string>
-    <string name="status_bar_solid_auto">Solid · Auto icons</string>
-    <string name="status_bar_solid_light">Solid · Light icons</string>
-    <string name="status_bar_solid_dark">Solid · Dark icons</string>
     <string name="status_bar_icons_auto_info">Dark or light, whichever reads better on what\'s behind them</string>
-    <string name="status_bar_solid_toggle">Solid bars</string>
     <string name="status_bar_solid_info">Paints the status and navigation bars instead of showing the wallpaper there</string>
-    <string name="status_bar_shadow_toggle">Shadow at the edges</string>
     <string name="status_bar_shadow_info">Darkens the top and bottom of home so the status and navigation icons read on a light wallpaper</string>
-    <string name="status_bar_shadow_auto">Shown with a shadow · Auto icons</string>
-    <string name="status_bar_shadow_light">Shown with a shadow · Light icons</string>
-    <string name="status_bar_shadow_dark">Shown with a shadow · Dark icons</string>
     <string name="dock_off_unused">Not used while dock is off</string>
     <string name="sample_clock_date">Mon, 7 Dec</string>
     <string name="drawer_fast_scroll_pages">Not used in Horizontal pages</string>
@@ -1057,7 +1043,6 @@
     <string name="set_wallpaperScroll_info">Pan wide wallpapers as you swipe between home pages</string>
     <string name="set_rememberPosition_info">Reopen the drawer on the last tab and scroll spot</string>
     <string name="set_closeAfterLaunch_info">Return to the home screen when you open an app</string>
-    <string name="status_bar_show_toggle">Show status bar</string>
     <string name="indicator_hidden_preview">Page indicator is hidden</string>
     <string name="widget_frame_summary">%1$d dp corners · %2$d%% padding</string>
     <string name="color_follows_theme">Follows theme</string>
@@ -1557,4 +1542,9 @@
     <string name="holds_widgets">Frame · Clock</string>
     <string name="holds_behavior">Auto add · Lock · Dragging</string>
     <string name="holds_settings_bar">Fading · Title · Grouping</string>
+    <string name="status_bar_display">Display</string>
+    <string name="status_bar_icons">Icons</string>
+    <string name="status_bar_try">%1$s · tap to change</string>
+    <string name="holds_status_bar">Display · Icons</string>
+    <string name="holds_status_bar_clock">Display · Icons · Clock</string>
 </resources>

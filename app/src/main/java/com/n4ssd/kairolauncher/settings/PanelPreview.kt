@@ -1,46 +1,51 @@
 package com.n4ssd.kairolauncher.settings
 
-import android.graphics.Canvas
-import kotlin.math.sin
-import kotlin.math.PI
-import com.n4ssd.kairolauncher.model.choiceOf
-import com.n4ssd.kairolauncher.model.badgeMode
-import android.os.SystemClock
-import android.graphics.drawable.Drawable
-import android.graphics.Color
+import android.animation.ArgbEvaluator
 import android.animation.ValueAnimator
+import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.DashPathEffect
 import android.graphics.LinearGradient
+import android.graphics.Outline
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
+import android.graphics.Typeface
+import android.graphics.drawable.Drawable
+import android.os.SystemClock
+import android.view.Gravity
+import android.view.View
+import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import com.n4ssd.kairolauncher.MainActivity
+import com.n4ssd.kairolauncher.R
 import com.n4ssd.kairolauncher.SettingsActivity
-import com.n4ssd.kairolauncher.home.nowTitle
 import com.n4ssd.kairolauncher.home.NOW_TITLE
+import com.n4ssd.kairolauncher.home.nowTitle
+import com.n4ssd.kairolauncher.model.badgeMode
+import com.n4ssd.kairolauncher.model.choiceOf
 import com.n4ssd.kairolauncher.model.dockBg
 import com.n4ssd.kairolauncher.model.dockPaddingOf
 import com.n4ssd.kairolauncher.model.drawerStyle
 import com.n4ssd.kairolauncher.model.paddingOf
-import android.graphics.Typeface
-import android.graphics.Outline
-import android.view.Gravity
-import android.view.View
-import android.view.ViewOutlineProvider
-import com.n4ssd.kairolauncher.R
+import com.n4ssd.kairolauncher.ui.Breath
 import com.n4ssd.kairolauncher.ui.CARD_RADIUS
-import com.n4ssd.kairolauncher.ui.GlassEmblem
-import com.n4ssd.kairolauncher.ui.MarkBackdrop
-import com.n4ssd.kairolauncher.ui.markEmblem
 import com.n4ssd.kairolauncher.ui.DARK_GLASS
 import com.n4ssd.kairolauncher.ui.DAY_GLASS
-import com.n4ssd.kairolauncher.ui.markDay
-import com.n4ssd.kairolauncher.ui.markGround
-import com.n4ssd.kairolauncher.ui.Breath
+import com.n4ssd.kairolauncher.ui.GlassEmblem
 import com.n4ssd.kairolauncher.ui.LogoView
+import com.n4ssd.kairolauncher.ui.MarkBackdrop
+import com.n4ssd.kairolauncher.ui.markDay
+import com.n4ssd.kairolauncher.ui.markEmblem
+import com.n4ssd.kairolauncher.ui.markGround
+import com.n4ssd.kairolauncher.ui.onColor
 import com.n4ssd.kairolauncher.ui.soundVolume
+import com.n4ssd.kairolauncher.ui.tick
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.exp
+import kotlin.math.sin
 
 /** A row's height in a picture that shows them all, in dp of the picture. */
 private const val ROW = 34f
@@ -141,6 +146,7 @@ internal class PanelPreview(
             PANEL_BEHAVIOR -> behavior(canvas, w, h)
             PANEL_FIND -> find(canvas, w, h)
             PANEL_BAR -> bar(canvas, w, h)
+            PANEL_STATUS -> status(canvas, w, h)
             PANEL_SOUND -> settings.markGround().apply { setBounds(0, 0, w.toInt() + 1, h.toInt() + 1) }.draw(canvas)
         }
         canvas.restore()
@@ -153,6 +159,12 @@ internal class PanelPreview(
 
     init {
         setWillNotDraw(false)
+        if (target == PANEL_STATUS)
+            setOnClickListener {
+                tick()
+                lightWall = !lightWall
+                invalidate()
+            }
         // The pieces of the logo stay in the picture.
         clipToOutline = logo != null
         outlineProvider =
@@ -234,6 +246,104 @@ internal class PanelPreview(
         shown = old.shown
         gone = old.gone
         since = old.since
+        lightWall = old.lightWall
+        old.bar.copyInto(bar)
+        stepped = old.stepped
+    }
+
+    /** The status bar's picture is tried on a light or a dark wallpaper, by a tap. */
+    private var lightWall = settings.looks.str("darkStatusIcons") == "on"
+
+    /** How far the picture has gone towards: shown, shaded, painted, dark icons, clock, light wallpaper. */
+    private val bar = FloatArray(6)
+    private var stepped = 0L
+
+    /** The top of a phone, its status bar as set: each change eases in. */
+    private fun status(canvas: Canvas, w: Float, h: Float) {
+        val set = looks.str("statusBar")
+        val icons = looks.str("darkStatusIcons")
+        val barColor = settings.m3.surface
+        val dark =
+            when (icons) {
+                "on" -> true
+                "off" -> false
+                // "Auto" reads what's behind the icons: the painted bar, or the wallpaper.
+                else -> if (set == "solid") onColor(barColor) == Color.BLACK else set != "shadow" && lightWall
+            }
+        val clock = android.os.Build.VERSION.SDK_INT >= 37 || looks.str("hideClock") == "off"
+        val goal = booleanArrayOf(set != "hide", set == "shadow", set == "solid", dark, clock, lightWall)
+        val now = SystemClock.uptimeMillis()
+        val first = stepped == 0L || !ValueAnimator.areAnimatorsEnabled()
+        val k = 1f - exp(-(now - stepped).coerceIn(0L, 32L) / 70f)
+        stepped = now
+        var moving = false
+        for (i in bar.indices) {
+            val to = if (goal[i]) 1f else 0f
+            bar[i] = if (first || abs(to - bar[i]) < 0.01f) to else bar[i] + (to - bar[i]) * k
+            if (bar[i] != to) moving = true
+        }
+        val (shown, shade, paintedBar, darkInk, clockIn) = bar
+        val wall = bar[5]
+        fun blend(from: Long, to: Long) = ArgbEvaluator().evaluate(wall, from.toInt(), to.toInt()) as Int
+
+        val l = 14 * dp
+        val r = w - 14 * dp
+        val t = 12 * dp
+        val b = h - 12 * dp
+        val y = t + 16 * dp
+        box.set(l, t, r, b)
+        paint.style = Paint.Style.FILL
+        paint.shader = LinearGradient(0f, t, 0f, b, blend(0xFF46586C, 0xFFE6ECF2), blend(0xFF151920, 0xFFD0DBE6), Shader.TileMode.CLAMP)
+        canvas.drawRoundRect(box, 18 * dp, 18 * dp, paint)
+        paint.shader = null
+        canvas.save()
+        clip.rewind()
+        clip.addRoundRect(box, 18 * dp, 18 * dp, Path.Direction.CW)
+        canvas.clipPath(clip)
+        if (shade * shown > 0f) {
+            paint.shader = LinearGradient(0f, t, 0f, y + 34 * dp, withAlpha(Color.BLACK, (0x80 * shade * shown).toInt()), 0, Shader.TileMode.CLAMP)
+            canvas.drawRect(l, t, r, y + 34 * dp, paint)
+            paint.shader = null
+        }
+        if (paintedBar * shown > 0f) {
+            paint.color = withAlpha(barColor, (255 * paintedBar * shown).toInt())
+            canvas.drawRect(l, t, r, y + 13 * dp, paint)
+        }
+        canvas.restore()
+        paint.color = 0xFF101216.toInt()
+        canvas.drawCircle(w / 2f, y, 4.2f * dp, paint)
+
+        // The icons slide in from the top as they come.
+        val ink = ArgbEvaluator().evaluate(darkInk, 0xFFF4F6F9.toInt(), 0xFF1C2026.toInt()) as Int
+        val alpha = (255 * shown).toInt()
+        val iy = y - (1 - shown) * 10 * dp
+        paint.color = withAlpha(ink, (alpha * clockIn).toInt())
+        paint.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        paint.textSize = 11.5f * dp
+        canvas.drawText("11:08", l + 16 * dp, iy + 4 * dp, paint)
+        paint.color = withAlpha(ink, alpha)
+        for (i in 0 until 4) {
+            val x = r - 46 * dp + i * 3.2f * dp
+            canvas.drawRoundRect(x, iy + 4.5f * dp - (3 + i * 2) * dp, x + 2 * dp, iy + 4.5f * dp, dp, dp, paint)
+        }
+        canvas.drawRoundRect(r - 26 * dp, iy - 4 * dp, r - 14 * dp, iy + 4 * dp, 2 * dp, 2 * dp, paint)
+        canvas.drawRect(r - 14 * dp, iy - 2 * dp, r - 12.5f * dp, iy + 2 * dp, paint)
+
+        // The home clock below shows what two clocks would look like.
+        val text = blend(0xFFF4F6F9, 0xFF1F252D)
+        paint.textAlign = Paint.Align.CENTER
+        paint.color = text
+        paint.typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+        paint.textSize = 30 * dp
+        canvas.drawText("11:08", w / 2f, (y + b) / 2f + 8 * dp, paint)
+        paint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+        paint.textSize = 10.5f * dp
+        paint.color = withAlpha(text, 0xB0)
+        val wallName = settings.getString(if (lightWall) R.string.status_bar_wall_light else R.string.status_bar_wall_dark)
+        canvas.drawText(settings.getString(R.string.status_bar_try, wallName), w / 2f, b - 10 * dp, paint)
+        paint.textAlign = Paint.Align.LEFT
+        paint.typeface = null
+        if (moving) postInvalidateOnAnimation()
     }
 
     private fun fill(canvas: Canvas, l: Float, t: Float, r: Float, b: Float, radius: Float, color: Int) {
